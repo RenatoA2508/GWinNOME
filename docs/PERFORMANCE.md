@@ -1,0 +1,39 @@
+# Performance budgets and measurement protocol
+
+All numbers below are design targets. No Windows traces, candidate implementations or benchmark results exist in this phase. The decision metric is incremental impact over a matched Windows baseline. Also report absolute consumption so a shifting baseline cannot conceal a regression.
+
+| Metric | Initial target | Interpretation and decision |
+|---|---|---|
+| Total idle RAM | Ideally <100 MB | Stretch goal for summed private working set across all attributed processes, decimal MB. Also report private commit and systemwide delta. Attainability depends on runtime choice. |
+| Overview RAM | Ideally <200 MB | Same process metric; separately record DWM delta, shared/dedicated GPU memory and capture pool allocation. A pass on process RAM alone cannot qualify the capture strategy. Review by resolution and number of live sources. |
+| Idle CPU / static panel | <0.5% of whole machine, static close to baseline | Plausible target for a blocked event loop. Normalize by elapsed time and logical CPU count, also report core-ms/s, wakeups/s and per-thread activity to avoid hiding load on many-core machines. |
+| Idle GPU | No significant attributable activity above baseline noise | Expect no periodic app presents or active frame pools once static. DWM and unrelated animations may still submit work. |
+| 60 / 120 / 144 Hz | 16.67 / 8.33 / 6.94 ms per refresh | Physical deadlines, not throughput claims. 60 FPS at 60 Hz is the primary target. Record p50/p95/p99 displayed intervals and number of missed refreshes. High refresh is conditional on monitor, adapter and profile. |
+| First visual response | <100 ms | Measure user input → first visible Overview change, separate full layout, first live frame, and interactive-ready. Report cold/warm p95. Animation duration may exceed this. |
+| Startup | Minimize | Measure process launch → first usable action and post-login load. Establish baseline and a threshold from Phase 01 hardware, with cold and warm distributions. |
+
+Private bytes measure committed private virtual memory; working set includes resident shared pages. Report total working set, private working set and private bytes separately. Do not sum shared DLL pages repeatedly as unique physical RAM. Dedicated GPU memory, shared system GPU allocations and driver/DWM costs can overlap system accounting. Report their counters separately with adapter IDs, process attribution and uncertainty. Include settings, optional helpers, capture threads, any extension host and web runtime descendants in configurations that use them.
+
+## Reproducible future run
+
+1. Record Windows edition/build/UBR, drivers, CPU/logical cores, RAM, adapters/VRAM, monitor topology, resolution, DPI, refresh/VRR/HDR, power mode, thermal state, input device, app versions, project revision, profile and enabled providers. Freeze update/activity conditions across paired runs. Keep security settings intact.
+2. Compare stock Windows; companion idle; same companion during interactions; companion and matched baseline under CPU/GPU/memory-heavy apps; companion and matched baseline during a borderless/exclusive game. Only add identically configured Seelen runs after explicit installation authorization. Capture baseline with the same monitor, workload, traces and sampling overhead. Randomize or alternate run order.
+3. Proposed minimum per cell: 2 minutes settle, 5 minutes idle capture, 30 open/close cycles at a fixed interval, at least five independent runs. Separate first cold launch after restart and warm launches. Repeat a two-hour session plus suspend/resume, lock/unlock, hotplug and Explorer restart. Log test script/version, warm-up and missed inputs. Increase runs when dispersion overlaps decision thresholds.
+4. Cross 1/5/10/20 windows (mixed aspect, minimized, occluded, protected fixture), single/multiple monitors, 1080p and 4K, same/mixed DPI (100/150/200%) and 60/120/144 Hz. Record one low-end integrated-GPU physical baseline first. Then test dedicated/hybrid and cross-adapter hosts. Repeat AC/battery at comparable charge and thermal state, low memory, CPU saturation and GPU load. Use pairwise coverage for exploration; rerun worst cells and standard baseline for each backend.
+5. Mark input received, model ready, first UI commit, first displayed frame where observable, preview ready, dismissal and pool release. Use monotonic timestamps; identify display period and compositor latency. Correlate WPR/ETW with presentations; DWM-managed thumbnails may have no app Present per update. High-speed external capture can validate true input-to-photon latency. Never label submission-to-present as physical latency.
+6. Publish scenario manifest, raw local traces with privacy review before sharing, counters, per-run distributions, median plus range/uncertainty across runs, tail latency and stutter counts, cold/warm data, battery drain and foreground workload delta. Retain failures, dropped trace events and tool overhead. Reject a backend if it strands state, captures when hidden, causes persistent idle presents or repeatedly misses the primary deadline under the agreed baseline. Review stretch budgets with owner before relaxing them.
+
+| Tool | Role and limit |
+|---|---|
+| ETW, WPR and WPA | WPR records CPU scheduling, allocations, power and graphics events; WPA correlates stacks, threads and app markers with DWM. Some profiles require lab admin, never product admin. [Tracing tools](https://learn.microsoft.com/en-us/windows/win32/etw/event-tracing-tools) |
+| GPUView | Diagnose queue contention, scheduling gaps and transfer activity on a reduced failing trace. Heavy tracing can perturb results. [GPUView](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/using-gpuview) |
+| PresentMon | Frame/display event timing for presenting processes. Compositor-owned updates require separate evidence. [Capture metrics](https://github.com/GameTechDev/PresentMon/blob/main/README-CaptureApplication.md) |
+| PerfMon | Repeatable private bytes/working set, handles, threads, processor time and GPU engine counters; align samples with trace markers. |
+| Visual Studio Profiler | Attribute CPU hot paths, allocations and contention in controlled diagnostic runs. Reconfirm optimized release behavior. |
+| PIX | Optional deep investigation of a supported DirectX workload, particularly D3D12 GPU captures. Unsuitable as an end-to-end desktop benchmark. [PIX](https://devblogs.microsoft.com/pix/) |
+
+## Shared performance policy
+
+Maximum Fidelity keeps full transitions and permitted live previews on visible cards. Balanced starts with the same layout and reduces expensive blur or live texture count when measured deadline/memory pressure persists; use hysteresis before restoring quality. Maximum Performance uses simpler fills, shorter optional motion and fewer live WGC previews or static icons; DWM controls its own thumbnail frame production, so a requested cap is not a DWM throttle. All profiles preserve window identity, navigation, hit targets, focus and accessibility. Reduced motion, consent and foreground fullscreen override all profiles.
+
+Use generation-based invalidation, on-demand COM providers, adapter-local GPU paths and bounded queues. Start with a proposed 16 MiB decoded icon LRU and at most two simultaneously active WGC sources in Balanced trials; record evictions and scale with measured pressure before adoption. Static chrome uses no animation timer. Do not keep offscreen page captures or full-size CPU copies. Measure bounds on auxiliary threads and startup IO before adding workers.

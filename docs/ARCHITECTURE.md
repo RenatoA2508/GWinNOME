@@ -1,0 +1,154 @@
+# Architecture proposal
+
+The owner approved modular, event-driven C++ and companion-first integration. Process count, thread allocation, graphics technology and workspace backend remain proposals. Keep policy deterministic and platform side effects observable. Start with one interactive standard-user process. Separate recovery invocation is available from outside it; only persistent external mutations justify a short-lived independent guardian. DWM and Explorer remain OS-owned. [Decision records](adr/README.md)
+
+## Boundaries and dependency direction
+
+```mermaid
+flowchart TB
+    UI["Overview · Grid · Dash · Bar · Settings"] --> Core["Commands and immutable view state"]
+    Core --> Domain["Window, workspace, search and system policy"]
+    Domain --> Ports["Narrow capability interfaces"]
+    Ports --> Public["Win32 · COM · WinRT · DWM"]
+    Ports --> Optional["Optional isolated private provider"]
+    Public --> OS["Windows session, Explorer and DWM"]
+    Optional --> OS
+```
+
+| Logical ownership | State and public responsibility | Collaborators |
+|---|---|---|
+| Application core | Startup/shutdown, service wiring, config generation, bounded dispatcher, health and capability snapshot. Single writer applies events/commands. | Owns modules for the session, exits after subscriptions and windows are released. |
+| Window Manager | Instance registry, app group, owner/modal relations, focus, last observed placement and eligibility. | OS adapter supplies observations; Overview reads projections. |
+| Workspace Manager | Stable IDs, observed/desired membership, pending switch, dynamic policy and prune grace. | Capability provider executes actions and reports outcomes. |
+| Input and Monitor Managers | Dispatch intents with origin, maintain topology generation, monitor scale, work area and refresh. | Respect OS reservations and suspend global input on lock/fullscreen. |
+| Application and Search Managers | Launch identities, registry of installed entries, favorites and optional recency; ranked, cancelable provider results. | Shell namespace, current-user package events and Windows Search, see [requirements](REQUIREMENTS.md). |
+| Rendering Manager and Animation Engine | Device and surface ownership, dirty regions, frame scheduling, interpolation and cancellation. | No authority to change real placement. Visibility determines resource lifetime. |
+| Notification and System Integration Managers | Capability-scoped subscriptions for alerts, connectivity, audio, power and media; publish unknown/denied/device-absent states. | Start expensive providers when first consumed; native settings handoff. |
+| Settings, Theme and Localization Managers | Schema migration, atomic preferences, resolved tokens, text, plural/date formats and en/es fallback. | Emit only changed keys; monitor-specific overrides resolved against topology. |
+| Recovery and Diagnostics Managers | Durable minimal undo, safe start, counters/traces and redaction. | Can run recovery independent of the renderer; [security contract](SECURITY.md). |
+| Extension Manager (reserved) | Future registration, API version and permissions; disabled by default until Phase 14. | No third-party code required by any early path. |
+
+```mermaid
+flowchart LR
+    Input -->|intent| Core
+    Monitors -->|topology generation| Core
+    WindowManager -->|instance delta| Core
+    Core -->|eligible windows| Workspaces
+    Workspaces -->|confirmed membership| Core
+    Search -->|query generation and results| Core
+    System -->|capabilities and state| Core
+    Core -->|dirty view snapshot| Presentation
+    Presentation -->|layout and visibility| Renderer
+```
+
+## Event delivery and ownership
+
+```mermaid
+sequenceDiagram
+    participant OS as Windows
+    participant A as Native adapter
+    participant C as Core writer
+    participant V as View
+    OS->>A: WinEvent or topology notification
+    A->>C: Enqueue instance, sequence and session generation
+    C->>A: Resolve still-valid instance
+    A-->>C: Observed attributes or unavailable
+    C->>C: Reduce state and invalidate affected views
+    C-->>V: Versioned delta
+    V->>V: Commit only when visible
+```
+
+Register observers before enumeration, then reconcile buffered events with the snapshot. Geometry/title bursts can collapse to latest per instance. Destroy, ownership changes, command completions and lock/unlock are barriers. Bounds on queues prevent event storms from consuming unbounded memory. Overflow schedules one authoritative resnapshot, invalidates pending operations, and preserves a sticky reset flag independently of queue capacity. Old worker results carry session/window/config/query generation and are discarded after close or reuse. Operations return pending/succeeded/denied/unavailable with correlation IDs, never claim success until verified.
+
+RAII wraps HWND-owned resources, hooks, thumbnail handles, event revokers, COM references, bitmap handles and GPU objects with their required release thread. Presentation owns scene nodes; views hold immutable IDs and model snapshots, never raw pointers to foreign windows. Handlers enqueue work and return. No synchronous callback into a consumer while holding a model lock. Inject adapters and clock for deterministic tests.
+
+## Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Recover
+    Recover --> Safe: invalid state or crash loop
+    Recover --> Attach: journal reconciled
+    Attach --> Active: observers then snapshot
+    Active --> Suspended: lock or sleep
+    Suspended --> Attach: fresh session and displays
+    Active --> Safe: integration failure
+    Safe --> Stopping: user exits
+    Active --> Stopping: user exits
+    Stopping --> [*]: cancel then restore and release
+```
+
+## Graphics and window commands
+
+```mermaid
+flowchart LR
+    HWND[Eligible source HWND] --> DWM[Thumbnail relationship]
+    DWM --> Host[Owned destination HWND]
+    HWND -->|permitted optional path| Pool[WGC frame pool]
+    Pool --> GPU[D3D11 texture]
+    Tokens[Text and geometry] --> Draw[D2D and DirectWrite]
+    Draw --> Scene[DirectComposition scene]
+    GPU --> Scene
+    Scene --> Host
+    Host --> Display[DWM output]
+```
+
+```mermaid
+flowchart TD
+    Attach[Subscribe and enumerate] --> Resolve[Resolve instance and owner]
+    Resolve --> Model[Track visibility, cloak, placement, foreground]
+    Model --> View[Filter list for this monitor and workspace]
+    View --> Intent[User activates, closes or moves]
+    Intent --> Check{Still eligible and authorized?}
+    Check -->|yes| Request[Issue bounded OS request]
+    Request --> Observe[Observe WinEvent or read back]
+    Observe --> Model
+    Check -->|no| Cancel[Keep desktop state, update affordance]
+```
+
+## Workspace commands
+
+```mermaid
+flowchart LR
+    User[Switch or drag to destination] --> Gate{Backend capability}
+    Gate -->|missing| Native[Native Task View or disabled action]
+    Gate -->|available| Pending[Record pending intent]
+    Pending --> Provider[Request backend change]
+    Provider --> Read[Reconcile observed membership]
+    Read -->|matches| Policy[Evaluate spare and prune rules]
+    Read -->|failed or stale| Revert[Discard intent and refresh view]
+```
+
+## Process and threading model
+
+A modular monoprocess avoids serializing window events or copying frames through IPC. Its weakness is shared fate after a renderer or extension crash. A process per panel/monitor/module introduces additional heaps, startup work, IPC ordering and GPU sharing. Reserve additional processes for demonstrated boundaries: independent undo during mutations, private ABI isolation, future untrusted extensions or optional heavy settings UI. A process boundary alone cannot sandbox malicious code or protect Explorer from a bad external action.
+
+Use the UI thread as the initial state writer, with STA COM initialization, HWND creation/destruction, pumped messages, accessibility queries and DComp commits. WinEvent OUTOFCONTEXT callbacks are delivered to the installing thread; keep them bounded. Worker pool handles cancellable shell IO/search on appropriate apartments, initialized per worker. Use dedicated pumped STA only for APIs that require it; marshal COM interfaces or pass plain values, never assume agility. WGC free-threaded frame callbacks enqueue latest frame under a bounded ownership transfer. Serialize D3D11 immediate-context access. Add a render thread only if tracing proves contention. Avoid synchronous waits between STA, renderer and worker. Sequence shutdown by revoking callbacks, draining/canceling, releasing apartment-owned handles, then exiting the pump. [COM apartments](https://learn.microsoft.com/en-us/windows/win32/com/processes--threads--and-apartments) · [WinEvent contract](WINDOWS_APIS.md)
+
+## Recovery and future shell boundary
+
+```mermaid
+flowchart TD
+    Intent[Persist undo before external write] --> Apply[Apply and verify]
+    Apply --> Normal[Normal exit restores owned change]
+    Apply --> Crash[Process ends unexpectedly]
+    Crash --> External[External recovery invocation or guardian]
+    External --> Validate{Instance and expected state match?}
+    Validate -->|yes| Undo[Restore once and verify]
+    Validate -->|ambiguous| Leave[Leave user state, report conflict]
+    Undo --> Safe[Disable optional integrations]
+    Leave --> Safe
+```
+
+```mermaid
+flowchart LR
+    L1[Level 1 with Explorer] --> Gate{Validated companion and eligible edition?}
+    Gate -->|no| L1
+    Gate -->|yes| Lab[Isolated account with Shell Launcher]
+    Lab --> Verify[Test login, app dependencies and crash exits]
+    Verify -->|pass and owner approves| L2[Optional Level 2 session host]
+    Verify -->|fail| Rollback[Restore Explorer account assignment]
+    Rollback --> L1
+```
+
+Possible later source layout: application entry and wiring under `app/`, pure policies under `core/`, platform bindings under `platform/windows/`, feature presenters under `ui/`, opt-in private backend under a separately loadable/invokable adapter, and fixtures under `tests/`. Start with one build target for the companion and logical namespaces. Introduce a library only for an independently testable or reusable boundary. No such directories or build files are needed in Phase 00.

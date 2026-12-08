@@ -1,0 +1,18 @@
+# Ranked risk register
+
+Initial priority reflects severity × uncertainty for the companion, with safety failures acting as release blockers. H/M/L indicate qualitative impact in order **performance / fidelity / stability / security / compatibility / maintenance**. Ratings are hypotheses. Each gate produces evidence before the risk is closed.
+
+| Rank | Failure | Impacts | Detection and mitigation | Gate / stop condition |
+|---:|---|---|---|---|
+| 1 | Native desktop ABI changes, wrong membership or deletion; own backend strands windows | M/H/H/H/H/H | Public read-only baseline, exact ABI approval, separate adapter, owned empty-space checks, recovery journal for synthetic visibility. | 03; any wrong window restored or unknown ABI called blocks control. |
+| 2 | Shell changes leave taskbar, tray or navigation unavailable after crash/update | L/H/H/H/H/H | Keep native route, own AppBars only by default, independent same-user undo and safe startup. | 01/12; recover after hang, Explorer restart and user change without UI. |
+| 3 | Preview is stale, black, overlays captions or exposes excluded content | H/H/H/H/H/M | Observe protected/minimized/occluded cases, placeholder on failure, respect capture consent and stop on lock. | 01/02; any protected content leakage blocks capture. |
+| 4 | iGPU cannot sustain visible previews and animations at target memory/refresh | H/H/M/L/H/M | Paired measurements, release hidden pools, DWM-first, bounded WGC, quality policies. | 02/12; agree revised budget or reduce effects, keep core navigation. |
+| 5 | Global Super, touchpad gestures and focus conflict with Windows or an elevated app | M/H/M/H/H/M | Check registration and foreground, user-remappable chord, clickable entry, yield to fullscreen/system. | 01/11; never suppress native input with no recovery. |
+| 6 | Event storm, stale identity, apartment deadlock, device loss or monitor unplug | H/M/H/M/H/H | Bounded queue with resync barrier, UI never waits on IO, instance and topology generations. | 04/12; replay and physical hotplug/failure drills. |
+| 7 | Accessibility, scaling and translated text diverge in custom UI | M/H/M/L/H/H | UIA tree from first surface, en/es, font/contrast/keyboard reference runs. | 05/11; navigation must work without pointer. |
+| 8 | Dependency, artwork or branding prevents public release | L/M/L/M/M/H | Independent authorship, file-level license inventory and name review. | 13; no uncleared asset or unresolved brand claim in release. |
+| 9 | Extensions expose private data or exhaust resources | H/M/H/H/M/H | Start declarative; isolate code with restricted capabilities and quotas, disable in safe mode. | 14; no third-party code executes in initial core. |
+| 10 | Level 2 loses Explorer-dependent services or loops at login | M/H/H/H/H/H | Edition gate, separate Explorer account, tested rollback, optional deployment only. | 15; remain at Level 1 on failed recovery. |
+
+For performance triage start with ranks 3, 4 and 6; for fidelity start with 1, 3 and 5; for security/recovery start with 1–3 and 9. Record actual incidents separately from predicted risk. [Upstream regression evidence](SEELEN_ANALYSIS.md) · [test coverage](TESTING.md)

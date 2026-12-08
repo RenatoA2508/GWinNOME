@@ -1,0 +1,31 @@
+# ADR 0015 · Performance budgets
+
+**Status:** Proposed
+
+## Context and alternatives
+
+Owner supplied aspirational targets for hardware with limited Windows performance. Alternatives considered: Single absolute target, relative baseline alone or both plus scenario-specific graphics counters.
+
+## Decision proposed
+
+Use supplied RAM/CPU/frame/response targets alongside matched baseline and process-tree accounting.
+
+## Rationale and trade-offs
+
+Shared DWM/GPU costs and hidden helpers matter to the user.
+
+| Benefit | Drawback |
+|---|---|
+| Repeatable and exposes regressions across quality profiles. | Physical test matrix is expensive; high refresh conditional. |
+
+## Consequences and risks
+
+Budgets may change only after traces and owner review. FPS averages hide stalls, private bytes omit GPU pools.
+
+## Pending validation
+
+Collect baseline, p95/p99 intervals, power and memory in Phase 01/02.
+
+## References
+
+[Technical evidence and alternatives](../PERFORMANCE.md) · [project constraints](../PROJECT_SCOPE.md)

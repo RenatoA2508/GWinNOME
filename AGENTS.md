@@ -1,0 +1,32 @@
+# GWinNOME development instructions
+
+1. Read the current README, relevant design documents, requirements, risks and ADRs before changing the project.
+2. Respect Accepted ADRs and explicit owner decisions. Proposed choices need review before becoming commitments.
+3. Limit changes to the authorized task and phase. Obtain express authorization before starting implementation after Phase 00.
+4. Justify stack changes with evidence and obtain owner approval.
+5. Prioritize low resource use, startup responsiveness, latency and stability on the owner's hardware.
+6. Prefer documented native Windows APIs and check capability and permission at runtime.
+7. Isolate any justified undocumented API, record supported revisions, disable on uncertainty, provide fallback and recovery.
+8. Add dependencies only for a concrete need, after reviewing footprint, maintenance and licensing.
+9. Prefer OS events, invalidation and bounded reconciliation over permanent polling.
+10. Introduce abstractions only for an actual boundary or tested use.
+11. Use modern safe C++, RAII, explicit resource ownership, bounded lifetimes and appropriate COM apartments.
+12. Maintain logical module boundaries and an event-driven core; justify extra processes, threads or libraries.
+13. Preserve working features, accessibility, translations and the user's existing changes.
+14. Evaluate affected callers, failure paths, retries and compatibility to prevent regressions.
+15. Run relevant available tests and inspect deliverables before completion. Verify Windows behavior on Windows.
+16. Update the documentation for each material change, including capability or compatibility changes.
+17. Update CHANGELOG.md for relevant project changes.
+18. Record significant architectural decisions in docs/adr with status, alternatives, evidence and pending validation.
+19. Keep implementation independent. Review the exact license and notices before copying external code, assets or fonts.
+20. Respect UAC, Defender, protected content, secure desktops and session/integrity boundaries. Keep standard-user operation.
+21. Never make irreversible system changes; provide tested independent restoration for any external mutation.
+22. Record source URLs, revision, file/symbol and consultation date for technical findings.
+23. Distinguish verified source facts, design proposals, hypotheses and measured results.
+24. Claim a test or benchmark only when it was actually run; report environment and results.
+25. Report errors, denied permissions, missing hardware and unresolved validations explicitly.
+26. End verified tasks with a coherent descriptive local commit when Git is configured. Review staged paths and exclude unrelated owner work.
+27. Do not push, publish releases or change repository visibility without explicit authorization.
+28. Keep this repository the source of truth for future sessions; update indexes and cross-references.
+29. Never store secrets, credentials, personal window contents or sensitive user information in the repository.
+30. Leave a handoff that identifies current phase, decisions, verification performed and next authorization gate.

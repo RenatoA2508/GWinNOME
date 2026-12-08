@@ -1,0 +1,21 @@
+# Architectural decision records
+
+Accepted records reflect explicit owner instructions. Proposed records guide experiments and require owner approval before becoming project commitments. Rejected records retain the reason an alternative was declined. Superseded records link the replacement and preserve the original decision history.
+
+| ID | Topic | Status |
+|---|---|---|
+| 0001 | [Primary implementation language](0001-language.md) | Accepted |
+| 0002 | [C++ language standard](0002-standard.md) | Proposed |
+| 0003 | [Presentation framework](0003-graphics-framework.md) | Proposed |
+| 0004 | [Retained graphics composition](0004-composition.md) | Proposed |
+| 0005 | [Preview transport](0005-previews.md) | Proposed |
+| 0006 | [Workspace backend](0006-workspaces.md) | Proposed |
+| 0007 | [Process boundaries](0007-processes.md) | Proposed |
+| 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed |
+| 0009 | [Companion before alternate shell](0009-windows-integration.md) | Accepted |
+| 0010 | [Undocumented Windows contracts](0010-private-apis.md) | Accepted |
+| 0011 | [Build system](0011-build.md) | Proposed |
+| 0012 | [Dependency sourcing](0012-dependencies.md) | Proposed |
+| 0013 | [Extensibility boundary](0013-extensions.md) | Proposed |
+| 0014 | [Publication license](0014-licensing.md) | Proposed |
+| 0015 | [Performance budgets](0015-performance.md) | Proposed |
