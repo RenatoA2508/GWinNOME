@@ -22,6 +22,8 @@ DWM supplies rectangular live content without handing window pixels to the app.
 
 Capability and lifecycle tracked per source/destination pair. Protected/minimized content or overlay/caption z-order fails.
 
+The owner authorized DWM Thumbnails for the [Phase 01A experiment](../experiments/PHASE_01A_NATIVE_PREVIEWS.md). Production transport, WGC and graphics composition remain proposals.
+
 ## Pending validation
 
 Probe protected fixtures, visible motion, hidden teardown and GPU cost.

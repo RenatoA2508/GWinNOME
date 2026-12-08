@@ -1,14 +1,14 @@
 # ADR 0002 · C++ language standard
 
-**Status:** Proposed
+**Status:** Accepted (Phase 01A)
 
 ## Context and alternatives
 
 Portability of pure policy to Fedora must coexist with stable MSVC builds. Alternatives considered: C++20 or C++23.
 
-## Decision proposed
+## Decision accepted for Phase 01A
 
-Start with C++20.
+Use C++20 for both Phase 01A executables and their portable tests. The owner authorized this language standard for the experiment.
 
 ## Rationale and trade-offs
 
@@ -27,5 +27,7 @@ Pin toolset and verify each used library feature. Unnecessary polyfills or diver
 Compile portable fixtures with MSVC and Fedora compiler.
 
 ## References
+
+[Phase 01A experiment and validation record](../experiments/PHASE_01A_NATIVE_PREVIEWS.md)
 
 [Technical evidence and alternatives](../DEVELOPMENT.md) · [project constraints](../PROJECT_SCOPE.md)

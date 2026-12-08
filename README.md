@@ -2,7 +2,7 @@
 
 GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experience to real Windows 11 x86-64 applications. The planned companion shell keeps Explorer and Desktop Window Manager active while providing Activities Overview, a top bar, Dash, application grid, search and workspace-aware interaction. The priorities are fidelity, low idle overhead, responsiveness and reliable recovery.
 
-**Status · Phase 00, research and architecture proposal.** There is no executable, installer or benchmark result. Fedora reference packages and upstream source revisions were verified. Windows behavior, hardware limits and workspace strategy await authorized experiments.
+**Status · Phase 01A, native window preview experiment.** The repository contains a Win32 DWM preview viewer, a separate synthetic counter and portable C++20 tests. The Fedora tests pass. The Windows x64 build, visible updates, resource measurements and Explorer coexistence await an interactive Windows 11 run. [Build, run and test the experiment](docs/experiments/PHASE_01A_NATIVE_PREVIEWS.md)
 
 | Start here | Contents |
 |---|---|
@@ -14,4 +14,4 @@ GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experi
 | [Performance](docs/PERFORMANCE.md) · [Security and recovery](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [Risks](docs/RISKS.md) | Budgets, measurements and release gates. |
 | [Development](docs/DEVELOPMENT.md) · [Licensing](docs/LICENSING.md) · [ADRs](docs/adr/README.md) · [Roadmap](docs/ROADMAP.md) | Proposed toolchain, publication review and next decisions. |
 
-Phase 01 requires explicit owner approval. The existing MIT license text is tracked in the repository; publication terms, artwork and name review are documented in the licensing study.
+Authorization covers Phase 01A only. Later experiments require separate owner approval. The existing MIT license text is tracked in the repository; publication terms, artwork and name review are documented in the licensing study.

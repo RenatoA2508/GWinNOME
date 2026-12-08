@@ -1,0 +1,28 @@
+add_library(preview_policy STATIC policy.cpp)
+
+if(BUILD_TESTING)
+    add_executable(preview_tests tests.cpp)
+    target_link_libraries(preview_tests PRIVATE preview_policy)
+    foreach(suite IN ITEMS geometry eligibility lifecycle)
+        add_test(NAME preview.${suite} COMMAND preview_tests ${suite})
+    endforeach()
+endif()
+
+if(WIN32)
+    if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+        message(FATAL_ERROR "Select the x64 toolchain for Phase 01A.")
+    endif()
+    add_executable(gwin-preview WIN32 viewer.cpp windows.cpp thumbnail.cpp)
+    add_executable(gwin-counter WIN32 counter.cpp)
+    target_link_libraries(gwin-preview PRIVATE preview_policy dwmapi user32 gdi32)
+    target_link_libraries(gwin-counter PRIVATE user32 gdi32)
+    foreach(app IN ITEMS gwin-preview gwin-counter)
+        target_compile_definitions(${app} PRIVATE UNICODE _UNICODE NOMINMAX
+            WIN32_LEAN_AND_MEAN WINVER=0x0A00 _WIN32_WINNT=0x0A00)
+        if(MSVC)
+            target_compile_options(${app} PRIVATE /W4 /permissive- /utf-8)
+        endif()
+        set_target_properties(${app} PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}/bin>")
+    endforeach()
+endif()

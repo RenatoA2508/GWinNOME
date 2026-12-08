@@ -1,14 +1,14 @@
 # ADR 0012 · Dependency sourcing
 
-**Status:** Proposed
+**Status:** Accepted (Phase 01A)
 
 ## Context and alternatives
 
 Every resident dependency affects distribution, memory and maintenance. Alternatives considered: SDK only, pinned vcpkg, Conan or vendored source.
 
-## Decision proposed
+## Decision accepted for Phase 01A
 
-SDK only at first; add one pinned resolver when a concrete dependency is justified.
+Use the C++ standard library and Windows SDK facilities for Phase 01A. Portable tests require only the compiler and CMake/CTest. Package-manager selection for future dependencies remains open.
 
 ## Rationale and trade-offs
 
@@ -24,8 +24,10 @@ Review license, update policy, binary footprint and source provenance per additi
 
 ## Pending validation
 
-Reproduce build from manifest/cache, audit shipped artifacts.
+Verify a clean Windows SDK-only build and inspect the linked system libraries.
 
 ## References
+
+[Phase 01A experiment and validation record](../experiments/PHASE_01A_NATIVE_PREVIEWS.md)
 
 [Technical evidence and alternatives](../DEVELOPMENT.md) · [project constraints](../PROJECT_SCOPE.md)

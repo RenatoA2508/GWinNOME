@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 · Phase 01A implementation
+
+- Added the Win32 single-thumbnail viewer and independent synthetic counter, with restricted and tool-window fixtures.
+- Added Windows x64 and portable CMake presets, dependency-free policy tests and the manual observation and measurement protocol.
+- Recorded the experiment-scoped language, build and dependency decisions. Windows runtime qualification remains pending.
+
 ## 2026-12-08 · Phase 00 research
 
 - Established the Fedora 44 GNOME Shell/Mutter reference and reviewed Seelen UI at a pinned source revision.

@@ -1,14 +1,14 @@
 # ADR 0011 · Build system
 
-**Status:** Proposed
+**Status:** Accepted (Phase 01A)
 
 ## Context and alternatives
 
 Target Windows and portable core development from Fedora. Alternatives considered: CMake Presets, IDE-only MSBuild projects or Meson.
 
-## Decision proposed
+## Decision accepted for Phase 01A
 
-CMake Presets, MSVC x64 and Ninja as primary generator.
+Use CMake and MSVC targeting Windows 11 x86-64 for Phase 01A. The supplied Windows preset selects Visual Studio 2022 x64 to make the architecture explicit. Ninja is an authorized candidate in an x64 MSVC developer environment. The Linux preset uses the available native Make generator for portable tests.
 
 ## Rationale and trade-offs
 
@@ -20,12 +20,14 @@ One declarative entry point across local builds and CI.
 
 ## Consequences and risks
 
-Share validated presets once code exists. Local cache can mask missing SDK dependency.
+Keep configure, build and test presets together. Local cache can mask missing SDK dependency.
 
 ## Pending validation
 
 Clean Windows and Fedora portable builds with recorded tool versions.
 
 ## References
+
+[Phase 01A experiment and validation record](../experiments/PHASE_01A_NATIVE_PREVIEWS.md)
 
 [Technical evidence and alternatives](../DEVELOPMENT.md) · [project constraints](../PROJECT_SCOPE.md)
