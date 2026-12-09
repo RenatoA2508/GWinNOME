@@ -22,9 +22,9 @@ One declarative entry point across local builds and CI.
 
 Keep configure, build and test presets together. Local cache can mask missing SDK dependency.
 
-## Pending validation
+## Validation
 
-Clean Windows and Fedora portable builds with recorded tool versions.
+Windows Release builds passed with the VS 2022 x64 preset and Ninja. The experiment record also identifies the Fedora toolchain and its test results. [Windows toolchain](../WINDOWS_DEVELOPMENT.md) · [Experiment results](../experiments/PHASE_01A_NATIVE_PREVIEWS.md#observations-limits-and-next-gate)
 
 ## References
 

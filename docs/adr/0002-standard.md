@@ -22,9 +22,9 @@ Needed ownership, cancellation and value types fit C++20.
 
 Pin toolset and verify each used library feature. Unnecessary polyfills or divergent ABI.
 
-## Pending validation
+## Validation
 
-Compile portable fixtures with MSVC and Fedora compiler.
+The three portable suites passed with GCC on Fedora and MSVC on Windows x64. [Experiment results](../experiments/PHASE_01A_NATIVE_PREVIEWS.md#observations-limits-and-next-gate)
 
 ## References
 

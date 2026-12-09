@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08 · Phase 01A Windows development environment
+
+- Added a session-local x64 Developer PowerShell initializer and a Spanish setup and verification guide.
+- Verified the VS 2022 Release preset, the Ninja build, all three CTest suites, AMD64 binaries, native debugging and standard-user startup and shutdown. Visual and performance trials remain pending.
+
 ## 2026-12-08 · Phase 01A implementation
 
 - Added the Win32 single-thumbnail viewer and independent synthetic counter, with restricted and tool-window fixtures.

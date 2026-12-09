@@ -1,6 +1,6 @@
 # Phase 01A · Native window preview experiment
 
-**Status: implemented; Windows build and experimental acceptance pending.** The hypothesis is that one ordinary user process can display a visibly changing, aspect-fitted DWM thumbnail of an eligible external window, release the relationship on demand and leave Explorer usable. Registration and layout submission are API observations. A person comparing source and destination supplies the evidence of visibility and freshness.
+**Status · Windows build verified, experimental acceptance pending.** The hypothesis is that one ordinary user process can display a visibly changing, aspect-fitted DWM thumbnail of an eligible external window, release the relationship on demand and leave Explorer usable. Registration and layout submission are API observations. A person comparing source and destination supplies the evidence of visibility and freshness.
 
 ## Scope and structure
 
@@ -32,9 +32,10 @@ Captions are transient list labels in local memory. Diagnostic messages contain 
 
 ## Build from a clean checkout on Windows 11 x64
 
-Use an interactive standard-user account. Prerequisites are Visual Studio 2022 or its Build Tools with the desktop C++ workload, MSVC x64 tools, a Windows SDK for Windows 11 and CMake 3.21 or later on PATH. The primary preset uses the Visual Studio 17 2022 generator and explicitly selects x64. In PowerShell at the repository root:
+Use an interactive standard-user account. The primary preset selects Visual Studio 17 2022 and x64. Run the following from the repository root in a fresh x64 PowerShell. [Installation and verified tool versions](../WINDOWS_DEVELOPMENT.md)
 
 ```powershell
+& .\scripts\Enter-GWinNOMEDev.ps1
 cmake --preset windows-x64-release
 cmake --build --preset windows-x64-release
 ctest --preset windows-x64-release
@@ -43,13 +44,7 @@ Start-Process "$bin\gwin-counter.exe"
 Start-Process "$bin\gwin-preview.exe"
 ```
 
-With an existing Ninja installation, an alternative in an **x64 MSVC Developer PowerShell** is:
-
-```powershell
-cmake -S . -B out/ninja-x64 -G Ninja -DCMAKE_CXX_COMPILER=cl -DCMAKE_BUILD_TYPE=Release
-cmake --build out/ninja-x64
-ctest --test-dir out/ninja-x64 --output-on-failure
-```
+The alternative Ninja build uses its own tree and the console encoding verified with Spanish MSVC. [Ninja commands](../WINDOWS_DEVELOPMENT.md#compilar-y-probar)
 
 The Ninja executables are in `out/ninja-x64/bin`. Record compiler, SDK and generator versions printed by the actual build. Native Linux CTest uses `cmake --preset fedora-release`, `cmake --build --preset fedora-release`, then `ctest --preset fedora-release`. That preset compiles the policy and tests only. A MinGW cross-build, if later authorized, could find some Win32 compile errors but cannot validate the MSVC/SDK combination, a composed desktop or physical presentation.
 
@@ -119,7 +114,7 @@ Allow 30 seconds to settle per state and sample for 60 seconds at one-second int
 | Portable configure/build | Fedora 44 Workstation x86-64, GCC 16.2.1, GNU Make 4.4.1 and CMake 4.3.0. A clean Release configure and build succeeded. |
 | CTest | Three suites passed: geometry (portrait, landscape, degenerate and large dimensions), eligibility, and lifecycle (30 synthetic cycles, repeated selection, cleanup and API failure injection). |
 | Additional checks | GCC syntax check with warnings enabled passed for the portable policy/tests. An additional ASan/UBSan build could not link because the GCC ASan runtime library was missing. No sanitizer run or system installation occurred. |
-| Windows x64 build and UI | Pending. No MSVC, Windows SDK cross-toolchain or interactive Windows session was available here. |
+| Windows x64 build and startup | Windows 11 Home 26200.9711, VS 2022 17.14.45, MSVC 19.44.35230 and SDK 10.0.26100.0. MSBuild and Ninja Release builds passed all three CTest suites. Both GUI executables from the preset opened responsive windows and closed normally as a standard user. |
 | DWM and hardware evidence | All manual cases, visible updates, protected-source behavior, OS cleanup after process death, Explorer coexistence, CPU/RAM/GPU/USER/GDI data and physical latency remain pending. |
 
-The portable checks support the geometry and transition logic. They cannot qualify DWM's output. First run the MSVC preset and the live fixture on Windows 11. If registration succeeds but content is stale, record source show state, occlusion and API outcome before changing the design. If release counts diverge or Explorer becomes impaired, stop and investigate. Accept Phase 01A only after visible external content and updates, preserved proportions, safe unavailable cases, bounded resources across 30 cycles and normal Explorer behavior are documented. A subsequent 01B decision needs separate owner approval; production composition, WGC, workspace management, process model and publication license remain open.
+The portable checks support the geometry and transition logic. The next trial is to select the live fixture and compare the source and DWM preview on Windows 11. If registration succeeds but content is stale, record source show state, occlusion and API outcome before changing the design. If release counts diverge or Explorer becomes impaired, stop and investigate. Accept Phase 01A only after visible external content and updates, preserved proportions, safe unavailable cases, bounded resources across 30 cycles and normal Explorer behavior are documented. A subsequent 01B decision needs separate owner approval. Production composition, WGC, workspace management, process model and publication license remain open.

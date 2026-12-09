@@ -22,9 +22,9 @@ Keeps build and compliance burden proportional to real needs.
 
 Review license, update policy, binary footprint and source provenance per addition. Unpinned transitive dependency or unreviewed binary.
 
-## Pending validation
+## Validation
 
-Verify a clean Windows SDK-only build and inspect the linked system libraries.
+The Windows preset built in a new output tree. Inspection of the three AMD64 executables showed Windows and MSVC runtime imports. [Windows build record](../WINDOWS_DEVELOPMENT.md)
 
 ## References
 
