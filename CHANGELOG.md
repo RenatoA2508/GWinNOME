@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11 · Phase 01A experimental consolidation
+
+- Consolidated the owner's A01–A11 evidence and traced minimized-source withdrawal through the original viewer.
+- Added explicit unknown/protected placeholders, fixture readback, native failure and lifecycle tests, and an independent grid for up to 20 synthetic windows.
+- Added scoped Windows launchers, automatic event and resource export, a locale-tested collector and a repeated A09 protocol. DWM remains the provisional candidate. [Research and verification](docs/experiments/PHASE_01A_RESULTS.md) · [Physical validation](docs/experiments/PHASE_01A_SCALING.md)
+
 ## 2026-12-08 · Phase 01A Windows development environment
 
 - Added a session-local x64 Developer PowerShell initializer and a Spanish setup and verification guide.

@@ -8,7 +8,7 @@ Eligible external windows need current content with minimal copying. Alternative
 
 ## Decision proposed
 
-DWM first, WGC only for justified visible cases, icon fallback.
+DWM Thumbnails is the leading candidate for dynamic window previews, subject to scalability, security, composition, performance and functional validation. WGC and DirectComposition remain complementary candidates. The experimental viewer uses a text placeholder for protected, unknown-affinity and ordinarily minimized sources.
 
 ## Rationale and trade-offs
 
@@ -26,7 +26,7 @@ The owner authorized DWM Thumbnails for the [Phase 01A experiment](../experiment
 
 ## Pending validation
 
-Probe protected fixtures, visible motion, hidden teardown and GPU cost.
+The developer observed single-source motion, occlusion and basic recovery. The second iteration verifies fixture affinity readback, conservative withholding and up to 20 simultaneous registrations. Physical motion per tile, first image, minimized presentation, repeated GPU cost and layer composition remain acceptance gates. [Consolidated evidence](../experiments/PHASE_01A_RESULTS.md) · [A09 protocol](../experiments/PHASE_01A_SCALING.md)
 
 ## References
 

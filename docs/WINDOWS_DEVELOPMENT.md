@@ -25,6 +25,8 @@ winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --source wing
 
 ## Compilar y probar
 
+Para la segunda iteración de 01A se conserva el preset x64 y se recomienda el árbol separado `out/01a-r2` para poder comparar ejecutables. CTest incluye pruebas con ventanas interactivas y requiere una sesión de escritorio estándar. [Comandos de la iteración y pruebas físicas](experiments/PHASE_01A_SCALING.md) · [Resultados por versión de Windows](experiments/PHASE_01A_RESULTS.md)
+
 Desde la raíz, ejecute estos comandos en PowerShell x64. El script selecciona el host y destino x64, preserva el directorio actual y limita los cambios de entorno al proceso. Cerrar la sesión descarta esos cambios.
 
 ```powershell

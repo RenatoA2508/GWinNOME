@@ -1,6 +1,6 @@
 # Phase 01A · Native window preview experiment
 
-**Status · Windows build verified, experimental acceptance pending.** The hypothesis is that one ordinary user process can display a visibly changing, aspect-fitted DWM thumbnail of an eligible external window, release the relationship on demand and leave Explorer usable. Registration and layout submission are API observations. A person comparing source and destination supplies the evidence of visibility and freshness.
+**Phase 01A · EXPERIMENTAL VALIDATION PENDING.** The sections below preserve the initial design, protocol and verification record at `19ba847`. For current protection policy, developer-observed A01–A11 results, second-iteration tests and commands use the [research record](PHASE_01A_RESULTS.md) and [multi-source protocol](PHASE_01A_SCALING.md). Registration and layout submission are API observations. A person comparing source and destination supplies the evidence of visibility and freshness.
 
 ## Scope and structure
 
@@ -109,7 +109,7 @@ Allow 30 seconds to settle per state and sample for 60 seconds at one-second int
 
 ## Observations, limits and next gate
 
-| Verification | Observed here |
+| Verification | Initial record at 19ba847, before the developer's physical trials |
 |---|---|
 | Portable configure/build | Fedora 44 Workstation x86-64, GCC 16.2.1, GNU Make 4.4.1 and CMake 4.3.0. A clean Release configure and build succeeded. |
 | CTest | Three suites passed: geometry (portrait, landscape, degenerate and large dimensions), eligibility, and lifecycle (30 synthetic cycles, repeated selection, cleanup and API failure injection). |
