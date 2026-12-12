@@ -27,6 +27,20 @@ void geometry() {
     expect(fit({INT_MAX, INT_MAX}, {0, 0, INT_MAX, INT_MAX}).height == INT_MAX, "Wide product");
     expect(!fit({0, 1}, {0, 0, 60, 60}).width, "Missing source");
     expect(!fit({1, 1}, {0, 0, 60, -1}).height, "Invalid destination");
+    for (auto count : {1, 5, 10, 20}) {
+        for (int i = 0; i < count; ++i) {
+            auto cell = grid_cell(i, count, {0, 0, 719, 483});
+            auto image = fit({480, 300}, cell);
+            expect(image.width > 0 && image.height > 0 && image.x >= cell.x && image.y >= cell.y &&
+                   image.x + image.width <= cell.x + cell.width &&
+                   image.y + image.height <= cell.y + cell.height, "Image inside cell");
+            for (int j = 0; j < i; ++j) {
+                auto other = grid_cell(j, count, {0, 0, 719, 483});
+                expect(other.x + other.width <= cell.x || other.y + other.height <= cell.y,
+                       "Distinct row-major tiles");
+            }
+        }
+    }
 }
 
 void filtering() {
@@ -48,6 +62,20 @@ void filtering() {
     w.visible = true;
     w.top_level = false;
     expect(!eligible(w), "Child window");
+    expect(listing(w) == Reason::child, "Reason retained");
+    for (auto reason : {Reason::destroyed, Reason::hidden, Reason::own_process, Reason::cloaked,
+                        Reason::unreadable, Reason::tool, Reason::owned}) {
+        auto decision = evaluate(reason, true, false, Protection::none_known);
+        expect(!decision.list && !decision.overview && decision.dynamic != Status::ready, "Filtered");
+    }
+    auto empty = evaluate(Reason::allowed, false, false, Protection::none_known);
+    expect(empty.list && !empty.overview && empty.dynamic == Status::unavailable, "Missing bounds");
+    auto iconic = evaluate(Reason::allowed, false, true, Protection::none_known);
+    expect(iconic.list && iconic.overview && iconic.dynamic == Status::minimized, "Iconic placeholder");
+    expect(evaluate(Reason::allowed, true, false, Protection::unknown).dynamic ==
+           Status::unknown_affinity, "Unknown affinity withheld");
+    expect(evaluate(Reason::allowed, true, true, Protection::detected).dynamic ==
+           Status::restricted, "Restriction retained even when iconic");
 }
 
 class Probe final : public Provider {
@@ -113,6 +141,26 @@ void lifecycle() {
     expect(sync(0, Status::ready).status == Status::unavailable, "No null source registration");
     expect(backend.registrations == backend.releases, "All handles accounted for");
 }
+void partial_failure() {
+    std::array<Probe, 5> backends;
+    std::array<Session, 5> slots;
+    auto sync = [&](size_t i, Status status) {
+        return slots[i].sync(backends[i], i+1, status, {0,0,100,60});
+    };
+    backends[1].fail_attach = true;
+    for (size_t i = 0; i < slots.size(); ++i)
+        expect(sync(i, Status::ready).status == (i == 1 ? Status::api_error : Status::submitted),
+               "Registration failure isolated to one slot");
+    backends[1].fail_attach = false;
+    expect(sync(1, Status::ready).status == Status::submitted, "Individual retry");
+    backends[2].fail_place = true; // Source disappears between inspection and geometry submission.
+    expect(sync(2, Status::ready).status == Status::api_error && !slots[2].bound(), "Stale source cleanup");
+    for (size_t i = 0; i < slots.size(); ++i) {
+        expect((slots[i].bound() != 0) == (i != 2), "Other slots retain their relationship");
+        sync(i, Status::hidden);
+        expect(backends[i].registrations == backends[i].releases, "Ends balanced");
+    }
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -121,6 +169,7 @@ int main(int argc, char** argv) {
     if (suite == "geometry") geometry();
     else if (suite == "eligibility") filtering();
     else if (suite == "lifecycle") lifecycle();
+    else if (suite == "partial") partial_failure();
     else return EXIT_FAILURE;
     return EXIT_SUCCESS;
 }

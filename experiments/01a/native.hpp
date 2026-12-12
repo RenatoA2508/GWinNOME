@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <dwmapi.h>
 #include <chrono>
+#include <array>
 #include <string>
 #include <vector>
 
@@ -37,13 +38,20 @@ struct Inspection {
     Identity id;
     Status status{Status::unavailable};
     Error error{};
+    Reason reason{Reason::unreadable};
+    Protection protection{Protection::unknown};
+    bool minimized{}, overview{};
+    DWORD affinity{}, affinity_error{};
 };
-Inspection inspect(HWND hwnd);
+const wchar_t* reason_text(Reason reason);
+Inspection inspect(HWND hwnd, bool fixture_inventory = false);
 struct InventoryNotes {
+    long long enum_us{}, eligibility_us{};
+    std::array<unsigned, static_cast<size_t>(Reason::count)> reasons{};
     unsigned unreadable{};
     Error first_error{};
 };
-Error enumerate(std::vector<Entry>& entries, InventoryNotes& notes);
+Error enumerate(std::vector<Entry>& entries, InventoryNotes& notes, bool fixture_inventory = false);
 
 class EventHook {
 public:
@@ -67,7 +75,11 @@ public:
     Error place(Box area) override;
     Error release() override;
     std::uint64_t registrations{}, releases{}, invalidated{};
-    long long last_register_us{};
+    std::uint64_t failed_register{}, failed_update{}, failed_release{}, updates{};
+    long long last_register_us{}, last_update_us{}, register_us_total{}, update_us_total{};
+    bool pending_release{};
+    Size last_source_size{};
+    Box last_destination{};
 private:
     HWND destination_;
     HTHUMBNAIL handle_{};

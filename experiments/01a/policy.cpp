@@ -19,9 +19,41 @@ Box fit(Size source, Box area) {
             width, height};
 }
 
-bool eligible(WindowFacts w) {
-    return w.visible && w.top_level && !w.own_process && !w.shell_surface && !w.cloaked &&
-           !w.tool && !w.no_activate && (!w.owned || w.app_window);
+Box grid_cell(int index, int count, Box area) {
+    if (index < 0 || index >= count || count > 20 || area.width <= 0 || area.height <= 0) return {};
+    int cols = 1;
+    while (cols * cols < count) ++cols;
+    const int rows = (count + cols - 1) / cols;
+    const int col = index % cols, row = index / cols;
+    const auto edge = [](int span, int n, int parts) {
+        return static_cast<int>(std::int64_t{span} * n / parts);
+    };
+    const int x = edge(area.width, col, cols), y = edge(area.height, row, rows);
+    return {area.x + x, area.y + y, edge(area.width, col+1, cols)-x,
+            edge(area.height, row+1, rows)-y};
+}
+
+Reason listing(WindowFacts w) {
+    if (!w.visible) return Reason::hidden;
+    if (!w.top_level) return Reason::child;
+    if (w.own_process) return Reason::own_process;
+    if (w.shell_surface) return Reason::shell;
+    if (w.cloaked) return Reason::cloaked;
+    if (w.tool) return Reason::tool;
+    if (w.no_activate) return Reason::no_activate;
+    if (w.owned && !w.app_window) return Reason::owned;
+    return Reason::allowed;
+}
+
+bool eligible(WindowFacts w) { return listing(w) == Reason::allowed; }
+
+Eligibility evaluate(Reason reason, bool dimensions, bool minimized, Protection protection) {
+    if (reason != Reason::allowed) return {};
+    const bool overview = dimensions || minimized;
+    if (protection == Protection::detected) return {true, overview, Status::restricted};
+    if (protection == Protection::unknown) return {true, overview, Status::unknown_affinity};
+    if (minimized) return {true, true, Status::minimized};
+    return {true, overview, dimensions ? Status::ready : Status::unavailable};
 }
 
 Error Session::detach(Provider& provider) {

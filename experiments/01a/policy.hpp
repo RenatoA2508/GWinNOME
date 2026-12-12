@@ -12,7 +12,12 @@ struct WindowFacts {
     bool visible{}, top_level{}, own_process{}, shell_surface{}, cloaked{};
     bool tool{}, no_activate{}, owned{}, app_window{};
 };
+enum class Reason { allowed, destroyed, hidden, child, own_process, shell, cloaked, tool,
+                    no_activate, owned, dimensions, unreadable, count };
+enum class Protection { unknown, none_known, detected };
+Reason listing(WindowFacts facts);
 bool eligible(WindowFacts window);
+Box grid_cell(int index, int count, Box area);
 
 struct Error {
     const wchar_t* operation{};
@@ -21,7 +26,13 @@ struct Error {
 };
 
 using Source = std::uintptr_t;
-enum class Status { empty, hidden, minimized, unavailable, restricted, ready, submitted, api_error };
+enum class Status { empty, hidden, minimized, unavailable, restricted, unknown_affinity, ready, submitted, api_error };
+
+struct Eligibility {
+    bool list{}, overview{};
+    Status dynamic{Status::unavailable};
+};
+Eligibility evaluate(Reason reason, bool dimensions, bool minimized, Protection protection);
 
 class Provider {
 public:

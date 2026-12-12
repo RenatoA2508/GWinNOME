@@ -1,11 +1,14 @@
 #include "native.hpp"
 
 #include <cwchar>
+#include <shellapi.h>
+#include <memory>
 #include <iterator>
 #include <string_view>
 
 namespace {
 constexpr UINT_PTR tick = 1;
+int fixture_id{};
 
 LRESULT CALLBACK counter_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
@@ -30,7 +33,7 @@ LRESULT CALLBACK counter_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         else stripe.right = area.right / 2;
         FillRect(dc, &stripe, GetSysColorBrush(COLOR_HIGHLIGHT));
         wchar_t label[64]{};
-        std::swprintf(label, std::size(label), L"Synthetic tick %lld", static_cast<long long>(count));
+        std::swprintf(label, std::size(label), L"#%02d   Tick %lld", fixture_id, static_cast<long long>(count));
         SetBkMode(dc, TRANSPARENT);
         SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
         DrawTextW(dc, label, -1, &area, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
@@ -53,14 +56,32 @@ int failure(const wchar_t* operation) {
 }
 } // namespace
 
-int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR command, int show) {
-    std::wstring_view mode(command);
-    const bool restricted = mode == L"--protected";
-    const bool tool = mode == L"--tool";
-    const bool still = mode == L"--static";
-    if (!mode.empty() && !restricted && !tool && !still) {
-        MessageBoxW(nullptr, L"Use no arguments, --static, --protected, or --tool.", L"Synthetic fixture", MB_OK);
-        return 2;
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
+    bool restricted{}, tool{}, still{};
+    int x = CW_USEDEFAULT, y = CW_USEDEFAULT, width = 480, height = 300;
+    int argc{};
+    auto argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    if (!argv) return failure(L"CommandLineToArgvW");
+    std::unique_ptr<void, decltype(&LocalFree)> args(argv, LocalFree);
+    for (int i = 1; i < argc; ++i) {
+        const std::wstring_view arg(argv[i]);
+        if (arg == L"--protected") restricted = true;
+        else if (arg == L"--tool") tool = true;
+        else if (arg == L"--static") still = true;
+        else if (arg == L"--id" && ++i < argc) {
+            wchar_t* end{};
+            const long n = std::wcstol(argv[i], &end, 10);
+            if (*end || n < 1 || n > 20) return 2;
+            fixture_id = static_cast<int>(n);
+        } else if (arg == L"--rect" && i + 4 < argc) {
+            for (int* field : {&x, &y, &width, &height}) {
+                wchar_t* end{};
+                const auto value = std::wcstol(argv[++i], &end, 10);
+                if (end == argv[i] || *end || value < -65535 || value > 65535) return 2;
+                *field = static_cast<int>(value);
+            }
+            if (width < 1 || height < 1) return 2;
+        } else return 2;
     }
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     WNDCLASSW wc{};
@@ -71,14 +92,25 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR command, int show) {
     if (!RegisterClassW(&wc)) return failure(L"RegisterClassW");
     const wchar_t* kind = restricted ? L"restricted" : tool ? L"tool" : still ? L"static" : L"live";
     wchar_t title[80]{};
-    std::swprintf(title, std::size(title), L"Synthetic %ls counter (%lu)", kind, GetCurrentProcessId());
-    HWND hwnd = CreateWindowExW(tool ? WS_EX_TOOLWINDOW : 0, wc.lpszClassName, title,
-        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 480, 300, nullptr, nullptr, instance, nullptr);
+    std::swprintf(title, std::size(title), L"Synthetic %ls #%02d (%lu)", kind, fixture_id, GetCurrentProcessId());
+    // Keep every measured source on the same layered, fully opaque GDI path.
+    const DWORD ex_style = WS_EX_LAYERED | (tool ? WS_EX_TOOLWINDOW : 0);
+    HWND hwnd = CreateWindowExW(ex_style, wc.lpszClassName, title,
+        WS_OVERLAPPEDWINDOW, x, y, width, height, nullptr, nullptr, instance, nullptr);
     if (!hwnd) return failure(L"CreateWindowExW");
+    if (!SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA)) return failure(L"SetLayeredWindowAttributes");
+    if ((GetWindowLongPtrW(hwnd, GWL_EXSTYLE) & (WS_EX_TOOLWINDOW | WS_EX_APPWINDOW)) !=
+        (tool ? WS_EX_TOOLWINDOW : 0)) { SetLastError(ERROR_INVALID_DATA); return failure(L"Style readback"); }
     if (restricted && !SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)) {
         const int result = failure(L"SetWindowDisplayAffinity");
         DestroyWindow(hwnd);
         return result;
+    }
+    DWORD observed{};
+    if (!GetWindowDisplayAffinity(hwnd, &observed)) return failure(L"GetWindowDisplayAffinity");
+    if (observed != static_cast<DWORD>(restricted ? WDA_EXCLUDEFROMCAPTURE : WDA_NONE)) {
+        SetLastError(ERROR_INVALID_DATA);
+        return failure(L"Affinity readback");
     }
     if (!still && !SetTimer(hwnd, tick, 500, nullptr)) {
         const int result = failure(L"SetTimer");

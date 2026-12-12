@@ -21,6 +21,7 @@ const wchar_t* status_text(Status status) {
     case Status::minimized: return L"Source minimized. Preview suspended.";
     case Status::unavailable: return L"Source or preview area unavailable.";
     case Status::restricted: return L"Capture restriction. Preview withheld.";
+    case Status::unknown_affinity: return L"Display affinity unknown. Preview withheld.";
     case Status::ready: return L"Eligible source.";
     case Status::submitted: return L"DWM registered and layout submitted. Check visible content and motion.";
     case Status::api_error: return L"API error.";
@@ -148,6 +149,7 @@ public:
             const auto expected = *selected_;
             const auto info = inspect(expected.hwnd);
             inspection_error = info.error;
+            affinity_error_ = info.affinity_error;
             if (selected_ == expected && info.id == expected) {
                 desired = info.status;
                 source = reinterpret_cast<Source>(info.id.hwnd);
@@ -225,6 +227,7 @@ private:
     InventoryNotes notes_;
     std::optional<Identity> selected_;
     Box area_;
+    DWORD affinity_error_{};
     long long init_us_{};
     bool enabled_{true}, prune_pending_{}, update_pending_{}, closing_{};
 
@@ -253,6 +256,12 @@ private:
             L"   Outstanding " + std::to_wstring(thumbnail_.registrations - thumbnail_.releases - thumbnail_.invalidated) +
             L"\r\nInit " + std::to_wstring(init_us_) + L" us   Last register call " +
             std::to_wstring(thumbnail_.last_register_us) + L" us";
+        if (result.status == Status::unknown_affinity)
+            message += L" " + describe({L"GetWindowDisplayAffinity", affinity_error_});
+        message += L"\r\nFiltered:";
+        for (size_t i = 1; i < notes_.reasons.size(); ++i)
+            if (auto n = notes_.reasons[i])
+                message += L" " + std::wstring(reason_text(static_cast<Reason>(i))) + L"=" + std::to_wstring(n);
         if (notes_.unreadable)
             message += L"\r\nSkipped on inspection error: " + std::to_wstring(notes_.unreadable) +
                 L"   First: " + describe(notes_.first_error);

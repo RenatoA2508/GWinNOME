@@ -24,16 +24,22 @@ void debug_error(Error error) {
     }
 }
 
-Inspection inspect(HWND hwnd) {
+Inspection inspect(HWND hwnd, bool fixture_inventory) {
     Inspection info;
-    if (!IsWindow(hwnd) || !IsWindowVisible(hwnd)) return info;
+    if (!IsWindow(hwnd)) { info.reason = Reason::destroyed; return info; }
+    if (!IsWindowVisible(hwnd)) { info.reason = Reason::hidden; return info; }
     DWORD pid{};
     const DWORD tid = GetWindowThreadProcessId(hwnd, &pid);
-    if (!tid || pid == GetCurrentProcessId()) return info;
+    if (!tid) { info.error = win_error(L"GetWindowThreadProcessId"); return info; }
+    if (pid == GetCurrentProcessId()) { info.reason = Reason::own_process; return info; }
 
     wchar_t name[256]{};
     if (!GetClassNameW(hwnd, name, static_cast<int>(std::size(name)))) {
         info.error = win_error(L"GetClassNameW");
+        return info;
+    }
+    if (!std::wcscmp(name, L"GWinNOME.01A.Grid") || !std::wcscmp(name, L"GWinNOME.01A.Preview")) {
+        info.reason = Reason::own_process;
         return info;
     }
     SetLastError(ERROR_SUCCESS);
@@ -51,10 +57,14 @@ Inspection inspect(HWND hwnd) {
     const bool shell = hwnd == GetShellWindow() || hwnd == GetDesktopWindow() ||
         !std::wcscmp(name, L"Shell_TrayWnd") || !std::wcscmp(name, L"Shell_SecondaryTrayWnd") ||
         !std::wcscmp(name, L"WorkerW") || !std::wcscmp(name, L"Progman");
-    if (!eligible({true, GetAncestor(hwnd, GA_ROOT) == hwnd, false, shell, cloak != 0,
+    const auto reason = listing({true, GetAncestor(hwnd, GA_ROOT) == hwnd, false, shell, cloak != 0,
                    (style & WS_EX_TOOLWINDOW) != 0, (style & WS_EX_NOACTIVATE) != 0,
-                   GetWindow(hwnd, GW_OWNER) != nullptr, (style & WS_EX_APPWINDOW) != 0}))
+                   GetWindow(hwnd, GW_OWNER) != nullptr, (style & WS_EX_APPWINDOW) != 0});
+    if (reason != Reason::allowed && !(fixture_inventory &&
+        (!std::wcscmp(name, L"GWinNOME.01A.Counter") || !std::wcscmp(name, protected_class)))) {
+        info.reason = reason;
         return info;
+    }
 
     const std::unique_ptr<void, decltype(&CloseHandle)> process(
         OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid), CloseHandle);
@@ -76,37 +86,27 @@ Inspection inspect(HWND hwnd) {
     }
     info.id = {hwnd, pid, tid, (static_cast<unsigned long long>(birth.dwHighDateTime) << 32)
                                | birth.dwLowDateTime, atom};
-    DWORD affinity{};
-    if (!std::wcscmp(name, protected_class) ||
-        (GetWindowDisplayAffinity(hwnd, &affinity) && affinity != WDA_NONE))
-        info.status = Status::restricted;
-    else if (placement.showCmd == SW_SHOWMINIMIZED || IsIconic(hwnd))
-        info.status = Status::minimized;
-    else
-        info.status = Status::ready;
+    info.minimized = placement.showCmd == SW_SHOWMINIMIZED || IsIconic(hwnd);
+    if (GetWindowDisplayAffinity(hwnd, &info.affinity))
+        info.protection = info.affinity == WDA_NONE ? Protection::none_known : Protection::detected;
+    else info.affinity_error = GetLastError();
+    // A known restricted fixture can only strengthen a denial.
+    if (!std::wcscmp(name, protected_class)) info.protection = Protection::detected;
+    RECT bounds{};
+    const BOOL got_bounds = GetWindowRect(hwnd, &bounds);
+    if (!got_bounds) info.error = win_error(L"GetWindowRect");
+    const bool sized = got_bounds && bounds.right > bounds.left && bounds.bottom > bounds.top;
+    auto decision = evaluate(reason, sized, info.minimized, info.protection);
+    info.reason = reason == Reason::allowed && !decision.overview ? Reason::dimensions : reason;
+    info.overview = decision.overview;
+    info.status = decision.dynamic;
     return info;
 }
 
 namespace {
-struct Snapshot {
-    std::vector<Entry> rows;
-    InventoryNotes notes;
-};
-
 BOOL CALLBACK collect(HWND hwnd, LPARAM param) {
-    auto& snapshot = *reinterpret_cast<Snapshot*>(param);
-    auto info = inspect(hwnd);
-    if (!info.id.hwnd) {
-        if (info.error) {
-            ++snapshot.notes.unreadable;
-            if (!snapshot.notes.first_error) snapshot.notes.first_error = info.error;
-        }
-        return TRUE;
-    }
     try {
-        wchar_t caption[160]{};
-        GetWindowTextW(hwnd, caption, static_cast<int>(std::size(caption)));
-        snapshot.rows.push_back({info.id, caption[0] ? caption : L"(untitled window)"});
+        reinterpret_cast<std::vector<HWND>*>(param)->push_back(hwnd);
         return TRUE;
     } catch (const std::bad_alloc&) {
         SetLastError(ERROR_OUTOFMEMORY);
@@ -115,12 +115,35 @@ BOOL CALLBACK collect(HWND hwnd, LPARAM param) {
 }
 } // namespace
 
-Error enumerate(std::vector<Entry>& entries, InventoryNotes& notes) {
-    Snapshot snapshot;
-    if (!EnumWindows(collect, reinterpret_cast<LPARAM>(&snapshot)))
-        return win_error(L"EnumWindows");
-    entries.swap(snapshot.rows);
-    notes = snapshot.notes;
+const wchar_t* reason_text(Reason reason) {
+    constexpr const wchar_t* names[] = {L"allowed", L"destroyed", L"hidden", L"child",
+        L"own process", L"shell", L"cloaked", L"tool", L"no activate", L"owned",
+        L"dimensions", L"unreadable"};
+    static_assert(std::size(names) == static_cast<size_t>(Reason::count));
+    return names[static_cast<size_t>(reason)];
+}
+
+Error enumerate(std::vector<Entry>& entries, InventoryNotes& notes, bool fixture_inventory) {
+    std::vector<HWND> handles;
+    auto start = Clock::now();
+    if (!EnumWindows(collect, reinterpret_cast<LPARAM>(&handles))) return win_error(L"EnumWindows");
+    notes = {};
+    notes.enum_us = elapsed_us(start);
+    entries.clear();
+    for (HWND hwnd : handles) {
+        start = Clock::now();
+        auto info = inspect(hwnd, fixture_inventory);
+        notes.eligibility_us += elapsed_us(start);
+        ++notes.reasons[static_cast<size_t>(info.reason)];
+        if (info.error) {
+            ++notes.unreadable;
+            if (!notes.first_error) notes.first_error = info.error;
+        }
+        if (!info.id.hwnd) continue;
+        wchar_t caption[160]{};
+        if (!fixture_inventory) GetWindowTextW(hwnd, caption, static_cast<int>(std::size(caption)));
+        entries.push_back({info.id, caption[0] ? caption : L"(untitled window)"});
+    }
     return {};
 }
 
