@@ -70,8 +70,11 @@ BOOL CALLBACK compare(HWND w, LPARAM data) noexcept {
     ++a.total;
     const auto tag = marker(w);
     if (tag) ++a.synthetic;
+    DWORD pid{};
+    const bool probe = key(w) == a.probe && GetWindowThreadProcessId(w,&pid) && pid == a.expectedPid;
     auto i = a.registry.rows.find(key(w));
     if (i == a.registry.rows.end()) {
+        if (probe) a.match = Audit::Match::different;
         ++a.missing;
         if (tag) ++a.syntheticDiff;
         return TRUE;
@@ -90,7 +93,12 @@ BOOL CALLBACK compare(HWND w, LPARAM data) noexcept {
         (gotCloak && f.cloak && *f.cloak != cloak) || (gotOwner && f.owner && *f.owner != key(owner)) ||
         (f.show && *f.show != show) || f.synthetic != tag;
     if (diff) { ++a.different; if (tag) ++a.syntheticDiff; }
-    if (!gotRect || !gotCloak || !gotOwner || !f.complete()) {
+    const bool unknown = !gotRect || !gotCloak || !gotOwner || !f.complete();
+    if (probe) {
+        a.match = diff ? Audit::Match::different : unknown ? Audit::Match::unknown :
+                  f.identity.pid == pid ? Audit::Match::equal : Audit::Match::different;
+    }
+    if (unknown) {
         ++a.unknown;
         if (tag) ++a.syntheticUnknown;
     }

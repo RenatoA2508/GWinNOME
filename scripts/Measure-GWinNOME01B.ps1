@@ -2,7 +2,7 @@
 param(
     [ValidateSet('Matrix','Idle','Overflow','Cycles','Soak','Lifecycle','Smoke')][string]$Trial='Smoke',
     [ValidateSet(1,5,10,20,50,100)][int[]]$Counts=@(1,5,10,20,50,100),
-    [string]$Bin="$PSScriptRoot/../out/01b-Release/bin",
+    [string]$Bin="$PSScriptRoot/../out/01b-final-Release/bin",
     [string]$OutputRoot="$PSScriptRoot/../out/01b-trials"
 )
 $ErrorActionPreference='Stop'
@@ -117,7 +117,7 @@ function Invoke-WindowRun($N,$Role,$Index) {
         }
         if ($fp.ExitCode -ne 0) { throw "Fixture exit $($fp.ExitCode)" }
         if ($op) {
-            if (!$op.WaitForExit(30000) -or $op.ExitCode -ne 0) { throw 'Observer exit failed' }
+            if (!$op.WaitForExit([int][math]::Max([long]5000,($seconds*1000+5000-$timer.ElapsedMilliseconds))) -or $op.ExitCode -ne 0) { throw 'Observer exit failed' }
             $end=Import-Csv "$prefix.csv" | Select-Object -Last 1
             if ($end.reason -ne 'stop' -or $end.hooks -ne '0' -or $end.wts -ne '0') { throw 'Teardown debt' }
         }

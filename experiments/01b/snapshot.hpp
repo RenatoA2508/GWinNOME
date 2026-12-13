@@ -13,6 +13,9 @@ struct Audit {
     const Registry& registry;
     Id total{}, missing{}, different{}, unknown{}, synthetic{}, syntheticDiff{}, syntheticUnknown{};
     bool complete{};
+    Key probe{};
+    DWORD expectedPid{};
+    enum class Match { absent, unknown, equal, different } match{};
     void run();
 };
 }

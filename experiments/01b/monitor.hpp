@@ -12,7 +12,7 @@ struct Trace {
         lab::open(publications,path,
             "qpc,hz,version,session,rows,unknown,denied,received,peak,merged,lost,overflow,resync,failed,before,after,degraded,error,hooks,wts,ownForeground,reason");
         if (audit) lab::open(checks,path.wstring()+L".audit.csv",
-            "qpc,version,complete,rows,missing,extra,different,unknown,synthetic,syntheticDiff,syntheticUnknown");
+            "qpc,version,complete,rows,missing,extra,different,unknown,synthetic,syntheticDiff,syntheticUnknown,probe");
         if (summary) return;
         lab::open(events,path.wstring()+L".events.csv","sequence,kind,tag,count,t1,last,t2,t3,version,valid");
         lab::open(states,path.wstring()+L".states.csv",
@@ -74,6 +74,8 @@ struct Trace {
                    << ',' << a.different << ',' << a.unknown << ',' << a.synthetic << ','
                    << a.syntheticDiff << ',' << a.syntheticUnknown;
         else checks << ",,,,,,,";
+        checks << ',';
+        if (a.complete && a.probe) checks << int(a.match);
         checks << std::endl;
     }
 };

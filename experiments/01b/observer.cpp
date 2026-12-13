@@ -92,6 +92,8 @@ int run() {
     unsigned capacity=1024, health{}, seconds{}, audit{}, failAt{};
     bool es = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
     bool measure{};
+    Key probe{};
+    DWORD expectedPid{};
     std::filesystem::path path;
     Trace trace;
     while (args.index < args.count) {
@@ -99,6 +101,14 @@ int run() {
         if (a == L"--capacity") capacity = args.number(65536);
         else if (a == L"--seconds") seconds = args.number(86400);
         else if (a == L"--health") health = args.number(3600);
+        else if (a == L"--probe") {
+            expectedPid = args.number(0xffffffffu);
+            const auto value = args.next();
+            wchar_t* end{};
+            probe = std::wcstoull(value,&end,10);
+            if (!probe || *end) return 2;
+            audit = 250;
+        }
         else if (a == L"--audit") audit = 250;
         else if (a == L"--measure") measure = true;
         else if (a == L"--summary") trace.summary = true;
@@ -193,6 +203,8 @@ int run() {
             }
             if (now >= verify && !app.suspended) {
                 Audit a{m.registry};
+                a.probe = probe;
+                a.expectedPid = expectedPid;
                 a.run();
                 trace.audit(a);
                 verify = now + audit;
