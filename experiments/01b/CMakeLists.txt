@@ -8,6 +8,17 @@ if(BUILD_TESTING)
 endif()
 
 if(WIN32)
+    if(BUILD_TESTING)
+        set(ps64 "$ENV{SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe")
+        if(EXISTS "$ENV{SystemRoot}/Sysnative/WindowsPowerShell/v1.0/powershell.exe")
+            set(ps64 "$ENV{SystemRoot}/Sysnative/WindowsPowerShell/v1.0/powershell.exe")
+        endif()
+        add_test(NAME state.windows COMMAND "${ps64}" -NoProfile -File
+            "${PROJECT_SOURCE_DIR}/scripts/Test-GWinNOME01B.ps1"
+            -Bin "$<TARGET_FILE_DIR:gwin-window-observer>"
+            -OutputRoot "${CMAKE_BINARY_DIR}/state-tests")
+        set_tests_properties(state.windows PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
+    endif()
     add_executable(gwin-window-observer WIN32 observer.cpp snapshot.cpp)
     target_link_libraries(gwin-window-observer PRIVATE user32 advapi32 shell32 dwmapi wtsapi32)
     add_executable(gwin-window-fixture WIN32 fixture.cpp)
