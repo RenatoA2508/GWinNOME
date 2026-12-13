@@ -37,7 +37,7 @@ struct Trace {
         lab::open(metrics,path.wstring()+L".cost.csv","stage,calls,ticks,max,histogram");
         if (timer) lab::open(spans,path.wstring()+L".spans.csv","version,stage,first,last,calls,ticks");
         lab::open(publications,path,
-            "qpc,hz,version,session,rows,unknown,denied,received,peak,merged,lost,overflow,resync,failed,before,after,degraded,error,hooks,wts,ownForeground,reason");
+            "qpc,hz,version,session,rows,unknown,denied,received,peak,merged,lost,overflow,resync,failed,before,after,degraded,error,hooks,wts,ownForeground,reason,full,incremental,escalations,processedLoss,route,lossBatch,inspected,membership");
         if (audit) lab::open(checks,path.wstring()+L".audit.csv",
             "qpc,version,complete,rows,missing,extra,different,unknown,synthetic,syntheticDiff,syntheticUnknown,probe");
         if (summary) return;
@@ -61,7 +61,10 @@ struct Trace {
         publications << ',' << r.degraded << ',' << m.lastError << ',' << hooks << ',' << wts << ',';
         if (auto it = r.rows.find(r.foreground.value_or(0)); it != r.rows.end())
             publications << it->second.facts.own;
-        publications << ',' << reason << '\n';
+        publications << ',' << reason << ',' << m.full << ',' << m.deltas << ',' << m.escalations
+                     << ',' << m.processedLoss << ',' << (m.incremental ? "local" : m.escalated ? "fallback" : "full")
+                     << ',' << m.overflowBatch << ',' << cost(Stage::inspect).calls << ','
+                     << cost(Stage::membership).calls << '\n';
         flush(publications);
         if (summary || stop) return;
         for (const auto& e : m.batch) {

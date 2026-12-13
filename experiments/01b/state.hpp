@@ -7,6 +7,7 @@
 #include <set>
 #include <stdexcept>
 #include <utility>
+#include <type_traits>
 #include <vector>
 
 namespace observation {
@@ -101,6 +102,7 @@ struct Snapshot {
     std::optional<Key> foreground;
     bool complete{true}; // membership only
     unsigned error{};
+    std::set<Key> absent; // Only explicit membership checks may remove a row in a delta.
 };
 struct Token {
     Id session{}, generation{}, instance{};
@@ -126,17 +128,21 @@ struct Registry {
     bool accepts(Work w) const {
         auto it = rows.find(w.key);
         return !degraded && version == w.version && it != rows.end() &&
-            it->second.life == Life::present && it->second.facts.access == Access::known &&
+            it->second.life == Life::present && it->second.facts.complete() &&
             it->second.token == w.token && w.token.session == session;
     }
-    Id differences(const Snapshot& s) const {
+    Id differences(const Snapshot& s, bool delta = false) const {
         Span span{Stage::compare};
         Id n = foreground != s.foreground;
         for (const auto& [k,v] : s.rows) {
             auto it = rows.find(k);
             n += it == rows.end() || it->second.life != Life::present || it->second.facts != v;
         }
-        for (const auto& [k,v] : rows) n += !s.rows.contains(k);
+        if (delta) {
+            for (auto k : s.absent) n += rows.contains(k);
+        } else {
+            for (const auto& [k,v] : rows) n += !s.rows.contains(k);
+        }
         return n;
     }
     void invalidate() {
@@ -150,10 +156,10 @@ struct Registry {
             row.token = {};
         }
     }
-    void apply(const Snapshot& s, const std::set<Key>& barriers, bool reset) {
+    void apply(const Snapshot& s, const std::set<Key>& barriers, bool reset, bool delta = false) {
         Span span{Stage::apply};
         std::map<Key,Row> next;
-        unknown = denied = 0;
+        if (!delta) unknown = denied = 0;
         for (const auto& [key,facts] : s.rows) {
             const auto old = rows.find(key);
             Token token{};
@@ -169,9 +175,82 @@ struct Registry {
             const auto life = facts.access == Access::unstable ? Life::uncertain : Life::present;
             next.emplace(key,Row{facts,token,life});
         }
-        rows.swap(next);
+        if (delta) {
+            // All allocations and native reads finished. No callbacks during commit.
+            auto remove = [&](Key key) {
+                if (auto it = rows.find(key); it != rows.end()) {
+                    unknown -= !it->second.facts.complete();
+                    denied -= it->second.facts.access == Access::denied;
+                    rows.erase(it);
+                }
+            };
+            for (auto key : s.absent) remove(key);
+            for (const auto& [key,row] : next) remove(key);
+            rows.merge(next);
+        } else rows.swap(next);
         foreground = s.foreground;
         degraded = false;
+    }
+};
+
+// Only a small connected component of the last observed ownership graph is eligible.
+// New dependencies and inconsistent reads require a fresh authoritative snapshot.
+struct Selection {
+    std::set<Key> keys, creates, destroys;
+    bool membership{};
+    static constexpr std::size_t limit = 64;
+    bool plan(const Registry& r, const std::vector<Event>& events, std::optional<Key> focus) {
+        if (!focus || !r.foreground || !r.rows.contains(*focus)) return false;
+        if (focus != r.foreground) {
+            keys.insert(*focus);
+            keys.insert(*r.foreground);
+        }
+        for (const auto& e : events) {
+            if (!e.key || keys.size() > limit) return false;
+            keys.insert(e.key);
+            if (e.kind == Kind::create) {
+                if (r.rows.contains(e.key) || !creates.insert(e.key).second) return false;
+            }
+            if (e.kind == Kind::destroy) destroys.insert(e.key);
+            if (e.kind == Kind::create || e.kind == Kind::destroy || !r.rows.contains(e.key))
+                membership = true;
+        }
+        for (auto k : creates) if (destroys.contains(k)) return false;
+        std::size_t previous{};
+        do {
+            if (keys.size() > limit) return false;
+            previous = keys.size();
+            for (const auto& [k,row] : r.rows) {
+                auto owner = row.facts.owner.value_or(0);
+                if (owner && keys.contains(owner)) keys.insert(k);
+                if (owner && keys.contains(k)) {
+                    if (!r.rows.contains(owner)) return false;
+                    keys.insert(owner);
+                }
+            }
+        } while (previous != keys.size());
+        return true;
+    }
+    bool valid(const Registry& r, const Snapshot& s, std::optional<Key> focus) const {
+        if (!s.complete || focus != s.foreground || s.rows.size()+s.absent.size()!=keys.size())
+            return false;
+        for (auto k : keys) {
+            const auto old = r.rows.find(k);
+            if (s.absent.contains(k)) {
+                if (!membership || k == focus || (old != r.rows.end() && !destroys.contains(k))) return false;
+                continue;
+            }
+            auto it = s.rows.find(k);
+            if (it == s.rows.end() || destroys.contains(k)) return false;
+            const auto& f = it->second;
+            if (!f.complete() || !*f.root) return false;
+            if (old == r.rows.end()) {
+                if (!creates.contains(k) || *f.owner) return false;
+            } else if (old->second.facts.access != Access::known ||
+                       old->second.facts.identity != f.identity || old->second.facts.owner != f.owner ||
+                       (*f.owner && !s.rows.contains(*f.owner))) return false;
+        }
+        return true;
     }
 };
 
@@ -188,7 +267,8 @@ struct Model {
     Queue queue;
     std::vector<Event> batch;
     Registry registry;
-    Id epoch{}, resyncs{}, failures{};
+    Id epoch{}, resyncs{}, failures{}, full{}, deltas{}, escalations{}, processedLoss{};
+    bool incremental{}, escalated{};
     unsigned retries{}, lastError{};
     bool sessionPending{}, overflowBatch{}, busy{};
     Tick t2{}, t3{};
@@ -198,8 +278,8 @@ struct Model {
     bool pending() const { return sessionPending || queue.overflow || !queue.events.empty(); }
     bool accepts(Work work) const { return !busy && !pending() && registry.accepts(work); }
 
-    template<class Provider, class Clock>
-    bool reconcile(Provider&& read, Clock&& clock) {
+    template<class Provider, class Clock, class Local = std::nullptr_t>
+    bool reconcile(Provider&& read, Clock&& clock, Local local = nullptr, bool force = false) {
         if (busy) return false;
         busy = true;
         struct Guard { bool& flag; ~Guard() { flag = false; } } guard{busy};
@@ -221,7 +301,39 @@ struct Model {
             if (e.kind == Kind::create || e.kind == Kind::destroy) barriers.insert(e.key);
         cost(Stage::classify).sample(start,stamp());
         if (timer) for (const auto& event : batch) cost(Stage::queue).sample(event.first,t2);
-        auto snapshot = read();
+        Snapshot snapshot;
+        incremental = escalated = false;
+        if constexpr (!std::is_same_v<Local,std::nullptr_t>) {
+            if (!force && !overflowBatch && !session && !registry.degraded && !batch.empty()) {
+                const auto planStart = stamp();
+                Selection selection;
+                const auto focus = local.foreground();
+                const bool planned = selection.plan(registry,batch,focus);
+                cost(Stage::classify).sample(planStart,stamp());
+                if (planned) {
+                    snapshot = local.read(selection);
+                    incremental = selection.valid(registry,snapshot,focus);
+                    if (!incremental) {
+                        // A subsequent full read cannot undo a witnessed identity break.
+                        if (snapshot.complete) for (auto key : selection.keys) {
+                            auto prior = registry.rows.find(key);
+                            auto found = snapshot.rows.find(key);
+                            if (prior != registry.rows.end() &&
+                                (found == snapshot.rows.end() || found->second.access != Access::known ||
+                                 found->second.identity != prior->second.facts.identity))
+                                barriers.insert(key);
+                        }
+                    }
+                }
+                if (!incremental) { escalated = true; ++escalations; }
+            }
+        }
+        if (incremental) ++deltas;
+        else {
+            ++full;
+            snapshot = read();
+        }
+        if (overflowBatch) ++processedLoss;
         lastError = snapshot.error;
         before.reset();
         after.reset();
@@ -231,9 +343,9 @@ struct Model {
             ++failures;
             retries = std::min(4u,retries+1);
         } else {
-            before = registry.differences(snapshot);
-            registry.apply(snapshot,barriers,overflowBatch || session);
-            after = registry.differences(snapshot);
+            before = registry.differences(snapshot,incremental);
+            registry.apply(snapshot,barriers,overflowBatch || session,incremental);
+            after = registry.differences(snapshot,incremental);
             const bool unstable = std::any_of(snapshot.rows.begin(),snapshot.rows.end(),
                 [](const auto& entry) { return entry.second.access == Access::unstable; });
             if (unstable) {

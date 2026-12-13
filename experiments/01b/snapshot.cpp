@@ -161,6 +161,31 @@ Snapshot inspectDesktop() {
     if (auto w = GetForegroundWindow()) s.foreground = key(w);
     return s;
 }
+std::optional<Key> LocalReader::foreground() const {
+    count(Stage::foreground);
+    if (auto w = GetForegroundWindow()) return key(w);
+    return {};
+}
+
+Snapshot LocalReader::read(const Selection& selection) const {
+    Snapshot s;
+    if (selection.membership) {
+        // An event alone cannot admit an HWND. Only check the requested keys.
+        s.absent = selection.keys;
+        Span elapsed{Stage::membership};
+        auto visit = [](HWND w,LPARAM data) noexcept -> BOOL {
+            reinterpret_cast<Snapshot*>(data)->absent.erase(key(w));
+            return TRUE;
+        };
+        s.complete = EnumWindows(visit,reinterpret_cast<LPARAM>(&s)) != FALSE;
+        if (!s.complete) { s.error = GetLastError(); return s; }
+    }
+    for (auto k : selection.keys)
+        if (!s.absent.contains(k)) s.rows.emplace(k,inspect(reinterpret_cast<HWND>(k)));
+    s.foreground = foreground();
+    return s;
+}
+
 void Audit::run() {
     Span elapsed{Stage::audit};
     complete = EnumWindows(compare,reinterpret_cast<LPARAM>(this)) != FALSE;

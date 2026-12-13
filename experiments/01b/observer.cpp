@@ -190,6 +190,7 @@ int run() {
             if (first || m.pending() || app.refresh || check.due(now) || now >= retry) {
                 auto cause = first ? "start" : m.sessionPending ? "session" : m.pending() ? "event" :
                              app.refresh ? "manual" : check.due(now) ? "health" : "retry";
+                const bool force = first || app.refresh || check.due(now) || now >= retry;
                 if (check.due(now)) check.arm(now);
                 const bool attaching = first || m.sessionPending;
                 first = app.refresh = false;
@@ -202,7 +203,7 @@ int run() {
                         PeekMessageW(&pending,nullptr,0,0,PM_NOREMOVE);
                     }
                     return snapshot;
-                },lab::qpc);
+                },lab::qpc,LocalReader{},force);
                 if (timer && previous) cost(Stage::between).sample(previous,m.t2);
                 retry = m.retryDelay() ? GetTickCount64()+m.retryDelay() : never;
                 trace.record(m,cause,hooks.count,hooks.wts);

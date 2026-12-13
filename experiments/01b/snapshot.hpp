@@ -9,6 +9,10 @@ inline unsigned marker(HWND w) noexcept {
     return value <= 1000000 ? static_cast<unsigned>(value) : 0;
 }
 Snapshot inspectDesktop();
+struct LocalReader {
+    std::optional<Key> foreground() const;
+    Snapshot read(const Selection&) const;
+};
 struct Audit {
     const Registry& registry;
     Id total{}, missing{}, different{}, unknown{}, synthetic{}, syntheticDiff{}, syntheticUnknown{};
