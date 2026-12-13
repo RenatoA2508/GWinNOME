@@ -90,6 +90,18 @@ LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) noexcept {
     return DefWindowProcW(hwnd,msg,wp,lp);
 }
 
+void pumpMessages(Context& app, int limit) noexcept {
+    const auto pump = stamp();
+    MSG message{};
+    for (int i=0; i<limit && !app.quit && PeekMessageW(&message,nullptr,0,0,PM_REMOVE); ++i) {
+        if (message.message == WM_QUIT ||
+            (message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE)) app.quit = true;
+        else if (message.message == WM_KEYDOWN && message.wParam == VK_F5) app.refresh = true;
+        else { TranslateMessage(&message); DispatchMessageW(&message); }
+    }
+    cost(Stage::pump).sample(pump,stamp());
+}
+
 int run() {
     if (!lab::standardUser() ||
         !SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) return 1;
@@ -165,15 +177,7 @@ int run() {
     std::wstring auditText = L"-";
     bool error{};
     while (!app.quit) {
-        const auto pump = stamp();
-        MSG message{};
-        for (int i=0; i<256 && PeekMessageW(&message,nullptr,0,0,PM_REMOVE); ++i) {
-            if (message.message == WM_QUIT ||
-                (message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE)) app.quit = true;
-            else if (message.message == WM_KEYDOWN && message.wParam == VK_F5) app.refresh = true;
-            else { TranslateMessage(&message); DispatchMessageW(&message); }
-        }
-        cost(Stage::pump).sample(pump,stamp());
+        pumpMessages(app,256);
         const auto now = GetTickCount64();
         if (app.quit || now >= end) break;
         if (app.suspended) {
@@ -207,7 +211,7 @@ int run() {
                         PeekMessageW(&pending,nullptr,0,0,PM_NOREMOVE);
                     }
                     return snapshot;
-                },lab::qpc,LocalReader{},force);
+                },lab::qpc,LocalReader{[]() noexcept { pumpMessages(*active,8); }},force);
                 if (timer && previous) cost(Stage::between).sample(previous,m.t2);
                 retry = m.retryDelay() ? GetTickCount64()+m.retryDelay() : never;
                 trace.record(m,cause,hooks.count,hooks.wts);

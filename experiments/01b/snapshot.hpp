@@ -10,10 +10,7 @@ inline unsigned marker(HWND w) noexcept {
 }
 Snapshot inspectDesktop();
 struct LocalReader {
-    void dispatch() const noexcept {
-        MSG message{};
-        PeekMessageW(&message,nullptr,0,0,PM_NOREMOVE);
-    }
+    void (*dispatch)() noexcept;
     std::optional<Key> foreground() const;
     Snapshot read(const Selection&) const;
 };
