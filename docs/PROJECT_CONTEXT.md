@@ -25,3 +25,7 @@ D12 sustituye el plan privado original. Mantener público el repositorio. No sub
 ## Reanudar en 01B
 
 Revisar [resultados](experiments/PHASE_01B_RESULTS.md), [diseño](experiments/PHASE_01B_WINDOW_EVENTS.md), [protocolo](experiments/PHASE_01B_TEST_PROTOCOL.md), [evidencia](experiments/evidence/01b/README.md) y [ejecución](WINDOWS_DEVELOPMENT.md). Código validado `5470d7d`, 14/14 CTest en Release y Debug, matriz de 90 ejecuciones, reposo largo de 15, 1000 ciclos y dos horas en Windows. B15 FAIL en latencia y CPU individuales. B11 renovó identidad en 398 altas ya observadas. Pendientes la revisión humana, pruebas físicas indicadas y Fedora. La autorización inicial termina con esta entrega. No cerrar 01B ni iniciar otra fase. Mantener la rama local sin push.
+
+## Autorización vigente
+
+El propietario ya subió R1 hasta a06dee2. [D13–D19](experiments/PHASE_01B_OWNER_APPROVAL.md) autorizan únicamente [01B-R2](experiments/PHASE_01B_R2_PLAN.md) bajo [protocolo previo](experiments/PHASE_01B_R2_TEST_PROTOCOL.md). B15 R1 continúa FAIL. Sin push nuevo, cierre ni avance.

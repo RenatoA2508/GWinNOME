@@ -27,3 +27,5 @@ Each row requires the prerequisites as well as authorization for that phase. Rec
 ## Current gate
 
 [D01–D12](experiments/PHASE_01B_OWNER_APPROVAL.md) close 01A with exceptions and authorize experimental 01B only. Review physical results and obtain explicit owner acceptance before closure. Later phases need separate authorization. [Session context](PROJECT_CONTEXT.md)
+
+[D13–D19](experiments/PHASE_01B_OWNER_APPROVAL.md) authorize [R2](experiments/PHASE_01B_R2_PLAN.md) within open 01B. No subsequent phase is authorized.

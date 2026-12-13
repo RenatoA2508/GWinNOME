@@ -41,3 +41,5 @@ Conservar CSV por ejecución de operaciones y lecturas propias (F), eventos y pu
 ## Ejecución y refinamiento del instrumento
 
 [Comandos por caso y modo](../WINDOWS_DEVELOPMENT.md) · [Formatos y custodia](evidence/01b/README.md). El primer ciclo B11 inmediato se conserva como caso de vida breve. Se añade una segunda serie con 25 ms entre alta y baja y 10 ms hasta la siguiente alta para medir la cobertura de publicación. Permanecen los 1000 ciclos y los umbrales originales. Las marcas de tiempo reales prevalecen sobre la cadencia solicitada.
+
+[Extensión R2](PHASE_01B_R2_TEST_PROTOCOL.md) bajo D13–D19. Se conserva este protocolo histórico.

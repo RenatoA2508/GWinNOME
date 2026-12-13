@@ -18,3 +18,19 @@ Mandato directo para GWinNOME sobre `main` en `1e10c8688715a779c958f229919290f4d
 | D12 | Mantener público el repositorio durante el desarrollo. Sustituye la decisión privada original. Cada push, release, cambio de licencia o divulgación de evidencia sensible requiere autorización independiente. |
 
 Se mantienen LICENSE y las fronteras de usuario estándar. Sin integración entre el modelo y las miniaturas en esta fase. Los ADR 0007, 0008, 0014 y 0015 permanecen Proposed.
+
+## Ampliación del 13 de diciembre de 2026
+
+Mandato directo sobre main y origin/main en `a06dee2193cb0b3fc8b198ff1ae5d62ff67c77e1`, comprobados por Git y ls-remote. El propietario ya subió R1. D01–D12 siguen vigentes. [Plan](PHASE_01B_R2_PLAN.md) · [Protocolo previo](PHASE_01B_R2_TEST_PROTOCOL.md).
+
+| ID | Decisión |
+|---|---|
+| D13 | Autorizar exclusivamente la segunda iteración experimental 01B-R2, investigación, código del PoC, compilación, pruebas, medición y documentación. |
+| D14 | Introducir reconciliación incremental y conservar reconciliación completa autoritativa. |
+| D15 | Investigar continuidad y CREATE tardío, reducir renovaciones evitables preservando la invalidación segura. |
+| D16 | Mantener todos los presupuestos y criterios originales sin excepción para B15. |
+| D17 | Conservar A y B, estudiar intervalos de salud y aplazar la elección para producción. |
+| D18 | Medir por separado enumeración, consultas nativas, reconciliación, telemetría y publicación. |
+| D19 | Realizar la batería física completa sobre la revisión corregida. Requiere participación del propietario. |
+
+01B permanece abierta. Sin autorización de aceptación, 01C, fases posteriores, cambios de producto ni nuevos pushes.

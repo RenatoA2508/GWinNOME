@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 · Phase 01B-R2
+
+- Recorded D13–D19 and the [comparison protocol](docs/experiments/PHASE_01B_R2_TEST_PROTOCOL.md). R1 B15 remains FAIL.
+
 ## 2026-12-13 · Phase 01B initial experiment
 
 - Added a standard-user WinEvent observer, deterministic bounded state model, bilingual diagnostic monitor, independent fixture and native audit. Kept 01A and its presets intact.
