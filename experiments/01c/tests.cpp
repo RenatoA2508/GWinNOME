@@ -134,11 +134,12 @@ static int collision() {
     CHECK(!h.change(0,defaults[0]) && !h.change(1,defaults[1]));
     const auto old = h.id(0);
     auto message = MAKELPARAM(modifiers, defaults[0].key);
-    CHECK(h.resolve(old,message,GetTickCount()+1u) == Command::Toggle);
-    CHECK(h.resolve(h.id(1),MAKELPARAM(modifiers, defaults[1].key),GetTickCount()+1u) == Command::Suspend);
+    Sleep(32); // Cross the conservative same-tick configuration barrier.
+    CHECK(h.resolve(old,message,GetTickCount()) == Command::Toggle);
+    CHECK(h.resolve(h.id(1),MAKELPARAM(modifiers, defaults[1].key),GetTickCount()) == Command::Suspend);
     CHECK(!h.change(0,defaults[0]) && h.id(0) == old);
     CHECK(!h.change(0,{modifiers,firstKey}) && h.id(0) != old);
-    CHECK(!h.resolve(old,message,GetTickCount()+1u) && !h.resolve(h.id(0),message,GetTickCount()+1u));
+    CHECK(!h.resolve(old,message,GetTickCount()) && !h.resolve(h.id(0),message,GetTickCount()));
     CHECK(!h.change(0,{}) && h.active() == 1);
     h.clear();
     CHECK(!h.active());

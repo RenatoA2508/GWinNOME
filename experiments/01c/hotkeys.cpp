@@ -40,7 +40,7 @@ void Hotkeys::clear() {
 
 std::optional<Command> Hotkeys::resolve(WPARAM id, LPARAM bits, DWORD time) const {
     // Same-tick input at a configuration barrier is deliberately discarded.
-    if (!id || cleanup_ || static_cast<LONG>(time - barrier_) <= 0) return {};
+    if (!id || cleanup_ || !afterBarrier(time, barrier_)) return {};
     for (size_t i = 0; i < ids_.size(); ++i) {
         if (id == static_cast<WPARAM>(ids_[i]) && HIWORD(bits) == bindings_[i].key &&
             (LOWORD(bits) & ~static_cast<unsigned>(MOD_NOREPEAT)) == bindings_[i].mods)

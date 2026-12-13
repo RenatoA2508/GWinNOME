@@ -4,6 +4,7 @@
 #include <wtsapi32.h>
 #include <shellapi.h>
 #include <cstdio>
+#include <share.h>
 #include <string>
 #include <string_view>
 
@@ -56,7 +57,8 @@ struct Trace {
     Trace() { QueryPerformanceFrequency(&frequency); }
     ~Trace() { if (file) fclose(file); }
     bool open() {
-        if (_wfopen_s(&file, L"commands.csv", L"wx")) return false;
+        file = _wfsopen(L"commands.csv", L"wx", _SH_DENYWR);
+        if (!file) return false;
         return fprintf(file, "event,source,command,generation,visible,focused,selected,received,"
             "executed,rejected,repeats,errors,hotkeys,wts,subscriptions,events,pad,hresult,"
             "toggle,suspend,manual,locked,disconnected,sleeping,uncertain,t0,t1,t2,hz\n") > 0;
@@ -74,7 +76,8 @@ struct Lab {
     Model model;
     Session& session{model.session};
     Trace trace;
-    DWORD sessionId{}, boundary{};
+    DWORD sessionId{};
+    ULONGLONG boundary{};
     bool es{}, optIn{}, closing{};
     unsigned received{}, executed{}, rejected{}, repeats{}, errors{};
     int last{-1};
@@ -205,7 +208,7 @@ struct Lab {
 
     void invalidate() {
         model.invalidate();
-        boundary = GetTickCount();
+        boundary = GetTickCount64();
         keys.clear();
         if (keys.cleanupError()) ++errors;
         pad.stop();
@@ -239,6 +242,7 @@ struct Lab {
     }
     void focus(bool active) {
         if (closing) return;
+        if (!active) boundary = GetTickCount64();
         model.focused = active && model.visible && GetForegroundWindow() == surface;
         pad.stop();
         if (model.focused && optIn && session.global() && onDesktop()) {
@@ -279,6 +283,7 @@ struct Lab {
             pad.stop();
             ShowWindow(surface, SW_HIDE);
         } else if (c == Command::Show || c == Command::Toggle) {
+            boundary = GetTickCount64();
             ShowWindow(surface, SW_SHOWNOACTIVATE);
             SetForegroundWindow(surface);
             if (GetForegroundWindow() == surface) {
@@ -314,7 +319,7 @@ struct Lab {
         default: return false;
         }
         if (!list && c != Command::Cancel && c != Command::Confirm) return false;
-        if (static_cast<LONG>(msg.time - boundary) <= 0 || msg.hwnd != GetFocus()) {
+        if (!afterBarrier(msg.time, boundary) || msg.hwnd != GetFocus()) {
             ++rejected;
             record("stale");
         } else if (repeated(msg.lParam)) {
@@ -341,7 +346,7 @@ struct Lab {
             invalidate();
         } else if (before != keys.id(i)) {
             ++model.generation;
-            boundary = GetTickCount();
+            boundary = GetTickCount64();
             pad.stop();
         }
         labels();
@@ -492,8 +497,9 @@ int run(HINSTANCE instance, bool safe, bool es, bool trace) {
     MSG msg{};
     BOOL result{};
     while ((result = GetMessage(&msg, nullptr, 0, 0)) > 0) {
-        if (lab.keyboard(msg, now())) continue;
-        if (IsDialogMessage(lab.surface, &msg) || IsDialogMessage(lab.panel, &msg)) continue;
+        if (msg.message == WM_KEYDOWN && lab.keyboard(msg, now())) continue;
+        HWND root = GetAncestor(msg.hwnd, GA_ROOT);
+        if ((root == lab.surface || root == lab.panel) && IsDialogMessage(root, &msg)) continue;
         TranslateMessage(&msg);
         DispatchMessage(&msg);
     }
