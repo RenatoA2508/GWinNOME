@@ -1,0 +1,18 @@
+#pragma once
+#include "state.hpp"
+#include "native.hpp"
+
+namespace observation {
+inline Key key(HWND w) noexcept { return reinterpret_cast<Key>(w); }
+inline unsigned marker(HWND w) noexcept {
+    const auto value = reinterpret_cast<Key>(GetPropW(w,lab::marker));
+    return value <= 1000000 ? static_cast<unsigned>(value) : 0;
+}
+Snapshot inspectDesktop();
+struct Audit {
+    const Registry& registry;
+    Id total{}, missing{}, different{}, unknown{}, synthetic{}, syntheticDiff{}, syntheticUnknown{};
+    bool complete{};
+    void run();
+};
+}
