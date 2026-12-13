@@ -121,7 +121,7 @@ function Invoke-LabAutomatic {
 function Read-LabObservation($id,$instruction) {
     if ($script:process.HasExited) { throw 'Salida inesperada' }
     $before = @(Read-LabRows).Count
-    Write-LabMark $id "START rows=$before"
+    Write-LabMark $id "START rows=$before $instruction"
     Write-Host $instruction
     $map = @{p='PASS'; f='FAIL'; o='NOT OBSERVED'; m='NOT MEASURED'; a='NOT APPLICABLE'}
     do { $answer = Read-Host 'p correcto / f fallo / o no observado / m sin medir / a no aplica / x detener' }
@@ -131,9 +131,20 @@ function Read-LabObservation($id,$instruction) {
     $new = @($rows | Select-Object -Skip $before)
     $opens = @($new | Where-Object { $_.source -eq 'Hotkey' -and $_.command -eq 'Toggle' -and $_.event -eq 'command' })
     $observed = $rows[-1]
+    $extra = 'NOT MEASURED'
+    if (($id -like 'C07-*' -or $id -like 'C09-native-up-*') -and $answer -in 'p','f','o') {
+        $extra = [Math]::Max(0, $opens.Count - 1)
+        if ($opens.Count -ne 1 -or $opens[0].visible -ne '1') {
+            Write-Warning 'El registro no demuestra una unica apertura. Conservar y revisar este intervalo.'
+        }
+    }
     $entry = [pscustomobject]@{
         id=$id; expected=$instruction; human=$map[$answer]; firstRow=$before+1; lastRow=$rows.Count
         hotkeyToggles=$opens.Count; visible=($opens.visible -join '/'); focus=($opens.focused -join '/')
+        extraToggles=$extra; finalVisible=$observed.visible; finalFocus=$observed.focused
+        received=[int]$observed.received-[int]$rows[$before-1].received
+        rejected=[int]$observed.rejected-[int]$rows[$before-1].rejected
+        repeats=[int]$observed.repeats-[int]$rows[$before-1].repeats
         events=[int]$observed.events-[int]$rows[$before-1].events
         executed=[int]$observed.executed-[int]$rows[$before-1].executed
         errors=$observed.errors; active=$observed.hotkeys
@@ -184,7 +195,12 @@ function Invoke-LabManual {
         }
         $script:restore = $false
         Write-LabMark C09-restore 'Owner confirmed restoration'
-    } else { Write-LabMark C09-native 'NOT MEASURED. Sin cambio solicitado.' }
+    } else {
+        $reason = if ((Read-Host 'Si falta la opcion personalizada escriba AUSENTE, si no pulse Enter') -eq 'AUSENTE') {
+            'NOT APPLICABLE. Owner reports no custom shortcut.'
+        } else { 'NOT MEASURED. Sin cambio solicitado.' }
+        Write-LabMark C09-native $reason
+    }
     foreach ($lang in 'ES','EN') {
         Read-LabObservation "C10-$lang" "Cambie a $lang. Sin touchpad, pruebe Tab, flechas, Enter, Escape, foco y etiquetas de todos los controles."
         Read-LabObservation "C10-$lang-auto" 'Narrador. Indique si hubo lectura espontanea comprensible.'
