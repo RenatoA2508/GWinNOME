@@ -16,3 +16,5 @@
 Evaluar suscripción previa a enumeración, invalidación por generación, barreras de destrucción y resincronización acotada sin sondeo permanente. Son propuestas experimentales. Conservar trazas anónimas, sin títulos ni píxeles. Mantener inventario, identidad y ciclo de vida independientes del proveedor visual.
 
 Quedan fuera teclado y gestos (01C), Explorer/AppBar (01D), composición (02), workspaces (03), core definitivo (04) y Overview (05).
+
+[Diseño experimental](PHASE_01B_WINDOW_EVENTS.md) · [Protocolo fijado](PHASE_01B_TEST_PROTOCOL.md)

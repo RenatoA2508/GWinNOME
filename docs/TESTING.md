@@ -21,3 +21,5 @@ Capture a consented Fedora reference with package versions, effective GNOME sett
 Use logical coordinates and role IDs to match items before comparing pixels. Proposed starting tolerance: 1 logical pixel for anchored geometry and 1 display interval for transition endpoints on the matched monitor. Calibrate against repeat captures on Fedora; mask live time/text content and separately assess glyph rasterization and color management. Keep compositor-dependent differences from [feasibility classes](FEASIBILITY.md) annotated in the baseline. Human approval is required for interaction feel, gesture arbitration and accessibility, even when screenshot diff passes.
 
 For each defect retain expected/observed states, test ID, build and minimal sanitized trace. Regression gate includes rerunning its fixture on the lowest qualified build and newest serviced build. Skipped, denied, unsupported and failed are separate results. Never convert missing hardware or consent to a pass.
+
+[01B protocol and independent checks](experiments/PHASE_01B_TEST_PROTOCOL.md)
