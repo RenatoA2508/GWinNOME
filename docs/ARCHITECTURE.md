@@ -156,3 +156,5 @@ Possible later source layout: application entry and wiring under `app/`, pure po
 ## 01B experiment
 
 [Window Events and State](experiments/PHASE_01B_WINDOW_EVENTS.md) implements the approved experimental portion of ADR 0008 in isolation. A pumped writer owns the registry. A separate synthetic process supplies independent readback. No preview provider, product commands, production threading model or graphics framework are selected here.
+
+[R2](experiments/PHASE_01B_WINDOW_EVENTS.md) stages changes for affected owner groups and keeps global publication versions. Membership checks and authoritative walks are counted separately. Activation, ambiguity, recovery and session transitions require a full read. Queued creates can trigger one further read before commit. See [ADR 0016](adr/0016-incremental-observation.md), Proposed. No worker or production consumer was added.

@@ -2,6 +2,8 @@
 
 ## 2026-12-13 · Phase 01B-R2
 
+- Implemented bounded incremental reconciliation, lifecycle intake before publication, per-stage timing and independent membership and identity checks. Retained both health modes and existing 01A behavior.
+- Passed 18/18 tests in Windows Release and Debug and 13/13 portable tests on Fedora 35 under WSL. Completed paired trials and two-hour stability. Two extra identities in the dwell series, down from 398. Short idle CPU misses remain open. [Results](docs/experiments/PHASE_01B_R2_RESULTS.md) · [Physical checklist](docs/experiments/PHASE_01B_R2_MANUAL.md).
 - Recorded D13–D19 and the [comparison protocol](docs/experiments/PHASE_01B_R2_TEST_PROTOCOL.md). R1 B15 remains FAIL.
 
 ## 2026-12-13 · Phase 01B initial experiment

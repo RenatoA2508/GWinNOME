@@ -155,3 +155,61 @@ Get-ChildItem .\out\01b-trials -Directory | Where-Object {
 ```
 
 Conservar los archivos descritos en el [inventario de evidencia](experiments/evidence/01b/README.md). No compartir directamente el directorio de compilación ni los registros locales. Revisar solo derivados y las notas manuales antes de entregar al propietario.
+
+## 01B-R2
+
+Revisión medida `26ed340e10f6c5db0e44e9ba003ee162b6bcbe5d`. Trabajar desde la raíz en la sesión x64 normal del propietario. Si se parte de una revisión posterior, comprobar que `git diff 26ed340e10f6c5db0e44e9ba003ee162b6bcbe5d -- experiments scripts/Measure-GWinNOME01B.ps1` está vacío. El manifiesto usa HEAD del árbol actual. Para reproducir exactamente la procedencia usar un worktree limpio en esa revisión. Conservar los binarios de cada serie. Los directorios siguientes deben ser nuevos para una reproducción.
+
+```powershell
+$ErrorActionPreference='Stop'
+& .\scripts\Enter-GWinNOMEDev.ps1
+$ref='5470d7d3ea7afe8a127585c973e2e6788d7e72bc'
+New-Item -ItemType Directory out/01b-r1-source
+git archive -o out/01b-r1.tar $ref
+tar -xf out/01b-r1.tar -C out/01b-r1-source
+cmake -S out/01b-r1-source --preset windows-x64-release -B out/01b-r1-control
+cmake --build out/01b-r1-control --config Release --parallel --target gwin-window-observer gwin-window-fixture
+if ($LASTEXITCODE) { throw 'R1' }
+foreach ($c in 'Release','Debug') {
+    $b="out/01b-r2-$c"
+    cmake --preset windows-x64-release -B $b
+    if ($LASTEXITCODE) { throw 'configure' }
+    cmake --build $b --config $c --parallel
+    if ($LASTEXITCODE) { throw 'build' }
+    ctest --test-dir $b -C $c --output-on-failure
+    if ($LASTEXITCODE) { throw 'CTest' }
+    & ".\$b\bin\window_state_tests.exe"
+    Get-ChildItem "$b/bin/*window*.exe" | ForEach-Object {
+        Get-FileHash $_
+        dumpbin /headers $_.FullName | Select-String '8664'
+    }
+}
+```
+
+No compilar ni lanzar trabajos pesados durante las mediciones. Prever varias horas, mantener el equipo disponible y sin manipular las fuentes. No cambiar la configuración de seguridad, cerrar aplicaciones ni evitar el bloqueo de sesión por software. Ante presión de memoria o interrupción revisar la carpeta incompleta y anotar el motivo. Cada invocación genera un subdirectorio único. La opción ControlBin se reserva a la compilación intacta de 5470d7d. Se comparte stock y se alternan ambos observadores con sus fixtures respectivos.
+
+```powershell
+$root="out/01b-r2-final"
+$bin="out/01b-r2-Release/bin"
+foreach ($trial in 'Lifecycle','Brief','Cycles','Overflow','Profile','Health') {
+    .\scripts\Measure-GWinNOME01B.ps1 -Trial $trial -Bin $bin -OutputRoot $root
+}
+.\scripts\Test-GWinNOME01BApps.ps1 -Bin $bin -OutputRoot $root
+foreach ($trial in 'Matrix','Idle') {
+    .\scripts\Measure-GWinNOME01B.ps1 -Trial $trial -Bin $bin -OutputRoot $root -ControlBin out/01b-r1-control/bin
+}
+.\scripts\Measure-GWinNOME01B.ps1 -Trial Soak -Bin $bin -OutputRoot $root
+```
+
+El perfil inicial usa el mismo comando Profile sobre el árbol 429e37a compilado aparte en out/01b-instrumented. Para recalcular con la biblioteca estándar de Python 3.14 del laboratorio, usar el [lector R2](../scripts/Read-GWinNOME01BR2.py) desde la revisión documental. Seleccionar una única serie completa de cada tipo. Para incluir los intentos detenidos junto con las series completas, añadir las carpetas con manifiesto sin complete.txt e indicar --partial. El lector rechaza destinos existentes. Añadir la carpeta Profile de 429e37a al conjunto para el contraste instrumentado. Los CSV no incluyen trazas crudas. Revisar antes de compartir.
+
+```powershell
+$dirs=Get-ChildItem $root -Directory | Where-Object {
+    Test-Path (Join-Path $_.FullName complete.txt)
+} | ForEach-Object FullName
+python scripts/Read-GWinNOME01BR2.py out/recalculo-r2 $dirs
+```
+
+[Guía física y ejecución directa A/B](experiments/PHASE_01B_R2_MANUAL.md) · [Evidencia y resultados](experiments/evidence/01b/r2/README.md). Se verificaron 13/13 en Fedora 35 bajo WSL (GCC 11.3.1, CMake 3.28.3). Para repetir en un host Linux con C++20, CMake y Make, desde la raíz ejecutar `cmake --preset fedora-release && cmake --build --preset fedora-release && ctest --preset fedora-release`. Las pruebas Win32 requieren Windows.
+
+El recolector usa [SetThreadExecutionState](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate) de winbase.h, Microsoft Learn revisión 2021-10-13, consulta 2026-12-13. En scripts/Measure-GWinNOME01B.ps1, Matrix, Idle y Soak solicitan ES_CONTINUOUS, ES_SYSTEM_REQUIRED y ES_DISPLAY_REQUIRED durante la serie. El laboratorio tenía inactividad de 3600 s. Al terminar se restaura el estado previo del hilo incluso si hay excepción. La comprobación directa devolvió 2147483648 al solicitar y 2147483651 al restituir. El esquema permanece intacto. El protector y la suspensión solicitada por el operador siguen disponibles. Supervisar el escritorio y conservar cualquier interrupción.

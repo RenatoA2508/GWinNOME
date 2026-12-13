@@ -11,7 +11,7 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0005 | [Preview transport](0005-previews.md) | Accepted · eligible sources in [tested 01A scope](../experiments/PHASE_01A_CLOSURE.md) |
 | 0006 | [Workspace backend](0006-workspaces.md) | Proposed |
 | 0007 | [Process boundaries](0007-processes.md) | Proposed |
-| 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed · [01B trial authorized](../experiments/PHASE_01B_OWNER_APPROVAL.md), [initial results](../experiments/PHASE_01B_RESULTS.md) |
+| 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed · [01B trial authorized](../experiments/PHASE_01B_OWNER_APPROVAL.md), [initial results](../experiments/PHASE_01B_RESULTS.md) · [R2](../experiments/PHASE_01B_R2_RESULTS.md) |
 | 0009 | [Companion before alternate shell](0009-windows-integration.md) | Accepted |
 | 0010 | [Undocumented Windows contracts](0010-private-apis.md) | Accepted |
 | 0011 | [Build system](0011-build.md) | Accepted (01A and 01B) |
@@ -19,3 +19,4 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0013 | [Extensibility boundary](0013-extensions.md) | Proposed |
 | 0014 | [Publication license](0014-licensing.md) | Proposed |
 | 0015 | [Performance budgets](0015-performance.md) | Proposed |
+| 0016 | [Incremental window observation](0016-incremental-observation.md) | Proposed · 01B-R2 only |

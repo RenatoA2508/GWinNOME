@@ -22,3 +22,7 @@ Test kill/hang after each journal step, disk full, invalid journal, user changes
 ## 01B observer
 
 The observer refuses an elevated token and registers only for its own session. It reads window metadata without requesting captions, paths, content or process memory. Process creation time, native window handles and process/thread IDs stay out of observer exports. The optional [passive probe](../scripts/Test-GWinNOME01BApps.ps1) passes a short-lived PID and handle on the local command line. Omit it if local process command-line logging is unsuitable. The synthetic marker is a correlation aid, never an authorization or identity check. Review all local logs under the [evidence policy](experiments/evidence/01b/README.md).
+
+## R2
+
+An unqueryable process stays in inventory without a trusted identity. A late lifecycle event always revokes prior tokens. [Audit](experiments/PHASE_01B_WINDOW_EVENTS.md) checks foreign identity in memory only. Access denial does not justify elevation. The measurement collector requests temporary system and display availability during long trials and restores its previous thread flags in finally. It leaves the power plan, session locks and user-initiated sleep intact. Keep the interactive desktop supervised. [Physical test precautions](experiments/PHASE_01B_R2_MANUAL.md)

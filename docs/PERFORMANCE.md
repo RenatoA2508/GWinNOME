@@ -41,3 +41,7 @@ Use generation-based invalidation, on-demand COM providers, adapter-local GPU pa
 [01B experimental metrics](experiments/PHASE_01B_TEST_PROTOCOL.md) apply only to this PoC.
 
 [01B measurements](experiments/PHASE_01B_RESULTS.md) include a 90-run matrix, paired long idle samples and a two-hour active session. Per-run p95/p99 and idle CPU misses remain open. No product budget has changed.
+
+## 01B-R2
+
+[Per-run results](experiments/PHASE_01B_R2_RESULTS.md) retain the [original budgets](experiments/PHASE_01B_R2_TEST_PROTOCOL.md). At 20 windows internal p95 on correlated movements reached 0.7473 ms in A and 0.8390 ms in B across five trials each. All reference long idle runs met the limit. Short idle misses remain recorded as B15 FAIL for systematic compliance. Source workload varies significantly. The detailed logger and independent audit have measurable costs. Compare equivalent modes and include membership walks in enumeration totals.

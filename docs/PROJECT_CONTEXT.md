@@ -22,10 +22,14 @@ Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.m
 
 D12 sustituye el plan privado original. Mantener público el repositorio. No subir cambios, publicar releases, cambiar licencia ni divulgar evidencia sensible sin autorización específica.
 
-## Reanudar en 01B
+## Antecedentes de 01B-R1
 
 Revisar [resultados](experiments/PHASE_01B_RESULTS.md), [diseño](experiments/PHASE_01B_WINDOW_EVENTS.md), [protocolo](experiments/PHASE_01B_TEST_PROTOCOL.md), [evidencia](experiments/evidence/01b/README.md) y [ejecución](WINDOWS_DEVELOPMENT.md). Código validado `5470d7d`, 14/14 CTest en Release y Debug, matriz de 90 ejecuciones, reposo largo de 15, 1000 ciclos y dos horas en Windows. B15 FAIL en latencia y CPU individuales. B11 renovó identidad en 398 altas ya observadas. Pendientes la revisión humana, pruebas físicas indicadas y Fedora. La autorización inicial termina con esta entrega. No cerrar 01B ni iniciar otra fase. Mantener la rama local sin push.
 
 ## Autorización vigente
 
 El propietario ya subió R1 hasta a06dee2. [D13–D19](experiments/PHASE_01B_OWNER_APPROVAL.md) autorizan únicamente [01B-R2](experiments/PHASE_01B_R2_PLAN.md) bajo [protocolo previo](experiments/PHASE_01B_R2_TEST_PROTOCOL.md). B15 R1 continúa FAIL. Sin push nuevo, cierre ni avance.
+
+## Reanudar después de R2
+
+Leer [resultados](experiments/PHASE_01B_R2_RESULTS.md), [datos](experiments/evidence/01b/r2/README.md), [ADR 0016 propuesto](adr/0016-incremental-observation.md) y [guía del propietario](experiments/PHASE_01B_R2_MANUAL.md). Código medido 26ed340e10f6c5db0e44e9ba003ee162b6bcbe5d, CTest 18/18 Release y Debug. Se completaron matriz, controles contemporáneos, reposo largo, dos series de 1000 ciclos y dos horas. Se observaron 2 renovaciones adicionales frente a 398 con permanencia. Se cumplen la latencia normal y el reposo prolongado. B15 FAIL conservador por excesos en reposo corto. Sin excepción. Fedora 35 en WSL pasó 13/13 portables. Pendientes D19 humano, Fedora físico, revisión y autorización expresa antes de cualquier trabajo nuevo. No cerrar 01B ni iniciar 01C.

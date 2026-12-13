@@ -22,3 +22,5 @@ Quedan fuera teclado y gestos (01C), Explorer/AppBar (01D), composición (02), w
 ## Entrega inicial
 
 El [informe del 13 de diciembre](PHASE_01B_RESULTS.md) registra la implementación autorizada, los fallos de B15, los límites de identidad y las pruebas pendientes. No hay autorización para cerrar ni avanzar de fase.
+
+[Segunda iteración autorizada](PHASE_01B_R2_PLAN.md) · [Resultados y puerta de revisión](PHASE_01B_R2_RESULTS.md).

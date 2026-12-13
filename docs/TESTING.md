@@ -25,3 +25,5 @@ For each defect retain expected/observed states, test ID, build and minimal sani
 [01B protocol and independent checks](experiments/PHASE_01B_TEST_PROTOCOL.md)
 
 [01B initial Windows results](experiments/PHASE_01B_RESULTS.md) · [Reproduce the trials](WINDOWS_DEVELOPMENT.md). Five portable suites plus the serial Windows test exercise the state model. The independent audit is disabled in resource trials.
+
+[R2 protocol](experiments/PHASE_01B_R2_TEST_PROTOCOL.md) adds incremental, delayed, interleaved and intake to the five portable state suites, plus the existing serial Windows test. [R2 results](experiments/PHASE_01B_R2_RESULTS.md) retain all eight 01A regressions. [Manual checks](experiments/PHASE_01B_R2_MANUAL.md) require the measured revision. An audit comparison or simulated focus transition cannot establish a human accessibility result.

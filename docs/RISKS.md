@@ -23,3 +23,7 @@ For performance triage start with ranks 3, 4 and 6; for fidelity start with 1, 3
 - EnumWindows y las consultas de atributos no forman una transacción. La auditoría independiente puede detectar cambios entre sus propias lecturas. Mantener separados errores persistentes, carreras transitorias, desconocidos, denegaciones y pérdidas invisibles. Las relaciones de propiedad son observaciones momentáneas.
 - El hilo único asume el coste de resolver el inventario completo y escribir trazas opcionales. Medir bloqueos en sesiones más cargadas y en almacenamiento lento antes de proponer otro hilo. Una cola finita limita memoria y obliga a descartar continuidad al desbordarse.
 - Revalidar manualmente foco propio, aplicaciones reales, accesibilidad y fronteras de sesión. No ampliar permisos para resolver identidades ausentes. [Protocolo y umbrales](experiments/PHASE_01B_TEST_PROTOCOL.md)
+
+## 01B-R2 · Seguimiento
+
+Una dependencia fuera del grupo permaneció divergente en d873d49. La lectura completa ante activación corrigió los controles repetidos. La segunda comprobación de altas reduce renovaciones con coste de otra lectura y no garantiza cobertura de vidas muy breves. Persisten picos de CPU en reposo corto, riesgo de bloqueo por E/S o V síncrona y un aumento de tres handles en B16. El plazo de salud no cubre recreación idéntica silenciosa. Conservar [resultados individuales](experiments/evidence/01b/r2/README.md) y [validación física](experiments/PHASE_01B_R2_MANUAL.md) antes de revisar aceptación.
