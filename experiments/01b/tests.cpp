@@ -116,6 +116,12 @@ void overflow() {
     }
     CHECK(l.m.queue.lost == 6 && l.m.queue.overflows == 3 && l.m.queue.merged == 3);
     CHECK(l.m.resyncs == 3 && l.m.queue.peak == 4);
+    l.emit(Kind::location);
+    l.m.sessionChange();
+    l.emit(Kind::location);
+    CHECK(l.m.queue.events.size() == 2);
+    l.sync();
+    CHECK(l.work().token.session != first.token.session);
 }
 void recovery() {
     Lab l;
@@ -131,7 +137,15 @@ void recovery() {
     }
     l.sync();
     CHECK(l.work().token != first.token);
-    for (auto access : {Access::denied,Access::unavailable,Access::unstable}) {
+    first = l.work();
+    l.source.rows[42].access = Access::unstable;
+    CHECK(!l.m.reconcile([&]{return l.source;},clock));
+    CHECK(l.m.retryDelay() && l.r.rows.at(42).life == Life::uncertain);
+    CHECK(!l.m.accepts(first) && l.r.unknown == 1);
+    l.source.rows.erase(42);
+    l.sync();
+    CHECK(l.work().token == first.token && l.r.rows.size() == 1);
+    for (auto access : {Access::denied,Access::unavailable}) {
         l.a.access = access;
         l.sync();
         CHECK(!l.m.accepts(l.work()) && !l.work().token.instance && l.r.unknown == 1);
@@ -155,10 +169,14 @@ void silent() {
     l.sync();
     const auto first = l.work();
     l.a.bounds->left = 11; // notification suppressed
+    Health reactive(0,l.time), periodic(5,l.time);
     l.time += 4999;
-    CHECK(!l.m.pending() && l.r.differences(l.source) == 1);
+    CHECK(!periodic.due(l.time) && !l.m.pending() && l.r.differences(l.source) == 1);
     ++l.time;
+    CHECK(!reactive.due(l.time) && periodic.due(l.time));
+    periodic.arm(l.time);
     l.sync();
+    CHECK(!periodic.due(l.time));
     CHECK(l.m.before == 1 && l.m.after == 0);
     // No observable change to the fingerprint or lifecycle signals.
     l.sync();

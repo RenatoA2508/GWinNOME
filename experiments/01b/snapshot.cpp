@@ -107,8 +107,9 @@ Snapshot inspectDesktop() {
     }
     for (auto& [id,row] : s.rows) {
         row = inspect(reinterpret_cast<HWND>(id));
-        if (row.access == Access::unstable || row.error == ERROR_INVALID_WINDOW_HANDLE)
-            s.complete = false;
+        // Enumeration succeeded. A single vanishing HWND does not invalidate
+        // fingerprints revalidated on unrelated rows.
+        if (row.error == ERROR_INVALID_WINDOW_HANDLE) row.access = Access::unstable;
     }
     if (auto w = GetForegroundWindow()) s.foreground = key(w);
     return s;

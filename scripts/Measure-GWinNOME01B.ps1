@@ -83,7 +83,7 @@ function Invoke-WindowRun($N,$Role,$Index) {
         'Idle' { $seconds=437; $work+=' --idle 300 --settle 120' }
         'Lifecycle' { $seconds=12; $work='--mode lifecycle'; $extra+=' --audit' }
         'Overflow' { $seconds=8; $work+=' --idle 0 --settle 1 --active 0'; $extra+=' --capacity 1 --audit' }
-        'Cycles' { $seconds=40; $work='--mode cycles'; $extra+=' --audit'; $period=250 }
+        'Cycles' { $seconds=75; $work='--mode cycles'; $extra+=' --audit'; $period=250 }
         'Soak' { $seconds=7210; $work='--mode soak --seconds 7200 --count 20'; $period=5000 }
     }
     $writer=[IO.StreamWriter]::new("$prefix.resources.csv",$false)

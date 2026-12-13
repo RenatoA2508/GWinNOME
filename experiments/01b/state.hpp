@@ -29,12 +29,13 @@ struct Queue {
     const std::size_t limit;
     std::vector<Event> events;
     Id received{}, merged{}, lost{}, overflows{}, peak{};
-    bool overflow{};
+    bool overflow{}, barrier{};
 
     // No allocation on the callback path. Only the immediately preceding location can merge.
     void push(Key key, Kind kind, Tick now) noexcept {
         ++received;
-        if (!overflow && kind == Kind::location && !events.empty()) {
+        const bool separate = std::exchange(barrier,false);
+        if (!separate && !overflow && kind == Kind::location && !events.empty()) {
             auto& tail = events.back();
             if (tail.kind == kind && tail.key == key) {
                 tail.last = now;
@@ -162,12 +163,21 @@ struct Registry {
             }
             unknown += !facts.complete();
             denied += facts.access == Access::denied;
-            next.emplace(key,Row{facts,token});
+            const auto life = facts.access == Access::unstable ? Life::uncertain : Life::present;
+            next.emplace(key,Row{facts,token,life});
         }
         rows.swap(next);
         foreground = s.foreground;
         degraded = false;
     }
+};
+
+struct Health {
+    Id intervalMs{}, deadline{~Id{}};
+    explicit Health(unsigned seconds, Id now) : intervalMs(1000ULL*seconds) { arm(now); }
+    void arm(Id now) { if (intervalMs) deadline = now + intervalMs; }
+    void suspend() { deadline = ~Id{}; }
+    bool due(Id now) const { return now >= deadline; }
 };
 
 struct Model {
@@ -181,7 +191,7 @@ struct Model {
     Tick t2{}, t3{};
     std::optional<Id> before, after;
 
-    void sessionChange() noexcept { ++epoch; sessionPending = true; }
+    void sessionChange() noexcept { ++epoch; sessionPending = queue.barrier = true; }
     bool pending() const { return sessionPending || queue.overflow || !queue.events.empty(); }
     bool accepts(Work work) const { return !busy && !pending() && registry.accepts(work); }
 
@@ -217,7 +227,13 @@ struct Model {
             before = registry.differences(snapshot);
             registry.apply(snapshot,barriers,overflowBatch || session);
             after = registry.differences(snapshot);
-            retries = 0;
+            const bool unstable = std::any_of(snapshot.rows.begin(),snapshot.rows.end(),
+                [](const auto& entry) { return entry.second.access == Access::unstable; });
+            if (unstable) {
+                ++failures;
+                retries = std::min(4u,retries+1);
+                registry.degraded = true;
+            } else retries = 0;
         }
         ++registry.version;
         t3 = clock();

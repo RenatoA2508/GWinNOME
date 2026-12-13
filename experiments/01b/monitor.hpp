@@ -10,7 +10,7 @@ struct Trace {
         if (path.empty()) return;
         enabled = true;
         lab::open(publications,path,
-            "qpc,hz,version,session,rows,unknown,denied,received,peak,merged,lost,overflow,resync,failed,before,after,degraded,error,hooks,wts,reason");
+            "qpc,hz,version,session,rows,unknown,denied,received,peak,merged,lost,overflow,resync,failed,before,after,degraded,error,hooks,wts,ownForeground,reason");
         if (audit) lab::open(checks,path.wstring()+L".audit.csv",
             "qpc,version,complete,rows,missing,extra,different,unknown,synthetic,syntheticDiff,syntheticUnknown");
         if (summary) return;
@@ -30,8 +30,10 @@ struct Trace {
         if (m.before) publications << *m.before;
         publications << ',';
         if (m.after) publications << *m.after;
-        publications << ',' << r.degraded << ',' << m.lastError << ',' << hooks << ',' << wts << ','
-                     << reason << std::endl;
+        publications << ',' << r.degraded << ',' << m.lastError << ',' << hooks << ',' << wts << ',';
+        if (auto it = r.rows.find(r.foreground.value_or(0)); it != r.rows.end())
+            publications << it->second.facts.own;
+        publications << ',' << reason << std::endl;
         if (summary || stop) return;
         for (const auto& e : m.batch) {
             auto it = r.rows.find(e.key);

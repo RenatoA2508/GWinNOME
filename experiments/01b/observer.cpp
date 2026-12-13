@@ -142,7 +142,7 @@ int run() {
     const auto start = GetTickCount64();
     constexpr ULONGLONG never = ~ULONGLONG{};
     auto end = seconds ? start+1000ULL*seconds : never;
-    auto check = health ? start+1000ULL*health : never;
+    Health check(health,start);
     auto verify = audit ? start+audit : never;
     auto retry = never;
     bool first = true;
@@ -165,18 +165,28 @@ int run() {
                 m.queue.events.clear();
                 if (app.edit) SetWindowTextW(app.edit,es ? L"Suspendido" : L"Suspended");
             }
-            retry = check = verify = never;
+            retry = verify = never;
+            check.suspend();
         } else {
             if (m.sessionPending) {
                 if (audit) verify = now+audit;
-                if (health) check = now+health*1000ULL;
+                check.arm(now);
             }
-            if (first || m.pending() || app.refresh || now >= check || now >= retry) {
+            if (first || m.pending() || app.refresh || check.due(now) || now >= retry) {
                 auto cause = first ? "start" : m.sessionPending ? "session" : m.pending() ? "event" :
-                             app.refresh ? "manual" : now >= check ? "health" : "retry";
-                if (now >= check) check = now+health*1000ULL;
+                             app.refresh ? "manual" : check.due(now) ? "health" : "retry";
+                if (check.due(now)) check.arm(now);
+                const bool attaching = first || m.sessionPending;
                 first = app.refresh = false;
-                m.reconcile(inspectDesktop,lab::qpc);
+                m.reconcile([attaching] {
+                    auto snapshot = inspectDesktop();
+                    if (attaching) {
+                        // Give queued WinEvents a chance to invalidate the initial read.
+                        MSG pending{};
+                        PeekMessageW(&pending,nullptr,0,0,PM_NOREMOVE);
+                    }
+                    return snapshot;
+                },lab::qpc);
                 retry = m.retryDelay() ? GetTickCount64()+m.retryDelay() : never;
                 trace.record(m,cause,hooks.count,hooks.wts);
                 if (app.edit && !app.suspended) render(app.edit,es,m,hooks.wts,auditText);
@@ -198,7 +208,7 @@ int run() {
             if (m.pending()) continue;
         }
         if (app.quit) break;
-        auto deadline = std::min({end,check,verify,retry});
+        auto deadline = std::min({end,check.deadline,verify,retry});
         auto tick = GetTickCount64();
         DWORD wait = deadline == never ? INFINITE :
             static_cast<DWORD>(deadline > tick ? deadline-tick : 0);

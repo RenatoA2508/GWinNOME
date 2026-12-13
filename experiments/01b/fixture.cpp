@@ -175,6 +175,7 @@ int run() {
     if (mode == L"cycles") {
         for (unsigned i=1; i<=1000 && !cancel; ++i) {
             f.make(0,i,true);
+            pumpUntil(GetTickCount64()+25);
             f.drop(0,i);
             pumpUntil(GetTickCount64()+10);
         }
