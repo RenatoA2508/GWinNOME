@@ -20,11 +20,17 @@ struct Touchpad::Impl {
     void* context;
     Controller controller{nullptr};
     Recognizer recognizer{nullptr};
-    Controller::PointerPressed_revoker pressed;
-    Controller::PointerMoved_revoker moved;
-    Controller::PointerReleased_revoker released;
-    Recognizer::ManipulationUpdated_revoker updated;
-    Recognizer::ManipulationCompleted_revoker completed;
+    // Keep source objects alive through explicit revocation. The installed
+    // controller faults in the weak-reference path used by auto_revoke.
+    std::optional<winrt::event_token> pressed, moved, released, updated, completed;
+    ~Impl() {
+        if (released) controller.PointerReleased(*released);
+        if (moved) controller.PointerMoved(*moved);
+        if (pressed) controller.PointerPressed(*pressed);
+        if (completed) recognizer.ManipulationCompleted(*completed);
+        if (updated) recognizer.ManipulationUpdated(*updated);
+        owner.subscriptions = 0;
+    }
     unsigned fingers{};
     bool accepting{};
     std::optional<Command> result;
@@ -77,6 +83,7 @@ struct Touchpad::Impl {
     }
     void connect(bool enable) {
         controller = Controller::CreateForProcess();
+        if (!controller) throw winrt::hresult_error(E_POINTER);
         controller.Enabled(false);
         controller.SupportedGestures(TouchpadGlobalGestureKinds::ThreeFingerManipulations);
         if (controller.SupportedGestures() != TouchpadGlobalGestureKinds::ThreeFingerManipulations)
@@ -86,22 +93,26 @@ struct Touchpad::Impl {
             GestureSettings::ManipulationTranslateY | GestureSettings::ManipulationMultipleFingerPanning);
         recognizer.TranslationMaxContactCount(3);
         recognizer.TranslationMinContactCount(3);
-        updated = recognizer.ManipulationUpdated(winrt::auto_revoke, [this](auto&&, auto&& args) {
+        updated = recognizer.ManipulationUpdated([this](auto&&, auto&& args) {
             if (!allowed()) return owner.gesture.cancel();
             auto p = args.Cumulative().Translation;
             owner.gesture.move(generation, p.X, p.Y);
         });
-        completed = recognizer.ManipulationCompleted(winrt::auto_revoke, [this](auto&&, auto&& args) {
+        ++owner.subscriptions;
+        completed = recognizer.ManipulationCompleted([this](auto&&, auto&& args) {
             if (!allowed() || owner.gesture.phase == Gesture::Phase::Cancelled)
                 return;
             auto p = args.Cumulative().Translation;
             owner.gesture.move(generation, p.X, p.Y);
             if (auto c = owner.gesture.finish(generation)) result = c;
         });
-        pressed = controller.PointerPressed(winrt::auto_revoke, [this](auto&&, auto&& a) { pointer(a, 1); });
-        moved = controller.PointerMoved(winrt::auto_revoke, [this](auto&&, auto&& a) { pointer(a, 0); });
-        released = controller.PointerReleased(winrt::auto_revoke, [this](auto&&, auto&& a) { pointer(a, -1); });
-        owner.subscriptions = 5;
+        ++owner.subscriptions;
+        pressed = controller.PointerPressed([this](auto&&, auto&& a) { pointer(a, 1); });
+        ++owner.subscriptions;
+        moved = controller.PointerMoved([this](auto&&, auto&& a) { pointer(a, 0); });
+        ++owner.subscriptions;
+        released = controller.PointerReleased([this](auto&&, auto&& a) { pointer(a, -1); });
+        ++owner.subscriptions;
         if (enable && IsWindowVisible(surface) && GetForegroundWindow() == surface) {
             accepting = true;
             controller.Enabled(true);
@@ -174,8 +185,7 @@ void Touchpad::stop() {
         error = winrt::to_hresult().value;
         status = Status::Failed;
     }
-    impl.reset(); // Revokers precede release of their sources.
-    subscriptions = 0;
+    impl.reset();
     if (status == Status::Active) status = Status::Ready;
 }
 

@@ -165,6 +165,10 @@ static int cycles() {
     }
     snapshot();
     std::puts("cycles=30 remaining=0");
+    return 0;
+}
+
+static int provider() {
     Touchpad pad;
     pad.probe();
     std::printf("probe=%d hr=%ld\n",static_cast<int>(pad.status),pad.error);
@@ -187,6 +191,7 @@ int main(int argc, char** argv) {
     if (name == "conflict") return conflict();
     if (name == "C04") return collision();
     if (name == "C06_native") return cycles();
+    if (name == "C06_provider") return provider();
 #endif
     return portable(name);
 }
