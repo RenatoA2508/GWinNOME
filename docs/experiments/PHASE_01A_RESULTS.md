@@ -1,6 +1,6 @@
 # Fase 01A · Evidencia y diagnóstico de vistas previas
 
-**IMPLEMENTATION READY · EXPERIMENTAL VALIDATION PENDING.** El propietario autorizó esta segunda iteración del banco DWM. La decisión de producción y la autorización para 01B siguen pendientes. [Protocolo físico y esquema de datos](PHASE_01A_SCALING.md) · [Experimento inicial](PHASE_01A_NATIVE_PREVIEWS.md) · [ADR 0005](../adr/0005-previews.md)
+**Registro histórico al 11 de diciembre.** El [dictamen del 12 de diciembre](PHASE_01A_CLOSURE.md) incorpora A04.2, A05.2, A07.2, A09 física, recálculos y la verificación adicional A10. Las referencias a pendientes de abajo corresponden al corte anterior. El propietario autorizó esta segunda iteración del banco DWM. La decisión de producción y la autorización para 01B siguen pendientes. [Protocolo físico y esquema de datos](PHASE_01A_SCALING.md) · [Experimento inicial](PHASE_01A_NATIVE_PREVIEWS.md) · [ADR 0005](../adr/0005-previews.md)
 
 ## Evidencia física aportada por el desarrollador
 
@@ -30,7 +30,7 @@ E0 tenía el contador abierto y el visor cerrado. E1 añadió el visor con la mi
 |---|---:|---:|
 | CPU registrada (%) | 0,000 | 0,000 |
 | Residente (MiB) | 15,6172 | 15,5898 |
-| Privada (MiB) | 2,03 | 1,97 |
+| Privada comprometida (MiB) | 2,03 | 1,97 |
 | Handles | 178 | 176 |
 | Hilos | 3 | 1 |
 | GDI | 10 | 10 |
@@ -39,7 +39,7 @@ E0 tenía el contador abierto y el visor cerrado. E1 añadió el visor con la mi
 | DWM | E0 | E1 | E2 |
 |---|---:|---:|---:|
 | Residente (MiB) | 440,74 | 549,24 | 549,36 |
-| Privada (MiB) | 516,65 | 642,17 | 642,30 |
+| Privada comprometida (MiB) | 516,65 | 642,17 | 642,30 |
 | Motor GPU más ocupado (%) | 0,00 | 0,23 | 1,43 |
 | Handles | 2211 | 2227 | 2227 |
 | Hilos | 34 | 34 | 34 |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 · Phase 01A acceptance review
+
+- Audited the physical matrix, corrected A08 figures and automated stability records. Verified Release and Debug and added an independent 30-cycle check on the single viewer.
+- Recorded [acceptance pending owner approval](docs/experiments/PHASE_01A_CLOSURE.md), the scoped DWM recommendation and the gaps in historical and optical coverage.
+- Added [session context](docs/PROJECT_CONTEXT.md) and a documentation-only [01B transition](docs/experiments/PHASE_01B_TRANSITION.md).
+
 ## 2026-12-11 · Phase 01A experimental consolidation
 
 - Consolidated the owner's A01–A11 evidence and traced minimized-source withdrawal through the original viewer.

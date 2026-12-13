@@ -1,0 +1,11 @@
+GWinNOME | 01A | SHA-256 de archivos conservados
+Los hashes verifican integridad, no validez experimental. Los ZIP originales pueden contener metadatos locales; revisar antes de publicar.
+
+8369f7d83331aa2cd21e44d20c3fe533d47166121899d7e022ccaa23f71b1ad3  GWinNOME-FASE-01A-HANDOFF.md
+61d1223068f0e34c0070f66bf9de4960440ea79a1818896eecaaeec3b2d87701  GWinNOME-A07-transiciones.csv
+516b48f21393dd16e35c32d3d18d318f1ac18363dbff454cb9371ea4ac55a2cc  GWinNOME-A08-summary-corrected.csv
+4e8e52570ff60946c4bc3706e80a764cf8b116212d8a5354ee761f91d2e81e0e  GWinNOME-A09-analysis.csv
+1ecec2a4cfe98ac6af58be06b7f176dec9a274112c5f781cf26a214bcc2de54f  GWinNOME-A09-paired-deltas.csv
+c259dcae042f7cbedcb190781339d109c1825e1f14eb01a31d6a34db633316a7  Measure-GWinNOME-A08.ps1
+6efca5fbcfc76135e05d8a393ff386f65f28199474e5fc6ecade8a63e3f13e4c  A08-20261211-191654-21880.zip
+bd1003cf527c04bf7dfa3a275aefd5006b8f11fcbba23990dc29cb265f5b4ce7  2ac8ddd95f964fdebad376ecc1c5b08e.zip

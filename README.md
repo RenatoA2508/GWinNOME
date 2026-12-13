@@ -2,7 +2,9 @@
 
 GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experience to real Windows 11 x86-64 applications. The planned companion shell keeps Explorer and Desktop Window Manager active while providing Activities Overview, a top bar, Dash, application grid, search and workspace-aware interaction. The priorities are fidelity, low idle overhead, responsiveness and reliable recovery.
 
-**Phase 01A · IMPLEMENTATION READY · EXPERIMENTAL VALIDATION PENDING.** The developer observed live updates and Explorer recovery with the original viewer. The second iteration adds conservative affinity handling and a 1/5/10/20-source DWM grid. Windows tests verify native registration, isolation of failures and release. The repeated physical scaling matrix and first visible image measurement remain open. [Evidence and findings](docs/experiments/PHASE_01A_RESULTS.md) · [Build and run the trials](docs/experiments/PHASE_01A_SCALING.md) · [Windows toolchain](docs/WINDOWS_DEVELOPMENT.md)
+**Phase 01A · ACCEPTANCE PENDING OWNER APPROVAL.** The physical grid trial covered 20 moving previews. Release and Debug passed all eight suites. The owner still needs to resolve the single-viewer protocol and optical evidence gaps. DWM Thumbnails is the recommended primary preview path for the tested scope. Phase 01B requires separate authorization.
+
+[Session context](docs/PROJECT_CONTEXT.md) · [Acceptance and results](docs/experiments/PHASE_01A_CLOSURE.md) · [Evidence](docs/experiments/evidence/01a/README.md) · [Lab protocol](docs/experiments/PHASE_01A_SCALING.md) · [Windows toolchain](docs/WINDOWS_DEVELOPMENT.md)
 
 | Start here | Contents |
 |---|---|

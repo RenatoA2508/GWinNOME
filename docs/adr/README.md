@@ -8,7 +8,7 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0002 | [C++ language standard](0002-standard.md) | Accepted (Phase 01A) |
 | 0003 | [Presentation framework](0003-graphics-framework.md) | Proposed |
 | 0004 | [Retained graphics composition](0004-composition.md) | Proposed |
-| 0005 | [Preview transport](0005-previews.md) | Proposed |
+| 0005 | [Preview transport](0005-previews.md) | Proposed · DWM recommended for tested scope, [01A review pending](../experiments/PHASE_01A_CLOSURE.md) |
 | 0006 | [Workspace backend](0006-workspaces.md) | Proposed |
 | 0007 | [Process boundaries](0007-processes.md) | Proposed |
 | 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed |

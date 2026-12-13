@@ -1,0 +1,26 @@
+# Evidencia 01A · 12 de diciembre de 2026
+
+[Dictamen y matriz](../../PHASE_01A_CLOSURE.md) · [Definiciones del recolector](../../PHASE_01A_SCALING.md)
+
+## Custodia e integridad
+
+El propietario entregó `GWinNOME-01A-EVIDENCE.zip` en Descargas. Codex comprobó los CRC de los tres ZIP y **8/8 SHA-256** contra el [manifiesto original](GWinNOME-01A-EVIDENCE-MANIFEST.txt). El handoff suelto coincide con el incluido. [archives.sha256](archives.sha256) registra hashes calculados en esta revisión para el paquete, su manifiesto y los miembros de ambos ZIP internos. No hay hash independiente suministrado del contenedor. La coincidencia verifica bytes, sin autenticar al autor ni el contenido experimental.
+
+| Procedencia | Material y ubicación | Uso |
+|---|---|---|
+| Desarrollador, fuera de Git | Dentro del paquete, `A08-20261211-191654-21880.zip` y `2ac8ddd95f964fdebad376ecc1c5b08e.zip` (A09) | Muestras originales con identificadores de proceso, sesión, adaptadores y configuración local. Conservar los ZIP íntegros en almacenamiento privado. |
+| Handoff del propietario | `GWinNOME-FASE-01A-HANDOFF.md` en el paquete | Relato físico y síntesis de ChatGPT. Incluye rutas locales. Sin vídeos ni capturas en el paquete, sin revisión óptica independiente en este cierre. |
+| Instrumento histórico | `Measure-GWinNOME-A08.ps1` en el paquete | Solo procedencia. Error regional en el resumen. El [script vigente](../../../../scripts/Measure-GWinNOME-A08.ps1) delega en A09. |
+| Análisis de ChatGPT | [A07](GWinNOME-A07-transiciones.csv), [A08 corregido](GWinNOME-A08-summary-corrected.csv), [A09 por rol](GWinNOME-A09-analysis.csv), [pares DWM](GWinNOME-A09-paired-deltas.csv) | Copias exactas de derivados. `original` y `slow` no se suman como observaciones independientes. |
+| Codex, automatización R2 | [30](codex/cycles-30.csv), [100](codex/cycles-100.csv), [1000](codex/cycles-1000.csv) ciclos, [terminación del destino](codex/viewer-terminated.csv) y [pérdida de fuente tras relanzar](codex/unexpected-exit.csv) | Originales de `out/01a-r2/stability-verified/338af3de57fa4dc6bf9599cd48fd9611/`. El proceso terminado a la fuerza carece de fila exit. |
+| Codex, revisión de cierre | [visor individual](codex/viewer30.csv) y [contrastes A09](A09-contrasts.csv) | Nuevo ensayo automatizado y nuevo derivado de muestras físicas, respectivamente. |
+
+[local.sha256](local.sha256) identifica por ruta relativa los CSV, JSON y JSONL encontrados en los árboles R2 y de cierre bajo `out/` y el arnés local de 30 ciclos. Incluye series de desarrollo, smoke y pruebas CTest, sin adjudicarles el estado de la matriz física. El detalle por plaza y los manifiestos de procesos permanecen allí. El inventario tampoco constituye una copia de seguridad de esos archivos ignorados. [csv.sha256](csv.sha256) cubre los CSV versionados desde este directorio. Se conservan terminadores y BOM originales. Se revisaron campos, roles y eventos antes de seleccionar las series, excluyendo títulos, capturas, rutas personales y datos de sesión.
+
+## Cómo contrastar las cifras
+
+1. En A07 restar `SourceFrameZeroBased` de `PreviewFrameZeroBased` por transición. Para `original` hay 20 ceros y un −1. En `slow` hay 19 ceros, un −1 y un +2. No deducir la latencia de entrada de la reproducción.
+2. En A08 leer `process-samples.csv` como CSV entrecomillado, convertir la coma decimal dentro de cada campo y omitir vacíos. Agrupar por escenario, rol y métrica. Se cotejaron conteos, válidos, media, extremos y primer/último valor disponible de las 88 filas corregidas (tolerancia 0,000051). Se contrastó también el máximo por motor con `gpu-engines.csv` por escenario, muestra y PID. Descartar `summary.csv` histórico para inferencias.
+3. En A09 unir `order.jsonl` con `samples.jsonl` por Order y con los internos por Block y Stage. Comprobar en `gpu.jsonl` el máximo por Order, Slot y PID contra cada muestra. Mantener ausencias. Por N, repetición, estado, rol e instante sumar fuentes completas salvo GPU (máximo). Usar CpuTotalPct normalizada a ocho procesadores lógicos. Dividir bytes por 1 048 576 para MiB. RAM es WorkingSet, Private es PrivateBytes comprometidos y PrivateWS es WorkingSetPrivate residente.
+4. Promediar instantes válidos dentro del ensayo. Para cada repetición calcular E1−E0 y E2−E1 solo entre roles presentes en ambos. Resumir las tres repeticiones con igual peso. En los contrastes Min y Max delimitan medias de ensayo o diferencias pareadas, no picos instantáneos. Se reprodujeron las 44 filas por rol y 12 pares de DWM a seis decimales (tolerancia 0,00000051). Las métricas sin datos se omiten en el nuevo derivado. En cada CSV interno tomar solo el último acumulado para sumar registros y bajas y promediar RegisterUs de E2 por N.
+5. Para estabilidad comparar únicamente filas hide de la misma serie y comprobar el balance inicial y final. Para el visor individual, el arnés local `out/closure-viewer.ps1` reutilizó la lectura de controles de [Fixtures](../../../../scripts/Test-GWinNOMEFixtures.ps1) en procesos propios. Seleccionó dos contadores, uno protegido y de nuevo el primero, refrescó, ocultó y seleccionó antes de alternar 30 veces mostrar/ocultar. Leyó los contadores del visor, Process y GetGuiResources en cada paso. No se grabaron títulos ni píxeles.

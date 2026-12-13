@@ -1,6 +1,6 @@
 # Performance budgets and measurement protocol
 
-All numbers below are design targets. No Windows traces, candidate implementations or benchmark results exist in this phase. The decision metric is incremental impact over a matched Windows baseline. Also report absolute consumption so a shifting baseline cannot conceal a regression.
+All numbers below are design targets. The [01A trials](experiments/PHASE_01A_CLOSURE.md) characterize a synthetic preview PoC only. Product budgets remain proposed. The decision metric is incremental impact over a matched Windows baseline. Also report absolute consumption so a shifting baseline cannot conceal a regression.
 
 | Metric | Initial target | Interpretation and decision |
 |---|---|---|

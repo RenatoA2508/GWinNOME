@@ -1,6 +1,6 @@
 # Verification strategy
 
-There are no executable GWinNOME tests in Phase 00. Later reports must identify OS edition/build/revision, project commit, profile, hardware, input/monitor setup, package identity, observed result and reproduction fixture. An API call returning success does not establish that the requested visible change occurred.
+Phase 00 was document-only. See the [01A review](experiments/PHASE_01A_CLOSURE.md) for the eight executable suites, physical observations and unresolved coverage. Later reports must identify OS edition/build/revision, project commit, profile, hardware, input/monitor setup, package identity, observed result and reproduction fixture. An API call returning success does not establish that the requested visible change occurred.
 
 | Test family | Fixture and oracle | Where and how |
 |---|---|---|

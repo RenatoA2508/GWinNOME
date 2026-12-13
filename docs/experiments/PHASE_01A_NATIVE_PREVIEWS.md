@@ -1,6 +1,6 @@
 # Phase 01A · Native window preview experiment
 
-**Phase 01A · EXPERIMENTAL VALIDATION PENDING.** The sections below preserve the initial design, protocol and verification record at `19ba847`. For current protection policy, developer-observed A01–A11 results, second-iteration tests and commands use the [research record](PHASE_01A_RESULTS.md) and [multi-source protocol](PHASE_01A_SCALING.md). Registration and layout submission are API observations. A person comparing source and destination supplies the evidence of visibility and freshness.
+**Historical protocol.** See the [current 01A acceptance review](PHASE_01A_CLOSURE.md). The sections below preserve the initial design, protocol and verification record at `19ba847`. For current protection policy, developer-observed A01–A11 results, second-iteration tests and commands use the [research record](PHASE_01A_RESULTS.md) and [multi-source protocol](PHASE_01A_SCALING.md). Registration and layout submission are API observations. A person comparing source and destination supplies the evidence of visibility and freshness.
 
 ## Scope and structure
 

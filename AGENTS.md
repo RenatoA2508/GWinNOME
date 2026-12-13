@@ -1,6 +1,6 @@
 # GWinNOME development instructions
 
-1. Read the current README, relevant design documents, requirements, risks and ADRs before changing the project.
+1. Start with docs/PROJECT_CONTEXT.md, docs/ROADMAP.md and docs/adr/README.md. Read the current README, relevant design documents, requirements, risks and ADRs before changing the project.
 2. Respect Accepted ADRs and explicit owner decisions. Proposed choices need review before becoming commitments.
 3. Limit changes to the authorized task and phase. Obtain express authorization before starting implementation after Phase 00.
 4. Justify stack changes with evidence and obtain owner approval.

@@ -1,6 +1,6 @@
 # Fase 01A · Banco físico de DWM
 
-**EXPERIMENTAL VALIDATION PENDING.** Desde la raíz, en PowerShell x64 y sesión interactiva estándar de Windows, compile con el preset existente. Los árboles separados conservan los ejecutables de la primera iteración. [Resultados e investigación](PHASE_01A_RESULTS.md) · [Entorno](../WINDOWS_DEVELOPMENT.md)
+**Matriz física completada.** El [dictamen 01A](PHASE_01A_CLOSURE.md) distingue esta matriz de la cobertura histórica pendiente. El protocolo siguiente conserva las condiciones de R2. Desde la raíz, en PowerShell x64 y sesión interactiva estándar de Windows, compile con el preset existente. Los árboles separados conservan los ejecutables de la primera iteración. [Resultados e investigación](PHASE_01A_RESULTS.md) · [Entorno](../WINDOWS_DEVELOPMENT.md)
 
 ```powershell
 & .\scripts\Enter-GWinNOMEDev.ps1
