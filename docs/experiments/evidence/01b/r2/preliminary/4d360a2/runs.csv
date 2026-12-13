@@ -1,0 +1,8 @@
+series,cell,run,operations,confirmed,normal,sampleErrors,received,peak,merged,lost,overflow,resync,failed,unknown,denied,after,hooks,wts,session,full,incremental,escalations,processedLoss,inspected,membership,batches,degraded,ownFocus,controlFiltered,callbacks,native,scheduled,intake,joined,openDenied,timesDenied,otherError,audits,incomplete,diffChecks,syntheticDiffChecks,syntheticUnknownChecks,lastAuditDiff,lastSynthetic,tags,identities,renewals,renewCreate,duplicateTags,crossedIds,untraced,groups,valid,invalid,admitted,untagged,paired,unmatched,unpairedLocation,sourceIdentities
+Cycles,1-B,1-B-1,2000,2000,0,0,4138,7,34,0,0,41,41,29,29,0,0,0,1,2081,953,2025,0,879208,2003,3034,41,0,0,10243,14831756,14,990,0,60349,0,0,296,0,45,33,0,0,0,990,1905,915,915,0,0,0,,,,,,,,,
+Lifecycle,8-A,8-A-1,23,23,1,0,73,32,0,0,0,0,0,29,29,0,0,0,1,6,14,5,0,2582,8,20,0,0,0,82,43586,0,1,0,174,0,0,46,0,2,2,0,0,0,8,9,1,1,0,0,0,1,1,0,1,0,1,0,0,1
+Lifecycle,8-A,8-A-2,23,23,1,0,83,19,4,0,0,1,1,29,29,0,0,0,1,9,24,7,0,3897,15,33,1,0,0,2376,65762,0,2,0,261,0,0,47,0,0,0,0,0,0,8,9,1,1,0,0,0,14,14,0,14,13,1,0,0,1
+Lifecycle,8-A,8-A-3,23,23,1,0,89,30,2,0,0,2,2,29,29,0,0,0,1,12,27,9,0,5177,23,39,2,0,0,1652,87325,0,3,0,350,0,0,46,0,2,2,0,0,0,8,8,0,0,0,0,0,14,14,0,14,13,1,0,0,1
+Lifecycle,8-B,8-B-1,23,23,1,0,75,20,1,0,0,1,1,29,29,0,0,0,1,11,20,7,0,4705,16,31,1,0,0,91,79376,2,2,0,319,0,0,46,0,0,0,0,0,0,8,9,1,1,0,0,0,14,14,0,14,13,1,0,0,1
+Lifecycle,8-B,8-B-2,23,23,1,0,112,16,10,0,0,1,1,29,29,0,0,0,1,13,36,9,0,5637,23,49,1,0,0,831,95126,2,3,0,377,0,0,46,0,2,1,0,0,0,8,8,0,0,0,0,0,18,18,0,18,17,1,0,2,1
+Lifecycle,8-B,8-B-3,23,23,1,0,92,30,6,0,0,1,1,29,29,0,0,0,1,10,25,6,0,4319,14,35,1,0,0,2273,72879,2,1,0,290,0,0,47,0,0,0,0,0,0,8,8,0,0,0,0,0,14,14,0,14,13,1,0,0,1
