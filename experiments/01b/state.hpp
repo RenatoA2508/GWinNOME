@@ -326,6 +326,7 @@ struct Model {
         if (timer) for (const auto& event : batch) cost(Stage::queue).sample(event.first,t2);
         Snapshot snapshot;
         incremental = escalated = false;
+        bool checkArrivals = false;
         if constexpr (!std::is_same_v<Local,std::nullptr_t>) {
             if (!force && !overflowBatch && !session && !registry.degraded && !batch.empty()) {
                 const auto planStart = stamp();
@@ -337,28 +338,7 @@ struct Model {
                     snapshot = local.read(selection);
                     incremental = selection.valid(registry,snapshot,focus);
                     if (!incremental) {
-                        // The failed local read will be discarded. Before starting a full
-                        // read for a new CREATE, admit queued notifications once. Never
-                        // wait, cross a session/overflow or enlarge the batch allocation.
-                        if (!selection.creates.empty() && !pending()) {
-                            count(Stage::intake);
-                            local.dispatch();
-                            auto& extra = queue.events;
-                            if (!sessionPending && !queue.overflow && !extra.empty() &&
-                                extra.size() <= queue.limit-batch.size()) {
-                                const auto started = clock();
-                                for (auto& event : extra) {
-                                    event.joined = started;
-                                    if (timer) cost(Stage::queue).sample(event.first,started);
-                                    if (event.kind == Kind::create) creates.insert(event.key);
-                                    if (event.kind == Kind::create || event.kind == Kind::destroy)
-                                        barriers.insert(event.key);
-                                    batch.push_back(event);
-                                    count(Stage::joined);
-                                }
-                                extra.clear();
-                            }
-                        }
+                        checkArrivals = !selection.creates.empty();
                         // A subsequent full read cannot undo a witnessed identity break.
                         if (snapshot.complete) for (auto key : selection.keys) {
                             auto prior = registry.rows.find(key);
@@ -379,6 +359,38 @@ struct Model {
             else {
                 ++full;
                 snapshot = read();
+            }
+        }
+        if constexpr (!std::is_same_v<Local,std::nullptr_t>) {
+            // A full walk may discover a new window while CREATE is in transit.
+            // Check once before commit, without waiting. Any joined notifications
+            // require a fresh authoritative read, with all original barriers intact.
+            if (checkArrivals && snapshot.complete && !pending()) {
+                count(Stage::intake);
+                local.dispatch();
+                auto& extra = queue.events;
+                if (!sessionPending && !queue.overflow && !extra.empty() &&
+                    extra.size() <= queue.limit-batch.size()) {
+                    const auto started = clock();
+                    for (auto& event : extra) {
+                        event.joined = started;
+                        if (timer) cost(Stage::queue).sample(event.first,started);
+                        if (event.kind == Kind::create) creates.insert(event.key);
+                        if (event.kind == Kind::create || event.kind == Kind::destroy)
+                            barriers.insert(event.key);
+                        batch.push_back(event);
+                        count(Stage::joined);
+                    }
+                    extra.clear();
+                    // Preserve identity breaks witnessed in either walk.
+                    for (const auto& [key,row] : registry.rows) {
+                        const auto it = snapshot.rows.find(key);
+                        if (it == snapshot.rows.end() || it->second.access != Access::known ||
+                            it->second.identity != row.facts.identity) barriers.insert(key);
+                    }
+                    ++full;
+                    snapshot = read();
+                }
             }
         }
         if (overflowBatch) ++processedLoss;

@@ -292,7 +292,9 @@ void intake() {
     l.source.rows[8] = l.a;
     l.source.rows[8].owner = 7;
     l.m.queue.push(8,Kind::create,++l.time);
+    const auto walks = l.m.full;
     CHECK(step(l,{l,false,false,false,7}) && l.m.escalated && l.m.batch.size()==2);
+    CHECK(l.m.full == walks+2);
     CHECK(l.m.batch.back().joined > l.m.batch.back().first && l.m.batch.back().joined < l.m.t3);
     CHECK(!l.m.pending() && old.token != l.work().token && !l.m.accepts(old));
     l.source.rows[9] = l.source.rows[8];
