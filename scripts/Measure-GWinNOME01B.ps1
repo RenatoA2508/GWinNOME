@@ -1,9 +1,10 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Matrix','Idle','Overflow','Cycles','Soak','Lifecycle','Smoke')][string]$Trial='Smoke',
+    [ValidateSet('Matrix','Idle','Overflow','Cycles','Soak','Lifecycle','Smoke','Profile','Health','Brief')][string]$Trial='Smoke',
     [ValidateSet(1,5,10,20,50,100)][int[]]$Counts=@(1,5,10,20,50,100),
-    [string]$Bin="$PSScriptRoot/../out/01b-final-Release/bin",
-    [string]$OutputRoot="$PSScriptRoot/../out/01b-trials"
+    [string]$ControlBin,
+    [string]$Bin="$PSScriptRoot/../out/01b-r2-Release/bin",
+    [string]$OutputRoot="$PSScriptRoot/../out/01b-r2-trials"
 )
 $ErrorActionPreference='Stop'
 if (![Environment]::Is64BitProcess) { throw 'Use x64 PowerShell' }
@@ -46,7 +47,14 @@ public static class GwinCounters01B {
 $os=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 $clock=[Diagnostics.Stopwatch]
 $collector=[Diagnostics.Process]::GetCurrentProcess()
+Add-Type -AssemblyName System.Windows.Forms
 $meta=[ordered]@{
+    power=[string][Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus
+    battery=[Windows.Forms.SystemInformation]::PowerStatus.BatteryLifePercent
+    compiler=$env:VCToolsVersion; sdk=$env:WindowsSDKVersion
+    defaultCapacity=1024; defaultHealthB=5; timedRoles=@('timed','minimal','interactive','H1','H5','H10','H30')
+    activity='uncontrolled desktop, see system CPU and untagged events'
+
     trial=$Trial; start=(Get-Date -Format o); revision=(git -C "$PSScriptRoot/.." rev-parse HEAD)
     build=$os.CurrentBuild; ubr=$os.UBR; edition=$os.EditionID; hz=$clock::Frequency
     logical=[Environment]::ProcessorCount; observer=(Get-FileHash $observer).Hash
@@ -54,6 +62,12 @@ $meta=[ordered]@{
     cpu=(Get-CimInstance Win32_Processor).Name
     display=@(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate)
     memoryKiB=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory
+}
+if ($ControlBin) {
+    $controlObserver=Join-Path $ControlBin 'gwin-window-observer.exe'
+    $controlFixture=Join-Path $ControlBin 'gwin-window-fixture.exe'
+    $meta.control=[ordered]@{revision='5470d7d3ea7afe8a127585c973e2e6788d7e72bc'
+        observer=(Get-FileHash $controlObserver).Hash; fixture=(Get-FileHash $controlFixture).Hash}
 }
 $meta | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $run 'manifest.json') -Encoding UTF8
 
@@ -73,12 +87,24 @@ function Write-RoleSample($Process,$Role,$Writer) {
 function Invoke-WindowRun($N,$Role,$Index) {
     if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory -lt 2097152) { throw 'Memory pressure' }
     $prefix=Join-Path $run "$N-$Role-$Index"
+    if ($Role -in 'r1A','r1B') {
+        $observer=$controlObserver
+        $fixture=$controlFixture
+    }
     $fp=$op=$null
     $seconds=if ($N -ge 50) { 28 } else { 21 }
     $period=1000
     $work="--mode matrix --count $N"
-    $extra=if ($Role -eq 'B') { '--health 5' } else { '' }
+    $extra=if ($Role -in 'B','r1B') { '--health 5' } else { '' }
+    $ui='--measure'
     switch ($Trial) {
+        'Profile' {
+            if ($Role -ne 'A') { $extra+=' --profile' }
+            if ($Role -eq 'minimal') { $extra+=' --summary' }
+            if ($Role -eq 'interactive') { $ui=''; $extra+=' --audit' }
+        }
+        'Health' { $seconds=79; $work+=' --idle 62'; $extra="--profile --health $($Role.Substring(1))" }
+        'Brief' { $seconds=12; $work='--mode brief'; $extra+=' --audit'; $period=250 }
         'Smoke' { $seconds=10; $work+=' --idle 1 --active 2 --settle 1'; $extra+=' --audit' }
         'Idle' { $seconds=437; $work+=' --idle 300 --settle 120' }
         'Lifecycle' { $seconds=12; $work='--mode lifecycle'; $extra+=' --audit' }
@@ -91,7 +117,7 @@ function Invoke-WindowRun($N,$Role,$Index) {
     Write-Host "$N $Role $Index"
     try {
         if ($Role -ne 'stock') {
-            $op=Start-Process $observer -WindowStyle Hidden -PassThru -ArgumentList "--measure --seconds $seconds $extra --log ""$prefix.csv"""
+            $op=Start-Process $observer -WindowStyle Hidden -PassThru -ArgumentList "$ui --seconds $seconds $extra --log ""$prefix.csv"""
         }
         Start-Sleep -Milliseconds 500
         if ($op -and $op.HasExited) { throw 'Observer startup failed' }
@@ -142,11 +168,23 @@ switch ($Trial) {
     'Soak' { $sizes=@(20) }
     'Smoke' { $sizes=@(20) }
 }
+if ($Trial -eq 'Brief') { $sizes=@(1) }
+if ($Trial -eq 'Profile') { $sizes=@(20); $repeat=2; $roles=@('A','timed') }
+if ($Trial -eq 'Health') { $sizes=@(20); $roles=@('H10','H1','H30','H5') }
 foreach ($n in $sizes) {
     for ($i=1; $i -le $repeat; $i++) {
+        if ($n -eq 20 -and $ControlBin -and $Trial -in 'Matrix','Idle') {
+            $order=if ($i%2) { 'r1A','A','stock','r1B','B' } else { 'B','r1B','stock','A','r1A' }
+            foreach ($role in $order) { Invoke-WindowRun $n $role $i }
+            continue
+        }
         for ($j=0; $j -lt $roles.Count; $j++) {
             Invoke-WindowRun $n $roles[(($i+$j-1)%$roles.Count)] $i
         }
     }
+}
+if ($Trial -eq 'Profile') {
+    Invoke-WindowRun 20 minimal 1
+    Invoke-WindowRun 20 interactive 1
 }
 (Get-Date -Format o) | Set-Content (Join-Path $run 'complete.txt')

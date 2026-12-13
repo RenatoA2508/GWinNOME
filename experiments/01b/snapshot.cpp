@@ -12,52 +12,87 @@ BOOL CALLBACK collect(HWND w, LPARAM param) noexcept {
 }
 
 Observation inspect(HWND w) {
+    Span scope{Stage::inspect};
+
     Observation o;
     DWORD pid{};
+    const auto begin = stamp();
+    count(Stage::threadId);
     auto tid = GetWindowThreadProcessId(w,&pid);
     if (!tid || !pid) { o.error = GetLastError(); return o; }
     o.own = pid == GetCurrentProcessId();
+    count(Stage::atom);
     const auto atom = GetClassLongPtrW(w,GCW_ATOM);
     if (!atom) o.error = GetLastError();
     else {
-        std::unique_ptr<void,decltype(&CloseHandle)> process(
-            OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid),CloseHandle);
+        auto close = [](HANDLE h) noexcept {
+            Span elapsed{Stage::close};
+            CloseHandle(h);
+        };
+        auto started = stamp();
+        auto raw = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
+        auto error = raw ? 0 : GetLastError();
+        cost(Stage::open).sample(started,stamp());
+        std::unique_ptr<void,decltype(close)> process(raw,close);
         FILETIME birth{}, exit{}, kernel{}, user{};
-        if (process && GetProcessTimes(process.get(),&birth,&exit,&kernel,&user)) {
+        bool known = false;
+        if (process) {
+            Span elapsed{Stage::times};
+            known = GetProcessTimes(process.get(),&birth,&exit,&kernel,&user) != FALSE;
+            if (!known) error = GetLastError();
+        }
+        if (known) {
             o.identity = {pid,tid,(Id{birth.dwHighDateTime} << 32) | birth.dwLowDateTime,atom};
             o.access = Access::known;
         } else {
-            o.error = GetLastError();
-            if (o.error == ERROR_ACCESS_DENIED) o.access = Access::denied;
+            o.error = error;
+            if (error == ERROR_ACCESS_DENIED) {
+                count(process ? Stage::timesDenied : Stage::openDenied);
+                o.access = Access::denied;
+            } else count(Stage::otherDenied);
         }
     }
+    cost(Stage::identity).sample(begin,stamp());
+    count(Stage::marker);
     o.synthetic = marker(w);
+    count(Stage::root);
     if (auto root = GetAncestor(w,GA_ROOT)) o.root = root == w;
     SetLastError(0);
+    count(Stage::owner);
     auto owner = GetWindow(w,GW_OWNER);
     if (owner || !GetLastError()) o.owner = key(owner);
     SetLastError(0);
+    count(Stage::style);
     auto style = GetWindowLongPtrW(w,GWL_EXSTYLE);
     if (style || !GetLastError()) {
         o.tool = (style & WS_EX_TOOLWINDOW) != 0;
         o.noActivate = (style & WS_EX_NOACTIVATE) != 0;
     }
+    count(Stage::visible);
     o.visible = IsWindowVisible(w) != FALSE;
     DWORD cloak{};
-    if (SUCCEEDED(DwmGetWindowAttribute(w,DWMWA_CLOAKED,&cloak,sizeof(cloak)))) o.cloak = cloak;
+    {
+        Span elapsed{Stage::dwm};
+        if (SUCCEEDED(DwmGetWindowAttribute(w,DWMWA_CLOAKED,&cloak,sizeof(cloak)))) o.cloak = cloak;
+    }
     WINDOWPLACEMENT p{};
     p.length = sizeof(p);
+    count(Stage::placement);
     if (GetWindowPlacement(w,&p)) {
+        count(Stage::iconic);
+        count(Stage::zoomed);
         const bool iconic = IsIconic(w) != FALSE, zoomed = IsZoomed(w) != FALSE;
         if (iconic && p.showCmd == SW_SHOWMINIMIZED) o.show = Show::minimized;
         else if (!iconic && zoomed && p.showCmd == SW_SHOWMAXIMIZED) o.show = Show::maximized;
         else if (!iconic && !zoomed && p.showCmd == SW_SHOWNORMAL) o.show = Show::normal;
     }
     RECT r{};
+    count(Stage::rect);
     if (GetWindowRect(w,&r)) o.bounds = Rect{r.left,r.top,r.right,r.bottom};
     DWORD endPid{};
+    count(Stage::threadId);
     if (GetWindowThreadProcessId(w,&endPid) != tid || endPid != pid ||
-        GetClassLongPtrW(w,GCW_ATOM) != atom) {
+        (count(Stage::atom),GetClassLongPtrW(w,GCW_ATOM)) != atom) {
         o = {};
         o.access = Access::unstable;
     }
@@ -107,10 +142,13 @@ BOOL CALLBACK compare(HWND w, LPARAM data) noexcept {
 }
 
 Snapshot inspectDesktop() {
+    Span elapsed{Stage::desktop};
     Snapshot s;
-    if (!EnumWindows(collect,reinterpret_cast<LPARAM>(&s))) {
-        s.complete = false;
-        s.error = GetLastError();
+    const auto start = stamp();
+    s.complete = EnumWindows(collect,reinterpret_cast<LPARAM>(&s)) != FALSE;
+    if (!s.complete) s.error = GetLastError();
+    cost(Stage::enumerate).sample(start,stamp());
+    if (!s.complete) {
         return s;
     }
     for (auto& [id,row] : s.rows) {
@@ -119,10 +157,12 @@ Snapshot inspectDesktop() {
         // fingerprints revalidated on unrelated rows.
         if (row.error == ERROR_INVALID_WINDOW_HANDLE) row.access = Access::unstable;
     }
+    count(Stage::foreground);
     if (auto w = GetForegroundWindow()) s.foreground = key(w);
     return s;
 }
 void Audit::run() {
+    Span elapsed{Stage::audit};
     complete = EnumWindows(compare,reinterpret_cast<LPARAM>(this)) != FALSE;
     if (!complete) return;
     auto foreground = GetForegroundWindow();

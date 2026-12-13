@@ -6,9 +6,36 @@ namespace observation {
 struct Trace {
     std::ofstream events, publications, states, checks;
     bool enabled{}, summary{};
+    std::ofstream metrics, spans;
+    static void flush(std::ofstream& file) {
+        Span elapsed{Stage::flush};
+        file.flush();
+    }
+    void timeline(Id version) {
+        if (!spans.is_open()) return;
+        for (unsigned i=0; i<std::size(names); ++i) {
+            auto& value = costs[i];
+            if (value.first) spans << version << ',' << names[i] << ',' << value.first << ','
+                                  << value.last << ',' << value.calls << ',' << value.ticks << '\n';
+            value.first = 0;
+        }
+    }
+    void finish() {
+        if (!enabled) return;
+        for (unsigned i=0; i<std::size(names); ++i) {
+            const auto& c = costs[i];
+            metrics << names[i] << ',' << c.calls << ',' << c.ticks << ',' << c.maximum << ',';
+            for (const auto n : c.histogram) metrics << n << ' ';
+            metrics << '\n';
+        }
+        for (auto file : {&events,&states,&checks,&publications,&metrics,&spans})
+            if (file->is_open()) file->close();
+    }
     void start(const std::filesystem::path& path, bool audit) {
         if (path.empty()) return;
         enabled = true;
+        lab::open(metrics,path.wstring()+L".cost.csv","stage,calls,ticks,max,histogram");
+        if (timer) lab::open(spans,path.wstring()+L".spans.csv","version,stage,first,last,calls,ticks");
         lab::open(publications,path,
             "qpc,hz,version,session,rows,unknown,denied,received,peak,merged,lost,overflow,resync,failed,before,after,degraded,error,hooks,wts,ownForeground,reason");
         if (audit) lab::open(checks,path.wstring()+L".audit.csv",
@@ -20,6 +47,7 @@ struct Trace {
     }
     void record(const Model& m, const char* reason, unsigned hooks, bool wts) {
         if (!enabled) return;
+        Span elapsed{Stage::record};
         const auto& r = m.registry;
         const auto& q = m.queue;
         const bool stop = std::string_view(reason) == "stop";
@@ -33,7 +61,8 @@ struct Trace {
         publications << ',' << r.degraded << ',' << m.lastError << ',' << hooks << ',' << wts << ',';
         if (auto it = r.rows.find(r.foreground.value_or(0)); it != r.rows.end())
             publications << it->second.facts.own;
-        publications << ',' << reason << std::endl;
+        publications << ',' << reason << '\n';
+        flush(publications);
         if (summary || stop) return;
         for (const auto& e : m.batch) {
             auto it = r.rows.find(e.key);
@@ -63,11 +92,12 @@ struct Trace {
             else states << ",,,";
             states << '\n';
         }
-        states.flush();
-        events.flush();
+        flush(states);
+        flush(events);
     }
     void audit(const Audit& a) {
         if (!checks.is_open()) return;
+        Span elapsed{Stage::record};
         checks << lab::qpc() << ',' << a.registry.version << ',' << a.complete << ',';
         if (a.complete)
             checks << a.total << ',' << a.missing << ',' << a.registry.rows.size()-(a.total-a.missing)
@@ -76,11 +106,13 @@ struct Trace {
         else checks << ",,,,,,,";
         checks << ',';
         if (a.complete && a.probe) checks << int(a.match);
-        checks << std::endl;
+        checks << '\n';
+        flush(checks);
     }
 };
 
 inline void render(HWND edit, bool es, const Model& m, bool wts, const std::wstring& audit) {
+    Span elapsed{Stage::render};
     auto tr = [es](auto en,auto spanish) { return es ? spanish : en; };
     const auto& r = m.registry;
     const auto& q = m.queue;

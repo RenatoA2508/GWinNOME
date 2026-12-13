@@ -1,4 +1,5 @@
 #pragma once
+#include "cost.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <map>
@@ -129,6 +130,7 @@ struct Registry {
             it->second.token == w.token && w.token.session == session;
     }
     Id differences(const Snapshot& s) const {
+        Span span{Stage::compare};
         Id n = foreground != s.foreground;
         for (const auto& [k,v] : s.rows) {
             auto it = rows.find(k);
@@ -149,6 +151,7 @@ struct Registry {
         }
     }
     void apply(const Snapshot& s, const std::set<Key>& barriers, bool reset) {
+        Span span{Stage::apply};
         std::map<Key,Row> next;
         unknown = denied = 0;
         for (const auto& [key,facts] : s.rows) {
@@ -201,6 +204,8 @@ struct Model {
         busy = true;
         struct Guard { bool& flag; ~Guard() { flag = false; } } guard{busy};
         t2 = clock();
+        Span run{Stage::reconcile};
+        const auto start = stamp();
         batch.clear();
         batch.swap(queue.events);
         overflowBatch = std::exchange(queue.overflow,false);
@@ -214,6 +219,8 @@ struct Model {
         std::set<Key> barriers;
         for (const auto& e : batch)
             if (e.kind == Kind::create || e.kind == Kind::destroy) barriers.insert(e.key);
+        cost(Stage::classify).sample(start,stamp());
+        if (timer) for (const auto& event : batch) cost(Stage::queue).sample(event.first,t2);
         auto snapshot = read();
         lastError = snapshot.error;
         before.reset();
@@ -235,6 +242,7 @@ struct Model {
                 registry.degraded = true;
             } else retries = 0;
         }
+        Span publish{Stage::publish};
         ++registry.version;
         t3 = clock();
         return !registry.degraded;

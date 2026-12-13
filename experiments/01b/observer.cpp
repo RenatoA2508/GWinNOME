@@ -25,6 +25,7 @@ constexpr UINT wake = WM_APP+1;
 void CALLBACK receive(HWINEVENTHOOK, DWORD event, HWND w, LONG object, LONG child,
                       DWORD, DWORD) noexcept {
     const auto now = lab::qpc();
+    Span elapsed{Stage::receive};
     if (!active || active->suspended) return;
     if (event >= EVENT_OBJECT_CREATE && (!w || object != OBJID_WINDOW || child != CHILDID_SELF)) return;
     for (const auto& item : subscriptions) {
@@ -110,6 +111,7 @@ int run() {
             audit = 250;
         }
         else if (a == L"--audit") audit = 250;
+        else if (a == L"--profile") timer = lab::qpc;
         else if (a == L"--measure") measure = true;
         else if (a == L"--summary") trace.summary = true;
         else if (a == L"--log") path = args.next();
@@ -159,6 +161,7 @@ int run() {
     std::wstring auditText = L"-";
     bool error{};
     while (!app.quit) {
+        const auto pump = stamp();
         MSG message{};
         for (int i=0; i<256 && PeekMessageW(&message,nullptr,0,0,PM_REMOVE); ++i) {
             if (message.message == WM_QUIT ||
@@ -166,6 +169,7 @@ int run() {
             else if (message.message == WM_KEYDOWN && message.wParam == VK_F5) app.refresh = true;
             else { TranslateMessage(&message); DispatchMessageW(&message); }
         }
+        cost(Stage::pump).sample(pump,stamp());
         const auto now = GetTickCount64();
         if (app.quit || now >= end) break;
         if (app.suspended) {
@@ -182,12 +186,14 @@ int run() {
                 if (audit) verify = now+audit;
                 check.arm(now);
             }
+            const auto version = m.registry.version;
             if (first || m.pending() || app.refresh || check.due(now) || now >= retry) {
                 auto cause = first ? "start" : m.sessionPending ? "session" : m.pending() ? "event" :
                              app.refresh ? "manual" : check.due(now) ? "health" : "retry";
                 if (check.due(now)) check.arm(now);
                 const bool attaching = first || m.sessionPending;
                 first = app.refresh = false;
+                const auto previous = m.t3;
                 m.reconcile([attaching] {
                     auto snapshot = inspectDesktop();
                     if (attaching) {
@@ -197,6 +203,7 @@ int run() {
                     }
                     return snapshot;
                 },lab::qpc);
+                if (timer && previous) cost(Stage::between).sample(previous,m.t2);
                 retry = m.retryDelay() ? GetTickCount64()+m.retryDelay() : never;
                 trace.record(m,cause,hooks.count,hooks.wts);
                 if (app.edit && !app.suspended) render(app.edit,es,m,hooks.wts,auditText);
@@ -217,6 +224,10 @@ int run() {
                     }
                 }
             }
+            if (timer && version != m.registry.version) {
+                cost(Stage::ready).sample(m.t3,stamp());
+                trace.timeline(m.registry.version);
+            }
             if (m.pending()) continue;
         }
         if (app.quit) break;
@@ -231,6 +242,7 @@ int run() {
     }
     hooks.stop();
     trace.record(m,"stop",hooks.count,hooks.wts);
+    trace.finish();
     return error || hooks.count || hooks.wts ? 1 : 0;
 }
 }
