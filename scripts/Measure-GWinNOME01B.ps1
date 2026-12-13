@@ -130,18 +130,19 @@ function Invoke-WindowRun($N,$Role,$Index) {
         }
     }
 }
+$sizes=$Counts
 $repeat=1
 $roles=@('B')
 switch ($Trial) {
     'Matrix' { $repeat=5; $roles=@('stock','A','B') }
-    'Idle' { $Counts=@(20); $repeat=5; $roles=@('stock','A','B') }
-    'Lifecycle' { $Counts=@(8); $repeat=3; $roles=@('A','B') }
-    'Overflow' { $Counts=@(20); $repeat=5; $roles=@('A','B') }
-    'Cycles' { $Counts=@(1) }
-    'Soak' { $Counts=@(20) }
-    'Smoke' { $Counts=@(20) }
+    'Idle' { $sizes=@(20); $repeat=5; $roles=@('stock','A','B') }
+    'Lifecycle' { $sizes=@(8); $repeat=3; $roles=@('A','B') }
+    'Overflow' { $sizes=@(20); $repeat=5; $roles=@('A','B') }
+    'Cycles' { $sizes=@(1) }
+    'Soak' { $sizes=@(20) }
+    'Smoke' { $sizes=@(20) }
 }
-foreach ($n in $Counts) {
+foreach ($n in $sizes) {
     for ($i=1; $i -le $repeat; $i++) {
         for ($j=0; $j -lt $roles.Count; $j++) {
             Invoke-WindowRun $n $roles[(($i+$j-1)%$roles.Count)] $i
