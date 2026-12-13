@@ -1,5 +1,7 @@
 # 01B · Propuesta de aceptación y cierre
 
+> **Nota del 13 de diciembre de 2026.** Propuesta histórica anterior a la decisión. El propietario aprobó D20–D27 y añadió D28. El [cierre definitivo](PHASE_01B_CLOSURE.md) registra 01B ACCEPTED WITH LIMITATIONS y 01C AUTHORIZED, NOT STARTED. El texto siguiente conserva las alternativas originales.
+
 **13 de diciembre de 2026 · Pendiente de revisión del propietario. 01B abierta.**
 
 Recomiendo **GO para cerrar el experimento con limitaciones explícitas**. La evidencia permite evaluar el modelo de observación y su recuperación. Las lagunas no justifican repetir la batería ni iniciar R3. El propietario debe resolver en particular la interpretación de B15 y la suficiencia de la cobertura física antes de emitir un dictamen formal.

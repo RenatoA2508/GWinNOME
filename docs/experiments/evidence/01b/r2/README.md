@@ -1,5 +1,7 @@
 # Evidencia de 01B-R2
 
+> **Nota del 13 de diciembre de 2026.** El [cierre definitivo](../../../PHASE_01B_CLOSURE.md) recoge las decisiones D20–D28. D21 acepta la cobertura física parcial para 01B. Se conservan todas las filas NOT MEASURED, las muestras desfavorables y los derivados revisados. Las menciones a decisiones pendientes corresponden a la revisión previa. Los originales permanecen locales.
+
 [Resultados y dictamen](../../../PHASE_01B_R2_RESULTS.md) · [Protocolo](../../../PHASE_01B_R2_TEST_PROTOCOL.md) · [Guía física](../../../PHASE_01B_R2_MANUAL.md) · [Comandos](../../../../WINDOWS_DEVELOPMENT.md#01b-r2) · [R1](../README.md)
 
 Originales locales en out/01b-r2-final del 13 de diciembre de 2026. Candidata de pruebas `26ed340e10f6c5db0e44e9ba003ee162b6bcbe5d`. Cada nombre de carpeta empieza por el ensayo y el prefijo siguiente. Cycles d307af, Lifecycle 9cf3cd, Brief e43a41, Overflow b6b803, Apps d1bd06, Profile 800995, Health 56c0b0, Matrix a56369, Idle eea50b y Soak af3eee. Los dos intentos Overflow 9c82f9 y 7e745a quedaron incompletos por presión de memoria, con cero y dos ejecuciones terminadas. Se conservan en los manifiestos y se distinguen con partial. Las diez ejecuciones completas no incluyen esos dos controles adicionales.

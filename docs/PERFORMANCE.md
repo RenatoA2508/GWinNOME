@@ -1,6 +1,6 @@
 # Performance budgets and measurement protocol
 
-All numbers below are design targets. The [01A trials](experiments/PHASE_01A_CLOSURE.md) characterize a synthetic preview PoC only. Product budgets remain proposed. The decision metric is incremental impact over a matched Windows baseline. Also report absolute consumption so a shifting baseline cannot conceal a regression.
+The opening table lists product design targets. The [01A trials](experiments/PHASE_01A_CLOSURE.md) characterize a synthetic preview PoC only. Product budgets remain proposed. The decision metric is incremental impact over a matched Windows baseline. Also report absolute consumption so a shifting baseline cannot conceal a regression.
 
 | Metric | Initial target | Interpretation and decision |
 |---|---|---|
@@ -40,12 +40,14 @@ Use generation-based invalidation, on-demand COM providers, adapter-local GPU pa
 
 [01B experimental metrics](experiments/PHASE_01B_TEST_PROTOCOL.md) apply only to this PoC.
 
-[01B measurements](experiments/PHASE_01B_RESULTS.md) include a 90-run matrix, paired long idle samples and a two-hour active session. Per-run p95/p99 and idle CPU misses remain open. No product budget has changed.
+[01B measurements](experiments/PHASE_01B_RESULTS.md) include a 90-run matrix, paired long idle samples and a two-hour active session. R1 B15 remains FAIL due to individual p95/p99 and long idle CPU misses. No product budget has changed.
 
 ## 01B-R2
 
-[Per-run results](experiments/PHASE_01B_R2_RESULTS.md) retain the [original budgets](experiments/PHASE_01B_R2_TEST_PROTOCOL.md). At 20 windows internal p95 on correlated movements reached 0.7473 ms in A and 0.8390 ms in B across five trials each. All reference long idle runs met the limit. Short idle misses remain recorded as B15 FAIL for systematic compliance. Source workload varies significantly. The detailed logger and independent audit have measurable costs. Compare equivalent modes and include membership walks in enumeration totals.
+[Per-run results](experiments/PHASE_01B_R2_RESULTS.md) retain the [original budgets](experiments/PHASE_01B_R2_TEST_PROTOCOL.md). At 20 windows internal p95 on correlated movements reached 0.7473 ms in A and 0.8390 ms in B across five trials each. All reference long idle runs met the limit. The original R2 report retains its conservative B15 FAIL for short idle misses. Source workload varies significantly. The detailed logger and independent audit have measurable costs. Compare equivalent modes and include membership walks in enumeration totals.
 
-### Pending B15 interpretation
+### B15 owner decision · 2026-12-13
 
-The [final review](experiments/PHASE_01B_FINAL_VALIDATION.md) recommends PASS WITH LIMITATIONS only if the owner confirms the predeclared 120 + 300 s Idle series as the CPU qualification. All ten observers met 0.1%. Nine of sixty short Matrix intervals and three of four exploratory Health intervals exceeded it. Fixture inactivity can coincide with observer work. Retain the official FAIL and all individual results until the owner decides. Physical wakeups remain NOT MEASURED.
+[D20](experiments/PHASE_01B_CLOSURE.md) assigns **PASS WITH LIMITATIONS** to B15 R2. The predeclared CPU qualification is Idle at N=20 with 120 s settling and 300 s idle. All ten observers met ≤0.1% of machine CPU individually. Normal internal latency met p95 ≤50 ms and p99 ≤100 ms per run and in aggregate. Private working set and private commit stayed within 20 MiB and 32 MiB respectively. D10 and D16 retain all original thresholds.
+
+The [final review](experiments/PHASE_01B_FINAL_VALIDATION.md) retains 9/60 short Matrix intervals and 3/4 exploratory Health intervals above 0.1%. Fixture inactivity can coincide with observer work. These characterization samples remain in the record. D26 defers further study of diagnostic rendering, independent auditing, telemetry and message loop interference. T3 measures model publication. Monitor costs require separate accounting. Physical wakeups remain NOT MEASURED. ADR 0015 remains Proposed.

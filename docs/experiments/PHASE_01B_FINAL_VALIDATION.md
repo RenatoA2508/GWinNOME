@@ -1,5 +1,7 @@
 # 01B · Validación final de R2
 
+> **Nota del 13 de diciembre de 2026.** Esta auditoría se publicó en `f54bd56`. El [cierre definitivo](PHASE_01B_CLOSURE.md) registra la aceptación de 01B con limitaciones. D20 resuelve B15 R2 como PASS WITH LIMITATIONS y D21 acepta la cobertura física parcial. Se preservan los dictámenes y las recomendaciones de la auditoría tal como se emitieron.
+
 **13 de diciembre de 2026 · 01B abierta · GO recomendado para aceptación experimental con limitaciones, sujeto al propietario.**
 
 El observador recuperó las ocho fuentes después de dos cambios de generación de sesión documentados en A y después de terminarlo de forma aislada en los dos modos. En el ensayo de dos horas las 7200 posiciones comprobadas coincidieron. No encontré una pérdida residual sintética demostrada en los controles estables ni un fallo de seguridad que requiera otra iteración. La observación es de solo lectura. Ningún resultado habilita actuar sobre ventanas externas.

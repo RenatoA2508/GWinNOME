@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 · Phase 01B formal closure
+
+- Recorded [D20–D28](docs/experiments/PHASE_01B_OWNER_APPROVAL.md) and the [final acceptance matrix](docs/experiments/PHASE_01B_CLOSURE.md). Phase 01B — ACCEPTED WITH LIMITATIONS. Four criteria passed and fourteen passed with limitations. No confirmed blockers.
+- Resolved B15 R2 as PASS WITH LIMITATIONS under the predeclared long idle qualification. Preserved the R1 FAIL, both historical reports, short CPU overruns and partial D19 coverage. Accepted [ADR 0016](docs/adr/0016-incremental-observation.md) for experimental read-only observation only.
+- Phase 01C — AUTHORIZED, NOT STARTED. D28 reserves execution for a separate prompt. Documentation only, with no new trials or implementation.
+
 ## 2026-12-13 · Phase 01B acceptance review
 
 - Audited the initial owner observations and six guided runs against local Windows traces. Preserved grouped results, missing individual checks, the session trace gap and 56 lifecycle checkpoints. Recorded the owner's native Fedora 44 result of 13/13.

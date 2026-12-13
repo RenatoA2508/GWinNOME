@@ -1,5 +1,7 @@
 # 01B-R2 · Reconciliación incremental y continuidad de identidad
 
+> **Nota del 13 de diciembre de 2026.** Informe histórico de la entrega. El propietario publicó la [validación final](PHASE_01B_FINAL_VALIDATION.md) en `f54bd56`. El [cierre definitivo](PHASE_01B_CLOSURE.md) recoge B15 R2 PASS WITH LIMITATIONS por D20, R1 FAIL y ADR 0016 Accepted solo para 01B. Las referencias a decisiones pendientes y al estado remoto corresponden al momento del informe.
+
 **13 de diciembre de 2026 · 01B abierta.** La versión medida reduce consultas y renovaciones, y cumple la latencia a N=20 y el reposo prolongado en cada ejecución de referencia. **B15 sigue sin aprobación por los excesos individuales de CPU en reposos cortos.** B15 histórico de R1 permanece FAIL. No hay excepción, política definitiva de salud ni autorización para avanzar.
 
 [Decisiones](PHASE_01B_OWNER_APPROVAL.md) · [Plan](PHASE_01B_R2_PLAN.md) · [Protocolo previo](PHASE_01B_R2_TEST_PROTOCOL.md) · [R1](PHASE_01B_RESULTS.md) · [Diseño](PHASE_01B_WINDOW_EVENTS.md) · [Inventario](evidence/01b/r2/README.md) · [Guía física](PHASE_01B_R2_MANUAL.md)

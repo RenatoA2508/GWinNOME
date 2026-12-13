@@ -34,3 +34,21 @@ Mandato directo sobre main y origin/main en `a06dee2193cb0b3fc8b198ff1ae5d62ff67
 | D19 | Realizar la batería física completa sobre la revisión corregida. Requiere participación del propietario. |
 
 01B permanece abierta. Sin autorización de aceptación, 01C, fases posteriores, cambios de producto ni nuevos pushes.
+
+## Cierre formal del 13 de diciembre de 2026
+
+El propietario aprobó expresamente D20–D28 sobre la [auditoría publicada](PHASE_01B_FINAL_VALIDATION.md) en `f54bd56a5cbbde6fdb137b7e44e7c7b1e3f65fe2`. Las autorizaciones anteriores se conservan en su contexto histórico. El [cierre definitivo de 01B](PHASE_01B_CLOSURE.md) recoge la matriz B01–B18, los presupuestos, las excepciones y el seguimiento.
+
+| ID | Estado | Decisión y alcance |
+|---|---|---|
+| D20 | APROBADO | B15 R2 PASS WITH LIMITATIONS según el criterio previo de reposo prolongado. Se conservan D10 y D16, diez reposos satisfactorios, nueve excesos cortos de Matrix, tres de Health, todas las muestras y el FAIL de R1. |
+| D21 | APROBADO | Aceptar D19 parcial para 01B. No se acreditaron tres secuencias humanas completas por modo ni cambio de sesión en B. Quedan brechas individuales en aplicaciones, teclado, Narrador y cloaking externo. Conservar las discrepancias, la ausencia de manifiestos iniciales y cada NOT MEASURED. |
+| D22 | APROBADO | Aceptar en solo lectura el escritor único, versión global, reconciliación incremental por grupos afectados, recuperación autoritativa, barreras conservadoras e invalidación de referencias obsoletas. A y B siguen experimentales. Los tokens no habilitan operaciones reales. |
+| D23 | APROBADO | [ADR 0016](../adr/0016-incremental-observation.md) Accepted solo para 01B. Sin arquitectura, topología de procesos o hilos, política A/B, intervalo de salud ni consumidores de producción aprobados. |
+| D24 | APROBADO | Aceptar vidas breves no observadas, identidades inaccesibles, recreaciones idénticas invisibles, consultas concurrentes, pérdida silenciosa, renovaciones conservadoras y pérdida de detalle en suspensión. Conservar 235 admisiones sin detalle en A2. |
+| D25 | APROBADO | Dar seguimiento en integración a los handles, degradaciones y renovaciones. B16 registró medianas 128/128/131/131, 23 publicaciones degradadas y una renovación. Causa del incremento desconocida. No se confirma ni se descarta una fuga. |
+| D26 | APROBADO | Diferir costes de renderizado del monitor, auditoría y telemetría, interferencia con el bucle de mensajes y wakeups físicos (NOT MEASURED). Separar estos costes del modelo. |
+| D27 | APROBADO | Cerrar 01B — ACCEPTED WITH LIMITATIONS, con las excepciones documentadas y sin R3. |
+| D28 | APROBADO | Autorizar la futura investigación, diseño, implementación y validación experimental de 01C — Keyboard and Gesture Integration. Estado AUTHORIZED, NOT STARTED. Inicio reservado para un prompt independiente en otro chat. |
+
+Las fases posteriores a 01C siguen sin autorización. Se mantiene D12.
