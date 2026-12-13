@@ -164,6 +164,141 @@ void recovery() {
     l.sync();
     CHECK(!l.m.accepts(first) && first.token.session != l.work().token.session);
 }
+struct Replay {
+    Lab& lab;
+    bool overflow{}, mismatch{}, fail{};
+    auto foreground() const { return lab.source.foreground; }
+    Snapshot read(const Selection& selection) const {
+        Snapshot result;
+        result.foreground = foreground();
+        for (auto key : selection.keys) {
+            if (lab.source.rows.contains(key)) result.rows[key] = lab.source.rows.at(key);
+            else result.absent.insert(key);
+        }
+        if (overflow) for (unsigned i=0; i<7; ++i) lab.emit(Kind::destroy);
+        if (mismatch) ++result.rows.at(7).identity.birth;
+        if (fail) result.complete = false;
+        return result;
+    }
+};
+bool step(Lab& l, Replay local, bool force=false) {
+    return l.m.reconcile([&]{return l.source;},[&]{return ++l.time;},local,force);
+}
+void incremental() {
+    Lab l;
+    l.source.rows[9] = l.source.rows[8] = l.a;
+    l.source.rows[8].owner = 7;
+    l.source.rows[9].own = true;
+    l.source.rows[10].access = Access::denied;
+    l.sync();
+    auto initial = l.work();
+    auto other = &l.r.rows.at(10);
+    for (auto kind : {Kind::location,Kind::moveStart,Kind::moveEnd,Kind::minimize,Kind::restore,
+                      Kind::show,Kind::hide,Kind::cloak,Kind::uncloak,Kind::foreground}) {
+        l.emit(kind);
+        ++l.a.bounds->left;
+        l.a.show = kind == Kind::minimize ? Show::minimized : kind == Kind::moveEnd ?
+            Show::maximized : Show::normal;
+        l.a.visible = kind != Kind::hide;
+        l.source.rows.at(8).visible = l.a.visible;
+        l.a.cloak = kind == Kind::cloak ? 4u : 0u;
+        l.source.foreground = kind == Kind::foreground ? 9 : 7;
+        CHECK(step(l,{l}) && l.m.incremental && l.m.after == 0);
+        CHECK(l.r.differences(l.source) == 0 && l.work().token == initial.token);
+        CHECK(l.r.denied == 1 && l.r.unknown == 1 && &l.r.rows.at(10) == other);
+        CHECK(!l.m.accepts(initial));
+    }
+    CHECK(l.r.foreground == 9 && l.r.rows.at(9).facts.own);
+    CHECK(observeControl(Kind::foreground,42,42) && !observeControl(Kind::location,42,42));
+    l.m.queue.push(100,Kind::create,++l.time); // child outside EnumWindows
+    CHECK(step(l,{l}) && l.m.incremental && !l.r.rows.contains(100));
+    l.source.rows.at(8).owner = 0;
+    l.emit(Kind::show);
+    CHECK(step(l,{l}) && l.m.escalated && !l.r.rows.at(8).facts.owner.value());
+    l.source.rows[8].bounds->left = 99; // lost unrelated event
+    l.emit(Kind::location);
+    CHECK(step(l,{l}) && l.m.incremental && l.m.after == 0 && l.r.differences(l.source)==1);
+    CHECK(step(l,{l},true) && !l.m.incremental && l.m.before==1 && l.r.differences(l.source)==0);
+    l.emit(Kind::location);
+    CHECK(step(l,{l,false,false,true}) && l.m.escalated);
+    l.emit(Kind::location);
+    CHECK(step(l,{l,false,true}) && l.m.escalated && initial.token != l.work().token);
+    l.a.cloak.reset();
+    l.emit(Kind::cloak);
+    CHECK(step(l,{l}) && l.m.escalated && !l.m.accepts(l.work()));
+    l.source.foreground.reset();
+    l.emit(Kind::foreground);
+    CHECK(step(l,{l}) && !l.m.incremental && !l.r.foreground);
+}
+void delayed() {
+    Lab l;
+    l.sync();
+    CHECK(l.r.rows.at(7).evidence == Evidence::discovered);
+    auto old = l.work();
+    for (auto kind : {Kind::create,Kind::create,Kind::destroy}) {
+        l.emit(kind);
+        CHECK(step(l,{l}) && !l.m.accepts(old) && l.work().token != old.token);
+        old.version = l.r.version;
+        CHECK(!l.m.accepts(old));
+        old = l.work();
+    }
+    for (int change : {0,1}) {
+        l.a.identity.atom += change;
+        for (int i=0;i<2;++i) { l.emit(Kind::destroy); l.emit(Kind::create); }
+        CHECK(step(l,{l}) && l.m.escalated && old.token != l.work().token);
+        old = l.work();
+    }
+    l.a.access = Access::unavailable;
+    l.emit(Kind::create);
+    CHECK(step(l,{l}) && !l.m.accepts(old) && !l.work().token.instance);
+    CHECK(l.r.rows.at(7).evidence == Evidence::provisional);
+    l.a.access = Access::known;
+    l.emit(Kind::show);
+    CHECK(step(l,{l}) && old.token != l.work().token);
+    l.source.foreground = 8;
+    l.source.rows[8] = l.a;
+    l.sync();
+    l.source.rows.erase(7);
+    l.emit(Kind::destroy);
+    CHECK(step(l,{l}) && l.m.incremental && !l.r.rows.contains(7));
+    l.emit(Kind::create); // stale CREATE after destruction
+    CHECK(step(l,{l}) && !l.r.rows.contains(7));
+    l.source.rows[7] = l.source.rows[8];
+    l.emit(Kind::create);
+    CHECK(step(l,{l}) && l.m.incremental && l.r.rows.at(7).evidence == Evidence::created);
+    old = l.work();
+    CHECK(step(l,{l},true) && old.token == l.work().token && !l.m.accepts(old));
+    l.emit(Kind::location);
+    CHECK(!step(l,{l,true}) && l.m.queue.overflow && !l.m.accepts(old));
+    CHECK(step(l,{l}) && l.m.overflowBatch && !l.m.incremental && l.work().token != old.token);
+    CHECK(!l.m.reconcile([&] {
+        l.emit(Kind::create);
+        l.emit(Kind::destroy);
+        return l.source;
+    },[&]{return ++l.time;}));
+    CHECK(step(l,{l}) && !l.m.incremental && !l.m.accepts(old));
+}
+void interleaved() {
+    Queue q(4);
+    q.push(1,Kind::location,1);
+    q.push(2,Kind::location,2);
+    q.push(1,Kind::location,3);
+    CHECK(q.merged==1 && q.events[0].lastSequence==3 && q.events[0].sequence==1);
+    q.push(2,Kind::hide,4);
+    q.push(1,Kind::location,5);
+    q.push(2,Kind::location,6);
+    CHECK(q.events.back().first==5 && q.overflow && q.lost==1 && q.peak==4);
+    for (auto seconds : {1u,5u,10u,30u}) {
+        Lab l;
+        l.sync();
+        Health h(seconds,0);
+        ++l.a.bounds->left;
+        CHECK(!h.due(seconds*1000-1) && h.due(seconds*1000) && l.r.differences(l.source)==1);
+        l.emit(Kind::location);
+        CHECK(step(l,{l},true) && l.m.before==1 && !l.m.incremental && l.m.after==0);
+    }
+}
+
 void silent() {
     Lab l;
     l.sync();
@@ -191,7 +326,10 @@ int main(int argc, char** argv) try {
     else if (suite == "overflow") overflow();
     else if (suite == "recovery") recovery();
     else if (suite == "silent") silent();
-    else if (argc == 1) { lifecycle(); identity(); overflow(); recovery(); silent(); }
+    else if (suite == "incremental") incremental();
+    else if (suite == "delayed") delayed();
+    else if (suite == "interleaved") interleaved();
+    else if (argc == 1) { incremental(); delayed(); interleaved(); lifecycle(); identity(); overflow(); recovery(); silent(); }
     else return 2;
     return 0;
 } catch (const std::exception& e) {
