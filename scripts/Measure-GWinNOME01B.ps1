@@ -104,7 +104,7 @@ function Invoke-WindowRun($N,$Role,$Index) {
             if ($Role -eq 'interactive') { $ui=''; $extra+=' --audit' }
         }
         'Health' { $seconds=79; $work+=' --idle 62'; $extra="--profile --health $($Role.Substring(1))" }
-        'Brief' { $seconds=12; $work='--mode brief'; $extra+=' --audit'; $period=250 }
+        'Brief' { $seconds=35; $work='--mode brief'; $extra+=' --audit'; $period=250 }
         'Smoke' { $seconds=10; $work+=' --idle 1 --active 2 --settle 1'; $extra+=' --audit' }
         'Idle' { $seconds=437; $work+=' --idle 300 --settle 120' }
         'Lifecycle' { $seconds=12; $work='--mode lifecycle'; $extra+=' --audit' }

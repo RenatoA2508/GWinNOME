@@ -102,11 +102,15 @@ Observation inspect(HWND w) {
 // Independent walk, no calls to inspect(), eligibility(), or the reducer.
 BOOL CALLBACK compare(HWND w, LPARAM data) noexcept {
     auto& a = *reinterpret_cast<Audit*>(data);
+    try {
+        if (!a.visited.insert(key(w)).second) { ++a.duplicateKeys; return TRUE; }
+    } catch (...) { SetLastError(ERROR_OUTOFMEMORY); return FALSE; }
     ++a.total;
     const auto tag = marker(w);
     if (tag) ++a.synthetic;
     DWORD pid{};
-    const bool probe = key(w) == a.probe && GetWindowThreadProcessId(w,&pid) && pid == a.expectedPid;
+    auto tid = GetWindowThreadProcessId(w,&pid);
+    const bool probe = key(w) == a.probe && tid && pid == a.expectedPid;
     auto i = a.registry.rows.find(key(w));
     if (i == a.registry.rows.end()) {
         if (probe) a.match = Audit::Match::different;
@@ -123,12 +127,32 @@ BOOL CALLBACK compare(HWND w, LPARAM data) noexcept {
     SetLastError(0);
     const auto owner = GetWindow(w,GW_OWNER);
     const bool gotOwner = owner || !GetLastError();
-    const bool diff = (f.visible && *f.visible != (IsWindowVisible(w) != FALSE)) ||
+    const auto atom = GetClassLongPtrW(w,GCW_ATOM);
+    FILETIME creation{}, exit{}, kernel{}, user{};
+    std::unique_ptr<void,decltype(&CloseHandle)> handle(
+        pid ? OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid) : nullptr,CloseHandle);
+    DWORD finalPid{};
+    const bool identityKnown = tid && atom && handle &&
+        GetProcessTimes(handle.get(),&creation,&exit,&kernel,&user) &&
+        GetWindowThreadProcessId(w,&finalPid) == tid && finalPid == pid &&
+        GetClassLongPtrW(w,GCW_ATOM) == atom && f.access == Access::known;
+    const bool identityChanged = identityKnown && f.identity != Fingerprint{
+        pid,tid,(Id{creation.dwHighDateTime}<<32)|creation.dwLowDateTime,atom};
+    a.identityDiff += identityChanged;
+    a.identityUnknown += !identityKnown;
+    const auto root = GetAncestor(w,GA_ROOT);
+    SetLastError(0);
+    const auto style = GetWindowLongPtrW(w,GWL_EXSTYLE);
+    const bool gotStyle = style || !GetLastError();
+    const bool diff = identityChanged || (root && f.root && *f.root != (root == w)) ||
+        (gotStyle && f.tool && *f.tool != !!(style & WS_EX_TOOLWINDOW)) ||
+        (gotStyle && f.noActivate && *f.noActivate != !!(style & WS_EX_NOACTIVATE)) ||
+        (f.visible && *f.visible != (IsWindowVisible(w) != FALSE)) ||
         (gotRect && f.bounds && *f.bounds != Rect{r.left,r.top,r.right,r.bottom}) ||
         (gotCloak && f.cloak && *f.cloak != cloak) || (gotOwner && f.owner && *f.owner != key(owner)) ||
         (f.show && *f.show != show) || f.synthetic != tag;
-    if (diff) { ++a.different; if (tag) ++a.syntheticDiff; }
-    const bool unknown = !gotRect || !gotCloak || !gotOwner || !f.complete();
+    if (diff) { ++a.different; if (tag || f.synthetic) ++a.syntheticDiff; }
+    const bool unknown = !identityKnown || !root || !gotStyle || !gotRect || !gotCloak || !gotOwner || !f.complete();
     if (probe) {
         a.match = diff ? Audit::Match::different : unknown ? Audit::Match::unknown :
                   f.identity.pid == pid ? Audit::Match::equal : Audit::Match::different;
@@ -192,10 +216,21 @@ void Audit::run() {
     if (!complete) return;
     auto foreground = GetForegroundWindow();
     if (!foreground || !registry.foreground) ++unknown;
-    else different += *registry.foreground != key(foreground);
+    else if (*registry.foreground != key(foreground)) {
+        ++different;
+        auto prior = registry.rows.find(*registry.foreground);
+        if (marker(foreground) || (prior != registry.rows.end() && prior->second.facts.synthetic))
+            ++syntheticDiff;
+    }
+    std::set<Id> tokens, tags;
     for (const auto& [id,row] : registry.rows) {
-        if (!row.facts.synthetic) continue;
-        if (marker(reinterpret_cast<HWND>(id)) != row.facts.synthetic) ++syntheticDiff;
+        auto tag = row.facts.synthetic;
+        if (!visited.contains(id)) {
+            ++extra;
+            if (tag) ++syntheticDiff;
+        }
+        if (row.token.instance && !tokens.insert(row.token.instance).second) ++duplicateTokens;
+        if (tag && !tags.insert(tag).second) { ++duplicateTags; ++syntheticDiff; }
     }
 }
 }

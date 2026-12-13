@@ -39,11 +39,11 @@ struct Trace {
         lab::open(publications,path,
             "qpc,hz,version,session,rows,unknown,denied,received,peak,merged,lost,overflow,resync,failed,before,after,degraded,error,hooks,wts,ownForeground,reason,full,incremental,escalations,processedLoss,route,lossBatch,inspected,membership");
         if (audit) lab::open(checks,path.wstring()+L".audit.csv",
-            "qpc,version,complete,rows,missing,extra,different,unknown,synthetic,syntheticDiff,syntheticUnknown,probe");
+            "qpc,version,complete,rows,missing,extra,different,unknown,synthetic,syntheticDiff,syntheticUnknown,probe,duplicateKeys,duplicateTokens,duplicateTags,identityDiff,identityUnknown");
         if (summary) return;
-        lab::open(events,path.wstring()+L".events.csv","sequence,kind,tag,count,t1,last,t2,t3,version,valid");
+        lab::open(events,path.wstring()+L".events.csv","sequence,kind,tag,count,t1,last,t2,t3,version,valid,lastSequence");
         lab::open(states,path.wstring()+L".states.csv",
-            "version,tag,instance,generation,visible,show,cloak,foreground,ownerTag,reason,left,top,right,bottom");
+            "version,tag,instance,generation,visible,show,cloak,foreground,ownerTag,reason,left,top,right,bottom,evidence");
     }
     void record(const Model& m, const char* reason, unsigned hooks, bool wts) {
         if (!enabled) return;
@@ -72,7 +72,7 @@ struct Trace {
             events << e.sequence << ',' << int(e.kind) << ','
                    << (it == r.rows.end() ? 0 : it->second.facts.synthetic) << ',' << e.count << ','
                    << e.first << ',' << e.last << ',' << m.t2 << ',' << m.t3 << ',' << r.version << ','
-                   << !r.degraded << '\n';
+                   << !r.degraded << ',' << e.lastSequence << '\n';
         }
         for (const auto& [id,row] : r.rows) {
             const auto& f = row.facts;
@@ -93,7 +93,7 @@ struct Trace {
             states << ',' << int(f.eligibility()) << ',';
             if (auto b = f.bounds) states << b->left << ',' << b->top << ',' << b->right << ',' << b->bottom;
             else states << ",,,";
-            states << '\n';
+            states << ',' << int(row.evidence) << '\n';
         }
         flush(states);
         flush(events);
@@ -103,12 +103,15 @@ struct Trace {
         Span elapsed{Stage::record};
         checks << lab::qpc() << ',' << a.registry.version << ',' << a.complete << ',';
         if (a.complete)
-            checks << a.total << ',' << a.missing << ',' << a.registry.rows.size()-(a.total-a.missing)
+            checks << a.total << ',' << a.missing << ',' << a.extra
                    << ',' << a.different << ',' << a.unknown << ',' << a.synthetic << ','
                    << a.syntheticDiff << ',' << a.syntheticUnknown;
         else checks << ",,,,,,,";
         checks << ',';
         if (a.complete && a.probe) checks << int(a.match);
+        if (a.complete) checks << ',' << a.duplicateKeys << ',' << a.duplicateTokens << ','
+                               << a.duplicateTags << ',' << a.identityDiff << ',' << a.identityUnknown;
+        else checks << ",,,,,";
         checks << '\n';
         flush(checks);
     }

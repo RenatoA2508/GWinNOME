@@ -20,7 +20,7 @@ struct Event {
     Key key;
     Kind kind;
     Tick first, last;
-    Id sequence, count;
+    Id sequence, count, lastSequence;
 };
 
 struct Queue {
@@ -33,15 +33,20 @@ struct Queue {
     Id received{}, merged{}, lost{}, overflows{}, peak{};
     bool overflow{}, barrier{};
 
-    // No allocation on the callback path. Only the immediately preceding location can merge.
+    std::size_t segment{};
+    // Scan a bounded suffix of one uninterrupted geometry segment. Preserve admission order.
     void push(Key key, Kind kind, Tick now) noexcept {
         ++received;
         const bool separate = std::exchange(barrier,false);
-        if (!separate && !overflow && kind == Kind::location && !events.empty()) {
-            auto& tail = events.back();
-            if (tail.kind == kind && tail.key == key) {
-                tail.last = now;
-                ++tail.count;
+        if (events.empty() || separate) segment = events.size();
+        if (kind != Kind::location) segment = events.size()+1;
+        else if (!overflow) {
+            for (auto i=events.size(); i>segment && events.size()-i<64; ) {
+                auto& prior = events[--i];
+                if (prior.key != key) continue;
+                prior.last = now;
+                prior.lastSequence = received;
+                ++prior.count;
                 ++merged;
                 return;
             }
@@ -52,7 +57,7 @@ struct Queue {
             ++lost;
             return;
         }
-        events.push_back({key,kind,now,now,received,1});
+        events.push_back({key,kind,now,now,received,1,received});
         peak = std::max<Id>(peak, events.size());
     }
 };
@@ -60,6 +65,8 @@ struct Queue {
 enum class Show { normal, minimized, maximized };
 enum class Access { known, denied, unavailable, unstable };
 enum class Life { present, uncertain };
+// Describes evidence at this publication. No evidence state authorizes native operations.
+enum class Evidence { provisional, discovered, created, revalidated, replaced, invalid };
 enum class Reason { candidate, own, child, hidden, cloaked, tool, owned, noActivate, unknown };
 enum class Preview { unqueried };
 struct Rect {
@@ -113,6 +120,7 @@ struct Row {
     Token token;
     Life life{Life::present};
     Preview preview{Preview::unqueried};
+    Evidence evidence{Evidence::provisional};
 };
 struct Work {
     Key key;
@@ -154,9 +162,10 @@ struct Registry {
             row.life = Life::uncertain;
             row.facts = {};
             row.token = {};
+            row.evidence = Evidence::invalid;
         }
     }
-    void apply(const Snapshot& s, const std::set<Key>& barriers, bool reset, bool delta = false) {
+    void apply(const Snapshot& s, const std::set<Key>& barriers, bool reset, bool delta, const std::set<Key>& creates) {
         Span span{Stage::apply};
         std::map<Key,Row> next;
         if (!delta) unknown = denied = 0;
@@ -173,7 +182,15 @@ struct Registry {
             unknown += !facts.complete();
             denied += facts.access == Access::denied;
             const auto life = facts.access == Access::unstable ? Life::uncertain : Life::present;
-            next.emplace(key,Row{facts,token,life});
+            auto& row = next.emplace(key,Row{facts,token,life}).first->second;
+            if (life == Life::uncertain) row.evidence = Evidence::invalid;
+            else if (facts.complete()) {
+                if (old != rows.end() && old->second.token == token)
+                    row.evidence = Evidence::revalidated;
+                else if (creates.contains(key)) row.evidence = Evidence::created;
+                else if (old != rows.end()) row.evidence = Evidence::replaced;
+                else row.evidence = Evidence::discovered;
+            }
         }
         if (delta) {
             // All allocations and native reads finished. No callbacks during commit.
@@ -254,6 +271,10 @@ struct Selection {
     }
 };
 
+inline bool observeControl(Kind event, Key source, Key edit) noexcept {
+    return !edit || source != edit || event == Kind::foreground;
+}
+
 struct Health {
     Id intervalMs{}, deadline{~Id{}};
     explicit Health(unsigned seconds, Id now) : intervalMs(1000ULL*seconds) { arm(now); }
@@ -296,9 +317,11 @@ struct Model {
             registry.foreground.reset();
         }
         if (overflowBatch || session || retries) ++resyncs;
-        std::set<Key> barriers;
-        for (const auto& e : batch)
+        std::set<Key> barriers, creates;
+        for (const auto& e : batch) {
+            if (e.kind == Kind::create) creates.insert(e.key);
             if (e.kind == Kind::create || e.kind == Kind::destroy) barriers.insert(e.key);
+        }
         cost(Stage::classify).sample(start,stamp());
         if (timer) for (const auto& event : batch) cost(Stage::queue).sample(event.first,t2);
         Snapshot snapshot;
@@ -344,7 +367,7 @@ struct Model {
             retries = std::min(4u,retries+1);
         } else {
             before = registry.differences(snapshot,incremental);
-            registry.apply(snapshot,barriers,overflowBatch || session,incremental);
+            registry.apply(snapshot,barriers,overflowBatch || session,incremental,creates);
             after = registry.differences(snapshot,incremental);
             const bool unstable = std::any_of(snapshot.rows.begin(),snapshot.rows.end(),
                 [](const auto& entry) { return entry.second.access == Access::unstable; });

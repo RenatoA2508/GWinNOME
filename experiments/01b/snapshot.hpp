@@ -16,10 +16,13 @@ struct LocalReader {
 struct Audit {
     const Registry& registry;
     Id total{}, missing{}, different{}, unknown{}, synthetic{}, syntheticDiff{}, syntheticUnknown{};
+    std::set<Key> visited;
+    Id extra{}, duplicateKeys{}, duplicateTokens{}, duplicateTags{}, identityDiff{}, identityUnknown{};
     bool complete{};
     Key probe{};
     DWORD expectedPid{};
     enum class Match { absent, unknown, equal, different } match{};
+    explicit Audit(const Registry& r) : registry(r) {}
     void run();
 };
 }

@@ -30,6 +30,10 @@ void CALLBACK receive(HWINEVENTHOOK, DWORD event, HWND w, LONG object, LONG chil
     if (event >= EVENT_OBJECT_CREATE && (!w || object != OBJID_WINDOW || child != CHILDID_SELF)) return;
     for (const auto& item : subscriptions) {
         if (item.event != event) continue;
+        if (!observeControl(item.kind,key(w),key(active->edit))) {
+            count(Stage::filteredControl);
+            return;
+        }
         active->model.queue.push(key(w),item.kind,now);
         if (!active->posted) active->posted = PostMessageW(active->host,wake,0,0) != FALSE;
         break;
@@ -191,7 +195,7 @@ int run() {
                 auto cause = first ? "start" : m.sessionPending ? "session" : m.pending() ? "event" :
                              app.refresh ? "manual" : check.due(now) ? "health" : "retry";
                 const bool force = first || app.refresh || check.due(now) || now >= retry;
-                if (check.due(now)) check.arm(now);
+                if (check.due(now)) { count(Stage::health); check.arm(now); }
                 const bool attaching = first || m.sessionPending;
                 first = app.refresh = false;
                 const auto previous = m.t3;
@@ -207,7 +211,8 @@ int run() {
                 if (timer && previous) cost(Stage::between).sample(previous,m.t2);
                 retry = m.retryDelay() ? GetTickCount64()+m.retryDelay() : never;
                 trace.record(m,cause,hooks.count,hooks.wts);
-                if (app.edit && !app.suspended) render(app.edit,es,m,hooks.wts,auditText);
+                if (app.edit && !app.suspended && (!m.incremental || m.before != 0 || m.registry.degraded))
+                    render(app.edit,es,m,hooks.wts,auditText);
             }
             if (now >= verify && !app.suspended) {
                 Audit a{m.registry};
@@ -218,7 +223,7 @@ int run() {
                 verify = now + audit;
                 if (app.edit) {
                     auto value = a.complete ? std::to_wstring(a.missing+a.different+
-                        m.registry.rows.size()-(a.total-a.missing)) + L" / ? " + std::to_wstring(a.unknown) : L"?";
+                        a.extra+a.duplicateKeys+a.duplicateTokens+a.duplicateTags) + L" / ? " + std::to_wstring(a.unknown) : L"?";
                     if (value != auditText) {
                         auditText = value;
                         render(app.edit,es,m,hooks.wts,auditText);

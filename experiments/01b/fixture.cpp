@@ -162,7 +162,7 @@ int run() {
         else return 2;
     }
     f.mixed = mode == L"mixed" || mode == L"lifecycle";
-    if (!f.mixed && mode!=L"cycles" && mode!=L"matrix" && mode!=L"soak" && mode!=L"static") return 2;
+    if (!f.mixed && mode!=L"brief" && mode!=L"cycles" && mode!=L"matrix" && mode!=L"soak" && mode!=L"static") return 2;
     if (!log.empty()) lab::open(f.file,log,
         "request,confirm,hz,tag,action,ok,visible,show,ownerTag,left,top,right,bottom");
     WNDCLASSW wc{};
@@ -172,10 +172,10 @@ int run() {
     wc.hCursor = LoadCursorW(nullptr,IDC_ARROW);
     wc.hbrBackground = GetSysColorBrush(COLOR_WINDOW);
     if (!RegisterClassW(&wc)) return 1;
-    if (mode == L"cycles") {
+    if (mode == L"cycles" || mode == L"brief") {
         for (unsigned i=1; i<=1000 && !cancel; ++i) {
             f.make(0,i,true);
-            pumpUntil(GetTickCount64()+25);
+            if (mode == L"cycles") pumpUntil(GetTickCount64()+25);
             f.drop(0,i);
             pumpUntil(GetTickCount64()+10);
         }
