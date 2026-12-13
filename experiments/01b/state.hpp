@@ -1,0 +1,231 @@
+#pragma once
+#include <algorithm>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <set>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+namespace observation {
+using Key = std::uintptr_t;
+using Id = std::uint64_t;
+using Tick = std::int64_t;
+enum class Kind { create, destroy, show, hide, location, cloak, uncloak,
+                  foreground, minimize, restore, moveStart, moveEnd };
+struct Event {
+    Key key;
+    Kind kind;
+    Tick first, last;
+    Id sequence, count;
+};
+
+struct Queue {
+    explicit Queue(std::size_t capacity) : limit(capacity) {
+        if (!capacity || capacity > 65536) throw std::invalid_argument("capacity");
+        events.reserve(limit);
+    }
+    const std::size_t limit;
+    std::vector<Event> events;
+    Id received{}, merged{}, lost{}, overflows{}, peak{};
+    bool overflow{};
+
+    // No allocation on the callback path. Only the immediately preceding location can merge.
+    void push(Key key, Kind kind, Tick now) noexcept {
+        ++received;
+        if (!overflow && kind == Kind::location && !events.empty()) {
+            auto& tail = events.back();
+            if (tail.kind == kind && tail.key == key) {
+                tail.last = now;
+                ++tail.count;
+                ++merged;
+                return;
+            }
+        }
+        if (events.size() == limit) {
+            if (!overflow) ++overflows;
+            overflow = true;
+            ++lost;
+            return;
+        }
+        events.push_back({key,kind,now,now,received,1});
+        peak = std::max<Id>(peak, events.size());
+    }
+};
+
+enum class Show { normal, minimized, maximized };
+enum class Access { known, denied, unavailable, unstable };
+enum class Life { present, uncertain };
+enum class Reason { candidate, own, child, hidden, cloaked, tool, owned, noActivate, unknown };
+enum class Preview { unqueried };
+struct Rect {
+    int left, top, right, bottom;
+    bool operator==(const Rect&) const = default;
+};
+struct Fingerprint {
+    Id pid{}, tid{}, birth{}, atom{};
+    bool operator==(const Fingerprint&) const = default;
+};
+struct Observation {
+    Fingerprint identity;
+    Access access{Access::unavailable};
+    unsigned error{};
+    std::optional<bool> visible, root, tool, noActivate;
+    std::optional<unsigned> cloak;
+    std::optional<Key> owner;
+    std::optional<Show> show;
+    std::optional<Rect> bounds;
+    bool own{};
+    unsigned synthetic{}; // Instrumentation only.
+    bool operator==(const Observation&) const = default;
+    bool complete() const {
+        return access == Access::known && visible && root && tool && noActivate &&
+               cloak && owner && show && bounds;
+    }
+    Reason eligibility() const {
+        if (own) return Reason::own;
+        if (root == false) return Reason::child;
+        if (visible == false) return Reason::hidden;
+        if (cloak && *cloak) return Reason::cloaked;
+        if (tool == true) return Reason::tool;
+        if (owner && *owner) return Reason::owned;
+        if (noActivate == true) return Reason::noActivate;
+        return complete() ? Reason::candidate : Reason::unknown;
+    }
+};
+struct Snapshot {
+    std::map<Key,Observation> rows;
+    std::optional<Key> foreground;
+    bool complete{true}; // membership only
+    unsigned error{};
+};
+struct Token {
+    Id session{}, generation{}, instance{};
+    bool operator==(const Token&) const = default;
+};
+struct Row {
+    Observation facts;
+    Token token;
+    Life life{Life::present};
+    Preview preview{Preview::unqueried};
+};
+struct Work {
+    Key key;
+    Token token;
+    Id version;
+};
+struct Registry {
+    std::map<Key,Row> rows;
+    std::optional<Key> foreground;
+    Id session{1}, version{}, serial{}, generation{}, unknown{}, denied{};
+    bool degraded{true};
+
+    bool accepts(Work w) const {
+        auto it = rows.find(w.key);
+        return !degraded && version == w.version && it != rows.end() &&
+            it->second.life == Life::present && it->second.facts.access == Access::known &&
+            it->second.token == w.token && w.token.session == session;
+    }
+    Id differences(const Snapshot& s) const {
+        Id n = foreground != s.foreground;
+        for (const auto& [k,v] : s.rows) {
+            auto it = rows.find(k);
+            n += it == rows.end() || it->second.life != Life::present || it->second.facts != v;
+        }
+        for (const auto& [k,v] : rows) n += !s.rows.contains(k);
+        return n;
+    }
+    void invalidate() {
+        degraded = true;
+        foreground.reset();
+        unknown = rows.size();
+        denied = 0;
+        for (auto& [key,row] : rows) {
+            row.life = Life::uncertain;
+            row.facts = {};
+            row.token = {};
+        }
+    }
+    void apply(const Snapshot& s, const std::set<Key>& barriers, bool reset) {
+        std::map<Key,Row> next;
+        unknown = denied = 0;
+        for (const auto& [key,facts] : s.rows) {
+            const auto old = rows.find(key);
+            Token token{};
+            if (facts.access == Access::known) {
+                if (!reset && !barriers.contains(key) && old != rows.end() &&
+                    old->second.facts.access == Access::known &&
+                    old->second.facts.identity == facts.identity)
+                    token = old->second.token;
+                else token = {session,++generation,++serial};
+            }
+            unknown += !facts.complete();
+            denied += facts.access == Access::denied;
+            next.emplace(key,Row{facts,token});
+        }
+        rows.swap(next);
+        foreground = s.foreground;
+        degraded = false;
+    }
+};
+
+struct Model {
+    explicit Model(std::size_t capacity) : queue(capacity) { batch.reserve(capacity); }
+    Queue queue;
+    std::vector<Event> batch;
+    Registry registry;
+    Id epoch{}, resyncs{}, failures{};
+    unsigned retries{}, lastError{};
+    bool sessionPending{}, overflowBatch{}, busy{};
+    Tick t2{}, t3{};
+    std::optional<Id> before, after;
+
+    void sessionChange() noexcept { ++epoch; sessionPending = true; }
+    bool pending() const { return sessionPending || queue.overflow || !queue.events.empty(); }
+    bool accepts(Work work) const { return !busy && !pending() && registry.accepts(work); }
+
+    template<class Provider, class Clock>
+    bool reconcile(Provider&& read, Clock&& clock) {
+        if (busy) return false;
+        busy = true;
+        struct Guard { bool& flag; ~Guard() { flag = false; } } guard{busy};
+        t2 = clock();
+        batch.clear();
+        batch.swap(queue.events);
+        overflowBatch = std::exchange(queue.overflow,false);
+        const bool session = std::exchange(sessionPending,false);
+        if (session) {
+            registry.session = epoch + 1;
+            registry.rows.clear();
+            registry.foreground.reset();
+        }
+        if (overflowBatch || session || retries) ++resyncs;
+        std::set<Key> barriers;
+        for (const auto& e : batch)
+            if (e.kind == Kind::create || e.kind == Kind::destroy) barriers.insert(e.key);
+        auto snapshot = read();
+        lastError = snapshot.error;
+        before.reset();
+        after.reset();
+        // A nested callback can invalidate the reading before publication.
+        if (!snapshot.complete || pending()) {
+            registry.invalidate();
+            ++failures;
+            retries = std::min(4u,retries+1);
+        } else {
+            before = registry.differences(snapshot);
+            registry.apply(snapshot,barriers,overflowBatch || session);
+            after = registry.differences(snapshot);
+            retries = 0;
+        }
+        ++registry.version;
+        t3 = clock();
+        return !registry.degraded;
+    }
+    unsigned retryDelay() const {
+        constexpr unsigned delay[]{0,25,75,200,0};
+        return delay[retries];
+    }
+};
+} // namespace observation
