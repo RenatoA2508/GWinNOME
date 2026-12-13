@@ -1,5 +1,7 @@
 # License and provenance review
 
+[D12](experiments/PHASE_01B_OWNER_APPROVAL.md) supersedes the private development plan. The repository remains public. Pushes, releases, license changes and sensitive disclosures require separate authorization.
+
 Initial commit 8417c11 already contains an MIT [LICENSE](../LICENSE). This dossier preserves that text. The owner marked future publication licensing as undecided. Recommend confirming MIT for independently authored GWinNOME work because it matches the existing grant and has low distribution overhead. Changing terms for future work requires a rights and contributor review; a new license cannot retroactively withdraw an existing grant.
 
 | Material observed | Applicable evidence | Consequence |

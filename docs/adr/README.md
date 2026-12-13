@@ -5,17 +5,17 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | ID | Topic | Status |
 |---|---|---|
 | 0001 | [Primary implementation language](0001-language.md) | Accepted |
-| 0002 | [C++ language standard](0002-standard.md) | Accepted (Phase 01A) |
+| 0002 | [C++ language standard](0002-standard.md) | Accepted (01A and 01B) |
 | 0003 | [Presentation framework](0003-graphics-framework.md) | Proposed |
 | 0004 | [Retained graphics composition](0004-composition.md) | Proposed |
-| 0005 | [Preview transport](0005-previews.md) | Proposed · DWM recommended for tested scope, [01A review pending](../experiments/PHASE_01A_CLOSURE.md) |
+| 0005 | [Preview transport](0005-previews.md) | Accepted · eligible sources in [tested 01A scope](../experiments/PHASE_01A_CLOSURE.md) |
 | 0006 | [Workspace backend](0006-workspaces.md) | Proposed |
 | 0007 | [Process boundaries](0007-processes.md) | Proposed |
-| 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed |
+| 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed · [01B trial authorized](../experiments/PHASE_01B_OWNER_APPROVAL.md) |
 | 0009 | [Companion before alternate shell](0009-windows-integration.md) | Accepted |
 | 0010 | [Undocumented Windows contracts](0010-private-apis.md) | Accepted |
-| 0011 | [Build system](0011-build.md) | Accepted (Phase 01A) |
-| 0012 | [Dependency sourcing](0012-dependencies.md) | Accepted (Phase 01A) |
+| 0011 | [Build system](0011-build.md) | Accepted (01A and 01B) |
+| 0012 | [Dependency sourcing](0012-dependencies.md) | Accepted (01A and 01B) |
 | 0013 | [Extensibility boundary](0013-extensions.md) | Proposed |
 | 0014 | [Publication license](0014-licensing.md) | Proposed |
 | 0015 | [Performance budgets](0015-performance.md) | Proposed |

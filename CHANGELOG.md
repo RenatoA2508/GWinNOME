@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 · Owner decision
+
+- [D01–D12](docs/experiments/PHASE_01B_OWNER_APPROVAL.md) close 01A with two documented exceptions, accept scoped DWM previews, authorize experimental 01B and confirm public development. Historical results stand.
+
 ## 2026-12-12 · Phase 01A acceptance review
 
 - Audited the physical matrix, corrected A08 figures and automated stability records. Verified Release and Debug and added an independent 30-cycle check on the single viewer.

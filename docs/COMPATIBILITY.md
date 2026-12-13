@@ -1,6 +1,6 @@
 # Windows support and Explorer dependency
 
-Target Windows 11 desktop x86-64. No build or edition has passed a GWinNOME runtime test. Before a PoC record the owner's edition, display/driver and full OS build including cumulative update revision; pair with a currently serviced baseline and another serviced release for the same audience. Match actual servicing lifecycle by edition. A newer SDK, successful activation or a server-hosted CI runner does not establish supported client behavior. [Release history by edition/build](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information)
+Target Windows 11 desktop x86-64. The [01A trials](experiments/PHASE_01A_CLOSURE.md) establish limited experimental observations. Product qualification remains open. Before a PoC record the owner's edition, display/driver and full OS build including cumulative update revision; pair with a currently serviced baseline and another serviced release for the same audience. Match actual servicing lifecycle by edition. A newer SDK, successful activation or a server-hosted CI runner does not establish supported client behavior. [Release history by edition/build](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information)
 
 | Environment | Level 1 expectations | Qualification |
 |---|---|---|

@@ -1,5 +1,11 @@
 # Fase 01A · Dictamen experimental del 12 de diciembre de 2026
 
+**ACCEPTED WITH DOCUMENTED EXCEPTIONS · 12 de diciembre de 2026**
+
+El propietario cierra 01A por [D01–D03](PHASE_01B_OWNER_APPROVAL.md). D01 admite R2 sintética pese al FAIL del protocolo individual y sus series NOT MEASURED. D02 acepta la cobertura visual parcial sin medición óptica absoluta ni percentiles de primera imagen. Se traslada el seguimiento temporal a 02. La decisión conserva cada resultado original, las diferencias de build, la atribución limitada de DWM y las restricciones de minimización, protección, afinidad desconocida y aplicaciones reales. Siguen vigentes las validaciones de 02, 05 y 12. [ADR 0005](../adr/0005-previews.md) queda aceptado con alcance limitado. D11 autoriza aparte el PoC 01B.
+
+## Dictamen previo a la decisión del propietario · registro histórico
+
 **ACCEPTANCE PENDING OWNER APPROVAL**
 
 El PoC demostró que una ventana propia puede presentar contenido externo dinámico de fuentes elegibles, conservar la proporción, retirar relaciones y convivir con Explorer. La evidencia respalda la recomendación de usar **DWM Thumbnails como vía principal en el alcance sintético probado**. Queda por resolver la cobertura del protocolo original y de primera imagen. [ADR 0005](../adr/0005-previews.md) conserva la propuesta condicionada. Este dictamen no autoriza 01B.

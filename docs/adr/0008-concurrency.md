@@ -2,6 +2,8 @@
 
 **Status:** Proposed
 
+[D06](../experiments/PHASE_01B_OWNER_APPROVAL.md) authorizes the single writer, message loop and justified bounded workers for experimental 01B only. Production topology remains open.
+
 ## Context and alternatives
 
 Callbacks, STA COM and graphics lifetimes interact with foreground latency. Alternatives considered: Single blocking loop, one worker per module or pumped writer plus bounded workers.

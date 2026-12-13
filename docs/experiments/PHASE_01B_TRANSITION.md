@@ -1,6 +1,6 @@
 # 01B · Window Events and State
 
-**Transición documental. Sin autorización de implementación.** El [roadmap](../ROADMAP.md) exige autorización separada y los hallazgos de ciclo de vida de 01A. Resolver el [dictamen pendiente](PHASE_01A_CLOSURE.md) antes de avanzar. El entregable previsto es un informe de cobertura y brechas de recuperación previo a integrar un modelo de ventanas.
+**PoC autorizado el 12 de diciembre de 2026.** [D01–D12](PHASE_01B_OWNER_APPROVAL.md) cierran [01A con excepciones](PHASE_01A_CLOSURE.md) y permiten la implementación experimental. Informar cobertura y brechas antes de revisar la aceptación.
 
 ## Pregunta y evidencia requerida
 

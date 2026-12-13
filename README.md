@@ -2,7 +2,7 @@
 
 GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experience to real Windows 11 x86-64 applications. The planned companion shell keeps Explorer and Desktop Window Manager active while providing Activities Overview, a top bar, Dash, application grid, search and workspace-aware interaction. The priorities are fidelity, low idle overhead, responsiveness and reliable recovery.
 
-**Phase 01A · ACCEPTANCE PENDING OWNER APPROVAL.** The physical grid trial covered 20 moving previews. Release and Debug passed all eight suites. The owner still needs to resolve the single-viewer protocol and optical evidence gaps. DWM Thumbnails is the recommended primary preview path for the tested scope. Phase 01B requires separate authorization.
+**Phase 01B · Window Events and State.** [Owner approval](docs/experiments/PHASE_01B_OWNER_APPROVAL.md) closes 01A with individual-protocol and optical exceptions. DWM Thumbnails is accepted for eligible sources within the tested scope. Only the experimental 01B observer is authorized.
 
 [Session context](docs/PROJECT_CONTEXT.md) · [Acceptance and results](docs/experiments/PHASE_01A_CLOSURE.md) · [Evidence](docs/experiments/evidence/01a/README.md) · [Lab protocol](docs/experiments/PHASE_01A_SCALING.md) · [Windows toolchain](docs/WINDOWS_DEVELOPMENT.md)
 
@@ -16,4 +16,4 @@ GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experi
 | [Performance](docs/PERFORMANCE.md) · [Security and recovery](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [Risks](docs/RISKS.md) | Budgets, measurements and release gates. |
 | [Development](docs/DEVELOPMENT.md) · [Licensing](docs/LICENSING.md) · [ADRs](docs/adr/README.md) · [Roadmap](docs/ROADMAP.md) | Proposed toolchain, publication review and next decisions. |
 
-Authorization covers Phase 01A only. Later experiments require separate owner approval. The existing MIT license text is tracked in the repository; publication terms, artwork and name review are documented in the licensing study.
+Development remains public. Pushes and releases require explicit authorization. Later experiments require separate owner approval. The existing MIT license text is tracked in the repository; publication terms, artwork and name review are documented in the licensing study.

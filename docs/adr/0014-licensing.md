@@ -4,7 +4,7 @@
 
 ## Context and alternatives
 
-Private repository already includes MIT, public licensing awaits owner review. Alternatives considered: Retain MIT, Apache-2.0, GPL/LGPL/AGPL-3.0, MPL-2.0.
+The originally private repository remains public under [D12](../experiments/PHASE_01B_OWNER_APPROVAL.md). Existing MIT text remains in place pending final owner review. Alternatives considered: Retain MIT, Apache-2.0, GPL/LGPL/AGPL-3.0, MPL-2.0.
 
 ## Decision proposed
 
