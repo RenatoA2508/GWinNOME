@@ -37,6 +37,8 @@ public static class GwinCounters01B {
     }
     [DllImport("kernel32.dll")]
     static extern bool GetSystemTimes(out long idle,out long kernel,out long user);
+    [DllImport("kernel32.dll")]
+    public static extern uint SetThreadExecutionState(uint flags);
     public static long MachineBusy() {
         long i,k,u;
         return GetSystemTimes(out i,out k,out u) ? k+u-i : -1;
@@ -49,6 +51,7 @@ $clock=[Diagnostics.Stopwatch]
 $collector=[Diagnostics.Process]::GetCurrentProcess()
 Add-Type -AssemblyName System.Windows.Forms
 $meta=[ordered]@{
+    powerRequest=($Trial -in 'Matrix','Idle','Soak')
     power=[string][Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus
     battery=[Windows.Forms.SystemInformation]::PowerStatus.BatteryLifePercent
     compiler=$env:VCToolsVersion; sdk=$env:WindowsSDKVersion
@@ -171,20 +174,33 @@ switch ($Trial) {
 if ($Trial -eq 'Brief') { $sizes=@(1) }
 if ($Trial -eq 'Profile') { $sizes=@(20); $repeat=2; $roles=@('A','timed') }
 if ($Trial -eq 'Health') { $sizes=@(20); $roles=@('H10','H1','H30','H5') }
-foreach ($n in $sizes) {
-    for ($i=1; $i -le $repeat; $i++) {
-        if ($n -eq 20 -and $ControlBin -and $Trial -in 'Matrix','Idle') {
-            $order=if ($i%2) { 'r1A','A','stock','r1B','B' } else { 'B','r1B','stock','A','r1A' }
-            foreach ($role in $order) { Invoke-WindowRun $n $role $i }
-            continue
-        }
-        for ($j=0; $j -lt $roles.Count; $j++) {
-            Invoke-WindowRun $n $roles[(($i+$j-1)%$roles.Count)] $i
+# The lab has a one-hour idle timeout. Scope the request to this collector
+# thread and restore its prior flags even if a trial fails. No power plan edits.
+$priorPower=0
+try {
+    if ($meta.powerRequest) {
+        $priorPower=[GwinCounters01B]::SetThreadExecutionState(2147483651)
+        if (!$priorPower) { throw 'Power request failed' }
+    }
+    foreach ($n in $sizes) {
+        for ($i=1; $i -le $repeat; $i++) {
+            if ($n -eq 20 -and $ControlBin -and $Trial -in 'Matrix','Idle') {
+                $order=if ($i%2) { 'r1A','A','stock','r1B','B' } else { 'B','r1B','stock','A','r1A' }
+                foreach ($role in $order) { Invoke-WindowRun $n $role $i }
+                continue
+            }
+            for ($j=0; $j -lt $roles.Count; $j++) {
+                Invoke-WindowRun $n $roles[(($i+$j-1)%$roles.Count)] $i
+            }
         }
     }
-}
-if ($Trial -eq 'Profile') {
-    Invoke-WindowRun 20 minimal 1
-    Invoke-WindowRun 20 interactive 1
+    if ($Trial -eq 'Profile') {
+        Invoke-WindowRun 20 minimal 1
+        Invoke-WindowRun 20 interactive 1
+    }
+} finally {
+    if ($priorPower -and ![GwinCounters01B]::SetThreadExecutionState($priorPower)) {
+        throw 'Could not release collector power request'
+    }
 }
 (Get-Date -Format o) | Set-Content (Join-Path $run 'complete.txt')

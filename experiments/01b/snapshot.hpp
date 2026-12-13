@@ -10,6 +10,10 @@ inline unsigned marker(HWND w) noexcept {
 }
 Snapshot inspectDesktop();
 struct LocalReader {
+    void dispatch() const noexcept {
+        MSG message{};
+        PeekMessageW(&message,nullptr,0,0,PM_NOREMOVE);
+    }
     std::optional<Key> foreground() const;
     Snapshot read(const Selection&) const;
 };
@@ -18,6 +22,7 @@ struct Audit {
     Id total{}, missing{}, different{}, unknown{}, synthetic{}, syntheticDiff{}, syntheticUnknown{};
     std::set<Key> visited;
     Id extra{}, duplicateKeys{}, duplicateTokens{}, duplicateTags{}, identityDiff{}, identityUnknown{};
+    Id visibilityDiff{}, boundsDiff{}, cloakDiff{}, ownerDiff{}, showDiff{}, styleDiff{}, focusDiff{};
     bool complete{};
     Key probe{};
     DWORD expectedPid{};

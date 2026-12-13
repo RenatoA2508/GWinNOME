@@ -144,13 +144,22 @@ BOOL CALLBACK compare(HWND w, LPARAM data) noexcept {
     SetLastError(0);
     const auto style = GetWindowLongPtrW(w,GWL_EXSTYLE);
     const bool gotStyle = style || !GetLastError();
-    const bool diff = identityChanged || (root && f.root && *f.root != (root == w)) ||
+    const bool styleChanged = (root && f.root && *f.root != (root == w)) ||
         (gotStyle && f.tool && *f.tool != !!(style & WS_EX_TOOLWINDOW)) ||
-        (gotStyle && f.noActivate && *f.noActivate != !!(style & WS_EX_NOACTIVATE)) ||
-        (f.visible && *f.visible != (IsWindowVisible(w) != FALSE)) ||
-        (gotRect && f.bounds && *f.bounds != Rect{r.left,r.top,r.right,r.bottom}) ||
-        (gotCloak && f.cloak && *f.cloak != cloak) || (gotOwner && f.owner && *f.owner != key(owner)) ||
-        (f.show && *f.show != show) || f.synthetic != tag;
+        (gotStyle && f.noActivate && *f.noActivate != !!(style & WS_EX_NOACTIVATE));
+    const bool visibleChanged = f.visible && *f.visible != (IsWindowVisible(w) != FALSE);
+    const bool rectChanged = gotRect && f.bounds && *f.bounds != Rect{r.left,r.top,r.right,r.bottom};
+    const bool cloakChanged = gotCloak && f.cloak && *f.cloak != cloak;
+    const bool ownerChanged = gotOwner && f.owner && *f.owner != key(owner);
+    const bool showChanged = f.show && *f.show != show;
+    a.styleDiff += styleChanged;
+    a.visibilityDiff += visibleChanged;
+    a.boundsDiff += rectChanged;
+    a.cloakDiff += cloakChanged;
+    a.ownerDiff += ownerChanged;
+    a.showDiff += showChanged;
+    const bool diff = identityChanged || styleChanged || visibleChanged || rectChanged ||
+        cloakChanged || ownerChanged || showChanged || f.synthetic != tag;
     if (diff) { ++a.different; if (tag || f.synthetic) ++a.syntheticDiff; }
     const bool unknown = !identityKnown || !root || !gotStyle || !gotRect || !gotCloak || !gotOwner || !f.complete();
     if (probe) {
@@ -218,6 +227,7 @@ void Audit::run() {
     if (!foreground || !registry.foreground) ++unknown;
     else if (*registry.foreground != key(foreground)) {
         ++different;
+        ++focusDiff;
         auto prior = registry.rows.find(*registry.foreground);
         if (marker(foreground) || (prior != registry.rows.end() && prior->second.facts.synthetic))
             ++syntheticDiff;

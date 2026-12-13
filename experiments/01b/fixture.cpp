@@ -195,11 +195,14 @@ int run() {
             pumpUntil(GetTickCount64()+1000);
         } else if (mode == L"soak") {
             const auto begin = GetTickCount64();
+            const auto until = lab::qpc() + seconds*lab::frequency();
             for (unsigned i=0; i<seconds && !cancel; ++i) {
                 f.move(i%f.count,i,"soak");
                 if (i%60==0) f.mark("minute");
                 pumpUntil(begin+(i+1)*1000ULL);
             }
+            // Tick-count scheduling can finish a fraction of a tick early.
+            if (!cancel && lab::qpc() < until) pumpUntil(GetTickCount64()+25);
         } else pumpUntil(GetTickCount64()+1000ULL*seconds);
         for (auto i=f.count; i>0; --i) f.drop(i-1,i);
     }

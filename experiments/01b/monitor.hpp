@@ -39,7 +39,7 @@ struct Trace {
         lab::open(publications,path,
             "qpc,hz,version,session,rows,unknown,denied,received,peak,merged,lost,overflow,resync,failed,before,after,degraded,error,hooks,wts,ownForeground,reason,full,incremental,escalations,processedLoss,route,lossBatch,inspected,membership");
         if (audit) lab::open(checks,path.wstring()+L".audit.csv",
-            "qpc,version,complete,rows,missing,extra,different,unknown,synthetic,syntheticDiff,syntheticUnknown,probe,duplicateKeys,duplicateTokens,duplicateTags,identityDiff,identityUnknown");
+            "qpc,version,complete,rows,missing,extra,different,unknown,synthetic,syntheticDiff,syntheticUnknown,probe,duplicateKeys,duplicateTokens,duplicateTags,identityDiff,identityUnknown,visibilityDiff,boundsDiff,cloakDiff,ownerDiff,showDiff,styleDiff,focusDiff");
         if (summary) return;
         lab::open(events,path.wstring()+L".events.csv","sequence,kind,tag,count,t1,last,t2,t3,version,valid,lastSequence");
         lab::open(states,path.wstring()+L".states.csv",
@@ -71,7 +71,7 @@ struct Trace {
             auto it = r.rows.find(e.key);
             events << e.sequence << ',' << int(e.kind) << ','
                    << (it == r.rows.end() ? 0 : it->second.facts.synthetic) << ',' << e.count << ','
-                   << e.first << ',' << e.last << ',' << m.t2 << ',' << m.t3 << ',' << r.version << ','
+                   << e.first << ',' << e.last << ',' << (e.joined ? e.joined : m.t2) << ',' << m.t3 << ',' << r.version << ','
                    << !r.degraded << ',' << e.lastSequence << '\n';
         }
         for (const auto& [id,row] : r.rows) {
@@ -110,8 +110,10 @@ struct Trace {
         checks << ',';
         if (a.complete && a.probe) checks << int(a.match);
         if (a.complete) checks << ',' << a.duplicateKeys << ',' << a.duplicateTokens << ','
-                               << a.duplicateTags << ',' << a.identityDiff << ',' << a.identityUnknown;
-        else checks << ",,,,,";
+                               << a.duplicateTags << ',' << a.identityDiff << ',' << a.identityUnknown
+                               << ',' << a.visibilityDiff << ',' << a.boundsDiff << ',' << a.cloakDiff
+                               << ',' << a.ownerDiff << ',' << a.showDiff << ',' << a.styleDiff << ',' << a.focusDiff;
+        else checks << ",,,,,,,,,,,,";
         checks << '\n';
         flush(checks);
     }

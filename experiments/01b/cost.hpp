@@ -10,13 +10,13 @@ enum class Stage {
     receive, pump, queue, classify, desktop, enumerate, inspect, identity, open, times, close,
     dwm, compare, apply, publish, reconcile, record, audit, flush, render, ready, between,
     threadId, atom, marker, root, owner, style, visible, placement, iconic, zoomed, rect, foreground,
-    openDenied, timesDenied, otherDenied, membership, filteredControl, health, count
+    openDenied, timesDenied, otherDenied, membership, filteredControl, health, intake, joined, count
 };
 constexpr const char* names[] = {
     "receive","pump","queue","classify","desktop","enumerate","inspect","identity","open","times","close",
     "dwm","compare","apply","publish","reconcile","record","audit","flush","render","ready","between",
     "threadId","atom","marker","root","owner","style","visible","placement","iconic","zoomed","rect","foreground",
-    "openDenied","timesDenied","otherDenied","membership","filteredControl","health"
+    "openDenied","timesDenied","otherDenied","membership","filteredControl","health","intake","joined"
 };
 static_assert(std::size(names) == static_cast<unsigned>(Stage::count));
 struct Cost {

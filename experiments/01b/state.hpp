@@ -21,6 +21,7 @@ struct Event {
     Kind kind;
     Tick first, last;
     Id sequence, count, lastSequence;
+    Tick joined{}; // T2 of a bounded second intake before fallback.
 };
 
 struct Queue {
@@ -218,12 +219,11 @@ struct Selection {
     static constexpr std::size_t limit = 64;
     bool plan(const Registry& r, const std::vector<Event>& events, std::optional<Key> focus) {
         if (!focus || !r.foreground || !r.rows.contains(*focus)) return false;
-        if (focus != r.foreground) {
-            keys.insert(*focus);
-            keys.insert(*r.foreground);
-        }
+        // Lifecycle trials exposed changes outside the owner graph on activation.
+        if (focus != r.foreground) return false;
         for (const auto& e : events) {
-            if (!e.key || keys.size() > limit) return false;
+            if (!e.key || keys.size() > limit || e.kind == Kind::foreground ||
+                e.kind == Kind::minimize || e.kind == Kind::restore) return false;
             keys.insert(e.key);
             if (e.kind == Kind::create) {
                 if (r.rows.contains(e.key) || !creates.insert(e.key).second) return false;
@@ -337,6 +337,28 @@ struct Model {
                     snapshot = local.read(selection);
                     incremental = selection.valid(registry,snapshot,focus);
                     if (!incremental) {
+                        // The failed local read will be discarded. Before starting a full
+                        // read for a new CREATE, admit queued notifications once. Never
+                        // wait, cross a session/overflow or enlarge the batch allocation.
+                        if (!selection.creates.empty() && !pending()) {
+                            count(Stage::intake);
+                            local.dispatch();
+                            auto& extra = queue.events;
+                            if (!sessionPending && !queue.overflow && !extra.empty() &&
+                                extra.size() <= queue.limit-batch.size()) {
+                                const auto started = clock();
+                                for (auto& event : extra) {
+                                    event.joined = started;
+                                    if (timer) cost(Stage::queue).sample(event.first,started);
+                                    if (event.kind == Kind::create) creates.insert(event.key);
+                                    if (event.kind == Kind::create || event.kind == Kind::destroy)
+                                        barriers.insert(event.key);
+                                    batch.push_back(event);
+                                    count(Stage::joined);
+                                }
+                                extra.clear();
+                            }
+                        }
                         // A subsequent full read cannot undo a witnessed identity break.
                         if (snapshot.complete) for (auto key : selection.keys) {
                             auto prior = registry.rows.find(key);
@@ -353,8 +375,11 @@ struct Model {
         }
         if (incremental) ++deltas;
         else {
-            ++full;
-            snapshot = read();
+            if (sessionPending) snapshot.complete = false;
+            else {
+                ++full;
+                snapshot = read();
+            }
         }
         if (overflowBatch) ++processedLoss;
         lastError = snapshot.error;

@@ -167,6 +167,10 @@ void recovery() {
 struct Replay {
     Lab& lab;
     bool overflow{}, mismatch{}, fail{};
+    Key incoming{};
+    void dispatch() {
+        if (incoming) lab.m.queue.push(incoming,Kind::create,++lab.time);
+    }
     auto foreground() const { return lab.source.foreground; }
     Snapshot read(const Selection& selection) const {
         Snapshot result;
@@ -203,9 +207,12 @@ void incremental() {
         l.source.rows.at(8).visible = l.a.visible;
         l.a.cloak = kind == Kind::cloak ? 4u : 0u;
         l.source.foreground = kind == Kind::foreground ? 9 : 7;
-        CHECK(step(l,{l}) && l.m.incremental && l.m.after == 0);
+        const bool broad = kind == Kind::minimize || kind == Kind::restore || kind == Kind::foreground;
+        CHECK(step(l,{l}) && l.m.incremental != broad && l.m.after == 0);
         CHECK(l.r.differences(l.source) == 0 && l.work().token == initial.token);
-        CHECK(l.r.denied == 1 && l.r.unknown == 1 && &l.r.rows.at(10) == other);
+        CHECK(l.r.denied == 1 && l.r.unknown == 1);
+        if (!broad) CHECK(&l.r.rows.at(10) == other);
+        other = &l.r.rows.at(10);
         CHECK(!l.m.accepts(initial));
     }
     CHECK(l.r.foreground == 9 && l.r.rows.at(9).facts.own);
@@ -278,6 +285,23 @@ void delayed() {
     },[&]{return ++l.time;}));
     CHECK(step(l,{l}) && !l.m.incremental && !l.m.accepts(old));
 }
+void intake() {
+    Lab l;
+    l.sync();
+    auto old = l.work();
+    l.source.rows[8] = l.a;
+    l.source.rows[8].owner = 7;
+    l.m.queue.push(8,Kind::create,++l.time);
+    CHECK(step(l,{l,false,false,false,7}) && l.m.escalated && l.m.batch.size()==2);
+    CHECK(l.m.batch.back().joined > l.m.batch.back().first && l.m.batch.back().joined < l.m.t3);
+    CHECK(!l.m.pending() && old.token != l.work().token && !l.m.accepts(old));
+    l.source.rows[9] = l.source.rows[8];
+    l.m.queue.push(9,Kind::create,++l.time);
+    for (int i=0;i<3;++i) l.emit(Kind::show);
+    CHECK(!step(l,{l,false,false,false,7}) && l.m.pending() && l.m.batch.size()==4);
+    CHECK(step(l,{l}) && !l.m.pending());
+}
+
 void interleaved() {
     Queue q(4);
     q.push(1,Kind::location,1);
@@ -328,8 +352,9 @@ int main(int argc, char** argv) try {
     else if (suite == "silent") silent();
     else if (suite == "incremental") incremental();
     else if (suite == "delayed") delayed();
+    else if (suite == "intake") intake();
     else if (suite == "interleaved") interleaved();
-    else if (argc == 1) { incremental(); delayed(); interleaved(); lifecycle(); identity(); overflow(); recovery(); silent(); }
+    else if (argc == 1) { intake(); incremental(); delayed(); interleaved(); lifecycle(); identity(); overflow(); recovery(); silent(); }
     else return 2;
     return 0;
 } catch (const std::exception& e) {
