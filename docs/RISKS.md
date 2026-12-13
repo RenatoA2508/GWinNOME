@@ -27,3 +27,7 @@ For performance triage start with ranks 3, 4 and 6; for fidelity start with 1, 3
 ## 01B-R2 · Seguimiento
 
 Una dependencia fuera del grupo permaneció divergente en d873d49. La lectura completa ante activación corrigió los controles repetidos. La segunda comprobación de altas reduce renovaciones con coste de otra lectura y no garantiza cobertura de vidas muy breves. Persisten picos de CPU en reposo corto, riesgo de bloqueo por E/S o V síncrona y un aumento de tres handles en B16. El plazo de salud no cubre recreación idéntica silenciosa. Conservar [resultados individuales](experiments/evidence/01b/r2/README.md) y [validación física](experiments/PHASE_01B_R2_MANUAL.md) antes de revisar aceptación.
+
+## Revisión final 01B
+
+La [clasificación para decidir](experiments/PHASE_01B_FINAL_VALIDATION.md#clasificación-para-decidir) separa los bloqueantes de corrección de las limitaciones de identidad, salud, sesión, evidencia física y CPU. En A2 se recuperaron las ocho fuentes tras el cambio de sesión, con 235 admisiones sin detalle exportado. No se acreditó el cambio en B. El escalón de handles, las degradaciones recuperadas y el coste de V requieren seguimiento en integración. Wakeups físicos NOT MEASURED. [Aceptación pendiente](experiments/PHASE_01B_CLOSURE_PROPOSAL.md).

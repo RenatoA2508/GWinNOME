@@ -45,3 +45,7 @@ Use generation-based invalidation, on-demand COM providers, adapter-local GPU pa
 ## 01B-R2
 
 [Per-run results](experiments/PHASE_01B_R2_RESULTS.md) retain the [original budgets](experiments/PHASE_01B_R2_TEST_PROTOCOL.md). At 20 windows internal p95 on correlated movements reached 0.7473 ms in A and 0.8390 ms in B across five trials each. All reference long idle runs met the limit. Short idle misses remain recorded as B15 FAIL for systematic compliance. Source workload varies significantly. The detailed logger and independent audit have measurable costs. Compare equivalent modes and include membership walks in enumeration totals.
+
+### Pending B15 interpretation
+
+The [final review](experiments/PHASE_01B_FINAL_VALIDATION.md) recommends PASS WITH LIMITATIONS only if the owner confirms the predeclared 120 + 300 s Idle series as the CPU qualification. All ten observers met 0.1%. Nine of sixty short Matrix intervals and three of four exploratory Health intervals exceeded it. Fixture inactivity can coincide with observer work. Retain the official FAIL and all individual results until the owner decides. Physical wakeups remain NOT MEASURED.

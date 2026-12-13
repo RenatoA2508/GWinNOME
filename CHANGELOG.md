@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · Phase 01B acceptance review
+
+- Audited the initial owner observations and six guided runs against local Windows traces. Preserved grouped results, missing individual checks, the session trace gap and 56 lifecycle checkpoints. Recorded the owner's native Fedora 44 result of 13/13.
+- Prepared the [final validation](docs/experiments/PHASE_01B_FINAL_VALIDATION.md) and [pending closure decisions](docs/experiments/PHASE_01B_CLOSURE_PROPOSAL.md). B15 remains FAIL. Phase 01B is open and ADR statuses are unchanged.
+
 ## 2026-12-13 · Phase 01B-R2
 
 - Implemented bounded incremental reconciliation, lifecycle intake before publication, per-stage timing and independent membership and identity checks. Retained both health modes and existing 01A behavior.

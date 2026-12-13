@@ -20,3 +20,5 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0014 | [Publication license](0014-licensing.md) | Proposed |
 | 0015 | [Performance budgets](0015-performance.md) | Proposed |
 | 0016 | [Incremental window observation](0016-incremental-observation.md) | Proposed · 01B-R2 only |
+
+[01B final review](../experiments/PHASE_01B_FINAL_VALIDATION.md) · [Pending decisions](../experiments/PHASE_01B_CLOSURE_PROPOSAL.md). The recommendation for 0016 is limited to experimental observation in 01B. Its status remains Proposed, as do 0007, 0008 and 0015. The scope of 0005 is unchanged.

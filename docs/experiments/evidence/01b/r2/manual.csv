@@ -1,223 +1,245 @@
 escenario,modo,repeticion,idioma,aplicacion,accion,esperado,resultado,observacion,evidencia,limite
-B01,A,1,,fixture,fixture primero,,NOT MEASURED,,,
-B01,A,1,,fixture,observador primero,,NOT MEASURED,,,
-B02,A,1,,fixture,altas,,NOT MEASURED,,,
-B03,A,1,,fixture,bajas,,NOT MEASURED,,,
-B04,A,1,,fixture,minimizar y restaurar,,NOT MEASURED,,,
-B05,A,1,,fixture,maximizar y restaurar,,NOT MEASURED,,,
-B06,A,1,,fixture,Alt+Tab y foco propio,,NOT MEASURED,,,
-B07,A,1,,fixture,ocultar y mostrar,,NOT MEASURED,,,
-B08,A,1,,fixture,cloak natural,,NOT MEASURED,,,
-B09,A,1,,fixture,arrastrar y redimensionar,,NOT MEASURED,,,
-B10,A,1,,fixture,propiedad dialogo herramienta,,NOT MEASURED,,,
-B17,A,1,,fixture,sesion y recuperacion,,NOT MEASURED,,,
-B18,A,1,,fixture,cierre normal,,NOT MEASURED,,,
-B18,A,1,,fixture,terminacion y reinicio,,NOT MEASURED,,,
-B18,A,1,,fixture,Inicio barra y escritorio,,NOT MEASURED,,,
-B06/B18,A,1,es,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,A,1,es,monitor,teclado,,NOT MEASURED,,,
-B06/B18,A,1,es,monitor,Narrador,,NOT MEASURED,,,
-B06/B18,A,1,en,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,A,1,en,monitor,teclado,,NOT MEASURED,,,
-B06/B18,A,1,en,monitor,Narrador,,NOT MEASURED,,,
-B01,A,2,,fixture,fixture primero,,NOT MEASURED,,,
-B01,A,2,,fixture,observador primero,,NOT MEASURED,,,
-B02,A,2,,fixture,altas,,NOT MEASURED,,,
-B03,A,2,,fixture,bajas,,NOT MEASURED,,,
-B04,A,2,,fixture,minimizar y restaurar,,NOT MEASURED,,,
-B05,A,2,,fixture,maximizar y restaurar,,NOT MEASURED,,,
-B06,A,2,,fixture,Alt+Tab y foco propio,,NOT MEASURED,,,
-B07,A,2,,fixture,ocultar y mostrar,,NOT MEASURED,,,
-B08,A,2,,fixture,cloak natural,,NOT MEASURED,,,
-B09,A,2,,fixture,arrastrar y redimensionar,,NOT MEASURED,,,
-B10,A,2,,fixture,propiedad dialogo herramienta,,NOT MEASURED,,,
-B17,A,2,,fixture,sesion y recuperacion,,NOT MEASURED,,,
-B18,A,2,,fixture,cierre normal,,NOT MEASURED,,,
-B18,A,2,,fixture,terminacion y reinicio,,NOT MEASURED,,,
-B18,A,2,,fixture,Inicio barra y escritorio,,NOT MEASURED,,,
-B06/B18,A,2,es,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,A,2,es,monitor,teclado,,NOT MEASURED,,,
-B06/B18,A,2,es,monitor,Narrador,,NOT MEASURED,,,
-B06/B18,A,2,en,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,A,2,en,monitor,teclado,,NOT MEASURED,,,
-B06/B18,A,2,en,monitor,Narrador,,NOT MEASURED,,,
-B01,A,3,,fixture,fixture primero,,NOT MEASURED,,,
-B01,A,3,,fixture,observador primero,,NOT MEASURED,,,
-B02,A,3,,fixture,altas,,NOT MEASURED,,,
-B03,A,3,,fixture,bajas,,NOT MEASURED,,,
-B04,A,3,,fixture,minimizar y restaurar,,NOT MEASURED,,,
-B05,A,3,,fixture,maximizar y restaurar,,NOT MEASURED,,,
-B06,A,3,,fixture,Alt+Tab y foco propio,,NOT MEASURED,,,
-B07,A,3,,fixture,ocultar y mostrar,,NOT MEASURED,,,
-B08,A,3,,fixture,cloak natural,,NOT MEASURED,,,
-B09,A,3,,fixture,arrastrar y redimensionar,,NOT MEASURED,,,
-B10,A,3,,fixture,propiedad dialogo herramienta,,NOT MEASURED,,,
-B17,A,3,,fixture,sesion y recuperacion,,NOT MEASURED,,,
-B18,A,3,,fixture,cierre normal,,NOT MEASURED,,,
-B18,A,3,,fixture,terminacion y reinicio,,NOT MEASURED,,,
-B18,A,3,,fixture,Inicio barra y escritorio,,NOT MEASURED,,,
-B06/B18,A,3,es,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,A,3,es,monitor,teclado,,NOT MEASURED,,,
-B06/B18,A,3,es,monitor,Narrador,,NOT MEASURED,,,
-B06/B18,A,3,en,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,A,3,en,monitor,teclado,,NOT MEASURED,,,
-B06/B18,A,3,en,monitor,Narrador,,NOT MEASURED,,,
-B02,A,1,,Explorador,,,NOT MEASURED,,,
-B03,A,1,,Explorador,,,NOT MEASURED,,,
-B04,A,1,,Explorador,,,NOT MEASURED,,,
-B05,A,1,,Explorador,,,NOT MEASURED,,,
-B06,A,1,,Explorador,,,NOT MEASURED,,,
-B07,A,1,,Explorador,,,NOT MEASURED,,,
-B09,A,1,,Explorador,,,NOT MEASURED,,,
-B10,A,1,,Explorador,,,NOT MEASURED,,,
-B02,A,1,,Bloc de notas,,,NOT MEASURED,,,
-B03,A,1,,Bloc de notas,,,NOT MEASURED,,,
-B04,A,1,,Bloc de notas,,,NOT MEASURED,,,
-B05,A,1,,Bloc de notas,,,NOT MEASURED,,,
-B06,A,1,,Bloc de notas,,,NOT MEASURED,,,
-B07,A,1,,Bloc de notas,,,NOT MEASURED,,,
-B09,A,1,,Bloc de notas,,,NOT MEASURED,,,
-B10,A,1,,Bloc de notas,,,NOT MEASURED,,,
-B02,A,1,,Configuracion,,,NOT MEASURED,,,
-B03,A,1,,Configuracion,,,NOT MEASURED,,,
-B04,A,1,,Configuracion,,,NOT MEASURED,,,
-B05,A,1,,Configuracion,,,NOT MEASURED,,,
-B06,A,1,,Configuracion,,,NOT MEASURED,,,
-B07,A,1,,Configuracion,,,NOT MEASURED,,,
-B09,A,1,,Configuracion,,,NOT MEASURED,,,
-B10,A,1,,Configuracion,,,NOT MEASURED,,,
-B02,A,1,,Terminal,,,NOT MEASURED,,,
-B03,A,1,,Terminal,,,NOT MEASURED,,,
-B04,A,1,,Terminal,,,NOT MEASURED,,,
-B05,A,1,,Terminal,,,NOT MEASURED,,,
-B06,A,1,,Terminal,,,NOT MEASURED,,,
-B07,A,1,,Terminal,,,NOT MEASURED,,,
-B09,A,1,,Terminal,,,NOT MEASURED,,,
-B10,A,1,,Terminal,,,NOT MEASURED,,,
-B02,A,1,,Navegador,,,NOT MEASURED,,,
-B03,A,1,,Navegador,,,NOT MEASURED,,,
-B04,A,1,,Navegador,,,NOT MEASURED,,,
-B05,A,1,,Navegador,,,NOT MEASURED,,,
-B06,A,1,,Navegador,,,NOT MEASURED,,,
-B07,A,1,,Navegador,,,NOT MEASURED,,,
-B09,A,1,,Navegador,,,NOT MEASURED,,,
-B10,A,1,,Navegador,,,NOT MEASURED,,,
-B02,A,1,,Administrador de tareas,,,NOT MEASURED,,,
-B03,A,1,,Administrador de tareas,,,NOT MEASURED,,,
-B04,A,1,,Administrador de tareas,,,NOT MEASURED,,,
-B05,A,1,,Administrador de tareas,,,NOT MEASURED,,,
-B06,A,1,,Administrador de tareas,,,NOT MEASURED,,,
-B07,A,1,,Administrador de tareas,,,NOT MEASURED,,,
-B09,A,1,,Administrador de tareas,,,NOT MEASURED,,,
-B10,A,1,,Administrador de tareas,,,NOT MEASURED,,,
-B01,B,1,,fixture,fixture primero,,NOT MEASURED,,,
-B01,B,1,,fixture,observador primero,,NOT MEASURED,,,
-B02,B,1,,fixture,altas,,NOT MEASURED,,,
-B03,B,1,,fixture,bajas,,NOT MEASURED,,,
-B04,B,1,,fixture,minimizar y restaurar,,NOT MEASURED,,,
-B05,B,1,,fixture,maximizar y restaurar,,NOT MEASURED,,,
-B06,B,1,,fixture,Alt+Tab y foco propio,,NOT MEASURED,,,
-B07,B,1,,fixture,ocultar y mostrar,,NOT MEASURED,,,
-B08,B,1,,fixture,cloak natural,,NOT MEASURED,,,
-B09,B,1,,fixture,arrastrar y redimensionar,,NOT MEASURED,,,
-B10,B,1,,fixture,propiedad dialogo herramienta,,NOT MEASURED,,,
-B17,B,1,,fixture,sesion y recuperacion,,NOT MEASURED,,,
-B18,B,1,,fixture,cierre normal,,NOT MEASURED,,,
-B18,B,1,,fixture,terminacion y reinicio,,NOT MEASURED,,,
-B18,B,1,,fixture,Inicio barra y escritorio,,NOT MEASURED,,,
-B06/B18,B,1,es,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,B,1,es,monitor,teclado,,NOT MEASURED,,,
-B06/B18,B,1,es,monitor,Narrador,,NOT MEASURED,,,
-B06/B18,B,1,en,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,B,1,en,monitor,teclado,,NOT MEASURED,,,
-B06/B18,B,1,en,monitor,Narrador,,NOT MEASURED,,,
-B01,B,2,,fixture,fixture primero,,NOT MEASURED,,,
-B01,B,2,,fixture,observador primero,,NOT MEASURED,,,
-B02,B,2,,fixture,altas,,NOT MEASURED,,,
-B03,B,2,,fixture,bajas,,NOT MEASURED,,,
-B04,B,2,,fixture,minimizar y restaurar,,NOT MEASURED,,,
-B05,B,2,,fixture,maximizar y restaurar,,NOT MEASURED,,,
-B06,B,2,,fixture,Alt+Tab y foco propio,,NOT MEASURED,,,
-B07,B,2,,fixture,ocultar y mostrar,,NOT MEASURED,,,
-B08,B,2,,fixture,cloak natural,,NOT MEASURED,,,
-B09,B,2,,fixture,arrastrar y redimensionar,,NOT MEASURED,,,
-B10,B,2,,fixture,propiedad dialogo herramienta,,NOT MEASURED,,,
-B17,B,2,,fixture,sesion y recuperacion,,NOT MEASURED,,,
-B18,B,2,,fixture,cierre normal,,NOT MEASURED,,,
-B18,B,2,,fixture,terminacion y reinicio,,NOT MEASURED,,,
-B18,B,2,,fixture,Inicio barra y escritorio,,NOT MEASURED,,,
-B06/B18,B,2,es,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,B,2,es,monitor,teclado,,NOT MEASURED,,,
-B06/B18,B,2,es,monitor,Narrador,,NOT MEASURED,,,
-B06/B18,B,2,en,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,B,2,en,monitor,teclado,,NOT MEASURED,,,
-B06/B18,B,2,en,monitor,Narrador,,NOT MEASURED,,,
-B01,B,3,,fixture,fixture primero,,NOT MEASURED,,,
-B01,B,3,,fixture,observador primero,,NOT MEASURED,,,
-B02,B,3,,fixture,altas,,NOT MEASURED,,,
-B03,B,3,,fixture,bajas,,NOT MEASURED,,,
-B04,B,3,,fixture,minimizar y restaurar,,NOT MEASURED,,,
-B05,B,3,,fixture,maximizar y restaurar,,NOT MEASURED,,,
-B06,B,3,,fixture,Alt+Tab y foco propio,,NOT MEASURED,,,
-B07,B,3,,fixture,ocultar y mostrar,,NOT MEASURED,,,
-B08,B,3,,fixture,cloak natural,,NOT MEASURED,,,
-B09,B,3,,fixture,arrastrar y redimensionar,,NOT MEASURED,,,
-B10,B,3,,fixture,propiedad dialogo herramienta,,NOT MEASURED,,,
-B17,B,3,,fixture,sesion y recuperacion,,NOT MEASURED,,,
-B18,B,3,,fixture,cierre normal,,NOT MEASURED,,,
-B18,B,3,,fixture,terminacion y reinicio,,NOT MEASURED,,,
-B18,B,3,,fixture,Inicio barra y escritorio,,NOT MEASURED,,,
-B06/B18,B,3,es,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,B,3,es,monitor,teclado,,NOT MEASURED,,,
-B06/B18,B,3,es,monitor,Narrador,,NOT MEASURED,,,
-B06/B18,B,3,en,monitor,traduccion y controles,,NOT MEASURED,,,
-B06/B18,B,3,en,monitor,teclado,,NOT MEASURED,,,
-B06/B18,B,3,en,monitor,Narrador,,NOT MEASURED,,,
-B02,B,1,,Explorador,,,NOT MEASURED,,,
-B03,B,1,,Explorador,,,NOT MEASURED,,,
-B04,B,1,,Explorador,,,NOT MEASURED,,,
-B05,B,1,,Explorador,,,NOT MEASURED,,,
-B06,B,1,,Explorador,,,NOT MEASURED,,,
-B07,B,1,,Explorador,,,NOT MEASURED,,,
-B09,B,1,,Explorador,,,NOT MEASURED,,,
-B10,B,1,,Explorador,,,NOT MEASURED,,,
-B02,B,1,,Bloc de notas,,,NOT MEASURED,,,
-B03,B,1,,Bloc de notas,,,NOT MEASURED,,,
-B04,B,1,,Bloc de notas,,,NOT MEASURED,,,
-B05,B,1,,Bloc de notas,,,NOT MEASURED,,,
-B06,B,1,,Bloc de notas,,,NOT MEASURED,,,
-B07,B,1,,Bloc de notas,,,NOT MEASURED,,,
-B09,B,1,,Bloc de notas,,,NOT MEASURED,,,
-B10,B,1,,Bloc de notas,,,NOT MEASURED,,,
-B02,B,1,,Configuracion,,,NOT MEASURED,,,
-B03,B,1,,Configuracion,,,NOT MEASURED,,,
-B04,B,1,,Configuracion,,,NOT MEASURED,,,
-B05,B,1,,Configuracion,,,NOT MEASURED,,,
-B06,B,1,,Configuracion,,,NOT MEASURED,,,
-B07,B,1,,Configuracion,,,NOT MEASURED,,,
-B09,B,1,,Configuracion,,,NOT MEASURED,,,
-B10,B,1,,Configuracion,,,NOT MEASURED,,,
-B02,B,1,,Terminal,,,NOT MEASURED,,,
-B03,B,1,,Terminal,,,NOT MEASURED,,,
-B04,B,1,,Terminal,,,NOT MEASURED,,,
-B05,B,1,,Terminal,,,NOT MEASURED,,,
-B06,B,1,,Terminal,,,NOT MEASURED,,,
-B07,B,1,,Terminal,,,NOT MEASURED,,,
-B09,B,1,,Terminal,,,NOT MEASURED,,,
-B10,B,1,,Terminal,,,NOT MEASURED,,,
-B02,B,1,,Navegador,,,NOT MEASURED,,,
-B03,B,1,,Navegador,,,NOT MEASURED,,,
-B04,B,1,,Navegador,,,NOT MEASURED,,,
-B05,B,1,,Navegador,,,NOT MEASURED,,,
-B06,B,1,,Navegador,,,NOT MEASURED,,,
-B07,B,1,,Navegador,,,NOT MEASURED,,,
-B09,B,1,,Navegador,,,NOT MEASURED,,,
-B10,B,1,,Navegador,,,NOT MEASURED,,,
-B02,B,1,,Administrador de tareas,,,NOT MEASURED,,,
-B03,B,1,,Administrador de tareas,,,NOT MEASURED,,,
-B04,B,1,,Administrador de tareas,,,NOT MEASURED,,,
-B05,B,1,,Administrador de tareas,,,NOT MEASURED,,,
-B06,B,1,,Administrador de tareas,,,NOT MEASURED,,,
-B07,B,1,,Administrador de tareas,,,NOT MEASURED,,,
-B09,B,1,,Administrador de tareas,,,NOT MEASURED,,,
-B10,B,1,,Administrador de tareas,,,NOT MEASURED,,,
+B01,A,1,,fixture,fixture primero,8 etiquetas e identidades distintas,PASS,8/8 en V desde 500 ms y a 6 s,out/physical-guided-A1-*/observer-fixture-first.csv,Control desde arranque del observador
+B01,A,1,,fixture,observador primero,8 etiquetas e identidades distintas,PASS WITH LIMITATIONS,8/8 en v275 y V sin diferencia sintética,out/physical-37e1*/fixture.csv,H complementa InventoryOnly. #8 renovada v274 a v275
+B02,A,1,,fixture,altas,8 altas estabilizadas sin duplicados,PASS WITH LIMITATIONS,8/8 en v275 y V sin diferencia sintética,out/physical-37e1*/fixture.csv,H complementa InventoryOnly. #8 renovada v274 a v275
+B03,A,1,,fixture,bajas,0 fuentes tras baja,PASS,Cero en V tras fixture primero y tras lote inicial H,out/physical-guided-A1-*/observer-fixture-first.csv + out/physical-37e1*/fixture.csv,Dos registros independientes
+B04,A,1,,fixture,minimizar y restaurar,Normal a mínima y vuelta con mismo token,PASS WITH LIMITATIONS,Propietario y E/V v678 y v707. Token 464 estable,out/physical-37e1*/fixture-b04-b05.csv,Sin marcadores individuales ni hash de H
+B05,A,1,,fixture,maximizar y restaurar,Normal a máxima y vuelta con mismo token,PASS WITH LIMITATIONS,Propietario y E/V v561 a v565. Token 464 estable,out/physical-37e1*/fixture-b04-b05.csv,Sin marcadores individuales ni hash de H
+B06,A,1,,fixture,Alt+Tab y foco propio,Alternancia con foco propio,PASS WITH LIMITATIONS,Propietario Alt+Tab. 89 publicaciones de foco propio en el lote,out/physical-37e1*/fixture-b06.csv,Sin marcadores individuales ni hash de H
+B07,A,1,,fixture,ocultar y mostrar,Fila conservada al ocultar y mostrar,PASS WITH LIMITATIONS,8/8 controles F/E/V. Misma identidad en hide/show,out/physical-37e1*/fixture-b07-150154.csv,Ver physical-lifecycle.csv. Sin control a 6 s por paso
+B08,A,1,,fixture,cloak natural,Señales naturales y estado contrastable,PASS WITH LIMITATIONS,Propietario y señales válidas sin etiqueta,out/physical-37e1*/observer.csv.events.csv,Sin marca ni atributos externos por ventana
+B09,A,1,,fixture,arrastrar y redimensionar,Posición y tamaño finales con continuidad,PASS WITH LIMITATIONS,Propietario confirma geometría. Último fin v2971 y V v2972/v2975,out/physical-37e1*/fixture-b09.csv,Sin marcadores individuales ni hash de H
+B10,A,1,,fixture,propiedad dialogo herramienta,Relaciones y exclusión separadas,PASS WITH LIMITATIONS,"Propietario y E. #6/#7 visibles, ocultas y visibles con ownerTag=1",out/physical-37e1*/fixture-b10-151202.csv,Sin manifiesto H
+B17,A,1,,fixture,sesion y recuperacion,Nueva sesión y 8 identidades nuevas,PASS WITH LIMITATIONS,Sesión 1 a 3. Ocho tokens nuevos y V coincidente,out/physical-37e1*/observer.csv v5352–5353,Sin cronología de pantalla segura
+B18,A,1,,fixture,cierre normal,stop con hooks y WTS a cero,PASS,hooks=0 y wts=0 en fixture primero y reinicio K,out/physical-guided-A1-*/observer-fixture-first.csv + out/physical-b18-e03c*/restart.csv,Terminación forzada excluida
+B18,A,1,,fixture,terminacion y reinicio,Recuperar las 8 fuentes,PASS WITH LIMITATIONS,Propietario y trazas. Sin stop antes de reinicio y 8/8 recuperadas,out/physical-b18-e03c*/restart.csv,Sin deuda evaluable en proceso terminado
+B18,A,1,,fixture,Inicio barra y escritorio,Escritorio operativo,PASS WITH LIMITATIONS,"Propietario confirma Inicio, barra y Alt+Tab",M-A / out/physical-b18-e03c*/,Sin registro individual del escritorio
+B06/B18,A,1,es,monitor,traduccion y controles,Comprobación por idioma y acción,PASS WITH LIMITATIONS,Propietario confirma interfaz correcta en español,out/physical-ui-41db*/spanish.csv,Caracteres y controles comunicados en conjunto
+B06/B18,A,1,es,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-ui-41db*/spanish.csv,Ver resultado agrupado y primera ronda
+B06/B18,A,1,es,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-ui-41db*/spanish.csv,Ver resultado agrupado y primera ronda
+B06/B18,A,1,en,monitor,traduccion y controles,Comprobación por idioma y acción,PASS WITH LIMITATIONS,Propietario confirma interfaz correcta en inglés,out/physical-ui-41db*/english.csv,Caracteres y controles comunicados en conjunto
+B06/B18,A,1,en,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-ui-41db*/english.csv,Ver resultado agrupado y primera ronda
+B06/B18,A,1,en,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-ui-41db*/english.csv,Ver resultado agrupado y primera ronda
+B01,A,2,,fixture,fixture primero,8 etiquetas e identidades distintas,PASS,8/8 en V desde 500 ms y a 6 s,out/physical-guided-A2-*/observer-fixture-first.csv,Control desde arranque del observador
+B01,A,2,,fixture,observador primero,8 etiquetas e identidades distintas,PASS,8/8 en v3 y V sin diferencia sintética,out/physical-guided-A2-*/observer-main.csv,Altas parciales antes de estabilizar
+B02,A,2,,fixture,altas,8 altas estabilizadas sin duplicados,PASS,8/8 en v3 y V sin diferencia sintética,out/physical-guided-A2-*/observer-main.csv,Altas parciales antes de estabilizar
+B03,A,2,,fixture,bajas,0 fuentes tras baja,PASS,Cero en V tras fixture primero y tras lote principal y lifecycle,out/physical-guided-A2-*/observer-fixture-first.csv + out/physical-guided-A2-*/observer-restart.csv,Baja principal observada tras relanzar
+B04,A,2,,fixture,minimizar y restaurar,Normal a mínima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=1 de #1 ni ocultación conjunta,out/physical-guided-A2-*/observer-main.csv v331–348,Secuencia manual sin verificación completa. Lifecycle separado
+B05,A,2,,fixture,maximizar y restaurar,Normal a máxima y vuelta con mismo token,PASS WITH LIMITATIONS,Humano PASS. show=2 desde v357 sin vuelta a normal,out/physical-guided-A2-*/observer-main.csv v348–360,Secuencia manual sin verificación completa. Lifecycle separado
+B06,A,2,,fixture,Alt+Tab y foco propio,Alternancia con foco propio,PASS WITH LIMITATIONS,Humano PASS. 10 publicaciones propias y foco en #1 y #2,out/physical-guided-A2-*/observer-main.csv v4–237,Secuencia manual sin verificación completa. Lifecycle separado
+B07,A,2,,fixture,ocultar y mostrar,Fila conservada al ocultar y mostrar,PASS,8/8 controles F/E/V. Misma identidad en hide/show,out/physical-guided-A2-*/fixture-lifecycle.csv,Ver physical-lifecycle.csv. Sin control a 6 s por paso
+B08,A,2,,fixture,cloak natural,Señales naturales y estado contrastable,NOT MEASURED,Humano PASS. Cero grupos 5/6 en B08,out/physical-guided-A2-*/observer-main.csv / B08,21+21 anteriores en B06
+B09,A,2,,fixture,arrastrar y redimensionar,Posición y tamaño finales con continuidad,PASS WITH LIMITATIONS,"Humano PASS. Cambian x, y, ancho y alto. V v323/v324 sin diferencia",out/physical-guided-A2-*/observer-main.csv v237–331,Secuencia manual sin verificación completa. Lifecycle separado
+B10,A,2,,fixture,propiedad dialogo herramienta,Relaciones y exclusión separadas,PASS WITH LIMITATIONS,Humano PASS y clasificación de las ocho filas confirmada,out/physical-guided-A2-*/observer-main.csv / B10-inventory,No se acredita minimización manual de #1
+B17,A,2,,fixture,sesion y recuperacion,Nueva sesión y 8 identidades nuevas,PASS WITH LIMITATIONS,Sesión 1 a 3. Ocho tokens nuevos y V coincidente,out/physical-guided-A2-*/observer-main.csv v368–369,235 admisiones sin detalle al cambiar sesión
+B18,A,2,,fixture,cierre normal,stop con hooks y WTS a cero,PASS,hooks=0 y wts=0 en tres stop,out/physical-guided-A2-*/guided-results.csv,Terminación forzada excluida
+B18,A,2,,fixture,terminacion y reinicio,Recuperar las 8 fuentes,PASS WITH LIMITATIONS,Propietario y trazas. Sin stop antes de reinicio y 8/8 recuperadas,out/physical-guided-A2-*/observer-restart.csv,Sin deuda evaluable en proceso terminado
+B18,A,2,,fixture,Inicio barra y escritorio,Escritorio operativo,PASS WITH LIMITATIONS,Humano PASS agrupado,out/physical-guided-A2-*/guided-results.csv / B18-desktop,Sin registro individual del escritorio
+B06/B18,A,2,es,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A2-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,A,2,es,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A2-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,A,2,es,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A2-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,A,2,en,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A2-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,A,2,en,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A2-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,A,2,en,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A2-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B01,A,3,,fixture,fixture primero,8 etiquetas e identidades distintas,PASS,8/8 en V desde 500 ms y a 6 s,out/physical-guided-A3-*/observer-fixture-first.csv,Control desde arranque del observador
+B01,A,3,,fixture,observador primero,8 etiquetas e identidades distintas,PASS,8/8 en v3 y V sin diferencia sintética,out/physical-guided-A3-*/observer-main.csv,Altas parciales antes de estabilizar
+B02,A,3,,fixture,altas,8 altas estabilizadas sin duplicados,PASS,8/8 en v3 y V sin diferencia sintética,out/physical-guided-A3-*/observer-main.csv,Altas parciales antes de estabilizar
+B03,A,3,,fixture,bajas,0 fuentes tras baja,PASS,Cero en V tras fixture primero y tras lote principal y lifecycle,out/physical-guided-A3-*/observer-fixture-first.csv + out/physical-guided-A3-*/observer-restart.csv,Baja principal observada tras relanzar
+B04,A,3,,fixture,minimizar y restaurar,Normal a mínima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=1 de #1 ni ocultación conjunta,out/physical-guided-A3-*/observer-main.csv v8–13,Secuencia manual sin verificación completa. Lifecycle separado
+B05,A,3,,fixture,maximizar y restaurar,Normal a máxima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=2 de #1,out/physical-guided-A3-*/observer-main.csv v13–13,Secuencia manual sin verificación completa. Lifecycle separado
+B06,A,3,,fixture,Alt+Tab y foco propio,Alternancia con foco propio,NOT MEASURED,Humano PASS. Sin foco propio dentro de la marca,out/physical-guided-A3-*/observer-main.csv v4–7,Secuencia manual sin verificación completa. Lifecycle separado
+B07,A,3,,fixture,ocultar y mostrar,Fila conservada al ocultar y mostrar,PASS,8/8 controles F/E/V. Misma identidad en hide/show,out/physical-guided-A3-*/fixture-lifecycle.csv,Ver physical-lifecycle.csv. Sin control a 6 s por paso
+B08,A,3,,fixture,cloak natural,Señales naturales y estado contrastable,NOT MEASURED,Humano PASS. Cero grupos 5/6 en B08,out/physical-guided-A3-*/observer-main.csv / B08,Sin transición atribuible
+B09,A,3,,fixture,arrastrar y redimensionar,Posición y tamaño finales con continuidad,NOT MEASURED,Humano PASS. Rectángulo de #1 invariable,out/physical-guided-A3-*/observer-main.csv v7–8,Secuencia manual sin verificación completa. Lifecycle separado
+B10,A,3,,fixture,propiedad dialogo herramienta,Relaciones y exclusión separadas,PASS WITH LIMITATIONS,Humano PASS y clasificación de las ocho filas confirmada,out/physical-guided-A3-*/observer-main.csv / B10-inventory,No se acredita minimización manual de #1
+B17,A,3,,fixture,sesion y recuperacion,Nueva sesión y 8 identidades nuevas,NOT MEASURED,Humano PASS. Sesión 1 a 1,out/physical-guided-A3-*/observer-main.csv / before-lock a after-lock,NOT OBSERVED en contador. Sin prueba de bloqueo
+B18,A,3,,fixture,cierre normal,stop con hooks y WTS a cero,PASS,hooks=0 y wts=0 en tres stop,out/physical-guided-A3-*/guided-results.csv,Terminación forzada excluida
+B18,A,3,,fixture,terminacion y reinicio,Recuperar las 8 fuentes,PASS WITH LIMITATIONS,Propietario y trazas. Sin stop antes de reinicio y 8/8 recuperadas,out/physical-guided-A3-*/observer-restart.csv,Sin deuda evaluable en proceso terminado
+B18,A,3,,fixture,Inicio barra y escritorio,Escritorio operativo,PASS WITH LIMITATIONS,Humano PASS agrupado,out/physical-guided-A3-*/guided-results.csv / B18-desktop,Sin registro individual del escritorio
+B06/B18,A,3,es,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A3-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,A,3,es,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A3-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,A,3,es,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A3-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,A,3,en,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A3-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,A,3,en,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A3-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,A,3,en,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-A3-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B02,A,1,,Explorador,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B03,A,1,,Explorador,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B04,A,1,,Explorador,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B05,A,1,,Explorador,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B06,A,1,,Explorador,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B07,A,1,,Explorador,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B09,A,1,,Explorador,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B10,A,1,,Explorador,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B02,A,1,,Bloc de notas,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B03,A,1,,Bloc de notas,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B04,A,1,,Bloc de notas,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B05,A,1,,Bloc de notas,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B06,A,1,,Bloc de notas,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B07,A,1,,Bloc de notas,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B09,A,1,,Bloc de notas,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B10,A,1,,Bloc de notas,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B02,A,1,,Configuracion,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B03,A,1,,Configuracion,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B04,A,1,,Configuracion,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B05,A,1,,Configuracion,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B06,A,1,,Configuracion,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B07,A,1,,Configuracion,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B09,A,1,,Configuracion,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B10,A,1,,Configuracion,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B02,A,1,,Terminal,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B03,A,1,,Terminal,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B04,A,1,,Terminal,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B05,A,1,,Terminal,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B06,A,1,,Terminal,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B07,A,1,,Terminal,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B09,A,1,,Terminal,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B10,A,1,,Terminal,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B02,A,1,,Navegador,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B03,A,1,,Navegador,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B04,A,1,,Navegador,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B05,A,1,,Navegador,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B06,A,1,,Navegador,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B07,A,1,,Navegador,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B09,A,1,,Navegador,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B10,A,1,,Navegador,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B02,A,1,,Administrador de tareas,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B03,A,1,,Administrador de tareas,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B04,A,1,,Administrador de tareas,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B05,A,1,,Administrador de tareas,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B06,A,1,,Administrador de tareas,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B07,A,1,,Administrador de tareas,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B09,A,1,,Administrador de tareas,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B10,A,1,,Administrador de tareas,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,M-A / declaración del propietario,Sin desglose atribuible a esta operación
+B01,B,1,,fixture,fixture primero,8 etiquetas e identidades distintas,PASS,8/8 en V desde 500 ms y a 6 s,out/physical-guided-B1-*/observer-fixture-first.csv,Control desde arranque del observador
+B01,B,1,,fixture,observador primero,8 etiquetas e identidades distintas,PASS,8/8 en v4 y V sin diferencia sintética,out/physical-guided-B1-*/observer-main.csv,Altas parciales antes de estabilizar
+B02,B,1,,fixture,altas,8 altas estabilizadas sin duplicados,PASS,8/8 en v4 y V sin diferencia sintética,out/physical-guided-B1-*/observer-main.csv,Altas parciales antes de estabilizar
+B03,B,1,,fixture,bajas,0 fuentes tras baja,PASS,Cero en V tras fixture primero y tras lote principal y lifecycle,out/physical-guided-B1-*/observer-fixture-first.csv + out/physical-guided-B1-*/observer-restart.csv,Baja principal observada tras relanzar
+B04,B,1,,fixture,minimizar y restaurar,Normal a mínima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=1 de #1 ni ocultación conjunta,out/physical-guided-B1-*/observer-main.csv v13–16,Secuencia manual sin verificación completa. Lifecycle separado
+B05,B,1,,fixture,maximizar y restaurar,Normal a máxima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=2 de #1,out/physical-guided-B1-*/observer-main.csv v16–18,Secuencia manual sin verificación completa. Lifecycle separado
+B06,B,1,,fixture,Alt+Tab y foco propio,Alternancia con foco propio,NOT MEASURED,Humano PASS. Sin foco propio dentro de la marca,out/physical-guided-B1-*/observer-main.csv v6–8,Secuencia manual sin verificación completa. Lifecycle separado
+B07,B,1,,fixture,ocultar y mostrar,Fila conservada al ocultar y mostrar,PASS,8/8 controles F/E/V. Misma identidad en hide/show,out/physical-guided-B1-*/fixture-lifecycle.csv,Ver physical-lifecycle.csv. Sin control a 6 s por paso
+B08,B,1,,fixture,cloak natural,Señales naturales y estado contrastable,NOT MEASURED,Humano PASS. Cero grupos 5/6 en B08,out/physical-guided-B1-*/observer-main.csv / B08,Sin transición atribuible
+B09,B,1,,fixture,arrastrar y redimensionar,Posición y tamaño finales con continuidad,NOT MEASURED,Humano PASS. Rectángulo de #1 invariable,out/physical-guided-B1-*/observer-main.csv v8–13,Secuencia manual sin verificación completa. Lifecycle separado
+B10,B,1,,fixture,propiedad dialogo herramienta,Relaciones y exclusión separadas,PASS WITH LIMITATIONS,Humano PASS y clasificación de las ocho filas confirmada,out/physical-guided-B1-*/observer-main.csv / B10-inventory,No se acredita minimización manual de #1
+B17,B,1,,fixture,sesion y recuperacion,Nueva sesión y 8 identidades nuevas,NOT MEASURED,Humano PASS. Sesión 1 a 1,out/physical-guided-B1-*/observer-main.csv / before-lock a after-lock,NOT OBSERVED en contador. Sin prueba de bloqueo
+B18,B,1,,fixture,cierre normal,stop con hooks y WTS a cero,PASS,hooks=0 y wts=0 en tres stop,out/physical-guided-B1-*/guided-results.csv,Terminación forzada excluida
+B18,B,1,,fixture,terminacion y reinicio,Recuperar las 8 fuentes,PASS WITH LIMITATIONS,Propietario y trazas. Sin stop antes de reinicio y 8/8 recuperadas,out/physical-guided-B1-*/observer-restart.csv,Sin deuda evaluable en proceso terminado
+B18,B,1,,fixture,Inicio barra y escritorio,Escritorio operativo,PASS WITH LIMITATIONS,Humano PASS agrupado,out/physical-guided-B1-*/guided-results.csv / B18-desktop,Sin registro individual del escritorio
+B06/B18,B,1,es,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B1-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,1,es,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B1-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,1,es,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B1-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,1,en,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B1-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,B,1,en,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B1-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,B,1,en,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B1-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B01,B,2,,fixture,fixture primero,8 etiquetas e identidades distintas,PASS,8/8 en V desde 500 ms y a 6 s,out/physical-guided-B2-*/observer-fixture-first.csv,Control desde arranque del observador
+B01,B,2,,fixture,observador primero,8 etiquetas e identidades distintas,PASS,8/8 en v3 y V sin diferencia sintética,out/physical-guided-B2-*/observer-main.csv,Altas parciales antes de estabilizar
+B02,B,2,,fixture,altas,8 altas estabilizadas sin duplicados,PASS,8/8 en v3 y V sin diferencia sintética,out/physical-guided-B2-*/observer-main.csv,Altas parciales antes de estabilizar
+B03,B,2,,fixture,bajas,0 fuentes tras baja,PASS,Cero en V tras fixture primero y tras lote principal y lifecycle,out/physical-guided-B2-*/observer-fixture-first.csv + out/physical-guided-B2-*/observer-restart.csv,Baja principal observada tras relanzar
+B04,B,2,,fixture,minimizar y restaurar,Normal a mínima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=1 de #1 ni ocultación conjunta,out/physical-guided-B2-*/observer-main.csv v24–34,Secuencia manual sin verificación completa. Lifecycle separado
+B05,B,2,,fixture,maximizar y restaurar,Normal a máxima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=2 de #1,out/physical-guided-B2-*/observer-main.csv v35–38,Secuencia manual sin verificación completa. Lifecycle separado
+B06,B,2,,fixture,Alt+Tab y foco propio,Alternancia con foco propio,NOT MEASURED,Humano PASS. Sin foco propio dentro de la marca,out/physical-guided-B2-*/observer-main.csv v8–19,Secuencia manual sin verificación completa. Lifecycle separado
+B07,B,2,,fixture,ocultar y mostrar,Fila conservada al ocultar y mostrar,PASS,8/8 controles F/E/V. Misma identidad en hide/show,out/physical-guided-B2-*/fixture-lifecycle.csv,Ver physical-lifecycle.csv. Sin control a 6 s por paso
+B08,B,2,,fixture,cloak natural,Señales naturales y estado contrastable,NOT MEASURED,Humano PASS. Cero grupos 5/6 en B08,out/physical-guided-B2-*/observer-main.csv / B08,Sin transición atribuible
+B09,B,2,,fixture,arrastrar y redimensionar,Posición y tamaño finales con continuidad,NOT MEASURED,Humano PASS. Rectángulo de #1 invariable,out/physical-guided-B2-*/observer-main.csv v19–24,Secuencia manual sin verificación completa. Lifecycle separado
+B10,B,2,,fixture,propiedad dialogo herramienta,Relaciones y exclusión separadas,PASS WITH LIMITATIONS,Humano PASS y clasificación de las ocho filas confirmada,out/physical-guided-B2-*/observer-main.csv / B10-inventory,No se acredita minimización manual de #1
+B17,B,2,,fixture,sesion y recuperacion,Nueva sesión y 8 identidades nuevas,NOT MEASURED,Humano PASS. Sesión 1 a 1,out/physical-guided-B2-*/observer-main.csv / before-lock a after-lock,NOT OBSERVED en contador. Sin prueba de bloqueo
+B18,B,2,,fixture,cierre normal,stop con hooks y WTS a cero,PASS,hooks=0 y wts=0 en tres stop,out/physical-guided-B2-*/guided-results.csv,Terminación forzada excluida
+B18,B,2,,fixture,terminacion y reinicio,Recuperar las 8 fuentes,PASS WITH LIMITATIONS,Propietario y trazas. Sin stop antes de reinicio y 8/8 recuperadas,out/physical-guided-B2-*/observer-restart.csv,Sin deuda evaluable en proceso terminado
+B18,B,2,,fixture,Inicio barra y escritorio,Escritorio operativo,PASS WITH LIMITATIONS,Humano PASS agrupado,out/physical-guided-B2-*/guided-results.csv / B18-desktop,Sin registro individual del escritorio
+B06/B18,B,2,es,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B2-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,2,es,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B2-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,2,es,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B2-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,2,en,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B2-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,B,2,en,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B2-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,B,2,en,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B2-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B01,B,3,,fixture,fixture primero,8 etiquetas e identidades distintas,PASS,8/8 en V desde 500 ms y a 6 s. v1 degradada y v2 válida,out/physical-guided-B3-*/observer-fixture-first.csv,Control desde arranque del observador
+B01,B,3,,fixture,observador primero,8 etiquetas e identidades distintas,PASS,8/8 en v3 y V sin diferencia sintética,out/physical-guided-B3-*/observer-main.csv,Altas parciales antes de estabilizar
+B02,B,3,,fixture,altas,8 altas estabilizadas sin duplicados,PASS,8/8 en v3 y V sin diferencia sintética,out/physical-guided-B3-*/observer-main.csv,Altas parciales antes de estabilizar
+B03,B,3,,fixture,bajas,0 fuentes tras baja,PASS,Cero en V tras fixture primero y tras lote principal y lifecycle,out/physical-guided-B3-*/observer-fixture-first.csv + out/physical-guided-B3-*/observer-restart.csv,Baja principal observada tras relanzar
+B04,B,3,,fixture,minimizar y restaurar,Normal a mínima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=1 de #1 ni ocultación conjunta,out/physical-guided-B3-*/observer-main.csv v15–19,Secuencia manual sin verificación completa. Lifecycle separado
+B05,B,3,,fixture,maximizar y restaurar,Normal a máxima y vuelta con mismo token,NOT MEASURED,Humano PASS. Sin show=2 de #1,out/physical-guided-B3-*/observer-main.csv v19–20,Secuencia manual sin verificación completa. Lifecycle separado
+B06,B,3,,fixture,Alt+Tab y foco propio,Alternancia con foco propio,NOT MEASURED,Humano PASS. Sin foco propio dentro de la marca,out/physical-guided-B3-*/observer-main.csv v5–12,Secuencia manual sin verificación completa. Lifecycle separado
+B07,B,3,,fixture,ocultar y mostrar,Fila conservada al ocultar y mostrar,PASS,8/8 controles F/E/V. Misma identidad en hide/show,out/physical-guided-B3-*/fixture-lifecycle.csv,Ver physical-lifecycle.csv. Sin control a 6 s por paso
+B08,B,3,,fixture,cloak natural,Señales naturales y estado contrastable,NOT MEASURED,Humano PASS. Cero grupos 5/6 en B08,out/physical-guided-B3-*/observer-main.csv / B08,Sin transición atribuible
+B09,B,3,,fixture,arrastrar y redimensionar,Posición y tamaño finales con continuidad,NOT MEASURED,Humano PASS. Rectángulo de #1 invariable,out/physical-guided-B3-*/observer-main.csv v12–15,Secuencia manual sin verificación completa. Lifecycle separado
+B10,B,3,,fixture,propiedad dialogo herramienta,Relaciones y exclusión separadas,PASS WITH LIMITATIONS,Humano PASS y clasificación de las ocho filas confirmada,out/physical-guided-B3-*/observer-main.csv / B10-inventory,No se acredita minimización manual de #1
+B17,B,3,,fixture,sesion y recuperacion,Nueva sesión y 8 identidades nuevas,NOT MEASURED,Humano PASS. Sesión 1 a 1,out/physical-guided-B3-*/observer-main.csv / before-lock a after-lock,NOT OBSERVED en contador. Sin prueba de bloqueo
+B18,B,3,,fixture,cierre normal,stop con hooks y WTS a cero,PASS,hooks=0 y wts=0 en tres stop,out/physical-guided-B3-*/guided-results.csv,Terminación forzada excluida
+B18,B,3,,fixture,terminacion y reinicio,Recuperar las 8 fuentes,PASS WITH LIMITATIONS,Propietario y trazas. Sin stop antes de reinicio y 8/8 recuperadas,out/physical-guided-B3-*/observer-restart.csv,Sin deuda evaluable en proceso terminado
+B18,B,3,,fixture,Inicio barra y escritorio,Escritorio operativo,PASS WITH LIMITATIONS,Humano PASS agrupado,out/physical-guided-B3-*/guided-results.csv / B18-desktop,Sin registro individual del escritorio
+B06/B18,B,3,es,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B3-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,3,es,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B3-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,3,es,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B3-*/guided-results.csv / UI-es,Ver resultado agrupado y primera ronda
+B06/B18,B,3,en,monitor,traduccion y controles,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B3-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,B,3,en,monitor,teclado,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B3-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B06/B18,B,3,en,monitor,Narrador,Comprobación por idioma y acción,NOT MEASURED,Sin valoración separada de esta acción por idioma,out/physical-guided-B3-*/guided-results.csv / UI-en,Ver resultado agrupado y primera ronda
+B02,B,1,,Explorador,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin desglose atribuible a esta operación
+B03,B,1,,Explorador,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin desglose atribuible a esta operación
+B04,B,1,,Explorador,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin desglose atribuible a esta operación
+B05,B,1,,Explorador,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin desglose atribuible a esta operación
+B06,B,1,,Explorador,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin desglose atribuible a esta operación
+B07,B,1,,Explorador,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin desglose atribuible a esta operación
+B09,B,1,,Explorador,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin desglose atribuible a esta operación
+B10,B,1,,Explorador,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin desglose atribuible a esta operación
+B02,B,1,,Bloc de notas,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin desglose atribuible a esta operación
+B03,B,1,,Bloc de notas,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin desglose atribuible a esta operación
+B04,B,1,,Bloc de notas,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin desglose atribuible a esta operación
+B05,B,1,,Bloc de notas,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin desglose atribuible a esta operación
+B06,B,1,,Bloc de notas,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin desglose atribuible a esta operación
+B07,B,1,,Bloc de notas,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin desglose atribuible a esta operación
+B09,B,1,,Bloc de notas,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin desglose atribuible a esta operación
+B10,B,1,,Bloc de notas,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin desglose atribuible a esta operación
+B02,B,1,,Configuracion,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin desglose atribuible a esta operación
+B03,B,1,,Configuracion,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin desglose atribuible a esta operación
+B04,B,1,,Configuracion,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin desglose atribuible a esta operación
+B05,B,1,,Configuracion,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin desglose atribuible a esta operación
+B06,B,1,,Configuracion,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin desglose atribuible a esta operación
+B07,B,1,,Configuracion,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin desglose atribuible a esta operación
+B09,B,1,,Configuracion,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin desglose atribuible a esta operación
+B10,B,1,,Configuracion,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin desglose atribuible a esta operación
+B02,B,1,,Terminal,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin desglose atribuible a esta operación
+B03,B,1,,Terminal,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin desglose atribuible a esta operación
+B04,B,1,,Terminal,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin desglose atribuible a esta operación
+B05,B,1,,Terminal,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin desglose atribuible a esta operación
+B06,B,1,,Terminal,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin desglose atribuible a esta operación
+B07,B,1,,Terminal,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin desglose atribuible a esta operación
+B09,B,1,,Terminal,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin desglose atribuible a esta operación
+B10,B,1,,Terminal,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin desglose atribuible a esta operación
+B02,B,1,,Navegador,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin desglose atribuible a esta operación
+B03,B,1,,Navegador,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin desglose atribuible a esta operación
+B04,B,1,,Navegador,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin desglose atribuible a esta operación
+B05,B,1,,Navegador,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin desglose atribuible a esta operación
+B06,B,1,,Navegador,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin desglose atribuible a esta operación
+B07,B,1,,Navegador,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin desglose atribuible a esta operación
+B09,B,1,,Navegador,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin desglose atribuible a esta operación
+B10,B,1,,Navegador,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin desglose atribuible a esta operación
+B02,B,1,,Administrador de tareas,abrir,Confirmación individual de abrir,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin desglose atribuible a esta operación
+B03,B,1,,Administrador de tareas,cerrar,Confirmación individual de cerrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin desglose atribuible a esta operación
+B04,B,1,,Administrador de tareas,minimizar y restaurar,Confirmación individual de minimizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin desglose atribuible a esta operación
+B05,B,1,,Administrador de tareas,maximizar y restaurar,Confirmación individual de maximizar y restaurar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin desglose atribuible a esta operación
+B06,B,1,,Administrador de tareas,alternar foco,Confirmación individual de alternar foco,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin desglose atribuible a esta operación
+B07,B,1,,Administrador de tareas,ocultar y mostrar,Confirmación individual de ocultar y mostrar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin desglose atribuible a esta operación
+B09,B,1,,Administrador de tareas,mover y redimensionar,Confirmación individual de mover y redimensionar,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin desglose atribuible a esta operación
+B10,B,1,,Administrador de tareas,propiedad o diálogo,Confirmación individual de propiedad o diálogo,NOT MEASURED,Solo valoración por aplicación,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin desglose atribuible a esta operación
+UI,A,2,es,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 19.63 s,out/physical-guided-A2-*/guided-results.csv / UI-es,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+UI,A,2,en,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 4.20 s,out/physical-guided-A2-*/guided-results.csv / UI-en,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+UI,A,3,es,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 1.78 s,out/physical-guided-A3-*/guided-results.csv / UI-es,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+UI,A,3,en,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 12.39 s,out/physical-guided-A3-*/guided-results.csv / UI-en,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+Apps,A,1,,Explorador,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Propietario PASS global en A,M-A / declaración del propietario,Sin versión ni seguimiento individual verificable
+Apps,A,1,,Bloc de notas,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Propietario PASS global en A,M-A / declaración del propietario,Sin versión ni seguimiento individual verificable
+Apps,A,1,,Configuracion,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Propietario PASS global en A,M-A / declaración del propietario,Sin versión ni seguimiento individual verificable
+Apps,A,1,,Terminal,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Propietario PASS global en A,M-A / declaración del propietario,Sin versión ni seguimiento individual verificable
+Apps,A,1,,Navegador,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Propietario PASS global en A,M-A / declaración del propietario,Sin versión ni seguimiento individual verificable
+Apps,A,1,,Administrador de tareas,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Propietario PASS global en A,M-A / declaración del propietario,Sin versión ni seguimiento individual verificable
+UI,B,1,es,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 0.72 s,out/physical-guided-B1-*/guided-results.csv / UI-es,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+UI,B,1,en,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 3.76 s,out/physical-guided-B1-*/guided-results.csv / UI-en,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+UI,B,2,es,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 1.38 s,out/physical-guided-B2-*/guided-results.csv / UI-es,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+UI,B,2,en,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 3.04 s,out/physical-guided-B2-*/guided-results.csv / UI-en,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+UI,B,3,es,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 1.98 s,out/physical-guided-B3-*/guided-results.csv / UI-es,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+UI,B,3,en,monitor,"idioma, teclado y Narrador",Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en 3.71 s,out/physical-guided-B3-*/guided-results.csv / UI-en,Sin desglose ni razón manual de F5. El asistente solicita mantener abierto
+Apps,B,1,,Explorador,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en B1. 1.49 s y 0 grupos sin atribución,out/physical-guided-B1-*/guided-results.csv / Apps-Explorador,Sin versión ni seguimiento individual verificable
+Apps,B,1,,Bloc de notas,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en B1. 6.36 s y 0 grupos sin atribución,out/physical-guided-B1-*/guided-results.csv / Apps-Bloc de notas,Sin versión ni seguimiento individual verificable
+Apps,B,1,,Configuracion,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en B1. 3.58 s y 5 grupos sin atribución,out/physical-guided-B1-*/guided-results.csv / Apps-Configuracion,Sin versión ni seguimiento individual verificable
+Apps,B,1,,Terminal,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en B1. 1.26 s y 0 grupos sin atribución,out/physical-guided-B1-*/guided-results.csv / Apps-Terminal,Sin versión ni seguimiento individual verificable
+Apps,B,1,,Navegador,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en B1. 0.68 s y 0 grupos sin atribución,out/physical-guided-B1-*/guided-results.csv / Apps-Navegador,Sin versión ni seguimiento individual verificable
+Apps,B,1,,Administrador de tareas,conjunto disponible,Valoración del conjunto solicitado,PASS WITH LIMITATIONS,Humano PASS en B1. 0.73 s y 0 grupos sin atribución,out/physical-guided-B1-*/guided-results.csv / Apps-Administrador de tareas,Sin versión ni seguimiento individual verificable
