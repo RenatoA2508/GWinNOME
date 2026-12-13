@@ -11,7 +11,7 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0005 | [Preview transport](0005-previews.md) | Accepted · eligible sources in [tested 01A scope](../experiments/PHASE_01A_CLOSURE.md) |
 | 0006 | [Workspace backend](0006-workspaces.md) | Proposed |
 | 0007 | [Process boundaries](0007-processes.md) | Proposed |
-| 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed · [01B trial authorized](../experiments/PHASE_01B_OWNER_APPROVAL.md) |
+| 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed · [01B trial authorized](../experiments/PHASE_01B_OWNER_APPROVAL.md), [initial results](../experiments/PHASE_01B_RESULTS.md) |
 | 0009 | [Companion before alternate shell](0009-windows-integration.md) | Accepted |
 | 0010 | [Undocumented Windows contracts](0010-private-apis.md) | Accepted |
 | 0011 | [Build system](0011-build.md) | Accepted (01A and 01B) |

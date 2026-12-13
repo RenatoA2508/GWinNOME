@@ -1,6 +1,6 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**Corte del 12 de diciembre de 2026 · 01A aceptada con excepciones · PoC 01B autorizado**
+**Corte del 13 de diciembre de 2026 · 01A aceptada con excepciones · 01B implementada y abierta**
 
 Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.md), [índice de ADR](adr/README.md) y [dictamen 01A](experiments/PHASE_01A_CLOSURE.md). Comprobar estado, historial y rama antes de asumir que el remoto contiene los cambios locales. El commit que introdujo este expediente se localiza con `git log -1 --diff-filter=A -- docs/experiments/PHASE_01A_CLOSURE.md`.
 
@@ -21,3 +21,7 @@ Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.m
 [D01–D12](experiments/PHASE_01B_OWNER_APPROVAL.md) resuelven el cierre con excepciones y autorizan únicamente [01B](experiments/PHASE_01B_TRANSITION.md). ADR 0008 permite el ensayo y sigue propuesto. Pendientes pruebas físicas, revisión y aceptación expresa de 01B.
 
 D12 sustituye el plan privado original. Mantener público el repositorio. No subir cambios, publicar releases, cambiar licencia ni divulgar evidencia sensible sin autorización específica.
+
+## Reanudar en 01B
+
+Revisar [resultados](experiments/PHASE_01B_RESULTS.md), [diseño](experiments/PHASE_01B_WINDOW_EVENTS.md), [protocolo](experiments/PHASE_01B_TEST_PROTOCOL.md), [evidencia](experiments/evidence/01b/README.md) y [ejecución](WINDOWS_DEVELOPMENT.md). Código validado `5470d7d`, 14/14 CTest en Release y Debug, matriz de 90 ejecuciones, reposo largo de 15, 1000 ciclos y dos horas en Windows. B15 FAIL en latencia y CPU individuales. B11 renovó identidad en 398 altas ya observadas. Pendientes la revisión humana, pruebas físicas indicadas y Fedora. La autorización inicial termina con esta entrega. No cerrar 01B ni iniciar otra fase. Mantener la rama local sin push.

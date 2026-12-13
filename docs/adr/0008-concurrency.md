@@ -31,3 +31,5 @@ Test storms, cancellation, COM marshalling and UI delays in ETW.
 ## References
 
 [Technical evidence and alternatives](../ARCHITECTURE.md) · [project constraints](../PROJECT_SCOPE.md)
+
+[01B implementation and limits](../experiments/PHASE_01B_WINDOW_EVENTS.md) · [Validation protocol](../experiments/PHASE_01B_TEST_PROTOCOL.md). This experiment has one application writer, no additional application workers, and no COM requirement. A full inventory per batch trades throughput for readback simplicity. Revisit worker isolation only if traces justify it.

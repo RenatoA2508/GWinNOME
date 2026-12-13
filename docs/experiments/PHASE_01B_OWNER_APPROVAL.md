@@ -1,6 +1,6 @@
 # Decisiones del propietario · 12 de diciembre de 2026
 
-Mandato directo para GWinNOME sobre `main` en `1e10c8688715a779c958f229919290f4dc8810f5`. Estos identificadores son locales a esta autorización. [Dictamen](PHASE_01A_CLOSURE.md) · [Transición](PHASE_01B_TRANSITION.md) · [ADR](../adr/README.md)
+Mandato directo para GWinNOME sobre `main` en `1e10c8688715a779c958f229919290f4dc8810f5`. Estos identificadores son locales a esta autorización. [Dictamen](PHASE_01A_CLOSURE.md) · [Transición](PHASE_01B_TRANSITION.md) · [B01–B18](PHASE_01B_TEST_PROTOCOL.md) · [ADR](../adr/README.md)
 
 | ID | Decisión y alcance |
 |---|---|

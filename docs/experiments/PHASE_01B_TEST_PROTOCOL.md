@@ -1,6 +1,6 @@
 # 01B · Protocolo B01–B18 fijado antes de las pruebas
 
-[Mandato D10](PHASE_01B_OWNER_APPROVAL.md) · [Contratos](PHASE_01B_WINDOW_EVENTS.md) · [Método general](../PERFORMANCE.md)
+[Resultados](PHASE_01B_RESULTS.md) · [Mandato D10](PHASE_01B_OWNER_APPROVAL.md) · [Contratos](PHASE_01B_WINDOW_EVENTS.md) · [Método general](../PERFORMANCE.md)
 
 ## Condiciones e instrumentos
 
@@ -37,3 +37,7 @@ Conservar CSV por ejecución de operaciones y lecturas propias (F), eventos y pu
 - R por proceso (observador, fixture, recolector) con tiempo CPU acumulado, core-ms/s = delta CPU ms / segundos reales, % máquina = core-ms/s / (10 × procesadores lógicos), working set, privado residente, compromiso privado en MiB, handles, hilos y wakeups si se dispone de traza autorizada. Reportar media temporal de CPU y picos de memoria, mediana y rango entre ejecuciones. Anotar muestras perdidas. Objetivos del observador en reposo ≤0,1 % normalizado, ≤20 MiB privados residentes y ≤32 MiB de compromiso privado. Examinar plateau en 1000 ciclos y dos horas.
 - T0 solicitud antes de la llamada y confirmación tras readback, T1 entrada de callback, T2 comienzo del lote, T3 publicación. QPC en ticks, ms por 1000/frecuencia. Correlacionar primer LOCATIONCHANGE por fuente sintética desde solicitud hasta siguiente solicitud, con geometría publicada coincidente. Usar T0 solicitud como origen, conservar confirmación aparte. Reportar T1−T0, T2−T1, T3−T2, T3−T1 y T3−T0 con n, p50/p95/p99 de rango superior y máximo. Conservar primera y última recepción agrupada y contar extras, descartes, no confirmadas y sin pareja. T3−T1 normal p95 ≤50 ms, p99 ≤100 ms. No mide latencia visual.
 - Convergencia B14 ≤500 ms. Cero divergencias residuales observables, instancias activas duplicadas, transferencias indebidas, referencias obsoletas aceptadas, hooks pendientes en cierre normal y fallos inesperados del observador. Reportar desconocidos aparte. Ausente nunca equivale a cero. Solo el propietario puede revisar objetivos o aceptar la fase.
+
+## Ejecución y refinamiento del instrumento
+
+[Comandos por caso y modo](../WINDOWS_DEVELOPMENT.md) · [Formatos y custodia](evidence/01b/README.md). El primer ciclo B11 inmediato se conserva como caso de vida breve. Se añade una segunda serie con 25 ms entre alta y baja y 10 ms hasta la siguiente alta para medir la cobertura de publicación. Permanecen los 1000 ciclos y los umbrales originales. Las marcas de tiempo reales prevalecen sobre la cadencia solicitada.

@@ -18,3 +18,7 @@ Evaluar suscripción previa a enumeración, invalidación por generación, barre
 Quedan fuera teclado y gestos (01C), Explorer/AppBar (01D), composición (02), workspaces (03), core definitivo (04) y Overview (05).
 
 [Diseño experimental](PHASE_01B_WINDOW_EVENTS.md) · [Protocolo fijado](PHASE_01B_TEST_PROTOCOL.md)
+
+## Entrega inicial
+
+El [informe del 13 de diciembre](PHASE_01B_RESULTS.md) registra la implementación autorizada, los fallos de B15, los límites de identidad y las pruebas pendientes. No hay autorización para cerrar ni avanzar de fase.

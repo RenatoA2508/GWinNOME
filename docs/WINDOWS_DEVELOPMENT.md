@@ -1,4 +1,4 @@
-# Entorno de desarrollo Windows x64 · Fase 01A
+# Entorno de desarrollo Windows x64 · 01A y 01B
 
 El preset `windows-x64-release` usa Visual Studio 17 2022 y MSBuild. Requiere Windows 11 x86-64, Git, PowerShell x64, MSVC v143, el SDK de Windows 11 10.0.26100 o superior compatible y CMake/CTest 3.21 o posterior. El visor usa Win32, eventos de ventana y miniaturas DWM. El contador usa User32 y GDI. El código y sus pruebas solo requieren la biblioteca estándar y el SDK. [Presets](../CMakePresets.json) · [Destinos y bibliotecas](../experiments/01a/CMakeLists.txt)
 
@@ -90,3 +90,68 @@ Código probado en `4cd2d3b`, Windows 11 Home 25H2 x64, compilación 26200.9711,
 - **Entorno READY.** Consulte el [dictamen 01A](experiments/PHASE_01A_CLOSURE.md) antes de repetir ensayos. El propietario [autorizó 01B](experiments/PHASE_01B_OWNER_APPROVAL.md) el 12 de diciembre.
 
 Fuentes consultadas el 8 de diciembre de 2026 para VS 2022 17.14.45. Se usaron los identificadores del workload `VCTools`, los componentes `VC.Tools.x86.x64`, `Windows11SDK.26100`, `VC.CMake.Project` y el punto de entrada `Common7/Tools/Launch-VsDevShell.ps1`. [Componentes de Build Tools](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022) · [Parámetros del instalador](https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=vs-2022) · [Developer PowerShell](https://learn.microsoft.com/en-us/visualstudio/ide/reference/command-prompt-powershell?view=vs-2022)
+
+## Fase 01B · Compilar y verificar
+
+Usar la sesión x64 normal de Windows 11 desde la raíz. No ejecutar dos bancos a la vez. El caso nativo crea y destruye ventanas de ensayo y termina abruptamente solo un observador nuevo de la prueba. Mantener la sesión desbloqueada. Conservar los directorios de evidencia antes de volver a compilar. CMake no agrega paquetes externos ni altera los presets.
+
+```powershell
+& .\scripts\Enter-GWinNOMEDev.ps1
+foreach ($c in 'Release','Debug') {
+    $b = "out/01b-final-$c"
+    cmake --preset windows-x64-release -B $b
+    if ($LASTEXITCODE) { throw 'configure' }
+    cmake --build $b --config $c --parallel
+    if ($LASTEXITCODE) { throw 'build' }
+    ctest --test-dir $b -C $c --output-on-failure
+    if ($LASTEXITCODE) { throw 'CTest' }
+}
+$bin = (Resolve-Path .\out\01b-final-Release\bin).Path
+& "$bin\window_state_tests.exe"
+```
+
+Para Fedora en el árbol de trabajo, `cmake --preset fedora-release`, `cmake --build --preset fedora-release` y `ctest --preset fedora-release`. Las suites de estado no usan Windows. En Windows, `window_state_tests.exe` sin argumentos ejecuta todas las suites portables de 01B. Puede indicarse una de `identity`, `lifecycle`, `overflow`, `recovery` o `silent`.
+
+### Comprobación física del propietario
+
+1. Crear un directorio por caso. No reutilizar nombres de salida. Ejecutar el bloque desde la misma consola después de definir `$bin`. Para B01 repetir invirtiendo el orden de los dos lanzamientos. Para B cambiar `$mode` a `'--health 5'`. Repetir en inglés sustituyendo `--es` por `--en`.
+
+```powershell
+$case = Join-Path (Resolve-Path .\out) ([guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $case
+$mode = ''
+$o = Start-Process "$bin\gwin-window-observer.exe" -PassThru -ArgumentList "--es $mode --audit --log `"$case\observer.csv`""
+$f = Start-Process "$bin\gwin-window-fixture.exe" -PassThru -ArgumentList "--mode mixed --count 8 --seconds 180 --log `"$case\fixture.csv`""
+```
+
+2. Revisar #1 normal, #2 estática, #3 oculta, #4 minimizada, #5 maximizada, #6 con propietario #1, #7 diálogo de #1 y #8 herramienta. Confirmar en el control de solo lectura que las ocultas y excluidas permanecen en inventario. Usar flechas, Inicio, Fin y Ctrl+Inicio. Probar Narrador si está disponible. F5 solicita lectura manual, reservarlo hasta registrar el resultado reactivo. Esc cierra el monitor cuando tiene foco. El asterisco marca primer plano. La primera línea indica si el propio monitor lo tiene. El valor ? indica dato desconocido. #0 corresponde a una ventana sin etiqueta de prueba.
+3. Ejecutar las tres repeticiones por modo del [protocolo](experiments/PHASE_01B_TEST_PROTOCOL.md). Alternar #1 y monitor, minimizar, restaurar, maximizar, restaurar, arrastrar y redimensionar #1 dejando un segundo entre acciones. Cerrar una fuente del grupo manual indica al fixture que termine el grupo. Para hide/show y las transiciones programadas repetir con `--mode lifecycle` en lugar de `--mode mixed`. En cada apertura/cierre comparar filas con la auditoría. Esperar 6 s antes de comprobar la variante de salud. Para B18, con ambas instancias vivas y después de un cierre normal de control, terminar solo el proceso conservado en `$o` mediante `if (!$o.HasExited) { $o.Kill(); $o.WaitForExit() }`. Relanzar en otro CSV y comprobar teclado, barra, Inicio y Alt+Tab. No reiniciar Explorer.
+4. Abrir manualmente las seis aplicaciones de la tabla B, sin elevación ni datos privados. Ejecutar `.\scripts\Test-GWinNOME01BApps.ps1` para una lectura pasiva. Para las transiciones manuales identificar la fila que adquiere el asterisco y seguir su ID. No registrar títulos ni capturas. El operador anota en `manual.csv` las columnas `caso,modo,repeticion,aplicacion,accion,esperado,observado,resultado,limite`. Documentar el caso si una aplicación no está disponible. No cambiar políticas, escritorios virtuales ni propiedades de ventanas externas desde el banco.
+5. Para medición directa sin UI, el siguiente bloque usa archivos nuevos y una cola de una entrada. Fuera de B14 el valor predeterminado es 1024. La salida 0 señala fin normal, 1 error de ejecución, 2 argumentos inválidos y 3 cancelación del fixture. El modo de medición exige duración y archivo. `--summary` omite eventos y estados detallados.
+
+```powershell
+$o = Start-Process "$bin\gwin-window-observer.exe" -PassThru -WindowStyle Hidden -ArgumentList "--measure --seconds 12 --capacity 1 --audit --log `"$case\burst.csv`""
+Start-Sleep -Milliseconds 500
+Start-Process "$bin\gwin-window-fixture.exe" -Wait -WindowStyle Hidden -ArgumentList "--mode matrix --count 20 --settle 1 --idle 0 --active 0 --log `"$case\moves.csv`""
+$o.WaitForExit()
+$o.ExitCode
+```
+
+### Series automatizadas
+
+Cada invocación genera un directorio único en `out/01b-trials`, lo imprime y conserva allí los archivos originales. Ejecutar secuencialmente. El modo Hidden del lanzador evita una consola adicional. El fixture sí crea ventanas de escritorio. No interactuar con ellas durante una serie. Interrumpir ante problemas y conservar los ensayos incompletos aparte. El script solo gestiona los objetos Process recién creados.
+
+```powershell
+.\scripts\Measure-GWinNOME01B.ps1 -Trial Smoke
+.\scripts\Measure-GWinNOME01B.ps1 -Trial Lifecycle
+.\scripts\Measure-GWinNOME01B.ps1 -Trial Overflow
+.\scripts\Measure-GWinNOME01B.ps1 -Trial Cycles
+.\scripts\Measure-GWinNOME01B.ps1 -Trial Matrix -Counts 1,5,10,20,50,100
+.\scripts\Measure-GWinNOME01B.ps1 -Trial Idle
+.\scripts\Measure-GWinNOME01B.ps1 -Trial Soak
+Get-ChildItem .\out\01b-trials -Directory | Where-Object {
+    Test-Path (Join-Path $_.FullName 'complete.txt')
+} | ForEach-Object { .\scripts\Read-GWinNOME01B.ps1 -Run $_.FullName }
+```
+
+Conservar los archivos descritos en el [inventario de evidencia](experiments/evidence/01b/README.md). No compartir directamente el directorio de compilación ni los registros locales. Revisar solo derivados y las notas manuales antes de entregar al propietario.

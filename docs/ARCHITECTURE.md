@@ -152,3 +152,7 @@ flowchart LR
 ```
 
 Possible later source layout: application entry and wiring under `app/`, pure policies under `core/`, platform bindings under `platform/windows/`, feature presenters under `ui/`, opt-in private backend under a separately loadable/invokable adapter, and fixtures under `tests/`. Start with one build target for the companion and logical namespaces. Introduce a library only for an independently testable or reusable boundary. No such directories or build files are needed in Phase 00.
+
+## 01B experiment
+
+[Window Events and State](experiments/PHASE_01B_WINDOW_EVENTS.md) implements the approved experimental portion of ADR 0008 in isolation. A pumped writer owns the registry. A separate synthetic process supplies independent readback. No preview provider, product commands, production threading model or graphics framework are selected here.

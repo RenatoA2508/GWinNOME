@@ -16,3 +16,10 @@ Initial priority reflects severity × uncertainty for the companion, with safety
 | 10 | Level 2 loses Explorer-dependent services or loops at login | M/H/H/H/H/H | Edition gate, separate Explorer account, tested rollback, optional deployment only. | 15; remain at Level 1 on failed recovery. |
 
 For performance triage start with ranks 3, 4 and 6; for fidelity start with 1, 3 and 5; for security/recovery start with 1–3 and 9. Record actual incidents separately from predicted risk. [Upstream regression evidence](SEELEN_ANALYSIS.md) · [test coverage](TESTING.md)
+
+## 01B · Seguimiento del riesgo 6
+
+- Una notificación tardía puede retirar un token válido por precaución. Una recreación idéntica sin señales sigue siendo indistinguible. No reutilizar estas identidades para mutaciones. El primer ensayo mostró que una fila inestable podía cortar la continuidad de otras. La corrección aísla esa fila y mantiene degradada la publicación hasta revalidar.
+- EnumWindows y las consultas de atributos no forman una transacción. La auditoría independiente puede detectar cambios entre sus propias lecturas. Mantener separados errores persistentes, carreras transitorias, desconocidos, denegaciones y pérdidas invisibles. Las relaciones de propiedad son observaciones momentáneas.
+- El hilo único asume el coste de resolver el inventario completo y escribir trazas opcionales. Medir bloqueos en sesiones más cargadas y en almacenamiento lento antes de proponer otro hilo. Una cola finita limita memoria y obliga a descartar continuidad al desbordarse.
+- Revalidar manualmente foco propio, aplicaciones reales, accesibilidad y fronteras de sesión. No ampliar permisos para resolver identidades ausentes. [Protocolo y umbrales](experiments/PHASE_01B_TEST_PROTOCOL.md)

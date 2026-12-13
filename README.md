@@ -2,7 +2,9 @@
 
 GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experience to real Windows 11 x86-64 applications. The planned companion shell keeps Explorer and Desktop Window Manager active while providing Activities Overview, a top bar, Dash, application grid, search and workspace-aware interaction. The priorities are fidelity, low idle overhead, responsiveness and reliable recovery.
 
-**Phase 01B · Window Events and State.** [Owner approval](docs/experiments/PHASE_01B_OWNER_APPROVAL.md) closes 01A with individual-protocol and optical exceptions. DWM Thumbnails is accepted for eligible sources within the tested scope. Only the experimental 01B observer is authorized.
+**Phase 01B · Window Events and State.** [Owner approval](docs/experiments/PHASE_01B_OWNER_APPROVAL.md) closes 01A with individual-protocol and optical exceptions. DWM Thumbnails is accepted for eligible sources within the tested scope. The 01B PoC is implemented and remains open. Windows CTest passed 14/14 in both configurations. B15 missed latency and idle CPU targets in individual runs.
+
+[01B design](docs/experiments/PHASE_01B_WINDOW_EVENTS.md) · [Protocol](docs/experiments/PHASE_01B_TEST_PROTOCOL.md) · [Results and open checks](docs/experiments/PHASE_01B_RESULTS.md) · [Evidence](docs/experiments/evidence/01b/README.md) · [Run on Windows](docs/WINDOWS_DEVELOPMENT.md#fase-01b--compilar-y-verificar)
 
 [Session context](docs/PROJECT_CONTEXT.md) · [Acceptance and results](docs/experiments/PHASE_01A_CLOSURE.md) · [Evidence](docs/experiments/evidence/01a/README.md) · [Lab protocol](docs/experiments/PHASE_01A_SCALING.md) · [Windows toolchain](docs/WINDOWS_DEVELOPMENT.md)
 

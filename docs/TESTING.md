@@ -23,3 +23,5 @@ Use logical coordinates and role IDs to match items before comparing pixels. Pro
 For each defect retain expected/observed states, test ID, build and minimal sanitized trace. Regression gate includes rerunning its fixture on the lowest qualified build and newest serviced build. Skipped, denied, unsupported and failed are separate results. Never convert missing hardware or consent to a pass.
 
 [01B protocol and independent checks](experiments/PHASE_01B_TEST_PROTOCOL.md)
+
+[01B initial Windows results](experiments/PHASE_01B_RESULTS.md) · [Reproduce the trials](WINDOWS_DEVELOPMENT.md). Five portable suites plus the serial Windows test exercise the state model. The independent audit is disabled in resource trials.

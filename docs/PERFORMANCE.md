@@ -39,3 +39,5 @@ Maximum Fidelity keeps full transitions and permitted live previews on visible c
 Use generation-based invalidation, on-demand COM providers, adapter-local GPU paths and bounded queues. Start with a proposed 16 MiB decoded icon LRU and at most two simultaneously active WGC sources in Balanced trials; record evictions and scale with measured pressure before adoption. Static chrome uses no animation timer. Do not keep offscreen page captures or full-size CPU copies. Measure bounds on auxiliary threads and startup IO before adding workers.
 
 [01B experimental metrics](experiments/PHASE_01B_TEST_PROTOCOL.md) apply only to this PoC.
+
+[01B measurements](experiments/PHASE_01B_RESULTS.md) include a 90-run matrix, paired long idle samples and a two-hour active session. Per-run p95/p99 and idle CPU misses remain open. No product budget has changed.

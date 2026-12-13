@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · Phase 01B initial experiment
+
+- Added a standard-user WinEvent observer, deterministic bounded state model, bilingual diagnostic monitor, independent fixture and native audit. Kept 01A and its presets intact.
+- Verified 14/14 Windows tests in Release and Debug. Recorded synthetic trials, passive app checks and two-hour stability. Individual latency and idle CPU targets were missed. [Results, evidence and pending decisions](docs/experiments/PHASE_01B_RESULTS.md).
+
 ## 2026-12-12 · Owner decision
 
 - [D01–D12](docs/experiments/PHASE_01B_OWNER_APPROVAL.md) close 01A with two documented exceptions, accept scoped DWM previews, authorize experimental 01B and confirm public development. Historical results stand.

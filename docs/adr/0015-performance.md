@@ -29,3 +29,5 @@ Collect baseline, p95/p99 intervals, power and memory in Phase 01/02.
 ## References
 
 [Technical evidence and alternatives](../PERFORMANCE.md) · [project constraints](../PROJECT_SCOPE.md)
+
+[D10](../experiments/PHASE_01B_OWNER_APPROVAL.md) sets separate [experimental acceptance targets](../experiments/PHASE_01B_TEST_PROTOCOL.md). The product budgets in this ADR are unchanged.
