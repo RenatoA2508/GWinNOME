@@ -18,7 +18,7 @@ Inicio limpio en main con HEAD local, origin/main y ls-remote de GitHub en `a06d
 | **26ed340e10f6c5db0e44e9ba003ee162b6bcbe5d** | Bomba acotada, compilación, CTest y todas las mediciones finales |
 | f4d5cf1 | Derivados y lector reproducible |
 
-El commit documental que contiene este informe se identifica con `git log -1 --diff-filter=A -- docs/experiments/PHASE_01B_R2_RESULTS.md`. Sin push. [Comandos de construcción y repetición](../WINDOWS_DEVELOPMENT.md#01b-r2).
+El commit 9aa2349 introdujo este informe y la guía física. La verificación de cierre con git ls-remote encontró main y HEAD de GitHub en 26ed340. El reflog de origin/main registra una actualización por push a las 11:52:20 UTC−5 durante B16. El agente no ejecutó el push y el registro consultado no identifica al operador. Conservar ese intervalo como posible actividad externa durante estabilidad. Los commits de derivados, informe y esta aclaración quedaron locales al verificarlos. Obtener la punta de entrega con `git log -1 --format=%H -- docs/experiments/PHASE_01B_R2_RESULTS.md`. [Comandos de construcción y repetición](../WINDOWS_DEVELOPMENT.md#01b-r2).
 
 Windows 11 Home 26300.10251 x64, sesión interactiva estándar, i7-11370H, ocho procesadores lógicos y 15,70 GiB visibles. Intel Iris Xe 31.0.101.5333, RTX 3060 Laptop 32.0.15.9649 y adaptador virtual Parsec. Controladores informaron 1920 × 1080 a 144 y 179 Hz, alimentación de red y batería al 99 % al comenzar las series. RAM inicial, horas locales UTC−5, versiones y SHA-256 por [manifiesto](evidence/01b/r2/manifests.csv). PMv2, DPI físico, actividad ajena, temperatura, uso continuo de red eléctrica y panel efectivo sin control experimental. Sin elevar, sin ETW ni medición de wakeups. Se conservaron aplicaciones y políticas del equipo.
 
