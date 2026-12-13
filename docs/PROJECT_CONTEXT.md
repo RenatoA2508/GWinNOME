@@ -3,7 +3,7 @@
 **13 de diciembre de 2026 · 00 completada · 01A aceptada con excepciones**
 
 - **[Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md).** Este cierre es la referencia para futuras conversaciones. D27 cierra el experimento sin R3.
-- **Phase 01C — AUTHORIZED, NOT STARTED.** D28 autoriza el trabajo futuro. Esperar un prompt independiente del propietario en otro chat. Desde 01D en adelante no hay autorización.
+- **[01C — IMPLEMENTED, PHYSICAL VALIDATION PENDING](experiments/PHASE_01C_RESULTS.md)**. [D29–D38](experiments/PHASE_01C_OWNER_APPROVAL.md) ejecutan D28. Continuar con la [guía del propietario](experiments/PHASE_01C_MANUAL.md), sin repetir el reposo ni las dos terminaciones. [ADR 0017](adr/0017-keyboard-gestures.md) Proposed. Aceptación expresa pendiente. Desde 01D en adelante no hay autorización.
 
 Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.md), [índice de ADR](adr/README.md) y [dictamen 01A](experiments/PHASE_01A_CLOSURE.md). Comprobar estado, historial y rama antes de asumir que el remoto contiene los cambios locales. El commit que introdujo este expediente se localiza con `git log -1 --diff-filter=A -- docs/experiments/PHASE_01A_CLOSURE.md`.
 
@@ -14,7 +14,7 @@ Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.m
 [Arquitectura](ARCHITECTURE.md) distingue inventario, identidad, estado y ciclo de vida, elegibilidad, eventos, proveedores de vista previa y presentación/composición. Cada relación del PoC tiene dueño RAII. El diseño completo de procesos e hilos sigue abierto. Consultar [seguridad](SECURITY.md), [riesgos](RISKS.md), [presupuestos](PERFORMANCE.md), [pruebas](TESTING.md) y [entorno Windows](WINDOWS_DEVELOPMENT.md) antes de actuar.
 
 - Aceptados 0001, 0009 y 0010. Ningún adaptador privado concreto aprobado.
-- Aceptados para 01A y 01B los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo).
+- Aceptados para 01A, 01B y 01C los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo).
 - [0005](adr/0005-previews.md) acepta DWM prioritario en el alcance probado. WGC complementaria y DirectComposition candidata para 02. Sin renderer de producción seleccionado. Permanecen propuestos 0003–0004, 0006–0008 y 0013–0015. [0016](adr/0016-incremental-observation.md) está aceptado únicamente para la observación experimental de solo lectura de 01B. Los tokens no habilitan operaciones sobre ventanas reales. El índice mantiene los estados oficiales.
 
 ## Antecedentes de 00 y 01A
@@ -41,3 +41,7 @@ El propietario publicó la [validación final](experiments/PHASE_01B_FINAL_VALID
 - D21 acepta la [cobertura física parcial](experiments/evidence/01b/r2/README.md) de la [guía del propietario](experiments/PHASE_01B_R2_MANUAL.md). Sesión acreditada solo en A y reinicio en ambos modos. El propietario comunicó 13/13 en Fedora 44 nativo. Las 156 filas NOT MEASURED permanecen intactas.
 - [Seguimiento](RISKS.md) condicionado a futuras autorizaciones. Persisten límites de identidad y trazabilidad, handles sin causa confirmada, degradaciones, coste de diagnóstico y wakeups físicos sin medir. Sin política A/B ni intervalo de salud de producción.
 - Verificación de cierre exclusivamente documental sobre decisiones, matriz, enlaces, evidencia conservada y alcance del diff. Sin repetir pruebas ni iniciar 01C. El repositorio sigue público y el push requiere autorización expresa.
+
+## 01C
+
+El laboratorio de entrada parte de f839b44. Tras corregir la revocación nativa pasaron 8/8 Release y 5/5 Debug. b0a44d4 añadió lectura concurrente y barreras con pruebas selectivas. [Evidencia](experiments/evidence/01c/README.md) de reinicios y reposo en 0ce61d6. Requiere pruebas C07–C11, latencia C12 y Fedora 44 nativo. Revisar foco y Narrador. Sin camino físico de gestos probado se requiere resolución del propietario sobre C09. Los resultados previos de 01A y 01B permanecen históricos.

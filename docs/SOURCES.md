@@ -38,3 +38,7 @@ Fedora's Workstation release announcement identifies GNOME **50**. The Fedora Pa
 | Which upstream regressions inform the test plan? | [Seelen issue 2020](https://github.com/eythaann/Seelen-UI/issues/2020), [issue 2080](https://github.com/eythaann/Seelen-UI/issues/2080) and the [pinned changelog](https://github.com/eythaann/Seelen-UI/blob/442866b44df1357ae8aa15e4ba86015336aefe1d/changelog.md) | Reporter observations and upstream fixes, not locally reproduced defects. |
 
 Re-check contracts and release health when selecting the first supported Windows build. Pin the reference assets, driver versions and effective GNOME configuration when recording future visual fixtures.
+
+## 01C
+
+Consulted 2026-12-13. [File, revision, symbol and Windows contract ledger](experiments/PHASE_01C_KEYBOARD_GESTURES.md) includes the pinned GNOME and Seelen trees and the exact win-hotkeys Git dependency resolved by Cargo.lock. [Target SDK and runtime observations](experiments/PHASE_01C_RESULTS.md).

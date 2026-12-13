@@ -160,3 +160,7 @@ Possible later source layout: application entry and wiring under `app/`, pure po
 [R2](experiments/PHASE_01B_WINDOW_EVENTS.md) stages changes for affected owner groups and keeps global publication versions. Membership checks and authoritative walks are counted separately. Activation, ambiguity, recovery and session transitions require a full read. Queued creates can trigger one further read before commit. No worker or production consumer was added.
 
 At [01B closure](experiments/PHASE_01B_CLOSURE.md) on 2026-12-13, D22–D24 accepted [ADR 0016](adr/0016-incremental-observation.md) only for this read-only experiment. The single writer invalidates stale references at identity barriers and falls back to authoritative reads on uncertainty. Concurrent queries, silent event loss and indistinguishable recreation limit continuity. Experimental tokens cannot authorize commands on real windows. A and B remain experimental. Production reconciliation, health interval, consumers, process boundaries and threading remain open. ADRs 0007 and 0008 remain Proposed.
+
+## 01C
+
+[Input Lab](experiments/PHASE_01C_KEYBOARD_GESTURES.md) routes hotkeys, focused dialog keys and optional touchpad gestures through typed, generation-checked intents to one writer. The panel and picker are independent top-level windows of the same process. No 01A or 01B integration. [ADR 0017](adr/0017-keyboard-gestures.md) remains Proposed.

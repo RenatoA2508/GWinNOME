@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · Phase 01C experimental input lab
+
+- Recorded [D29–D38](docs/experiments/PHASE_01C_OWNER_APPROVAL.md) and added an isolated bilingual Win32 picker, configurable shortcuts, safe mode and an optional three-finger provider.
+- Fixed event revocation after a native fault and allowed live trace reads. Added [scoped tests and physical guide](docs/experiments/PHASE_01C_MANUAL.md). [Results](docs/experiments/PHASE_01C_RESULTS.md) include two forced relaunches and one idle interval. Physical input and owner acceptance remain pending.
+
 ## 2026-12-13 · Phase 01B formal closure
 
 - Recorded [D20–D28](docs/experiments/PHASE_01B_OWNER_APPROVAL.md) and the [final acceptance matrix](docs/experiments/PHASE_01B_CLOSURE.md). Phase 01B — ACCEPTED WITH LIMITATIONS. Four criteria passed and fourteen passed with limitations. No confirmed blockers.

@@ -51,3 +51,7 @@ Use generation-based invalidation, on-demand COM providers, adapter-local GPU pa
 [D20](experiments/PHASE_01B_CLOSURE.md) assigns **PASS WITH LIMITATIONS** to B15 R2. The predeclared CPU qualification is Idle at N=20 with 120 s settling and 300 s idle. All ten observers met ≤0.1% of machine CPU individually. Normal internal latency met p95 ≤50 ms and p99 ≤100 ms per run and in aggregate. Private working set and private commit stayed within 20 MiB and 32 MiB respectively. D10 and D16 retain all original thresholds.
 
 The [final review](experiments/PHASE_01B_FINAL_VALIDATION.md) retains 9/60 short Matrix intervals and 3/4 exploratory Health intervals above 0.1%. Fixture inactivity can coincide with observer work. These characterization samples remain in the record. D26 defers further study of diagnostic rendering, independent auditing, telemetry and message loop interference. T3 measures model publication. Monitor costs require separate accounting. Physical wakeups remain NOT MEASURED. ADR 0015 remains Proposed.
+
+## 01C
+
+[C12](experiments/PHASE_01C_RESULTS.md) measures one 30 s settle plus 120 s idle interval, normalized by actual duration and logical CPUs. The [protocol](experiments/PHASE_01C_TEST_PROTOCOL.md) limits command timing to reception through model application. C07 latency is pending. Product budgets remain proposed.

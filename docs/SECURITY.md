@@ -26,3 +26,7 @@ The observer refuses an elevated token and registers only for its own session. I
 ## R2
 
 An unqueryable process stays in inventory without a trusted identity. A late lifecycle event always revokes prior tokens. [Audit](experiments/PHASE_01B_WINDOW_EVENTS.md) checks foreign identity in memory only. Access denial does not justify elevation. The measurement collector requests temporary system and display availability during long trials and restores its previous thread flags in finally. It leaves the power plan, session locks and user-initiated sleep intact. Keep the interactive desktop supervised. [Physical test precautions](experiments/PHASE_01B_R2_MANUAL.md)
+
+## 01C
+
+[01C recovery](experiments/PHASE_01C_MANUAL.md) uses a standard token, a separate panel, local safe mode and OS termination. No keyboard stream, system preference writes, privileged helper or network. Session and power barriers retire registrations. An owner-assigned Windows gesture survives process exit and requires manual restoration.

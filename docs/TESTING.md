@@ -35,3 +35,7 @@ The [audit](experiments/PHASE_01B_FINAL_VALIDATION.md) separates the owner's nat
 At [formal closure](experiments/PHASE_01B_CLOSURE.md) on 2026-12-13, D21 accepted that partial coverage for 01B. The audit found 56/56 matching [physical lifecycle checks](experiments/evidence/01b/r2/physical-lifecycle.csv) and 21/21 normal exits without hook or WTS debt. Session change was corroborated in A only. Three complete human sequences per mode were unproven. Individual application actions, keyboard, Narrator and external cloaking retain coverage gaps. The earliest manual trials lacked individual manifests.
 
 The [manual record](experiments/evidence/01b/r2/manual.csv) retains 33 PASS, 55 PASS WITH LIMITATIONS and 156 NOT MEASURED across 244 rows. Grouped responses and instrumented observations can differ. This distribution cannot establish a functional success rate. The final B01–B18 matrix records the owner's decision separately from historical R1 and R2 results. No tests were repeated for closure.
+
+## 01C
+
+Use [C01–C12](experiments/PHASE_01C_TEST_PROTOCOL.md) and [only input targets and tests](WINDOWS_DEVELOPMENT.md#01c). Review [results](experiments/PHASE_01C_RESULTS.md) before the [guided owner checks](experiments/PHASE_01C_MANUAL.md). A successful disabled subscription cannot qualify a physical gesture.

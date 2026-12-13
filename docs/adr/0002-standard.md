@@ -1,14 +1,14 @@
 # ADR 0002 · C++ language standard
 
-**Status:** Accepted (01A and 01B)
+**Status:** Accepted (01A, 01B and 01C)
 
 ## Context and alternatives
 
 Portability of pure policy to Fedora must coexist with stable MSVC builds. Alternatives considered: C++20 or C++23.
 
-## Decision accepted for Phases 01A and 01B
+## Decision accepted for Phases 01A, 01B and 01C
 
-Use C++20 for 01A and 01B executables and their portable tests. The owner authorized this language standard for the experiment.
+Use C++20 for 01A, 01B and 01C executables and their portable tests. The owner authorized this language standard for the experiment.
 
 ## Rationale and trade-offs
 
@@ -25,6 +25,8 @@ Pin toolset and verify each used library feature. Unnecessary polyfills or diver
 ## Validation
 
 The three portable suites passed with GCC on Fedora and MSVC on Windows x64. [Experiment results](../experiments/PHASE_01A_NATIVE_PREVIEWS.md#observations-limits-and-next-gate)
+
+[D30](../experiments/PHASE_01C_OWNER_APPROVAL.md) extends this experimental scope to 01C. C++/WinRT is limited to optional touchpad support. No external packages or production selection.
 
 ## References
 

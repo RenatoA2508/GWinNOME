@@ -116,3 +116,7 @@ These entries have **no supported version contract** for product use. They are u
 | Explorer tray protocol, taskbar classes and WorkerW hierarchy | Third-party rehosting, taskbar guarding and live wallpaper parenting use Explorer implementation details. | Changes may crash Explorer, conflict with accessibility, overwrite preferences or disappear after updates. There is no supported universal third-party tray host. [Source mechanism](SEELEN_ANALYSIS.md) | Preserve native tray/overflow, reserve only our AppBar, use IDesktopWallpaper. |
 
 [01B Learn contracts and revision ledger](experiments/PHASE_01B_WINDOW_EVENTS.md)
+
+## 01C
+
+[Input contract ledger](experiments/PHASE_01C_KEYBOARD_GESTURES.md) covers registration, local messages, activation, WTS, power, API contract v19 and physical recognition. [Runtime checks](experiments/PHASE_01C_RESULTS.md) distinguish availability, creation and pending hardware delivery.

@@ -35,3 +35,7 @@ La [clasificación para decidir](experiments/PHASE_01B_FINAL_VALIDATION.md#clasi
 - D20 y D21 conservan los nueve excesos breves de Matrix, tres de Health y la cobertura física parcial. D24 conserva la invalidación conservadora. La pérdida silenciosa puede dejar divergencias en A. B solo recupera cambios observables.
 - D25 traslada a integración el seguimiento de B16. Las medianas de handles por cuartos fueron 128/128/131/131. El aumento de tres carece de causa confirmada. La evidencia no demuestra ni descarta una fuga. B16 registró 23 publicaciones degradadas y una renovación adicional de identidad. Vigilar los tipos de handle, la duración de las degradaciones, la recuperación y las renovaciones.
 - D26 difiere el estudio del renderizado del monitor, auditoría, telemetría e interferencia con el bucle de mensajes. Separar estos costes del tiempo del modelo. Wakeups físicos NOT MEASURED. El seguimiento queda condicionado a la autorización de las fases pertinentes.
+
+## 01C
+
+Risk 5 remains open. [Native trials](experiments/PHASE_01C_RESULTS.md) found a controller weak-reference fault during automatic revoker construction. Explicit tokens passed disabled subscription teardown. Review focus denial, active callbacks, accessibility, native coexistence and restoration physically. Stop for lost input, stale actions, retained registrations or failed restoration.

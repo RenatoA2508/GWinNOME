@@ -5,7 +5,7 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | ID | Topic | Status |
 |---|---|---|
 | 0001 | [Primary implementation language](0001-language.md) | Accepted |
-| 0002 | [C++ language standard](0002-standard.md) | Accepted (01A and 01B) |
+| 0002 | [C++ language standard](0002-standard.md) | Accepted (01A, 01B and 01C) |
 | 0003 | [Presentation framework](0003-graphics-framework.md) | Proposed |
 | 0004 | [Retained graphics composition](0004-composition.md) | Proposed |
 | 0005 | [Preview transport](0005-previews.md) | Accepted · eligible sources in [tested 01A scope](../experiments/PHASE_01A_CLOSURE.md) |
@@ -14,11 +14,12 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed · [01B trial authorized](../experiments/PHASE_01B_OWNER_APPROVAL.md), [initial results](../experiments/PHASE_01B_RESULTS.md) · [R2](../experiments/PHASE_01B_R2_RESULTS.md) |
 | 0009 | [Companion before alternate shell](0009-windows-integration.md) | Accepted |
 | 0010 | [Undocumented Windows contracts](0010-private-apis.md) | Accepted |
-| 0011 | [Build system](0011-build.md) | Accepted (01A and 01B) |
-| 0012 | [Dependency sourcing](0012-dependencies.md) | Accepted (01A and 01B) |
+| 0011 | [Build system](0011-build.md) | Accepted (01A, 01B and 01C) |
+| 0012 | [Dependency sourcing](0012-dependencies.md) | Accepted (01A, 01B and 01C) |
 | 0013 | [Extensibility boundary](0013-extensions.md) | Proposed |
 | 0014 | [Publication license](0014-licensing.md) | Proposed |
 | 0015 | [Performance budgets](0015-performance.md) | Proposed |
 | 0016 | [Incremental window observation](0016-incremental-observation.md) | Accepted · validated read-only [01B experiment](../experiments/PHASE_01B_CLOSURE.md) only |
+| 0017 | [Keyboard and gestures](0017-keyboard-gestures.md) | Proposed · [01C experiment authorized](../experiments/PHASE_01C_OWNER_APPROVAL.md), physical validation pending |
 
 [01B final review](../experiments/PHASE_01B_FINAL_VALIDATION.md) · [Owner decisions](../experiments/PHASE_01B_OWNER_APPROVAL.md). On 2026-12-13 D23 accepted 0016 within 01B only. Records 0007, 0008 and 0015 remain Proposed. The scope of 0005 is unchanged.

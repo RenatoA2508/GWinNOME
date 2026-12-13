@@ -217,3 +217,17 @@ El recolector usa [SetThreadExecutionState](https://learn.microsoft.com/en-us/wi
 ### Evidencia física ya consolidada
 
 Consultar la [validación final](experiments/PHASE_01B_FINAL_VALIDATION.md) y el [mapa de archivos y marcadores](experiments/evidence/01b/r2/README.md). Las seis invocaciones del asistente local se auditaron sobre registros cerrados. Las instrucciones de ejecución anteriores son históricas. La hoja manual.csv contiene resultados y la plantilla original está en a846125. Conservar las carpetas originales bajo out. El propietario también comunicó Fedora 44 nativo 13/13. La revisión no requiere repetir las baterías.
+
+## 01C
+
+En la raíz con PowerShell estándar x64. Para usar los binarios existentes o continuar pruebas físicas, ir directamente a la [guía](experiments/PHASE_01C_MANUAL.md). Para compilar únicamente 01C con VS 2022 y el SDK instalado, sin ejecutar pruebas, usar
+
+```powershell
+& .\scripts\Enter-GWinNOMEDev.ps1
+cmake --preset windows-x64-release -B out/01c
+if ($LASTEXITCODE) { throw 'CMake' }
+cmake --build out/01c --config Release --target gwin-input-lab input_tests --parallel
+if ($LASTEXITCODE) { throw 'MSBuild' }
+```
+
+Los ejecutables se generan en `out/01c/experiments/01c/Release`. Para omitir la detección opcional usar `-DGWIN_ENABLE_TOUCHPAD=OFF` al configurar en un árbol separado. [Test-GWinNOME01C.ps1](../scripts/Test-GWinNOME01C.ps1) compila ambos perfiles y ejecuta solo CTest `-R '^input\.'`, incluidos los 30 ciclos en Release. Reservar para una nueva verificación pertinente. No repetir para completar la sesión física actual. [Evidencia](experiments/evidence/01c/README.md).

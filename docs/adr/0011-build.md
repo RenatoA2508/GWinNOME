@@ -1,14 +1,14 @@
 # ADR 0011 · Build system
 
-**Status:** Accepted (01A and 01B)
+**Status:** Accepted (01A, 01B and 01C)
 
 ## Context and alternatives
 
 Target Windows and portable core development from Fedora. Alternatives considered: CMake Presets, IDE-only MSBuild projects or Meson.
 
-## Decision accepted for Phases 01A and 01B
+## Decision accepted for Phases 01A, 01B and 01C
 
-Use CMake and MSVC targeting Windows 11 x86-64 for Phases 01A and 01B. The supplied Windows preset selects Visual Studio 2022 x64 to make the architecture explicit. Ninja is an authorized candidate in an x64 MSVC developer environment. The Linux preset uses the available native Make generator for portable tests.
+Use CMake and MSVC targeting Windows 11 x86-64 for Phases 01A, 01B and 01C. The supplied Windows preset selects Visual Studio 2022 x64 to make the architecture explicit. Ninja is an authorized candidate in an x64 MSVC developer environment. The Linux preset uses the available native Make generator for portable tests.
 
 ## Rationale and trade-offs
 
@@ -25,6 +25,8 @@ Keep configure, build and test presets together. Local cache can mask missing SD
 ## Validation
 
 Windows Release builds passed with the VS 2022 x64 preset and Ninja. The experiment record also identifies the Fedora toolchain and its test results. [Windows toolchain](../WINDOWS_DEVELOPMENT.md) · [Experiment results](../experiments/PHASE_01A_NATIVE_PREVIEWS.md#observations-limits-and-next-gate)
+
+[D30](../experiments/PHASE_01C_OWNER_APPROVAL.md) extends this experimental scope to 01C. C++/WinRT is limited to optional touchpad support. No external packages or production selection.
 
 ## References
 
