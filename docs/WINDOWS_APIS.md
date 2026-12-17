@@ -119,4 +119,4 @@ These entries have **no supported version contract** for product use. They are u
 
 ## 01C
 
-[Input contract ledger](experiments/PHASE_01C_KEYBOARD_GESTURES.md) covers registration, local messages, activation, WTS, power, API contract v19 and physical recognition. [Runtime checks](experiments/PHASE_01C_RESULTS.md) distinguish availability, creation and pending hardware delivery.
+[Input contract ledger](experiments/PHASE_01C_KEYBOARD_GESTURES.md) covers registration, local messages, activation, WTS, power, API contract v19 and physical recognition. [Runtime checks](experiments/PHASE_01C_RESULTS.md) distinguish availability, creation and hardware delivery. [C09](experiments/PHASE_01C_C09_INCIDENT.md) recorded physical events followed by a fault after focus loss.

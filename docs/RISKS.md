@@ -38,4 +38,4 @@ La [clasificación para decidir](experiments/PHASE_01B_FINAL_VALIDATION.md#clasi
 
 ## 01C
 
-Risk 5 remains open. [Native trials](experiments/PHASE_01C_RESULTS.md) found a controller weak-reference fault during automatic revoker construction. Explicit tokens passed disabled subscription teardown. Review focus denial, active callbacks, accessibility, native coexistence and restoration physically. Stop for lost input, stale actions, retained registrations or failed restoration.
+Risk 5 remains open. [Native trials](experiments/PHASE_01C_RESULTS.md) found a controller weak-reference fault during automatic revoker construction. Explicit tokens passed disabled subscription teardown. A separate [C09 access violation](experiments/PHASE_01C_C09_INCIDENT.md) occurred in InputHost.dll on pointer movement after focus loss. Retaining the disabled controller and retiring each interaction requires physical validation. Stop on recurrence and preserve evidence. Review focus denial, active callbacks, accessibility, native coexistence and restoration physically. Stop for lost input, stale actions, retained registrations or failed restoration.

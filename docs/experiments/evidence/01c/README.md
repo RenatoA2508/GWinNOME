@@ -16,13 +16,23 @@
 | b0a44d4 | Debug | input_tests.exe | BF03D7D1F56191C6C1F5A1A229580948300461BB78113DD0DED62B4CB6A1F882 |
 | b0a44d4 | Release | gwin-input-lab.exe | 1A27DA2F7281C09A9A2F359AFD8EEC6C5E2FABF577F6D56A26391BF5FBC02CB2 |
 | b0a44d4 | Release | input_tests.exe | F7386E2001B13A0E9D1BFDA330C4EE49940E0B3303EED1EF0E576C136144D2EB |
+| ce5b690 | Release | gwin-input-lab.exe | F55119D3A9B5A33188FACEF32E40DAC4EF5251E234732EB297ED3BD7DB0C77D8 |
+| ce5b690 | Release | input_tests.exe | 80EC771FED2A7A1C0BD5BDF4442443221C32B49A1BF79A7926051B8023FABC4C |
+| ce5b690 | Debug | gwin-input-lab.exe | 7E8A642E9EAF70F6AB9CDD6896EE442920C8ACFF0037B894076CDB5C3FB3B191 |
+| ce5b690 | Debug | input_tests.exe | 963C417832A9F6600D87F97DCEF7E6DEDE20AD92BD2566377569649DA0419B31 |
 
-- `out/01c` contiene los registros de compilación inicial build1.txt y corregida build2.txt. initial.csv, fixed.csv y live.csv identifican respectivamente las tres revisiones de la tabla. Los binarios en experiments/01c/{Release,Debug} dentro de esa carpeta corresponden al último par.
+- `out/01c` contiene los registros de compilación inicial build1.txt y corregida build2.txt. initial.csv, fixed.csv y live.csv identifican respectivamente las tres primeras revisiones de la tabla. Los binarios en experiments/01c/{Release,Debug} dentro de esa carpeta corresponden al último par.
 - `ae1b1820f8e31e08db0b6f1327fb24790551cc7a`. release.txt y debug.txt, primer C06_native interrumpido y diagnóstico cdb.txt sobre Debug. Las versiones iniciales de esa prueba incluían los ciclos antes de crear el proveedor. El fallo y el diagnóstico volvieron necesario aislar ambos. Las salidas interrumpidas no acreditan resultados parciales ni se agregan a la serie de 30.
 - `4554daa26ad08a3bdda1dfe7fddfa221e5accfd6`. build-{Release,Debug}-fixed.txt y test-{Release,Debug}-fixed.txt. C01–C06 tras corrección. Una serie completa de 30 en Release, dos altas por ciclo. Los extremos de recursos pertenecen a input_tests. smoke-7433133a3ec64bcd8acd8adeac98ac4c/commands.csv acredita inicio y salida tras el error de lectura concurrente del recolector.
 - `b0a44d45fb11438d6b1529684367c77f98fe129b`. build-{Release,Debug}-live.txt y test-{Release,Debug}-live.txt, revisión del acceso compartido y de los tiempos de barrera. Repetición selectiva C01/C03/C04 de Release y C01/C03 de Debug. Mismos binarios que en el manifiesto del asistente.
 - `out/01c-lab/f3f13d4d92cf4ce281011d8f7c920670`. HEAD limpio `0ce61d64a1ec23ff87fe856ff46e531db3567a6b`, Release predeterminado, sesión automática. manifest.json identifica hashes, fecha y entorno. session.txt identifica orden, tiempos y relanzamientos. commands.csv por subdirectorio C01 (seguro EN), C11-1/2 (forzados), C11-3 (relanzado), C12 (reposo). resources.csv muestra las dos lecturas en bytes. CPU en segundos de proceso, separador decimal local.
 - `out/01c/ui-*`. Intentos e1c8bd5f y 2d35788b sin patrón UIA utilizable en el cliente. a2cc6c42 contiene los comandos del control programático propio por BM_CLICK y lectura de etiquetas. Origen Panel. No se inyectaron teclas. Dos intentos de cargar proveedores cliente de .NET fallaron antes de iniciar el laboratorio. Las carpetas assistant-unit-* son pruebas de flujo del asistente con sustitutos y quedan excluidas.
+
+## Sesión física interrumpida y mitigación
+
+- La sesión física de 761f03c del 13-12-2026 a las 18:07 locales bajo `out/01c-lab` utilizó los hashes Release de b0a44d4. [Cronología, correlación de filas y limitaciones](../../PHASE_01C_C09_INCIDENT.md). Conservar sus cinco archivos sin editar, incluido el resumen humano original.
+- `out/01c-c09-diagnosis` guarda original.csv con los SHA-256 previos, copias de ambos binarios originales en 761f03c, comandos de CDB en stack.txt y símbolos públicos. El volcado queda local fuera de Git. build-, ctest- y hash- por perfil documentan los binarios de la corrección local del 13-12, ahora registrada en ce5b6904b243455a5c97cbd3b5e714f2ecfcc8f5. Excluir mock-* de toda calificación.
+- Cada continuación tiene su propio manifiesto con from y, si se indicó, previousSession. Desde el cambio de asistente, summary.csv agrupa observation y manual.csv conserva human. Revisar discrepancias con session.txt y la traza del mismo proceso. No concatenar índices ni contadores de procesos distintos.
 
 ## Lectura para futuras sesiones
 

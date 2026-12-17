@@ -1,8 +1,10 @@
 # 01C · Resultados de Keyboard and Gesture Integration
 
-**01C — IMPLEMENTED, PHYSICAL VALIDATION PENDING** · 13 de diciembre de 2026
+**01C — IMPLEMENTED, PHYSICAL VALIDATION PENDING** · 13 de diciembre de 2026 · actualización del 17 de diciembre
 
 [Decisiones D29–D38](PHASE_01C_OWNER_APPROVAL.md) · [Contratos, fuentes y diseño](PHASE_01C_KEYBOARD_GESTURES.md) · [Protocolo previo](PHASE_01C_TEST_PROTOCOL.md) · [Hashes y expediente](evidence/01c/README.md) · [Continuar](PHASE_01C_MANUAL.md).
+
+**[Incidente C09 y revisión de C07–C08](PHASE_01C_C09_INCIDENT.md).** Se confirmó una infracción de acceso en InputHost.dll al despachar movimiento tras la pérdida de foco. La mitigación de ce5b690 pasó las pruebas selectivas con el controlador deshabilitado. Falta validarla físicamente. [Reanudar desde C09-direct-abajo-1](PHASE_01C_MANUAL.md).
 
 ## Entorno observado
 
@@ -14,10 +16,10 @@ PowerShell 5.1 x64, VS 2022 Build Tools 17.14.45, MSBuild 17.14.60, MSVC x64 19.
 
 | Vía | Evidencia aquí | Límite |
 |---|---|---|
-| Teclado global | User32 concedió Ctrl+Shift+F9 y F10. Colisión entre procesos y recuperación verificadas. | Recepción física y MOD_NOREPEAT pendientes. La lista de alternativas se limita a Ctrl+Shift+F5–F11. |
-| Panel y selección | BM_CLICK sobre controles propios produjo Show, Suspend, reactivación y cambio de etiquetas ES/EN. Show quedó visible sin foco. | Falta verificar Alt+Tab, teclado local, activación real desde atajo y Narrador. |
+| Teclado global | User32 concedió Ctrl+Shift+F9 y F10. Colisión entre procesos y recuperación verificadas. | C07 acredita aperturas físicas. La pulsación mantenida quedó ambigua. La lista de alternativas se limita a Ctrl+Shift+F5–F11. |
+| Panel y selección | BM_CLICK sobre controles propios produjo Show, Suspend, reactivación y cambio de etiquetas ES/EN. Show quedó visible sin foco. | C07 muestra activaciones con foco y Escape. Queda C10, incluido Narrador. |
 | Headers y metadatos | winuser.h, windows.ui.input.h, proyección C++/WinRT, Windows.winmd y Windows.UI.winmd contienen los símbolos pertinentes. UniversalApiContract 19.0.0.0. User32 exporta RegisterTouchpadCapableWindow y GetPointerTouchpadInfo. | Estas dos funciones no se usan como ruta de captura. Compilación alternativa sin SDK de gestos prevista y sin ejecutar. |
-| Capacidad directa | ASUS Precision Touchpad 16.0.0.31, consulta de presencia y actividad positiva. Contrato y clases presentes, IsSupported verdadero. En prueba Win32 sin empaquetar y STA, CreateForProcess, categoría de tres dedos, reconocedor y cinco altas con controlador deshabilitado. Revocación propia a cero. | No se acreditan Enabled(true), contactos, progreso, dirección ni señal en hardware. La prueba programática no obtuvo el foco. |
+| Capacidad directa | ASUS Precision Touchpad 16.0.0.31, consulta de presencia y actividad positiva. Contrato y clases presentes, IsSupported verdadero. En prueba Win32 sin empaquetar y STA, CreateForProcess, categoría de tres dedos, reconocedor y cinco altas con controlador deshabilitado. Revocación propia a cero. | La sesión física posterior registró 8754 eventos y 58 comandos Gesture antes del fallo. La estabilidad y la correspondencia individual siguen abiertas. |
 | Gesto nativo | Hotkey de origen físico indeterminado si Windows permite asociarlo. | Opción sin comprobar. Sin cambios de preferencias y sin restauración iniciada. Sin progreso continuo por este camino. |
 
 ## Registro de intentos
@@ -32,16 +34,16 @@ El primer lector concurrente recibió error de archivo en uso. El programa sali�
 |---|---|---|---|---|
 | C01 | Validación, duplicados, prohibidas, seguro EN | PASS | CTest y C01 del asistente, cero altas globales | Sin persistencia. Repetir portable en Fedora. |
 | C02 | Modelo de comandos y contexto, botones propios | PASS | input.C02 y control ui-a2cc6c42 | Navegación física en C10. |
-| C03 | Bit de repetición, generación y mensajes con ID anterior, cambio y fallo | PASS WITH LIMITATIONS | C03 y C04 nativos/portables según destino | El rechazo se ejercitó con mensajes construidos. Mantener una pulsación en C07. |
+| C03 | Bit de repetición, generación y mensajes con ID anterior, cambio y fallo | PASS WITH LIMITATIONS | C03 y C04 nativos/portables según destino | El rechazo se ejercitó con mensajes construidos. El primer intervalo físico de C07 no aísla la pulsación mantenida. |
 | C04 | Otro proceso retuvo F9, alta parcial, conservación de alternativa y recuperación | PASS | input.C04 Release | Si no se puede recuperar sigue la vía local. No se provocó fallo de UnregisterHotKey. |
-| C05 | Inicio, ruido, ambigüedad, ejes, inversión, cancelación, generación y doble fin | PASS | input.C05 con datos sintéticos | Solo política. Probar hardware en C09. |
+| C05 | Inicio, ruido, ambigüedad, ejes, inversión, cancelación, generación y doble fin | PASS | input.C05 con datos sintéticos | Solo política. Ver C09 para el hardware. |
 | C06 | 30 ciclos completos, sesión simulada, creación y revocación, cierre real | PASS WITH LIMITATIONS | C06, C06_native, C06_provider y exit | Fallo inicial corregido. No se reprodujo un SDK ausente ni retirada física del dispositivo. |
-| C07 | Sin activaciones físicas | NOT MEASURED | Solo altas previas | 10 propias y 10 externas. |
-| C08 | Sin uso físico de Windows | NOT MEASURED | Exclusiones revisadas en código | Comprobar coexistencia durante y después. |
-| C09 | Sonda y controlador deshabilitado | NOT MEASURED | probe=7, create=7, HRESULT 0 | Ninguna ruta física verificada. Cinco por dirección evaluada y alternativa manual condicionada. |
+| C07 | Diez intervalos propios y diez externos | PASS WITH LIMITATIONS | 17 con una apertura enfocada y cancelación, tres ambiguos | Conservar panel 1, 2 y 5. Sin atribuir duplicaciones. |
+| C08 | Comprobación agrupada del propietario | PASS WITH LIMITATIONS | Suspensión y reactivación en filas 106–107 | Sin evidencia individual de cada tecla nativa. |
+| C09 | Cinco intervalos ascendentes y salida inesperada | FAIL | [Error 1000, WER, volcado y traza](PHASE_01C_C09_INCIDENT.md) | Abajo 1 NOT MEASURED. Continuar desde ahí. Pendientes mitigación física y vía nativa. |
 | C10 | Lectura programática parcial de etiquetas | NOT MEASURED | Cliente UIA informó Pane sin Toggle/Invoke para la casilla. El estilo nativo observado fue 0x50010003. | Revisar con Narrador, foco, teclado y ambos idiomas. No asumir accesibilidad. |
 | C11 | Dos terminaciones forzadas, dos relanzamientos, cierre normal y pausa desde botón | PASS WITH LIMITATIONS | C11-1/2/3, C12 y traza ui-a2cc6c42 | Ambas altas recuperadas tras cada terminación y cierre. Faltan bloqueo, suspensión física, escritorio y pausa persistente observada. |
-| C12 | Una medición de reposo y extremos C06 | PASS WITH LIMITATIONS | resources.csv, session.txt y CTest | Solo reposo calificado. Latencia de C07 y duplicación física NOT MEASURED. |
+| C12 | Una medición de reposo, extremos C06 y latencia C07 | PASS WITH LIMITATIONS | resources.csv, session.txt y CTest | 25 Toggle, incluidos intervalos ambiguos. Duplicación física sin determinar. |
 
 ## Rendimiento
 
@@ -57,10 +59,10 @@ Release, panel ES abierto, selección oculta, dos registros, WTS activo, cero su
 | Registros / WTS / suscripciones de gesto | 2 / 1 / 0 | 2 / 1 / 0 | 0 / 0 / 0 al cierre, observado |
 | Recibidos / ejecutados / rechazados / repeticiones filtradas / errores | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 | Reposo, sin activaciones |
 
-En C06 el ejecutable de pruebas pasó de 99 a 99 handles, working set 5 902 336 → 5 963 776 bytes y compromiso privado 1 089 536 → 1 097 728 bytes. Sin deuda de registros al final. No establece ausencia de fugas. En el control programático se registraron dos comandos Panel con T2−T0 de 0,0456 y 0,0649 ms, n=2, p95=p99=máximo 0,0649 ms por rango más próximo. Muestra incidental insuficiente y distinta de C07. Para C07 n=0, p95, p99 y máximo NOT MEASURED. Los umbrales de 10 y 25 ms siguen abiertos. No se mide presentación.
+En C06 el ejecutable de pruebas pasó de 99 a 99 handles, working set 5 902 336 → 5 963 776 bytes y compromiso privado 1 089 536 → 1 097 728 bytes. Sin deuda de registros al final. No establece ausencia de fugas. En el control programático se registraron dos comandos Panel con T2−T0 de 0,0456 y 0,0649 ms, n=2, p95=p99=máximo 0,0649 ms por rango más próximo. Muestra incidental insuficiente y distinta de C07. El [análisis de C07](PHASE_01C_C09_INCIDENT.md) obtuvo n=25 comandos, p95 0,6072 ms y p99=máximo 0,6764 ms por rango más próximo. Dentro de 10 y 25 ms para esta muestra pequeña. No se mide presentación.
 
 ## Continuidad
 
 No hubo cambios automáticos de preferencias, bloqueo, suspensión de Windows, captura de teclado ni interacción programática con aplicaciones externas. La terminación forzada demuestra disponibilidad posterior de las combinaciones en este escenario, sin inferir ejecución de destructores. La alternativa de acceso con foco denegado y la exposición de la casilla en tecnologías de asistencia necesitan especial atención.
 
-Completar la [sesión física y Fedora](PHASE_01C_MANUAL.md). Si sigue sin acreditarse ninguna vía de gestos, Renato debe resolver expresamente C09 antes de recomendar cierre. Revisar bloqueantes, excepciones y [ADR 0017](../adr/0017-keyboard-gestures.md) con el propietario. Sin aceptación de fase ni autorización posterior.
+Completar solo lo pendiente de la [sesión física y Fedora](PHASE_01C_MANUAL.md). Revisar el incidente antes de recomendar aceptación. Si sigue sin acreditarse ninguna vía de gestos, Renato debe resolver expresamente C09 antes de recomendar cierre. Revisar bloqueantes, excepciones y [ADR 0017](../adr/0017-keyboard-gestures.md) con el propietario. Sin aceptación de fase ni autorización posterior.

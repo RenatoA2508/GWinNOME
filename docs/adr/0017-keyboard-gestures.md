@@ -14,4 +14,6 @@ Use RegisterHotKey and WM_HOTKEY with fresh IDs, local dialog input and an opt-i
 
 Benefits include local operation with no SDK gesture projection, bounded state and OS-managed registration lifetime. Costs include contested chords, possible foreground denial, unavailable hardware or runtime, preliminary contracts and a user setting that may outlive the lab. A failed registration leaves local navigation available. Without a usable controller the direct path remains off. Explicit event tokens avoid the weak-reference failure observed in [C06](../experiments/PHASE_01C_RESULTS.md).
 
+After the [C09 incident](../experiments/PHASE_01C_C09_INCIDENT.md), the experiment keeps one disabled controller between focus intervals instead of releasing it during deactivation. Each interval owns a fresh recognizer and explicit event tokens. This bounds controller lifetime to the message loop and keeps in-flight delegates alive through retirement. The disabled reconnection test passed. Physical stability remains open.
+
 Review physical foreground and background delivery, native coexistence, session recovery, accessibility, performance and confirmed restoration. Any unresolved blocker prevents recommendation. If neither gesture route is demonstrated, obtain an explicit owner resolution. The production model, thresholds and later phases remain open.

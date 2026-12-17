@@ -54,4 +54,4 @@ The [final review](experiments/PHASE_01B_FINAL_VALIDATION.md) retains 9/60 short
 
 ## 01C
 
-[C12](experiments/PHASE_01C_RESULTS.md) measures one 30 s settle plus 120 s idle interval, normalized by actual duration and logical CPUs. The [protocol](experiments/PHASE_01C_TEST_PROTOCOL.md) limits command timing to reception through model application. C07 latency is pending. Product budgets remain proposed.
+[C12](experiments/PHASE_01C_RESULTS.md) measures one 30 s settle plus 120 s idle interval, normalized by actual duration and logical CPUs. The [protocol](experiments/PHASE_01C_TEST_PROTOCOL.md) limits command timing to reception through model application. The [C07 record](experiments/PHASE_01C_C09_INCIDENT.md) includes 25 Toggle commands across 20 intervals, including ambiguous trials. Nearest-rank p95 was 0.6072 ms and p99 equalled the maximum of 0.6764 ms. The tail estimate is uncertain. Product budgets remain proposed.

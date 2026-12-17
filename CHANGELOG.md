@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 · Phase 01C interrupted touchpad validation
+
+- Documented the [C09 access violation](docs/experiments/PHASE_01C_C09_INCIDENT.md) and preserved ambiguous C07 intervals and grouped C08 observations.
+- Retain the disabled controller across focus changes, retire callbacks by interaction and reject stale generations. Physical verification remains pending.
+- Added [per-attempt continuation](docs/experiments/PHASE_01C_MANUAL.md), numbered Spanish prompts and separate human and trace observations.
+
 ## 2026-12-13 · Phase 01C experimental input lab
 
 - Recorded [D29–D38](docs/experiments/PHASE_01C_OWNER_APPROVAL.md) and added an isolated bilingual Win32 picker, configurable shortcuts, safe mode and an optional three-finger provider.
