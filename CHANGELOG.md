@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 · Phase 01C physical validation audit
+
+- Reviewed 31 physical steps, including focus loss, native gestures, Narrator and recovery. Recorded eight REVIEW intervals and the Modern Standby coverage gap. [Owner decision pending](docs/experiments/PHASE_01C_CLOSURE_PROPOSAL.md).
+
 ## 2026-12-17 · Phase 01C interrupted touchpad validation
 
 - Documented the [C09 access violation](docs/experiments/PHASE_01C_C09_INCIDENT.md) and preserved ambiguous C07 intervals and grouped C08 observations.

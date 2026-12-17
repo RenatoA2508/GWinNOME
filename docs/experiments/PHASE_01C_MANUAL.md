@@ -1,6 +1,8 @@
 # 01C · Sesión del propietario
 
-## Continuar tras la interrupción de C09
+## Procedimiento histórico de continuación
+
+La continuación ya terminó. Para la revisión actual, consulta la [auditoría](PHASE_01C_FINAL_VALIDATION.md). Los pasos siguientes documentan el procedimiento utilizado.
 
 Cierra cualquier instancia anterior del laboratorio. Abre PowerShell x64 sin elevar en la raíz del repositorio y ejecuta una sola vez este comando.
 

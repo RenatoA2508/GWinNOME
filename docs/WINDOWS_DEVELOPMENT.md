@@ -230,4 +230,4 @@ cmake --build out/01c --config Release --target gwin-input-lab input_tests --par
 if ($LASTEXITCODE) { throw 'MSBuild' }
 ```
 
-Los ejecutables se generan en `out/01c/experiments/01c/Release`. Para omitir la detección opcional usar `-DGWIN_ENABLE_TOUCHPAD=OFF` al configurar en un árbol separado. [Test-GWinNOME01C.ps1](../scripts/Test-GWinNOME01C.ps1) compila ambos perfiles y ejecuta solo CTest `-R '^input\.'`, incluidos los 30 ciclos en Release. Reservar para una nueva verificación pertinente. No repetir para completar la sesión física actual. [Evidencia](experiments/evidence/01c/README.md).
+Los ejecutables se generan en `out/01c/experiments/01c/Release`. Para omitir la detección opcional usar `-DGWIN_ENABLE_TOUCHPAD=OFF` al configurar en un árbol separado. [Test-GWinNOME01C.ps1](../scripts/Test-GWinNOME01C.ps1) compila ambos perfiles y ejecuta solo CTest `-R '^input\.'`, incluidos los 30 ciclos en Release. Reservar para una nueva verificación pertinente. La [auditoría física](experiments/PHASE_01C_FINAL_VALIDATION.md) reutiliza los binarios y resultados existentes. [Evidencia](experiments/evidence/01c/README.md).

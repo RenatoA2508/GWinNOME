@@ -1,6 +1,6 @@
 # 01C · Interrupción de C09 al perder el foco
 
-**Incidente del 13 de diciembre de 2026 · revisión del 17 de diciembre.** C09 registró un fallo de proceso. La mitigación requiere validación física. [Continuar desde abajo, intento 1](PHASE_01C_MANUAL.md). D37, los umbrales y el estado de aceptación se mantienen.
+**Incidente del 13 de diciembre de 2026 · revisión del 17 de diciembre.** C09 registró un fallo de proceso. La validación posterior documenta supervivencia a tres pérdidas de foco y cierre normal. [Auditoría de seguimiento](PHASE_01C_FINAL_VALIDATION.md). D37, los umbrales y el estado de aceptación se mantienen.
 
 ## Secuencia comprobada
 
@@ -64,4 +64,4 @@ El 13-12-2026 se compilaron gwin-input-lab e input_tests x64 en Release y Debug 
 
 El asistente se verificó con sustitutos de proceso, traza y respuestas en PowerShell. Desde abajo 1 recorrió 26 pasos sin la opción de Windows y 31 con ella. Desde C10-ES recorrió diez. Se comprobó el rechazo de parámetros incompatibles y la separación entre respuesta positiva y salida inesperada. El 17-12 se verificaron además dirección incorrecta, inversión, eventos ausentes y restauración simulada. Ningún ensayo del asistente califica entrada física.
 
-La [continuación](PHASE_01C_MANUAL.md) conserva los cinco intentos ascendentes y comienza en abajo 1. Revisar especialmente la pérdida de foco de abajo 5 y la recuperación al volver a la lista dentro de los intentos pendientes. Si vuelve a fallar, detener la sesión, conservar el nuevo expediente y comprobar el escritorio. **La estabilidad física sigue pendiente. No se recomienda aceptar 01C mientras siga abierto este incidente.**
+La continuación prevista se realizó en 1e6a6f8. El incidente original conserva su calificación histórica. La mitigación se observó eficaz en la campaña reanudada. Causa interna y generalización pendientes. [Validación física](PHASE_01C_FINAL_VALIDATION.md).

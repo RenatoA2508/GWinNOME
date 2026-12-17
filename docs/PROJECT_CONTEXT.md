@@ -3,7 +3,7 @@
 **13 de diciembre de 2026 · 00 completada · 01A aceptada con excepciones**
 
 - **[Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md).** Este cierre es la referencia para futuras conversaciones. D27 cierra el experimento sin R3.
-- **[01C — IMPLEMENTED, PHYSICAL VALIDATION PENDING](experiments/PHASE_01C_RESULTS.md)**. [D29–D38](experiments/PHASE_01C_OWNER_APPROVAL.md) ejecutan D28. Continuar con la [guía del propietario](experiments/PHASE_01C_MANUAL.md), sin repetir el reposo ni las dos terminaciones. [ADR 0017](adr/0017-keyboard-gestures.md) Proposed. Aceptación expresa pendiente. Desde 01D en adelante no hay autorización.
+- **[01C — ACCEPTANCE PENDING OWNER APPROVAL](experiments/PHASE_01C_FINAL_VALIDATION.md)**. [D29–D38](experiments/PHASE_01C_OWNER_APPROVAL.md) ejecutan D28. Revisar la [propuesta de aceptación](experiments/PHASE_01C_CLOSURE_PROPOSAL.md). [ADR 0017](adr/0017-keyboard-gestures.md) Proposed. Aceptación expresa pendiente. Desde 01D en adelante no hay autorización.
 
 Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.md), [índice de ADR](adr/README.md) y [dictamen 01A](experiments/PHASE_01A_CLOSURE.md). Comprobar estado, historial y rama antes de asumir que el remoto contiene los cambios locales. El commit que introdujo este expediente se localiza con `git log -1 --diff-filter=A -- docs/experiments/PHASE_01A_CLOSURE.md`.
 
@@ -44,4 +44,4 @@ El propietario publicó la [validación final](experiments/PHASE_01B_FINAL_VALID
 
 ## 01C
 
-El laboratorio de entrada parte de f839b44. Tras corregir la revocación nativa pasaron 8/8 Release y 5/5 Debug. b0a44d4 añadió lectura concurrente y barreras con pruebas selectivas. [Evidencia](experiments/evidence/01c/README.md) de reinicios y reposo en 0ce61d6. La sesión física en 761f03c deja C07 y C08 con limitaciones y aporta latencia para C12. El [incidente C09 en InputHost.dll](experiments/PHASE_01C_C09_INCIDENT.md) sigue abierto. La mitigación de ce5b690 pasó 3/3 Release y 2/2 Debug selectivas. [Continuar desde C09-direct-abajo-1](experiments/PHASE_01C_MANUAL.md) sin repetir C07, C08, arriba ni reposo. Revisar pérdida de foco, Narrador, recuperación, Fedora 44 nativo y aceptación con el propietario. Los resultados previos de 01A y 01B permanecen históricos.
+El laboratorio de entrada parte de f839b44. Tras corregir la revocación nativa pasaron 8/8 Release y 5/5 Debug. b0a44d4 añadió lectura concurrente y barreras con pruebas selectivas. [Evidencia](experiments/evidence/01c/README.md) de reinicios y reposo en 0ce61d6. La sesión física en 761f03c deja C07 y C08 con limitaciones y aporta latencia para C12. La continuación en 1e6a6f8 acreditó 31 pasos, 23 PASS y ocho REVIEW del asistente. El proceso sobrevivió a tres pérdidas de foco y salió normalmente. Fedora 44 y la resolución sobre las excepciones de precisión, accesibilidad y energía siguen pendientes.

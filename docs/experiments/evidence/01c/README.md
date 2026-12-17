@@ -39,3 +39,15 @@
 El laboratorio solo crea commands.csv con `--trace`, en el directorio actual, sin reemplazo, con límite de 4096 filas y aviso de error. Un final faltante indica expediente incompleto o terminación forzada. La fila exit sigue a la liberación normal. Campos t0/t1/t2 en ticks a frecuencia hz solo para comandos. toggle y suspend representan asociaciones configuradas por código virtual, no secuencias introducidas. selected es un índice sintético desde cero. pad 0 SDK insuficiente, 1 apagado, 2 contrato ausente, 3 controlador ausente, 4 reconocedor ausente, 5 sin soporte, 6 hardware ausente/inactivo, 7 disponible, 8 activo, 9 fallo. events cuenta callbacks de puntero sin datos de contacto. subscriptions cuenta altas propias de gestos, wts se registra aparte.
 
 La [sesión guiada](../../PHASE_01C_MANUAL.md) añade manual.csv con intervalos inclusivos de filas de datos desde 1. Correlacionar con physical/commands.csv. extraToggles indica más ejecuciones que la única solicitada, revisar el contexto antes de atribuir duplicación. repeats cuenta repeticiones locales filtradas. Un PASS humano no prueba el número de comandos ni la sesión. Conservar los intervalos vacíos, las discrepancias y los comienzos sin fin. No publicar archivos crudos, rutas, identificadores, datos del escritorio ni configuraciones privadas. D12 sigue vigente.
+
+## Auditoría de la continuación del 17-12-2026
+
+Manifiesto físico limpio de 1e6a6f8, desde C09-direct-abajo-1. Las huellas Release de ce5b690 de la tabla coinciden con ambos binarios. Huellas de los expedientes físicos recalculadas en lectura. El identificador privado de la continuación se resuelve por previousSession y from. [Derivados por intervalo](../../PHASE_01C_FINAL_VALIDATION.md).
+
+| Archivo | SHA-256 original 13-12 | SHA-256 continuación 17-12 |
+|---|---|---|
+| manifest.json | D9F97144614DDE73D09BDD0C105345928C3F6E1F59035FB3EBE03ED444315F22 | AD39B6E5F920086C6E9CC76C82CED433DA507AA02CFC82093D7D3B20D4FCD8FC |
+| session.txt | F61006093D98128E69EA16671AD43D00F0184F762ED90752E83DC6852BFA7DA9 | D173B736B6C03EDF86ED71D35735331F92002F345109283131951A0129A5E011 |
+| manual.csv | F76366E66B44074E2C9991553A20EAE308B71754968117770A5A0B3D8D5388DB | E0768C110D23EBEB471FD9930ADEF816668716C4B96F2351F5F5815D14C358C5 |
+| summary.csv | 0587AF80666DFC7475E4E5C7B288E0A0647DF5FA89B9CCFE6E4E95CE2BB958C9 | E87389517F1C6C1021D9F92AA1FD7FCC59FC03C551EB4C77C77B588664B02932 |
+| physical/commands.csv | 89CAD810C8114833AEF2E81B03029F10A1B4D2E1451A031007F5704F0DA75590 | 53F50ECBDCFE56894FC18C0F43D2856B738F5D723533E00DF866CA93481EB209 |

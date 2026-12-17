@@ -1,10 +1,10 @@
 # 01C · Resultados de Keyboard and Gesture Integration
 
-**01C — IMPLEMENTED, PHYSICAL VALIDATION PENDING** · 13 de diciembre de 2026 · actualización del 17 de diciembre
+**01C — ACCEPTANCE PENDING OWNER APPROVAL** · 13 de diciembre de 2026 · actualización del 17 de diciembre
 
 [Decisiones D29–D38](PHASE_01C_OWNER_APPROVAL.md) · [Contratos, fuentes y diseño](PHASE_01C_KEYBOARD_GESTURES.md) · [Protocolo previo](PHASE_01C_TEST_PROTOCOL.md) · [Hashes y expediente](evidence/01c/README.md) · [Continuar](PHASE_01C_MANUAL.md).
 
-**[Incidente C09 y revisión de C07–C08](PHASE_01C_C09_INCIDENT.md).** Se confirmó una infracción de acceso en InputHost.dll al despachar movimiento tras la pérdida de foco. La mitigación de ce5b690 pasó las pruebas selectivas con el controlador deshabilitado. Falta validarla físicamente. [Reanudar desde C09-direct-abajo-1](PHASE_01C_MANUAL.md).
+La campaña física reanudada completó los 31 pasos y el proceso salió normalmente. La matriz vigente incorpora la revisión física del 17 de diciembre. [Auditoría por intervalo](PHASE_01C_FINAL_VALIDATION.md) · [Propuesta](PHASE_01C_CLOSURE_PROPOSAL.md).
 
 ## Entorno observado
 
@@ -12,7 +12,7 @@ La comprobación previa encontró main limpio, HEAD, origin/main y ls-remote en 
 
 PowerShell 5.1 x64, VS 2022 Build Tools 17.14.45, MSBuild 17.14.60, MSVC x64 19.44.35230 v143 14.44.35207, SDK 10.0.26100.0, CMake y CTest 3.31.6-msvc6, Ninja 1.12.1 disponible. Preset windows-x64-release con generador VS y árbol out/01c, destinos gwin-input-lab e input_tests. No se instaló ni actualizó nada. Fedora 44 nativo no disponible en esta sesión Windows. Pendiente una ejecución del propietario, sin sustituirla por WSL.
 
-## Capacidad frente a observación
+## Capacidad y observaciones anteriores a la continuación
 
 | Vía | Evidencia aquí | Límite |
 |---|---|---|
@@ -28,22 +28,22 @@ La primera compilación falló por colisión del tipo Chord con GDI y una compar
 
 El primer lector concurrente recibió error de archivo en uso. El programa salió con código 0. b0a44d4 permite lectura concurrente y refuerza las barreras temporales. Compiló ambos perfiles y pasaron las repeticiones afectadas 3/3 Release y 2/2 Debug. El asistente automático en 0ce61d6 leyó los CSV en vivo. Solo se aplicaron filtros input. No se ejecutaron baterías anteriores. El recorrido manual del asistente se comprobó aparte con sustitutos y respuestas sin medir.
 
-## Matriz provisional
+## Matriz consolidada
 
-| ID | Prueba ejecutada | Resultado | Evidencia | Límite y acción pendiente |
-|---|---|---|---|---|
-| C01 | Validación, duplicados, prohibidas, seguro EN | PASS | CTest y C01 del asistente, cero altas globales | Sin persistencia. Repetir portable en Fedora. |
-| C02 | Modelo de comandos y contexto, botones propios | PASS | input.C02 y control ui-a2cc6c42 | Navegación física en C10. |
-| C03 | Bit de repetición, generación y mensajes con ID anterior, cambio y fallo | PASS WITH LIMITATIONS | C03 y C04 nativos/portables según destino | El rechazo se ejercitó con mensajes construidos. El primer intervalo físico de C07 no aísla la pulsación mantenida. |
-| C04 | Otro proceso retuvo F9, alta parcial, conservación de alternativa y recuperación | PASS | input.C04 Release | Si no se puede recuperar sigue la vía local. No se provocó fallo de UnregisterHotKey. |
-| C05 | Inicio, ruido, ambigüedad, ejes, inversión, cancelación, generación y doble fin | PASS | input.C05 con datos sintéticos | Solo política. Ver C09 para el hardware. |
-| C06 | 30 ciclos completos, sesión simulada, creación y revocación, cierre real | PASS WITH LIMITATIONS | C06, C06_native, C06_provider y exit | Fallo inicial corregido. No se reprodujo un SDK ausente ni retirada física del dispositivo. |
-| C07 | Diez intervalos propios y diez externos | PASS WITH LIMITATIONS | 17 con una apertura enfocada y cancelación, tres ambiguos | Conservar panel 1, 2 y 5. Sin atribuir duplicaciones. |
-| C08 | Comprobación agrupada del propietario | PASS WITH LIMITATIONS | Suspensión y reactivación en filas 106–107 | Sin evidencia individual de cada tecla nativa. |
-| C09 | Cinco intervalos ascendentes y salida inesperada | FAIL | [Error 1000, WER, volcado y traza](PHASE_01C_C09_INCIDENT.md) | Abajo 1 NOT MEASURED. Continuar desde ahí. Pendientes mitigación física y vía nativa. |
-| C10 | Lectura programática parcial de etiquetas | NOT MEASURED | Cliente UIA informó Pane sin Toggle/Invoke para la casilla. El estilo nativo observado fue 0x50010003. | Revisar con Narrador, foco, teclado y ambos idiomas. No asumir accesibilidad. |
-| C11 | Dos terminaciones forzadas, dos relanzamientos, cierre normal y pausa desde botón | PASS WITH LIMITATIONS | C11-1/2/3, C12 y traza ui-a2cc6c42 | Ambas altas recuperadas tras cada terminación y cierre. Faltan bloqueo, suspensión física, escritorio y pausa persistente observada. |
-| C12 | Una medición de reposo, extremos C06 y latencia C07 | PASS WITH LIMITATIONS | resources.csv, session.txt y CTest | 25 Toggle, incluidos intervalos ambiguos. Duplicación física sin determinar. |
+| Criterio | Resultado propuesto | Evidencia y alcance |
+|---|---|---|
+| C01 Configuración | PASS | Validación y modo seguro Windows. Configuración en memoria. |
+| C02 Comandos | PASS | Modelo, contexto y navegación propia corroborada en C10. |
+| C03 Repetición | PASS WITH LIMITATIONS | Generación, ID obsoleto y repetición sintéticos. La pulsación física mantenida de C07 quedó ambigua. |
+| C04 Colisiones | PASS | Colisión entre procesos, alta parcial, alternativa local y recuperación. |
+| C05 Reconocimiento | PASS | Política portable con datos sintéticos, inversión, cancelación y doble fin. |
+| C06 Recursos | PASS WITH LIMITATIONS | 30 ciclos, cierre y revocación. Ruta SDK ausente y retirada física sin medir. |
+| C07 Atajos | PASS WITH LIMITATIONS | 17/20 intervalos con apertura única y cancelación. Panel 1, 2 y 5 ambiguos. |
+| C08 Coexistencia | PASS WITH LIMITATIONS | Observación humana agrupada y suspensión/reactivación instrumentadas. |
+| C09 Touchpad | PASS WITH LIMITATIONS | Ruta directa enfocada y alternativa nativa funcionales. Fallo histórico y ocho REVIEW conservados. |
+| C10 Accesibilidad | PASS WITH LIMITATIONS | Navegación instrumentada ES/EN y cuatro observaciones humanas de Narrador. Casilla UIA con cobertura parcial. |
+| C11 Recuperación | PASS WITH LIMITATIONS | Pausa, bloqueo, reactivación, dos relanzamientos históricos y cierre. Barrera interna durante Modern Standby sin acreditar. |
+| C12 Rendimiento | PASS WITH LIMITATIONS | Reposo y latencia históricos dentro de objetivos en las muestras disponibles. Granularidad, tamaño muestral y revisión del binario limitan su alcance. |
 
 ## Rendimiento
 
@@ -63,6 +63,4 @@ En C06 el ejecutable de pruebas pasó de 99 a 99 handles, working set 5 902 336 
 
 ## Continuidad
 
-No hubo cambios automáticos de preferencias, bloqueo, suspensión de Windows, captura de teclado ni interacción programática con aplicaciones externas. La terminación forzada demuestra disponibilidad posterior de las combinaciones en este escenario, sin inferir ejecución de destructores. La alternativa de acceso con foco denegado y la exposición de la casilla en tecnologías de asistencia necesitan especial atención.
-
-Completar solo lo pendiente de la [sesión física y Fedora](PHASE_01C_MANUAL.md). Revisar el incidente antes de recomendar aceptación. Si sigue sin acreditarse ninguna vía de gestos, Renato debe resolver expresamente C09 antes de recomendar cierre. Revisar bloqueantes, excepciones y [ADR 0017](../adr/0017-keyboard-gestures.md) con el propietario. Sin aceptación de fase ni autorización posterior.
+Fedora 44 nativo y la resolución del propietario sobre las limitaciones siguen pendientes. [Decisiones propuestas](PHASE_01C_CLOSURE_PROPOSAL.md).
