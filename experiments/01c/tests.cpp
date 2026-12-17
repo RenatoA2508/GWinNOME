@@ -75,6 +75,15 @@ static int portable(std::string_view name) {
         g.move(5,0,22);
         CHECK(!g.finish(5));
         CHECK(g.begin(6,3));
+        g.move(5,0,24);
+        CHECK(!g.finish(5) && g.phase == Gesture::Phase::Pending);
+        g.cancel();
+        m.visible = m.focused = true;
+        Intent late{Command::Down,Source::Gesture,m.generation};
+        CHECK(m.accepts(late));
+        ++m.generation;
+        CHECK(!m.accepts(late));
+        CHECK(g.begin(6,3));
         g.move(6,24,0);
         g.move(6,24,24);
         CHECK(!g.finish(6));
@@ -176,7 +185,18 @@ static int provider() {
     pad.start(nullptr,1,nullptr,nullptr,false); // No enabled controller or input.
     std::printf("create=%d hr=%ld subscriptions=%u\n",static_cast<int>(pad.status),pad.error,pad.subscriptions);
     CHECK(pad.status != Touchpad::Status::Active);
-    if (pad.status == Touchpad::Status::Ready) CHECK(pad.subscriptions == 5);
+    if (pad.status == Touchpad::Status::Ready) {
+        CHECK(pad.subscriptions == 5 && pad.controllersCreated == 1);
+        CHECK(pad.gesture.begin(1,3));
+        pad.gesture.move(1,0,-24);
+        pad.stop();
+        CHECK(!pad.subscriptions && !pad.gesture.finish(1));
+        pad.start(nullptr,2,nullptr,nullptr,false);
+        CHECK(pad.status == Touchpad::Status::Ready && pad.subscriptions == 5);
+        CHECK(pad.controllersCreated == 1 && !pad.gesture.finish(1));
+        std::printf("reconnect controllers=%u subscriptions=%u\n", pad.controllersCreated, pad.subscriptions);
+        pad.cancel();
+    }
     else CHECK(!pad.subscriptions);
     pad.stop();
     std::printf("after stop=%u\n",pad.subscriptions);

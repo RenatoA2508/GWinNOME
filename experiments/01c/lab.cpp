@@ -242,7 +242,10 @@ struct Lab {
     }
     void focus(bool active) {
         if (closing) return;
-        if (!active) boundary = GetTickCount64();
+        if (!active) {
+            boundary = GetTickCount64();
+            ++model.generation;
+        }
         model.focused = active && model.visible && GetForegroundWindow() == surface;
         pad.stop();
         if (model.focused && optIn && session.global() && onDesktop()) {
@@ -254,8 +257,9 @@ struct Lab {
     }
     static void gestureEvent(void* state, Generation g, std::optional<Command> c, long long t0) {
         auto& lab = *static_cast<Lab*>(state);
+        if (lab.closing || g != lab.model.generation) return;
         if (lab.pad.status == Touchpad::Status::Failed) {
-            PostMessage(lab.panel, stopPad, 0, 0);
+            PostMessage(lab.panel, stopPad, static_cast<WPARAM>(g), 0);
             return;
         }
         if (c) lab.dispatch({*c, Source::Gesture, g}, t0);
@@ -384,6 +388,7 @@ struct Lab {
         }
         switch (msg) {
         case stopPad:
+            if (w != model.generation || pad.status != Touchpad::Status::Failed) return TRUE;
             ++errors;
             pad.stop();
             draw();

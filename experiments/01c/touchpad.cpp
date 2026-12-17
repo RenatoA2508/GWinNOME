@@ -12,13 +12,21 @@ using winrt::Windows::Foundation::Metadata::ApiInformation;
 using Controller = TouchpadGesturesController;
 using Recognizer = PhysicalGestureRecognizer;
 
-struct Touchpad::Impl {
+// Windows may still dispatch a queued pointer move after deactivation.
+// Keep this one disabled controller alive until the message pump has ended.
+struct Touchpad::Device {
+    Controller controller{Controller::CreateForProcess()};
+};
+
+// Each focus interval owns fresh subscriptions and a recognizer. Delegates
+// weakly reference this C++ object, never the WinRT controller.
+struct Touchpad::Impl : std::enable_shared_from_this<Impl> {
     Touchpad& owner;
     HWND surface;
     Generation generation;
     Sink sink;
     void* context;
-    Controller controller{nullptr};
+    Controller controller;
     Recognizer recognizer{nullptr};
     // Keep source objects alive through explicit revocation. The installed
     // controller faults in the weak-reference path used by auto_revoke.
@@ -29,33 +37,42 @@ struct Touchpad::Impl {
         if (pressed) controller.PointerPressed(*pressed);
         if (completed) recognizer.ManipulationCompleted(*completed);
         if (updated) recognizer.ManipulationUpdated(*updated);
-        owner.subscriptions = 0;
+        owner.subscriptions -= static_cast<unsigned>(pressed.has_value() + moved.has_value() +
+            released.has_value() + updated.has_value() + completed.has_value());
     }
     unsigned fingers{};
-    bool accepting{};
+    bool accepting{}, cancelling{};
     std::optional<Command> result;
 
     Impl(Touchpad& pad, HWND window, Generation g, Sink callback, void* state)
-        : owner(pad), surface(window), generation(g), sink(callback), context(state) {}
+        : owner(pad), surface(window), generation(g), sink(callback), context(state),
+          controller(pad.device->controller) {}
 
+    bool current() const {
+        return accepting && !cancelling && owner.impl.get() == this;
+    }
     bool allowed() const {
-        return accepting && IsWindowVisible(surface) && GetForegroundWindow() == surface;
+        return current() && IsWindowVisible(surface) && GetForegroundWindow() == surface;
     }
     void cancel() {
         // CompleteGesture can synchronously raise ManipulationCompleted.
         owner.gesture.cancel();
         result.reset();
         fingers = 0;
+        cancelling = true;
         if (recognizer && recognizer.IsActive()) recognizer.CompleteGesture();
+        cancelling = false;
     }
     void pointer(const winrt::Windows::UI::Core::PointerEventArgs& args, int delta) noexcept {
         LARGE_INTEGER t{};
         QueryPerformanceCounter(&t);
-        if (!accepting) return;
+        if (!current()) return;
         ++owner.events;
         try {
             auto point = args.CurrentPoint();
-            if (!allowed() || point.Properties().IsCanceled()) {
+            const bool cancelled = point.Properties().IsCanceled();
+            if (!current()) return;
+            if (!allowed() || cancelled) {
                 cancel();
             } else if (delta > 0) {
                 if (++fingers > 3) cancel();
@@ -67,9 +84,12 @@ struct Touchpad::Impl {
                 recognizer.ProcessMoveEvents(args.GetIntermediatePoints());
             } else if (fingers) {
                 recognizer.ProcessUpEvent(point);
-                if (!--fingers && owner.gesture.phase != Gesture::Phase::Completed) cancel();
+                if (!current() || !fingers) return;
+                --fingers;
+                if (!fingers && owner.gesture.phase != Gesture::Phase::Completed) cancel();
             }
         } catch (...) {
+            if (owner.impl.get() != this) return;
             owner.error = winrt::to_hresult().value;
             owner.status = Status::Failed;
             accepting = false;
@@ -77,12 +97,20 @@ struct Touchpad::Impl {
             result.reset();
             try { controller.Enabled(false); } catch (...) {}
         }
-        auto command = result;
+        if (owner.impl.get() != this || !sink) return;
+        const auto command = allowed() ? result : std::nullopt;
         result.reset();
-        sink(context, generation, command, t.QuadPart);
+        try {
+            sink(context, generation, command, t.QuadPart);
+        } catch (...) {
+            if (owner.impl.get() != this) return;
+            owner.error = winrt::to_hresult().value;
+            owner.status = Status::Failed;
+            owner.stop();
+        }
     }
     void connect(bool enable) {
-        controller = Controller::CreateForProcess();
+        const auto weak = weak_from_this();
         if (!controller) throw winrt::hresult_error(E_POINTER);
         controller.Enabled(false);
         controller.SupportedGestures(TouchpadGlobalGestureKinds::ThreeFingerManipulations);
@@ -93,29 +121,38 @@ struct Touchpad::Impl {
             GestureSettings::ManipulationTranslateY | GestureSettings::ManipulationMultipleFingerPanning);
         recognizer.TranslationMaxContactCount(3);
         recognizer.TranslationMinContactCount(3);
-        updated = recognizer.ManipulationUpdated([this](auto&&, auto&& args) {
-            if (!allowed()) return owner.gesture.cancel();
-            auto p = args.Cumulative().Translation;
-            owner.gesture.move(generation, p.X, p.Y);
+        updated = recognizer.ManipulationUpdated([weak](auto&&, auto&& args) {
+            if (auto self = weak.lock(); self && self->allowed()) {
+                auto p = args.Cumulative().Translation;
+                if (self->allowed()) self->owner.gesture.move(self->generation, p.X, p.Y);
+            }
         });
         ++owner.subscriptions;
-        completed = recognizer.ManipulationCompleted([this](auto&&, auto&& args) {
-            if (!allowed() || owner.gesture.phase == Gesture::Phase::Cancelled)
-                return;
+        completed = recognizer.ManipulationCompleted([weak](auto&&, auto&& args) {
+            auto self = weak.lock();
+            if (!self || !self->allowed() || self->owner.gesture.phase == Gesture::Phase::Cancelled) return;
             auto p = args.Cumulative().Translation;
-            owner.gesture.move(generation, p.X, p.Y);
-            if (auto c = owner.gesture.finish(generation)) result = c;
+            if (!self->allowed()) return;
+            auto& gesture = self->owner.gesture;
+            gesture.move(self->generation, p.X, p.Y);
+            if (auto c = gesture.finish(self->generation)) self->result = c;
         });
         ++owner.subscriptions;
-        pressed = controller.PointerPressed([this](auto&&, auto&& a) { pointer(a, 1); });
+        auto handler = [weak](int delta) {
+            return [weak, delta](auto&&, auto&& args) {
+                if (auto self = weak.lock()) self->pointer(args, delta);
+            };
+        };
+        pressed = controller.PointerPressed(handler(1));
         ++owner.subscriptions;
-        moved = controller.PointerMoved([this](auto&&, auto&& a) { pointer(a, 0); });
+        moved = controller.PointerMoved(handler(0));
         ++owner.subscriptions;
-        released = controller.PointerReleased([this](auto&&, auto&& a) { pointer(a, -1); });
+        released = controller.PointerReleased(handler(-1));
         ++owner.subscriptions;
-        if (enable && IsWindowVisible(surface) && GetForegroundWindow() == surface) {
+        if (enable && owner.impl.get() == this && IsWindowVisible(surface) && GetForegroundWindow() == surface) {
             accepting = true;
             controller.Enabled(true);
+            if (!current()) return;
             if (!controller.Enabled()) throw winrt::hresult_error(E_FAIL);
             owner.status = Status::Active;
         }
@@ -154,8 +191,13 @@ void Touchpad::start(HWND surface, Generation g, Sink sink, void* context, bool 
     probe();
     if (status != Status::Ready) return;
     try {
-        impl = std::make_unique<Impl>(*this, surface, g, sink, context);
-        impl->connect(enable);
+        if (!device) {
+            device = std::make_unique<Device>();
+            ++controllersCreated;
+        }
+        auto active = std::make_shared<Impl>(*this, surface, g, sink, context);
+        impl = active;
+        active->connect(enable);
     } catch (...) {
         error = winrt::to_hresult().value;
         status = Status::Failed;
@@ -166,7 +208,7 @@ void Touchpad::start(HWND surface, Generation g, Sink sink, void* context, bool 
 void Touchpad::cancel() {
     gesture.cancel();
     try {
-        if (impl) impl->cancel();
+        if (auto active = impl) active->cancel();
     } catch (...) {
         error = winrt::to_hresult().value;
         status = Status::Failed;
@@ -177,26 +219,33 @@ void Touchpad::cancel() {
 void Touchpad::stop() {
     gesture.cancel();
     if (!impl) return;
-    impl->accepting = false;
+    auto retired = std::move(impl);
+    retired->accepting = false;
+    retired->result.reset();
+    // Do not force CompleteGesture during a reentrant pointer callback.
+    // Discard the recognizer after the last in-flight delegate unwinds.
     try {
-        if (impl->controller) impl->controller.Enabled(false);
-        impl->cancel();
+        if (retired->controller) {
+            retired->controller.Enabled(false);
+            if (!impl && retired->controller.Enabled()) throw winrt::hresult_error(E_FAIL);
+        }
     } catch (...) {
         error = winrt::to_hresult().value;
         status = Status::Failed;
     }
-    impl.reset();
     if (status == Status::Active) status = Status::Ready;
 }
 
 Touchpad::Touchpad() = default;
 Touchpad::~Touchpad() {
     stop();
+    device.reset();
     if (apartment) winrt::uninit_apartment();
 }
 }
 #else
 namespace input {
+struct Touchpad::Device {};
 struct Touchpad::Impl {};
 Touchpad::Touchpad() = default;
 Touchpad::~Touchpad() = default;
