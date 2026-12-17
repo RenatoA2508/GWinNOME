@@ -30,3 +30,7 @@
 | N10 | Preserve existing user data, app behavior and state across retries, updates and uninstall. | Compatibility and interrupted-upgrade tests; ambiguous state is left intact and reported. |
 
 Use [test strategy](TESTING.md) for automated/manual split and [roadmap](ROADMAP.md) for release gates. Architectural hypotheses and source-derived contracts do not constitute passed tests.
+
+## 01C experimental adoption condition
+
+D44 requires validation of the internal Modern Standby energy barrier before using the 01C mechanisms for operations on real windows. The laboratory evidence covers system suspension, recovery and subsequent use. [Owner decision and evidence](experiments/PHASE_01C_CLOSURE.md).

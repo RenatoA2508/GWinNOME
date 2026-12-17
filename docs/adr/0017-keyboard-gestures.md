@@ -1,6 +1,6 @@
 # ADR 0017 · Keyboard and gesture integration
 
-**Status:** Proposed · owner authorization restricted to the 01C experiment, 2026-12-13.
+**Status:** Accepted · validated 01C experimental architecture only, 2026-12-17, under [D47](../experiments/PHASE_01C_OWNER_APPROVAL.md).
 
 ## Context and decision
 
@@ -16,4 +16,4 @@ Benefits include local operation with no SDK gesture projection, bounded state a
 
 After the [C09 incident](../experiments/PHASE_01C_C09_INCIDENT.md), the experiment keeps one disabled controller between focus intervals instead of releasing it during deactivation. Each interval owns a fresh recognizer and explicit event tokens. This bounds controller lifetime to the message loop and keeps in-flight delegates alive through retirement. The disabled reconnection test passed. The corrected process survived three physical focus-loss trials and exited normally. The original crash and uncertain mechanism remain documented.
 
-Review the limits of gesture attribution, UIA coverage, Modern Standby and pending Fedora validation before deciding experimental adoption. [Physical audit](../experiments/PHASE_01C_FINAL_VALIDATION.md) · [Owner proposal](../experiments/PHASE_01C_CLOSURE_PROPOSAL.md).
+The owner accepted the experimental limits on gesture attribution and UIA coverage. D44 requires validation of the internal Modern Standby barrier before these mechanisms perform operations on real windows. D46 defers Fedora 44 native validation as a 01C supplement. Production adoption and broader compatibility require separate decisions. [Formal closure](../experiments/PHASE_01C_CLOSURE.md).

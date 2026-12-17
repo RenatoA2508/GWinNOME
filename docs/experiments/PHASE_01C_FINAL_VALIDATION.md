@@ -1,5 +1,7 @@
 # 01C · Auditoría final de la validación física
 
+> Documento histórico anterior al cierre. El dictamen definitivo de Renato consta en el [cierre formal D39–D48](PHASE_01C_CLOSURE.md).
+
 **17 de diciembre de 2026 · ACCEPTANCE PENDING OWNER APPROVAL.** Propuesta de aceptación experimental con limitaciones. La ruta de atajos, la apertura desde otra aplicación mediante el gesto configurado en Windows y la supervivencia a las tres pérdidas de foco tienen evidencia física en este equipo. La correspondencia individual entre gesto y comando y la barrera de energía en Modern Standby siguen abiertas.
 
 ## Expediente y método

@@ -1,5 +1,7 @@
 # 01C · Propuesta de aceptación para Renato
 
+> Documento histórico anterior al cierre. El dictamen definitivo de Renato consta en el [cierre formal D39–D48](PHASE_01C_CLOSURE.md).
+
 **Pendiente de decisión del propietario.** Se recomienda aceptar la Fase 01C con limitaciones para el laboratorio evaluado. Las siguientes recomendaciones se someten a decisión independiente. D29–D38 conservan su alcance experimental. [Auditoría y matriz C01–C12](PHASE_01C_FINAL_VALIDATION.md).
 
 | Materia | Decisión propuesta y fundamento |

@@ -16,3 +16,20 @@ Aprobadas expresamente sin modificaciones. Verificados main limpio, origin/main 
 | D38 | Autorizar la implementación, compilación, pruebas y documentación exclusivamente de 01C, con commits locales y aceptación final separada. |
 
 [D12](PHASE_01B_OWNER_APPROVAL.md) sigue vigente. Repositorio público. Cada push, release, cambio de licencia o divulgación de evidencia sensible requiere autorización independiente. Sin R3 ni autorización desde 01D. [Protocolo](PHASE_01C_TEST_PROTOCOL.md)
+
+## Aprobación del cierre · 17 de diciembre de 2026
+
+Renato aprobó expresamente y sin modificaciones D39–D48 tras la auditoría de ed5f31d. [Cierre formal](PHASE_01C_CLOSURE.md).
+
+| Decisión | Aprobado por Renato |
+|---|---|
+| D39 · Atajos globales | Adoptar RegisterHotKey, WM_HOTKEY, MOD_NOREPEAT y UnregisterHotKey como mecanismo principal experimental. Conservar configuración, detección de conflictos y recuperación local. |
+| D40 · Gestos directos | Aceptar el proveedor directo como mecanismo opcional, limitado al primer plano, sujeto a capacidad del sistema y dentro del entorno experimental validado. Conservar los requisitos de seguridad y el control nativo de Windows. |
+| D41 · Precisión y cobertura | Aceptar las limitaciones de atribución entre gestos físicos y comandos, la cobertura parcial de inversión y cancelación y los intervalos ambiguos. Conservar los ocho REVIEW y todos los resultados originales. No convertirlos artificialmente en PASS. |
+| D42 · Asociación nativa | Aceptar la asociación manual de gestos de Windows con atajos registrados como alternativa global discreta. Mantener la dependencia de disponibilidad, configuración voluntaria y restauración de preferencias. |
+| D43 · Accesibilidad | Aceptar la evidencia experimental de navegación por teclado y Narrador en español e inglés, conservando la limitación UIA y el carácter humano de parte de las observaciones. |
+| D44 · Recuperación y Modern Standby | Aceptar la recuperación observada tras bloqueo, suspensión y terminación, así como el cierre normal sin recursos propios pendientes. Conservar como pendiente la validación de la barrera interna de energía durante Modern Standby. Su resolución será necesaria antes de utilizar estos mecanismos para ejecutar operaciones sobre ventanas reales. No presentar esta excepción como una garantía de seguridad verificada. |
+| D45 · Rendimiento | Aceptar los resultados históricos y sus limitaciones de cobertura. Mantener los presupuestos originales de D37 y documentar que el reposo posterior al uso del controlador retenido permanece sin medir. |
+| D46 · Fedora 44 | Diferir la validación portable nativa hasta el cambio del propietario a Fedora 44. Su ausencia actual no impide cerrar experimentalmente 01C. La ejecución posterior se incorporará como complemento documental de esta misma fase. |
+| D47 · ADR 0017 | Aceptar ADR 0017 exclusivamente para la arquitectura experimental validada. No considerar aprobadas decisiones definitivas de producción ni compatibilidad universal. |
+| D48 · Cierre formal de 01C | Cerrar la Fase 01C como ACCEPTED WITH LIMITATIONS, conservando las limitaciones, riesgos residuales y comprobaciones pendientes expresamente aceptadas. La aprobación no autoriza la implementación de 01D. |

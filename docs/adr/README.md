@@ -20,6 +20,6 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0014 | [Publication license](0014-licensing.md) | Proposed |
 | 0015 | [Performance budgets](0015-performance.md) | Proposed |
 | 0016 | [Incremental window observation](0016-incremental-observation.md) | Accepted · validated read-only [01B experiment](../experiments/PHASE_01B_CLOSURE.md) only |
-| 0017 | [Keyboard and gestures](0017-keyboard-gestures.md) | Proposed · [01C experiment authorized](../experiments/PHASE_01C_OWNER_APPROVAL.md), physical audit complete, owner decision pending |
+| 0017 | [Keyboard and gestures](0017-keyboard-gestures.md) | Accepted · validated [01C experimental architecture](../experiments/PHASE_01C_CLOSURE.md) only |
 
 [01B final review](../experiments/PHASE_01B_FINAL_VALIDATION.md) · [Owner decisions](../experiments/PHASE_01B_OWNER_APPROVAL.md). On 2026-12-13 D23 accepted 0016 within 01B only. Records 0007, 0008 and 0015 remain Proposed. The scope of 0005 is unchanged.

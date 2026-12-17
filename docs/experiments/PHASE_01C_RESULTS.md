@@ -1,10 +1,10 @@
 # 01C · Resultados de Keyboard and Gesture Integration
 
-**01C — ACCEPTANCE PENDING OWNER APPROVAL** · 13 de diciembre de 2026 · actualización del 17 de diciembre
+**01C — ACCEPTED WITH LIMITATIONS** · 13 de diciembre de 2026 · actualización del 17 de diciembre
 
 [Decisiones D29–D38](PHASE_01C_OWNER_APPROVAL.md) · [Contratos, fuentes y diseño](PHASE_01C_KEYBOARD_GESTURES.md) · [Protocolo previo](PHASE_01C_TEST_PROTOCOL.md) · [Hashes y expediente](evidence/01c/README.md) · [Continuar](PHASE_01C_MANUAL.md).
 
-La campaña física reanudada completó los 31 pasos y el proceso salió normalmente. La matriz vigente incorpora la revisión física del 17 de diciembre. [Auditoría por intervalo](PHASE_01C_FINAL_VALIDATION.md) · [Propuesta](PHASE_01C_CLOSURE_PROPOSAL.md).
+La campaña física reanudada completó los 31 pasos y el proceso salió normalmente. Renato aprobó la matriz consolidada mediante D39–D48. [Cierre formal](PHASE_01C_CLOSURE.md). [Auditoría por intervalo](PHASE_01C_FINAL_VALIDATION.md) · [Propuesta](PHASE_01C_CLOSURE_PROPOSAL.md).
 
 ## Entorno observado
 
@@ -63,4 +63,4 @@ En C06 el ejecutable de pruebas pasó de 99 a 99 handles, working set 5 902 336 
 
 ## Continuidad
 
-Fedora 44 nativo y la resolución del propietario sobre las limitaciones siguen pendientes. [Decisiones propuestas](PHASE_01C_CLOSURE_PROPOSAL.md).
+D46 difiere Fedora 44 nativo como complemento de 01C. D44 mantiene pendiente la barrera interna de energía de Modern Standby antes de operaciones sobre ventanas reales. [Handoff](GWinNOME-FASE-01C-HANDOFF.md).

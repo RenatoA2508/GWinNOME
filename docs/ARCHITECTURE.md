@@ -163,4 +163,4 @@ At [01B closure](experiments/PHASE_01B_CLOSURE.md) on 2026-12-13, D22–D24 acce
 
 ## 01C
 
-[Input Lab](experiments/PHASE_01C_KEYBOARD_GESTURES.md) routes hotkeys, focused dialog keys and optional touchpad gestures through typed, generation-checked intents to one writer. The panel and picker are independent top-level windows of the same process. No 01A or 01B integration. [ADR 0017](adr/0017-keyboard-gestures.md) remains Proposed.
+[Input Lab](experiments/PHASE_01C_KEYBOARD_GESTURES.md) routes hotkeys, focused dialog keys and optional touchpad gestures through typed, generation-checked intents to one writer. The panel and picker are independent top-level windows of the same process. No 01A or 01B integration. [ADR 0017](adr/0017-keyboard-gestures.md) is Accepted for the validated 01C experiment.

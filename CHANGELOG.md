@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 · Phase 01C formal closure
+
+- Recorded D39–D48 and closed 01C as ACCEPTED WITH LIMITATIONS. Accepted ADR 0017 for the experiment. Deferred Fedora 44 native validation and recorded the Modern Standby adoption condition. [Formal closure](docs/experiments/PHASE_01C_CLOSURE.md).
+
 ## 2026-12-17 · Phase 01C physical validation audit
 
 - Reviewed 31 physical steps, including focus loss, native gestures, Narrator and recovery. Recorded eight REVIEW intervals and the Modern Standby coverage gap. [Owner decision pending](docs/experiments/PHASE_01C_CLOSURE_PROPOSAL.md).
