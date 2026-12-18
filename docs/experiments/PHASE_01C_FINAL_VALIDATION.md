@@ -106,7 +106,7 @@ C06 pasó de 99 a 99 handles en 30 ciclos. En el reposo original, 30 s de estabi
 
 ## Pendiente de decisión
 
-Fedora 44 nativo sigue NOT MEASURED para 01C. El registro portable existente corresponde a ensayos anteriores. Desde la raíz en Fedora físico, código auditado, guardar la salida y la revisión.
+Al momento de esta auditoría, Fedora 44 nativo seguía NOT MEASURED para 01C. La ejecución posterior se documenta en el [complemento de D46](PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo). El registro portable existente corresponde a ensayos anteriores. Desde la raíz en Fedora físico, código auditado, guardar la salida y la revisión.
 
 ```bash
 cmake --preset fedora-release && cmake --build --preset fedora-release --target input_tests && ctest --preset fedora-release -R '^input\.' --no-tests=error

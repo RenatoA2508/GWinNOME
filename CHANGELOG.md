@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 · Phase 01C native Fedora validation
+
+- Completed D46 on Fedora 44 Workstation x86_64. All five portable 01C tests passed in Release. [Results and evidence](docs/experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo).
+
 ## 2026-12-17 · Phase 01C formal closure
 
 - Recorded D39–D48 and closed 01C as ACCEPTED WITH LIMITATIONS. Accepted ADR 0017 for the experiment. Deferred Fedora 44 native validation and recorded the Modern Standby adoption condition. [Formal closure](docs/experiments/PHASE_01C_CLOSURE.md).

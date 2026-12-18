@@ -72,7 +72,7 @@ Cero INCOMPLETE. Los contadores directos registraron 19 479 callbacks de puntero
 
 ## Continuidad
 
-D46 difiere Fedora 44 nativo como complemento de 01C. El [handoff](GWinNOME-FASE-01C-HANDOFF.md) contiene los comandos, las cinco pruebas esperadas y el procedimiento de registro. Las decisiones de producción y compatibilidad quedan fuera de D47.
+La validación portable diferida por D46 se completó el 17 de diciembre de 2026 en Fedora 44 Workstation nativo x86_64. Las cinco pruebas de entrada pasaron en Release sobre el commit de cierre `e67675f20421bc3103e82f2addfd84260becd99c`. El resultado complementa la matriz de aceptación experimental. [Resultados Fedora](PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) · [Inventario](evidence/01c/README.md#complemento-fedora-44-nativo-d46) · [Handoff](GWinNOME-FASE-01C-HANDOFF.md). Las decisiones de producción y compatibilidad quedan fuera de D47.
 
 ## Orientación metodológica del propietario
 

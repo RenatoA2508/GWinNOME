@@ -4,7 +4,7 @@
 
 ## Arquitectura experimental y contexto
 
-D29–D38 definieron un laboratorio independiente con C++20, Win32, CMake y CTest. Registra atajos configurables con RegisterHotKey, WM_HOTKEY, MOD_NOREPEAT y UnregisterHotKey. Mantiene un proceso con escritor único y bucle de mensajes. El proveedor opcional usa C++/WinRT en el selector propio con foco, detector de capacidad, generaciones y revocación explícita por interacción. La asignación manual de Windows ofrece una alternativa global discreta. D39–D45 aceptan los resultados de atajos, gestos, precisión parcial, accesibilidad, recuperación y rendimiento. D46 difiere Fedora, D47 acepta el ADR y D48 cierra el experimento.
+D29–D38 definieron un laboratorio independiente con C++20, Win32, CMake y CTest. Registra atajos configurables con RegisterHotKey, WM_HOTKEY, MOD_NOREPEAT y UnregisterHotKey. Mantiene un proceso con escritor único y bucle de mensajes. El proveedor opcional usa C++/WinRT en el selector propio con foco, detector de capacidad, generaciones y revocación explícita por interacción. La asignación manual de Windows ofrece una alternativa global discreta. D39–D45 aceptan los resultados de atajos, gestos, precisión parcial, accesibilidad, recuperación y rendimiento. D46 autorizó el complemento portable posterior, D47 acepta el ADR y D48 cierra el experimento.
 
 01A aportó miniaturas nativas y cerró con excepciones. 01B aportó observación de ventanas de solo lectura y cerró con limitaciones. 01C valida entrada dentro de su laboratorio aislado. [Cierre 01A](PHASE_01A_CLOSURE.md) · [Cierre 01B](PHASE_01B_CLOSURE.md) · [ADR 0017 experimental](../adr/0017-keyboard-gestures.md).
 
@@ -18,24 +18,9 @@ D44 exige validar la barrera interna durante Modern Standby antes de usar estos 
 
 ## Complemento Fedora 44 nativo
 
-D46 difiere la ejecución hasta que el propietario disponga de Fedora 44 nativo. Desde la raíz de un checkout que contenga el código 01C auditado, registra revisión, estado, distribución y versiones junto con la salida.
+**D46 completada · 17-12-2026 · 5/5 PASS.** Fedora 44 Workstation nativo x86_64, GCC/G++ 16.2.1, CMake y CTest 4.3.0. Se ejecutó el preset `fedora-release` sobre `main` limpio en `e67675f20421bc3103e82f2addfd84260becd99c`, el commit del cierre formal.
 
-```bash
-git rev-parse HEAD
-git status --short
-cat /etc/os-release
-c++ --version
-cmake --version
-ctest --version
-
-cmake --preset fedora-release &&
-cmake --build --preset fedora-release --target input_tests &&
-ctest --preset fedora-release -R '^input\.' --no-tests=error
-```
-
-Con BUILD_TESTING activo, `experiments/01c/CMakeLists.txt` registra cinco pruebas portables: `input.C01`, `input.C02`, `input.C03`, `input.C05` e `input.C06`. `input.C04`, `input.C06_native` e `input.C06_provider` pertenecen a la rama WIN32. El resultado de Windows, WSL u otro entorno queda fuera de la validación nativa acordada.
-
-Incorpora la ejecución como complemento documental de 01C. Registra revisión exacta, estado del checkout, versiones, comando y resultado de cada prueba. Conserva la salida original localmente y enlaza el complemento desde el inventario. Comunica cualquier fallo y preserva el dictamen histórico de cierre.
+El destino `input_tests` se compiló y CTest aprobó `input.C01`, `input.C02`, `input.C03`, `input.C05` e `input.C06`. Los comandos, el alcance de cada caso y la evidencia local con sus huellas están en el expediente. [Resultados](PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) · [Inventario Fedora](evidence/01c/README.md#complemento-fedora-44-nativo-d46).
 
 ## Lecciones metodológicas
 

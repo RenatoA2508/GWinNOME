@@ -54,4 +54,17 @@ Manifiesto físico limpio de 1e6a6f8, desde C09-direct-abajo-1. Las huellas Rele
 
 ## Cierre formal
 
-D39–D48 aceptan la matriz consolidada con limitaciones. Las huellas, el FAIL histórico y los ocho REVIEW conservan su registro. D46 difiere Fedora 44 nativo. Su resultado se añadirá como complemento mediante el procedimiento del handoff. [Cierre](../../PHASE_01C_CLOSURE.md) · [Handoff](../../GWinNOME-FASE-01C-HANDOFF.md).
+D39–D48 aceptan la matriz consolidada con limitaciones. Las huellas, el FAIL histórico y los ocho REVIEW conservan su registro. El complemento de D46 consta a continuación. [Cierre](../../PHASE_01C_CLOSURE.md) · [Handoff](../../GWinNOME-FASE-01C-HANDOFF.md).
+
+## Complemento Fedora 44 nativo (D46)
+
+17-12-2026 · Fedora 44 Workstation x86_64 · `fedora-release` · `main` limpio en `e67675f20421bc3103e82f2addfd84260becd99c` · 5/5 PASS. [Entorno, comando y resultados por caso](../../PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo).
+
+Las rutas son relativas a la raíz del repositorio. La evidencia original se conserva localmente bajo `out/`.
+
+| Archivo | SHA-256 |
+|---|---|
+| `out/01c-fedora44/environment.txt` | `30f297c15cbb08ad4abce8e2d7a5f4ece20fe629bccc806b3f219a87cd5a49a8` |
+| `out/01c-fedora44/run.log` | `67a1e230191573cd6e69b6bf67c32bfbdb773929c07c011a18fd596c611225af` |
+| `out/01c-fedora44/LastTest.log` | `0a337b4a915a7ef915a03222eefc42358bad2f2a39836aae5e95ceab9becab01` |
+| `out/fedora-release/experiments/01c/input_tests` | `736e5656ab6c47609b6c214003c5547dae1bd4e660368fdff1a4794dfff77bf8` |

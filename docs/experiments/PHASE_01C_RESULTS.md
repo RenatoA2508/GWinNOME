@@ -10,7 +10,7 @@ La campaña física reanudada completó los 31 pasos y el proceso salió normalm
 
 La comprobación previa encontró main limpio, HEAD, origin/main y ls-remote en `f839b44cfda8cc67da0b247ca03f804baada810d`. Sin revisiones posteriores en el remoto consultado. Sesión local Console, integridad media S-1-16-8192 y sin elevación. El equipo ASUS TUF Dash F15 informa hipervisor presente, dato insuficiente para afirmar ejecución en VM. Windows 11 Home 26H2 x64 10.0.26300.10251. Intel Core i7-11370H, 8 lógicos, 16 461 136 KiB visibles (15,70 GiB). Iris Xe 31.0.101.5333, RTX 3060 Laptop 32.0.15.9649 y adaptador virtual Parsec 0.45.0.0 enumerados. Sin atribución a una GPU concreta. Teclados configurados es-EC latinoamericano 300A:0000080A y en-US 0409:00000409. Sin determinar distribución efectiva de cada aplicación.
 
-PowerShell 5.1 x64, VS 2022 Build Tools 17.14.45, MSBuild 17.14.60, MSVC x64 19.44.35230 v143 14.44.35207, SDK 10.0.26100.0, CMake y CTest 3.31.6-msvc6, Ninja 1.12.1 disponible. Preset windows-x64-release con generador VS y árbol out/01c, destinos gwin-input-lab e input_tests. No se instaló ni actualizó nada. Fedora 44 nativo no disponible en esta sesión Windows. Pendiente una ejecución del propietario, sin sustituirla por WSL.
+PowerShell 5.1 x64, VS 2022 Build Tools 17.14.45, MSBuild 17.14.60, MSVC x64 19.44.35230 v143 14.44.35207, SDK 10.0.26100.0, CMake y CTest 3.31.6-msvc6, Ninja 1.12.1 disponible. Preset windows-x64-release con generador VS y árbol out/01c, destinos gwin-input-lab e input_tests. No se instaló ni actualizó nada. Fedora 44 nativo quedó diferido en esa sesión. La ejecución posterior figura en el [complemento de D46](#validación-portable-en-fedora-44-nativo).
 
 ## Capacidad y observaciones anteriores a la continuación
 
@@ -63,4 +63,28 @@ En C06 el ejecutable de pruebas pasó de 99 a 99 handles, working set 5 902 336 
 
 ## Continuidad
 
-D46 difiere Fedora 44 nativo como complemento de 01C. D44 mantiene pendiente la barrera interna de energía de Modern Standby antes de operaciones sobre ventanas reales. [Handoff](GWinNOME-FASE-01C-HANDOFF.md).
+El complemento de D46 figura a continuación. D44 mantiene pendiente la barrera interna de energía de Modern Standby antes de operaciones sobre ventanas reales. [Handoff](GWinNOME-FASE-01C-HANDOFF.md).
+
+## Validación portable en Fedora 44 nativo
+
+**PASS · D46 completada el 17-12-2026 a las 21:13 (UTC−05).** Fedora Linux 44 Workstation x86_64, kernel `7.3.8-200.fc44.x86_64`. `systemd-detect-virt` devolvió `none`. GCC/G++ 16.2.1 (Red Hat 16.2.1-3), CMake 4.3.0 y CTest 4.3.0.
+
+`main` limpio al inicio. HEAD y la referencia local `origin/main` apuntaban a `e67675f20421bc3103e82f2addfd84260becd99c`. `experiments/01c`, `CMakeLists.txt` y `CMakePresets.json` coinciden con la auditoría `ed5f31d28f4168334b16f6162996b9771d89a657` y con `ce5b6904b243455a5c97cbd3b5e714f2ecfcc8f5`, último cambio del código 01C.
+
+```bash
+cmake --preset fedora-release &&
+cmake --build --preset fedora-release --target input_tests &&
+ctest --preset fedora-release -R '^input\.' --no-tests=error
+```
+
+Se reutilizó el directorio del preset con `BUILD_TESTING=ON`, perfil Release y generador Unix Makefiles. La compilación reconstruyó `input_policy` e `input_tests`. La cadena salió con código 0 y CTest informó **5/5 PASS** en 0,02 s de tiempo total.
+
+| Prueba | Resultado | Cobertura portable |
+|---|---|---|
+| `input.C01` | PASS | Validación de atajos y modo seguro del modelo. |
+| `input.C02` | PASS | Aceptación de comandos y navegación propia. |
+| `input.C03` | PASS | Repetición sintética y rechazo de generaciones anteriores. |
+| `input.C05` | PASS | Política gestual sintética, incluida inversión y cancelación. |
+| `input.C06` | PASS | Transiciones sintéticas de sesión y disponibilidad de entrada global. |
+
+El resultado cubre la lógica portable del laboratorio. La matriz de aceptación, la evidencia física de Windows y las condiciones de D44 y D45 se consultan en el cierre formal. [Evidencia Fedora y SHA-256](evidence/01c/README.md#complemento-fedora-44-nativo-d46).
