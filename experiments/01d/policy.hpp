@@ -24,6 +24,17 @@ struct Gate {
         return !safe && instance && session && standard && disposable && shell && storage && channel && stable;
     }
 };
+enum class AfterNew { uncertain, withdraw, negotiate };
+constexpr AfterNew registrationResult(bool accepted,bool current) {
+    if (!accepted) return AfterNew::uncertain;
+    return current?AfterNew::negotiate:AfterNew::withdraw;
+}
+enum class Change { ignore, replaceShell, withdraw };
+constexpr Change invalidation(bool registered,bool oldShellDead,bool sameEffect,bool samePrimary) {
+    if (!registered) return Change::ignore;
+    if (oldShellDead) return Change::replaceShell;
+    return sameEffect && samePrimary ? Change::ignore : Change::withdraw;
+}
 struct Intent {
     std::uint64_t operation{}, shell{};
     bool wanted{};

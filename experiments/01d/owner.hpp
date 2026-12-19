@@ -43,7 +43,7 @@ struct Owner {
     Intent intent;
     Record record{};
     Handle shellHandle;
-    unsigned long long ticket{}, deadline{};
+    unsigned long long ticket{}, operation{}, epoch{}, deadline{};
     UINT restart{};
     bool registered{}, check{}, restartHint{}, lowered{}, done{}, notifyPosition{};
     int fullscreen{-1};
@@ -71,7 +71,7 @@ struct Owner {
     bool current() {
         bool eligible=console();
         std::lock_guard hold(c.lock);
-        return eligible && c.serial==ticket && intent.wanted && WaitForSingleObject(c.release.value,0)!=WAIT_OBJECT_0;
+        return eligible && c.serial==ticket && intent.current(operation,epoch) && WaitForSingleObject(c.release.value,0)!=WAIT_OBJECT_0;
     }
     bool peerVerify(ULONGLONG start) {
         auto exe=sibling(L"gwin-explorer-observer.exe");
@@ -122,6 +122,7 @@ struct Owner {
     }
     void reserve(bool recovery=false) {
         if (registered || awaitingShell || (!recovery && !intent.begin())) return;
+        operation=intent.operation;epoch=intent.shell;
         auto base=snapshot();
         primary=MonitorFromPoint({0,0},MONITOR_DEFAULTTOPRIMARY);
         Record old{};
@@ -159,11 +160,14 @@ struct Owner {
             record.stage=base==snapshot()?Stage::verified:Stage::conflict;
             saveRecord(record);intent.cancel();report(c.tr(L"Alta cancelada",L"Registration cancelled"));return;
         }
-        if (!call(ABM_NEW,data)) {
+        auto accepted=call(ABM_NEW,data)!=0;
+        auto disposition=registrationResult(accepted,current());
+        if (disposition==AfterNew::uncertain) {
             record.stage=Stage::conflict; saveRecord(record); intent.cancel();
             report(c.tr(L"Alta incierta. Revisar registro",L"Registration uncertain. Review journal"));return;
         }
         registered=true;
+        if (disposition==AfterNew::withdraw) {remove();return;}
         call(ABM_QUERYPOS,data);
         auto adjusted=strip(d.monitor,box(data.rc),d.dpi);
         if (!adjusted || adjusted->top!=d.work.top || !current()) {remove();return;}
@@ -202,12 +206,14 @@ struct Owner {
         else intent.cancel();
     }
     void reconcile() {
-        if (registered && WaitForSingleObject(shellHandle.value,0)==WAIT_OBJECT_0) {
-            registered=false;awaitingShell=true;++intent.shell;
+        auto action=invalidation(registered,registered && WaitForSingleObject(shellHandle.value,0)==WAIT_OBJECT_0,
+                                 !registered || sameEffect(),primary==MonitorFromPoint({0,0},MONITOR_DEFAULTTOPRIMARY));
+        if (action==Change::replaceShell) {
+            registered=false;awaitingShell=true;epoch=++intent.shell;
             ShowWindow(bar,SW_HIDE);
             replacement=0;unavailableDeadline=GetTickCount64()+15000;
             probeReplacement();
-        } else if (registered && check && (!sameEffect() || primary!=MonitorFromPoint({0,0},MONITOR_DEFAULTTOPRIMARY))) remove(true);
+        } else if (action==Change::withdraw) remove(true);
         restartHint=false;check=false;
     }
     static LRESULT CALLBACK proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {

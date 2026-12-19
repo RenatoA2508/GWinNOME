@@ -19,7 +19,20 @@ int main(int argc, char** argv) {
         ++i.shell;
         if (i.current(previous,0)) return 1;
         i.cancel();
-        return i.current(previous,i.shell) || i.current(i.operation,i.shell);
+        if (i.current(previous,i.shell) || i.current(i.operation,i.shell)) return 1;
+        if (!i.begin() || i.current(previous,0)) return 1;
+        i.cancel();
+        if (registrationResult(true,i.current(previous,0))!=AfterNew::withdraw ||
+            registrationResult(false,true)!=AfterNew::uncertain ||
+            registrationResult(false,false)!=AfterNew::uncertain ||
+            registrationResult(true,true)!=AfterNew::negotiate) return 1;
+        for (int duplicate=0;duplicate<4;++duplicate) {
+            if (invalidation(true,false,true,true)!=Change::ignore ||
+                invalidation(false,true,false,false)!=Change::ignore) return 1;
+        }
+        return invalidation(true,false,true,false)!=Change::withdraw ||
+               invalidation(true,false,false,true)!=Change::withdraw ||
+               invalidation(true,true,false,true)!=Change::replaceShell;
     }
     if (name == "preflight") {
         Gate good{false,true,true,true,true,true,true,true,true};
