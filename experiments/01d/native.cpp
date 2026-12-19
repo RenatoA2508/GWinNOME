@@ -90,8 +90,7 @@ static unsigned signature(const Record& r) {
     for (size_t i=0;i<offsetof(Record,checksum);++i) sum=(sum^bytes[i])*16777619u;
     return sum;
 }
-Read readRecord(Record& r) {
-    auto file=path();
+static Read readAt(const std::wstring& file, Record& r) {
     if (file.empty()) return Read::invalid;
     Handle h(CreateFileW(file.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,
                          FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
@@ -102,8 +101,7 @@ Read readRecord(Record& r) {
         !r.baseline.count || r.baseline.count>r.baseline.screens.size() || r.stage>Stage::conflict) return Read::invalid;
     return Read::valid;
 }
-bool saveRecord(Record r) {
-    auto file=path();
+static bool saveAt(const std::wstring& file,Record r) {
     if (file.empty()) return false;
     auto temp=file+L".tmp";
     PrivateSecurity security;
@@ -117,6 +115,27 @@ bool saveRecord(Record r) {
     }
     return MoveFileExW(temp.c_str(),file.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0;
 }
+Read readRecord(Record& r) {return readAt(path(),r);}
+bool saveRecord(Record r) {return saveAt(path(),r);}
+#ifdef EXPLORER_STORAGE_TEST
+bool storageTest(const std::wstring& file) {
+    Record baseline{},out{};
+    baseline.baseline.count=1;
+    baseline.baseline.screens[0]={{-100,0,100,200},{-100,0,100,160},120};
+    if(readAt(file,out)!=Read::absent || !saveAt(file,baseline) || readAt(file,out)!=Read::valid ||
+       out.baseline!=baseline.baseline)return false;
+    {
+        Handle exclusive(CreateFileW(file.c_str(),GENERIC_READ,0,nullptr,OPEN_EXISTING,0,nullptr));
+        if(!exclusive.value || readAt(file,out)!=Read::invalid)return false;
+    }
+    {
+        Handle corrupt(CreateFileW(file.c_str(),GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr));
+        DWORD bytes{};DWORD zero{};
+        if(!corrupt.value || !WriteFile(corrupt.value,&zero,sizeof(zero),&bytes,nullptr) || bytes!=sizeof(zero))return false;
+    }
+    return readAt(file,out)==Read::invalid;
+}
+#endif
 int recover() {
     const auto start=GetTickCount64();
     Handle request(OpenEventW(EVENT_MODIFY_STATE,FALSE,releaseName));

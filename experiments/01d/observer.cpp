@@ -224,6 +224,26 @@ int wmain(int argc,wchar_t** argv) {
         Record r{};return readRecord(r)==Read::valid && r.stage==Stage::removed &&
             restored(r.baseline,_wcstoui64(argv[2],nullptr,10))?0:1;
     }
+    if(op==L"idle-panel") {
+        Child c;
+        auto base=snapshot();
+        if(!base.count || !c.launch(L"gwin-explorer-fixture.exe",L"--safe-mode --en"))return 1;
+        bool ok=c.ready();
+        if(ok) {
+            auto hint=RegisterWindowMessageW(L"TaskbarCreated");
+            PostMessageW(c.bar,hint,0,0);PostMessageW(c.bar,hint,0,0);
+            for(int sample=0;sample<3;sample++) {
+                if(sample)Sleep(30000);
+                DWORD_PTR calls{};
+                ok=resources(c.process.value,"lab") && resources(GetCurrentProcess(),"observer") &&
+                    SendMessageTimeoutW(c.bar,WM_APP+12,0,0,SMTO_BLOCK,250,&calls) && calls==0 &&
+                    !IsWindowVisible(c.bar) && snapshot()==base && ok;
+                std::cout<<"inactive_shell_calls="<<calls<<std::endl;
+            }
+        }
+        PostMessageW(c.panel,WM_CLOSE,0,0);
+        return c.code(5000)==0 && ok?0:1;
+    }
     if(op==L"safe-channel") {
         Handle existing(OpenEventW(SYNCHRONIZE,FALSE,instanceName));
         if(existing.value || GetLastError()!=ERROR_FILE_NOT_FOUND)return 3;
