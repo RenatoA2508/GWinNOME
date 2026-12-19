@@ -11,6 +11,9 @@ HWND status{}, demo{}, reserveButton{};
 WINDOWPLACEMENT previous{sizeof(previous)};
 bool full{};
 std::thread worker;
+#ifdef EXPLORER_TEST_FIXTURE
+ULONGLONG escapeTick{};
+#endif
 void toggleDemo(HWND w) {
     if (!full) {
         auto s=snapshot(); if (!s.count || !GetWindowPlacement(w,&previous)) return;
@@ -72,6 +75,7 @@ LRESULT CALLBACK panelProc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         return 0;
     case WM_DESTROY:PostQuitMessage(0);return 0;
 #ifdef EXPLORER_TEST_FIXTURE
+    case WM_APP+13:return static_cast<LRESULT>(escapeTick);
     case WM_APP+10:Sleep(7000);return 0;
 #endif
     }
@@ -141,6 +145,9 @@ int WINAPI wWinMain(HINSTANCE module,HINSTANCE,PWSTR,int) {
     MSG msg{};
     while(GetMessageW(&msg,nullptr,0,0)>0) {
         if(msg.message==WM_KEYDOWN && msg.wParam==VK_ESCAPE && (msg.hwnd==c.panel || IsChild(c.panel,msg.hwnd))) {
+#ifdef EXPLORER_TEST_FIXTURE
+            escapeTick=GetTickCount64();
+#endif
             c.send(Command::release);continue;
         }
         if(!IsDialogMessageW(c.panel,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}

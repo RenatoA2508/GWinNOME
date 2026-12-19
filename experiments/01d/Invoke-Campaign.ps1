@@ -7,10 +7,16 @@ $os=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 if(![Environment]::Is64BitProcess -or [int]$os.CurrentBuild -lt 22000){throw 'Se requiere Windows 11 x64'}
 $observer=Join-Path $Bin 'gwin-explorer-observer.exe'
 $lab=Join-Path $Bin 'gwin-explorer-lab.exe'
-$manifest=[ordered]@{ revision=(git -C $repo rev-parse HEAD); changes=@(git -C $repo status --porcelain --untracked-files=normal | ForEach-Object { $_.Substring(0,2) }); edition=$os.EditionID; build="$($os.CurrentBuild).$($os.UBR)"; arch=$env:PROCESSOR_ARCHITECTURE; geometry=@(& $observer snapshot); binaries=[ordered]@{} }
+$manifest=[ordered]@{ revision=(git -C $repo rev-parse HEAD); changes=@(git -C $repo status --porcelain --untracked-files=normal | ForEach-Object { $_.Substring(0,2) }); edition=$os.EditionID; build="$($os.CurrentBuild).$($os.UBR)"; arch=$env:PROCESSOR_ARCHITECTURE; configuration='Release'; geometry=@(& $observer snapshot); binaries=[ordered]@{} }
 if($LASTEXITCODE){throw 'Geometría no disponible'}
 foreach($name in 'gwin-explorer-observer','gwin-explorer-lab','gwin-explorer-fixture'){
     $manifest.binaries[$name]=(Get-FileHash (Join-Path $Bin "$name.exe")).Hash
+}
+$project=Join-Path $Bin '../gwin-explorer-lab.vcxproj'
+if(Test-Path $project){
+    [xml]$xml=Get-Content $project -Raw
+    $manifest['sdk']=@($xml.Project.PropertyGroup.WindowsTargetPlatformVersion | Where-Object {$_})[0]
+    $manifest['toolset']=@($xml.Project.PropertyGroup.PlatformToolset | Where-Object {$_})[0]
 }
 $manifest.binaries['assistant']=(Get-FileHash $PSCommandPath).Hash
 if($manifest.changes.Count){throw 'Conserve el intento y ejecute desde la revisión medida limpia'}

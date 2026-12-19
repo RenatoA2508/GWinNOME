@@ -157,8 +157,9 @@ bool campaign(std::wstring_view test) {
             auto access=[](){
                 for(auto prompt:{"Abra Inicio.","Compruebe la barra de tareas.","Abra la bandeja y el desbordamiento si existe.",
                                   "Cambie de ventana con Alt+Tab.","Recorra el panel con Tab y compruebe el foco."}){
-                    std::cout<<prompt<<" Escriba SI si funciona: "<<std::flush;
-                    std::string answer;std::getline(std::cin,answer);if(answer!="SI")return false;
+                    std::cout<<prompt<<" Escriba SI si funciona."<<std::endl;
+                    std::string answer;std::getline(std::cin,answer);std::cout<<"human_confirmed="<<(answer=="SI")<<std::endl;
+                    if(answer!="SI")return false;
                 }return true;
             };
             ok=access();
@@ -188,6 +189,12 @@ bool campaign(std::wstring_view test) {
                 dead=c.kill();start=now();std::cout<<"death_tick="<<start<<std::endl;
                 ok=blocked && rc==4 && dead && ok;
             }
+        } else if(test==L"restart" && ok) {
+            std::cout<<"En el panel del laboratorio pulse Escape. La franja debe desaparecer."<<std::endl;
+            DWORD_PTR tick{};
+            ok=until(now()+60000,[&]{return SendMessageTimeoutW(c.panel,WM_APP+13,0,0,SMTO_ABORTIFHUNG,250,&tick) && tick;});
+            if(ok)start=tick;
+            else PostMessageW(c.panel,WM_COMMAND,2,0);
         } else PostMessageW(c.panel,WM_COMMAND,2,0);
         bool clean=restored(base,start);
         std::cout<<"release_or_death_tick="<<start<<" verification_tick="<<now()<<" clean="<<clean<<std::endl;
@@ -246,7 +253,12 @@ int wmain(int argc,wchar_t** argv) {
             std::cout<<"synthetic_tab="<<ok<<std::endl;
             int expected=state==Read::absent?2:0;
             int a=recovery(), b=recovery();
-            ok=ok && a==expected && b==expected && !IsWindowVisible(primary.bar);
+            Child first,second;
+            bool overlap=first.launch(L"gwin-explorer-lab.exe",L"--recover --quiet") &&
+                         second.launch(L"gwin-explorer-lab.exe",L"--recover --quiet");
+            overlap=overlap && first.code(5500)==expected && second.code(5500)==expected;
+            std::cout<<"concurrent_recovery="<<overlap<<std::endl;
+            ok=ok && overlap && a==expected && b==expected && !IsWindowVisible(primary.bar);
         }
         PostMessageW(primary.panel,WM_CLOSE,0,0);
         return primary.code(5000)==0 && ok && restored(base,now())?0:1;
