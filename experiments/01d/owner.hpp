@@ -139,7 +139,7 @@ struct Owner {
         Gate gate{c.safe,c.slot.value!=nullptr,c.subscribed && sessionWatch && console(),standard(),c.disposable,
                   process.value && shellProcess()==pid,storage,witness.value && c.release.value && c.ack.value,stable};
         auto requested=strip(d.monitor,d.monitor,d.dpi);
-        if (!gate.permits() || !current() || !requested || (recovery && GetTickCount64()>=deadline)) {
+        if (!gate.permits() || !current() || !requested || (recovery && (pid!=replacement || GetTickCount64()>=deadline))) {
             intent.cancel();
             report(!storage?c.tr(L"Registro pendiente o dañado",L"Pending or corrupt journal"):
                    !gate.session?c.tr(L"Sesión no apta",L"Ineligible session"):

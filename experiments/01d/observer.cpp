@@ -122,7 +122,11 @@ bool campaign(std::wstring_view test) {
         ok=PostMessageW(c.panel,WM_COMMAND,1,0)!=0;
         if(test==L"crash-setpos") {
             ok=ok && WaitForSingleObject(reached.value,5000)==WAIT_OBJECT_0;
-        } else ok=ok && until(now()+5000,[&]{return active(c,base);});
+        } else ok=ok && until(now()+5000,[&]{
+            Record applied{};
+            return active(c,base) && readRecord(applied)==Read::valid && applied.stage==Stage::applied &&
+                   applied.baseline==base;
+        });
         if(!ok)break;
         if(test==L"cycles") {
             PostMessageW(c.panel,WM_COMMAND,4,0);
@@ -284,6 +288,8 @@ int wmain(int argc,wchar_t** argv) {
         return primary.code(5000)==0 && ok && restored(base,now())?0:1;
     }
     if(op==L"watch") {
+        Child probe;
+        if(!probe.launch(L"gwin-explorer-observer.exe",L"safe-channel") || probe.code(15000)!=0)return 1;
         Handle h(exclusiveEvent(watchName));if(!h.value)return 1;
         std::cout<<"Observador preparado. Intro para salir."<<std::endl;std::string line;std::getline(std::cin,line);return 0;
     }
