@@ -3,7 +3,7 @@
 **13 de diciembre de 2026 · 00 completada · 01A aceptada con excepciones**
 
 - **[Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md).** Este cierre es la referencia para futuras conversaciones. D27 cierra el experimento sin R3.
-- **[01C — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01C_CLOSURE.md)**. [D29–D48](experiments/PHASE_01C_OWNER_APPROVAL.md) documentan el experimento y su cierre. [ADR 0017](adr/0017-keyboard-gestures.md) Accepted solo para 01C. [Validación portable de D46](experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) completada en Fedora 44 nativo con 5/5 PASS. [Handoff](experiments/GWinNOME-FASE-01C-HANDOFF.md). 01D requiere autorización expresa y un prompt independiente.
+- **[01C — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01C_CLOSURE.md)**. [D29–D48](experiments/PHASE_01C_OWNER_APPROVAL.md) documentan el experimento y su cierre. [ADR 0017](adr/0017-keyboard-gestures.md) Accepted solo para 01C. [Validación portable de D46](experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) completada en Fedora 44 nativo con 5/5 PASS. [Handoff](experiments/GWinNOME-FASE-01C-HANDOFF.md). [D49–D58](experiments/PHASE_01D_OWNER_APPROVAL.md) autorizan exclusivamente 01D. Aceptación pendiente.
 
 Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.md), [índice de ADR](adr/README.md) y [dictamen 01A](experiments/PHASE_01A_CLOSURE.md). Comprobar estado, historial y rama antes de asumir que el remoto contiene los cambios locales. El commit que introdujo este expediente se localiza con `git log -1 --diff-filter=A -- docs/experiments/PHASE_01A_CLOSURE.md`.
 
