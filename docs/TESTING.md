@@ -39,3 +39,7 @@ The [manual record](experiments/evidence/01b/r2/manual.csv) retains 33 PASS, 55 
 ## 01C
 
 Use [C01–C12](experiments/PHASE_01C_TEST_PROTOCOL.md) and [only input targets and tests](WINDOWS_DEVELOPMENT.md#01c). Review [results](experiments/PHASE_01C_RESULTS.md) before the [guided owner checks](experiments/PHASE_01C_MANUAL.md). A successful disabled subscription cannot qualify a physical gesture.
+
+## 01D
+
+[Prior E01–E08 protocol](experiments/PHASE_01D_TEST_PROTOCOL.md). Ordinary CTest selects only safe explorer.* cases. Active reservations, injected waits, child termination and the manual Explorer restart require the separate [guided campaign](experiments/PHASE_01D_WINDOWS.md).

@@ -14,7 +14,7 @@ Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.m
 [Arquitectura](ARCHITECTURE.md) distingue inventario, identidad, estado y ciclo de vida, elegibilidad, eventos, proveedores de vista previa y presentación/composición. Cada relación del PoC tiene dueño RAII. El diseño completo de procesos e hilos sigue abierto. Consultar [seguridad](SECURITY.md), [riesgos](RISKS.md), [presupuestos](PERFORMANCE.md), [pruebas](TESTING.md) y [entorno Windows](WINDOWS_DEVELOPMENT.md) antes de actuar.
 
 - Aceptados 0001, 0009 y 0010. Ningún adaptador privado concreto aprobado.
-- Aceptados para 01A, 01B y 01C los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo).
+- Aceptados para 01A, 01B, 01C y 01D los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo).
 - [0005](adr/0005-previews.md) acepta DWM prioritario en el alcance probado. WGC complementaria y DirectComposition candidata para 02. Sin renderer de producción seleccionado. Permanecen propuestos 0003–0004, 0006–0008 y 0013–0015. [0016](adr/0016-incremental-observation.md) está aceptado únicamente para la observación experimental de solo lectura de 01B. Los tokens no habilitan operaciones sobre ventanas reales. El índice mantiene los estados oficiales.
 
 ## Antecedentes de 00 y 01A
@@ -45,3 +45,7 @@ El propietario publicó la [validación final](experiments/PHASE_01B_FINAL_VALID
 ## 01C
 
 El laboratorio de entrada parte de f839b44. Tras corregir la revocación nativa pasaron 8/8 Release y 5/5 Debug. b0a44d4 añadió lectura concurrente y barreras con pruebas selectivas. [Evidencia](experiments/evidence/01c/README.md) de reinicios y reposo en 0ce61d6. La sesión física en 761f03c deja C07 y C08 con limitaciones y aporta latencia para C12. La continuación en 1e6a6f8 acreditó 31 pasos, 23 PASS y ocho REVIEW del asistente. El proceso sobrevivió a tres pérdidas de foco y salió normalmente. Renato aceptó las excepciones de precisión y accesibilidad. D44 mantiene pendiente la barrera de energía antes de operar sobre ventanas reales. D46 se completó el 17 de diciembre en `e67675f20421bc3103e82f2addfd84260becd99c`. [Evidencia Fedora 44](experiments/evidence/01c/README.md#complemento-fedora-44-nativo-d46).
+
+## 01D
+
+[Entrega de sesión](experiments/GWinNOME-FASE-01D-HANDOFF.md). Ejecutar la campaña en cuenta desechable confirmada. Aceptación formal pendiente. [ADR 0018](adr/0018-reversible-explorer-integration.md) Proposed.

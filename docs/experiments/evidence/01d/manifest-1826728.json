@@ -1,0 +1,52 @@
+﻿{
+    "revision":  "18267280e4e4e80ece48516216d8f6bceb75cef0",
+    "tree":  "clean at start",
+    "startUTC":  "2026-12-19T20:01:51.3528768Z",
+    "endUTC":  "2026-12-19T20:02:54.8132774Z",
+    "os":  "Windows 11 Core x64 26300.10251",
+    "compiler":  "MSVC 19.44.35230 x64",
+    "sdk":  "10.0.26100.0",
+    "config":  "Release",
+    "cmake":  "3.31.6-msvc6",
+    "linux":  "Fedora 35 WSL / GNU 11.3.1",
+    "geometry":  [
+                     "monitors=2",
+                     "(0, 0, 1920, 1080) work=(0, 0, 1920, 1032) dpi=96",
+                     "(-1920, 0, 0, 1080) work=(-1920, 0, 0, 1020) dpi=120"
+                 ],
+    "commands":  [
+                     "cmake --preset windows-x64-release",
+                     "cmake --build --preset windows-x64-release --target explorer_tests explorer_storage_tests gwin-explorer-lab gwin-explorer-observer gwin-explorer-fixture",
+                     "ctest --preset windows-x64-release -R \u0027^explorer\\.\u0027 --no-tests=error",
+                     "observer safe-channel",
+                     "Test-Panel.ps1",
+                     "observer snapshot",
+                     "observer idle-panel",
+                     "cmake --preset fedora-release",
+                     "cmake --build --preset fedora-release --target explorer_tests",
+                     "ctest --preset fedora-release -R \u0027^explorer[.]\u0027 --no-tests=error"
+                 ],
+    "results":  {
+                    "UIA":  "PASS ES/EN",
+                    "idle":  "60.015 s safe-mode",
+                    "cycles":  "NOT MEASURED: no confirmed disposable desktop",
+                    "windows":  "5/5",
+                    "safeChannel":  "PASS",
+                    "linux":  "3/3"
+                },
+    "sha256":  {
+                   "explorer_storage_tests.exe":  "b671550049ceb9ddb4857fd6a914c37044a8acd929f2d923368fa151a2b716c7",
+                   "explorer_tests.exe":  "c728ee4d1de8deceefe8cf24767aca41895277e01cf1a364f71fbe1c6311e6f0",
+                   "gwin-explorer-fixture.exe":  "9b26028df357604b64feb7f52878de3032801ba40aae50679136c4a0ba272481",
+                   "gwin-explorer-lab.exe":  "eb2e9696d49cc81695022129334a17965235b62ad8339e9a4caba1982e92c132",
+                   "gwin-explorer-observer.exe":  "c379b940e3e8d3d83cd7f165fe2c5e9605cc71ebd76d5cc27eaad93242fd5876",
+                   "explorer_tests":  "0c520921e4089e41078d68ee832f2d4b2eace1557d00c982ca524539e94c3268",
+                   "channel.txt":  "ac1dd276713abe7097a000c7dc432bbc317e7d9a830dd4e79fd8e5dd9a859ca2",
+                   "ctest-win.txt":  "fc3e8e66db0304de382023a57126044a52d290dc7fd3db108d9a92a7f403d252",
+                   "geometry.txt":  "0cc0378d8ffedabb16b1007d7fc907c86687991dc5ded4047f57d828e3d46f0b",
+                   "idle.txt":  "ece669ddab0430edf566853ed00f73fd177af859077e0893a46534c07dda0709",
+                   "start.txt":  "af954f70f5cb493ab19ff1b38215740328e590e43daab6c0c0eae2810c462754",
+                   "tree.txt":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                   "uia.txt":  "e773d4915e069b3fc0e605f8c7826d30143e681ad4e68105e734109c7fd6f383"
+               }
+}

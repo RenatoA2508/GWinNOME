@@ -1,0 +1,33 @@
+﻿{
+    "revision":  "8049482b42c7d53b6419b3cb8746713d5b36c0be",
+    "sourceChanges":  "documentation only",
+    "startUTC":  "2026-12-19T20:07:12.8342633Z",
+    "endUTC":  "2026-12-19T20:07:13.7031325Z",
+    "system":  "Windows 11 Home x64 26300.10251",
+    "configuration":  "Release",
+    "compiler":  "MSVC 19.44.35230 x64",
+    "sdk":  "10.0.26100.0",
+    "commands":  [
+                     "observer watch (empty input after preflight)",
+                     "observer snapshot"
+                 ],
+    "cases":  [
+                  "E02: independent preflight PASS",
+                  "E05 stable fault checkpoint: NOT MEASURED",
+                  "E06 replacement identity: NOT MEASURED"
+              ],
+    "topology":  [
+                     "monitors=2",
+                     "(0, 0, 1920, 1080) work=(0, 0, 1920, 1032) dpi=96",
+                     "(-1920, 0, 0, 1080) work=(-1920, 0, 0, 1020) dpi=120"
+                 ],
+    "sha256":  {
+                   "explorer_storage_tests.exe":  "eac96a22dde62d28ca84b6cd74e778d648feb055d208e816ecb8ba85ff94de37",
+                   "explorer_tests.exe":  "eac7dfb81377aa45584a556dece6f2d638d3a4024d743697ad339a3eeaaadfd8",
+                   "gwin-explorer-fixture.exe":  "900e663ec2ede1a22e5c55cba06cdadd5a86772a7718b9a3c6f1d96e2192298d",
+                   "gwin-explorer-lab.exe":  "b7b25c82c041a9809c93d769d9de71fc9f636c11791cbdd7699d3bac632975da",
+                   "gwin-explorer-observer.exe":  "d84b08fdc21d5f276dc4ba67bc18091d7775031ca494aabd4ea6049ac6c5c57b",
+                   "geometry.txt":  "0cc0378d8ffedabb16b1007d7fc907c86687991dc5ded4047f57d828e3d46f0b",
+                   "watch.txt":  "9c8625a1f329f0e5c3d3067859f4d6e316cfb8b77f11b5e5f4417774becfeae0"
+               }
+}

@@ -2,11 +2,13 @@
 
 GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experience to real Windows 11 x86-64 applications. The planned companion shell keeps Explorer and Desktop Window Manager active while providing Activities Overview, a top bar, Dash, application grid, search and workspace-aware interaction. The priorities are fidelity, low idle overhead, responsiveness and reliable recovery.
 
+**[01D · Reversible Explorer Integration](docs/experiments/GWinNOME-FASE-01D-HANDOFF.md)** — Windows x64 lab built. Independent idle recovery and portable policy tested. Active desktop validation pending. [Build, campaign and recovery](docs/experiments/PHASE_01D_WINDOWS.md).
+
 **[Phase 01B — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_01B_CLOSURE.md)** · Window Events and State, 2026-12-13. Phase 00 is complete. The owner accepted 01A with exceptions and closed 01B with 4 PASS, 14 PASS WITH LIMITATIONS and no confirmed blockers. [ADR 0016](docs/adr/0016-incremental-observation.md) applies only to the validated read-only experiment.
 
-**[01C — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_01C_CLOSURE.md)** · Keyboard and Gesture Integration. [Owner decisions](docs/experiments/PHASE_01C_OWNER_APPROVAL.md) · [Handoff and pending Fedora 44 validation](docs/experiments/GWinNOME-FASE-01C-HANDOFF.md) · [ADR 0017](docs/adr/0017-keyboard-gestures.md).
+**[01C — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_01C_CLOSURE.md)** · Keyboard and Gesture Integration. [Owner decisions](docs/experiments/PHASE_01C_OWNER_APPROVAL.md) · [Handoff and completed Fedora 44 validation](docs/experiments/GWinNOME-FASE-01C-HANDOFF.md) · [ADR 0017](docs/adr/0017-keyboard-gestures.md).
 
-From the repository root in standard Windows PowerShell launch the built lab with `./out/01c/experiments/01c/Release/gwin-input-lab.exe --es`. Ctrl+Shift+F9 toggles the picker, Ctrl+Shift+F10 suspends integration when registered. Use the panel to resume or exit. Add `--safe-mode` for local input only. [Later phases](docs/ROADMAP.md) remain unauthorized.
+From the repository root in standard Windows PowerShell launch the built lab with `./out/01c/experiments/01c/Release/gwin-input-lab.exe --es`. Ctrl+Shift+F9 toggles the picker, Ctrl+Shift+F10 suspends integration when registered. Use the panel to resume or exit. Add `--safe-mode` for local input only.
 
 B15 R1 remains FAIL. D20 assigns **PASS WITH LIMITATIONS** to B15 R2. All ten long idle runs qualified. The short CPU overruns and partial physical coverage remain documented. Windows R2 passed 18/18 CTest in Release and Debug. The owner reported 13/13 portable tests on native Fedora 44.
 

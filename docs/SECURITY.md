@@ -30,3 +30,7 @@ An unqueryable process stays in inventory without a trusted identity. A late lif
 ## 01C
 
 [01C recovery](experiments/PHASE_01C_MANUAL.md) uses a standard token, a separate panel, local safe mode and OS termination. No keyboard stream, system preference writes, privileged helper or network. The observed session lock preserved manual pause, and explicit resume recovered registrations. The intended power barrier during Modern Standby still requires validation under D44 before these mechanisms can act on real windows. [Formal closure](experiments/PHASE_01C_CLOSURE.md). An owner-assigned Windows gesture survives process exit and requires manual restoration.
+
+## 01D experimental boundary
+
+Only the owned AppBar negotiates with Explorer. Confirm a disposable standard console session, working recovery channel and private journal before activation. The observer may terminate only the child it created via its retained process handle. Preserve conflicted state and stop on residual space or loss of native access. [Independent recovery](experiments/PHASE_01D_WINDOWS.md).

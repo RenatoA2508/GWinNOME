@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19 · Phase 01D experimental delivery
+
+- Added the isolated bilingual AppBar lab, independent recovery, observer and resumable disposable-account campaign under D49–D58. Recorded native safe-mode and portable results. [Partial assessment](docs/experiments/PHASE_01D_RESULTS.md).
+
 ## 2026-12-17 · Phase 01C native Fedora validation
 
 - Completed D46 on Fedora 44 Workstation x86_64. All five portable 01C tests passed in Release. [Results and evidence](docs/experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo).

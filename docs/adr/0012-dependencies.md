@@ -1,6 +1,6 @@
 # ADR 0012 · Dependency sourcing
 
-**Status:** Accepted (01A, 01B and 01C)
+**Status:** Accepted (01A, 01B, 01C and 01D)
 
 ## Context and alternatives
 
@@ -35,3 +35,5 @@ The Windows preset built in a new output tree. Inspection of the three AMD64 exe
 [Phase 01A experiment and validation record](../experiments/PHASE_01A_NATIVE_PREVIEWS.md)
 
 [Technical evidence and alternatives](../DEVELOPMENT.md) · [project constraints](../PROJECT_SCOPE.md)
+
+[D50](../experiments/PHASE_01D_OWNER_APPROVAL.md) extends this decision to the isolated 01D experiment. [Measured scope](../experiments/PHASE_01D_RESULTS.md).
