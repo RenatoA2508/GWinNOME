@@ -1,4 +1,5 @@
 #include "owner.hpp"
+#include "access.hpp"
 #include <memory>
 #ifdef _MSC_VER
 #pragma comment(linker,"/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
@@ -103,6 +104,10 @@ int WINAPI wWinMain(HINSTANCE module,HINSTANCE,PWSTR,int) {
             L"GWinNOME · Recovery",MB_OK|MB_ICONINFORMATION);
         return result;
     }
+    struct Apartment {
+        HRESULT result=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
+        ~Apartment(){if(SUCCEEDED(result))CoUninitialize();}
+    } apartment;
     Control control;
     context=&control;
     control.es=es;control.safe=safe;control.disposable=campaign;
@@ -121,6 +126,7 @@ int WINAPI wWinMain(HINSTANCE module,HINSTANCE,PWSTR,int) {
     for(int i=0;i<4;++i) {
         auto button=CreateWindowW(L"BUTTON",names[i].c_str(),WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,
             12+142*i,16,132,34,c.panel,reinterpret_cast<HMENU>(static_cast<INT_PTR>(i+1)),module,nullptr);
+        if(!button || !LabButton::install(button,names[i],i+1))return 1;
         if(!i)reserveButton=button;
     }
     c.subscribed=WTSRegisterSessionNotification(c.panel,NOTIFY_FOR_THIS_SESSION)!=FALSE;

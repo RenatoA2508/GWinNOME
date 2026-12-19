@@ -21,6 +21,9 @@ foreach($lang in 'es','en'){
             $match=@($buttons | Where-Object {$_.Current.Name.Replace('&','') -eq $name})
             if($match.Count -ne 1){throw "Unexpected UIA button in $lang"}
             if($name -eq $expected[0] -and $match[0].Current.IsEnabled){throw 'Safe mode enabled Reserve'}
+            if($match[0].Current.ControlType -ne [Windows.Automation.ControlType]::Button -or
+                $match[0].Current.IsKeyboardFocusable -ne ($name -ne $expected[0])){throw 'UIA role or focus mismatch'}
+            if(!$match[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)){throw 'Missing Invoke'}
             Write-Output "$lang $name role=$($match[0].Current.ControlType.ProgrammaticName) focusable=$($match[0].Current.IsKeyboardFocusable)"
         }
         Write-Output "$lang four accessible names and safe denial PASS"

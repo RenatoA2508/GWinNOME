@@ -132,7 +132,8 @@ int recover() {
     Record r{};
     auto status=readRecord(r);
     if (status==Read::absent) return 2; // operable, no recorded baseline
-    if (status!=Read::valid || r.stage==Stage::conflict) return 3;
+    if (status!=Read::valid || r.stage==Stage::conflict ||
+        (request.value && r.stage!=Stage::verified)) return 3;
     ULONGLONG match{};
     while (GetTickCount64()-start<=5000) {
         auto current=snapshot();

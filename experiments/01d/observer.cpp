@@ -56,10 +56,13 @@ struct Child {
         return static_cast<int>(code);
     }
 };
+bool resources(HANDLE,const char*);
 int recovery() {
     Child c;
     if(!c.launch(L"gwin-explorer-lab.exe",L"--recover --quiet"))return -1;
-    auto t=now();auto result=c.code(5500);
+    auto t=now();
+    resources(c.process.value,"recover");
+    auto result=c.code(5500);
     std::cout<<"recover_ms="<<now()-t<<" exit="<<result<<std::endl;
     return result;
 }
@@ -105,6 +108,7 @@ bool campaign(std::wstring_view test) {
     Child c;
     if(!c.launch(L"gwin-explorer-fixture.exe",L"--campaign --es"))return false;
     bool ok=c.ready();
+    if(ok)ok=recovery()==(state==Read::absent?2:0);
     UINT hint=RegisterWindowMessageW(L"TaskbarCreated");
     if(ok && test==L"fullscreen") {
         PostMessageW(c.bar,hint,0,0);
@@ -231,9 +235,18 @@ int wmain(int argc,wchar_t** argv) {
             ok=duplicate.code(3000)==0 && ok;
         } else ok=false;
         if(ok) {
+            DWORD_PTR reply{};
+            auto releaseButton=GetDlgItem(primary.panel,2);
+            auto exitButton=GetDlgItem(primary.panel,3);
+            ok=SendMessageTimeoutW(primary.panel,WM_NEXTDLGCTL,reinterpret_cast<WPARAM>(releaseButton),TRUE,SMTO_BLOCK,500,&reply)!=0;
+            PostMessageW(releaseButton,WM_KEYDOWN,VK_TAB,0);
+            GUITHREADINFO focus{sizeof(focus)};
+            DWORD thread=GetWindowThreadProcessId(primary.panel,nullptr);
+            ok=ok && until(now()+1000,[&]{return GetGUIThreadInfo(thread,&focus) && focus.hwndFocus==exitButton;});
+            std::cout<<"synthetic_tab="<<ok<<std::endl;
             int expected=state==Read::absent?2:0;
             int a=recovery(), b=recovery();
-            ok=a==expected && b==expected && !IsWindowVisible(primary.bar);
+            ok=ok && a==expected && b==expected && !IsWindowVisible(primary.bar);
         }
         PostMessageW(primary.panel,WM_CLOSE,0,0);
         return primary.code(5000)==0 && ok && restored(base,now())?0:1;

@@ -45,9 +45,11 @@ struct Owner {
     Handle shellHandle;
     unsigned long long ticket{}, deadline{};
     UINT restart{};
-    bool registered{}, busy{}, check{}, restartHint{}, lowered{}, done{}, notifyPosition{};
+    bool registered{}, check{}, restartHint{}, lowered{}, done{}, notifyPosition{};
     int fullscreen{-1};
-    bool activation{}, retry{}, sessionWatch{};
+    bool activation{}, retry{}, sessionWatch{}, awaitingShell{};
+    ULONGLONG unavailableDeadline{};
+    DWORD replacement{};
     HMONITOR primary{};
     unsigned calls{};
     explicit Owner(Control& control):c(control){}
@@ -86,6 +88,17 @@ struct Owner {
     void remove(bool conflict=false) {
         intent.cancel();
         KillTimer(bar,1);
+        retry=false;
+        if (awaitingShell) {
+            awaitingShell=false;
+            record.stage=Stage::removed;
+            if (saveRecord(record) && peerVerify(GetTickCount64())) {
+                record.stage=Stage::verified;
+                if(saveRecord(record)) {report(c.tr(L"Baja verificada",L"Release verified"));return;}
+            }
+            report(c.tr(L"Recuperación pendiente",L"Recovery pending"));
+            return;
+        }
         if (!registered) return;
         auto start=GetTickCount64();
         APPBARDATA data{sizeof(data),bar};
@@ -108,7 +121,7 @@ struct Owner {
         return snapshot()==expected && GetWindowRect(bar,&actual) && box(actual)==record.granted;
     }
     void reserve(bool recovery=false) {
-        if (registered || (!recovery && !intent.begin())) return;
+        if (registered || awaitingShell || (!recovery && !intent.begin())) return;
         auto base=snapshot();
         primary=MonitorFromPoint({0,0},MONITOR_DEFAULTTOPRIMARY);
         Record old{};
@@ -141,7 +154,12 @@ struct Owner {
         if (!saveRecord(record)) {intent.cancel(); report(c.tr(L"No se pudo guardar el registro",L"Journal write failed"));return;}
         std::swap(process.value,shellHandle.value);
         APPBARDATA data{sizeof(data),bar,callbackMessage,ABE_TOP,rect(*requested)};
-        if (!current() || !call(ABM_NEW,data)) {
+        if (!current() || snapshot()!=base || pid!=shellProcess() || WaitForSingleObject(shellHandle.value,0)!=WAIT_TIMEOUT) {
+            // NEW was never called. Preserve any concurrent geometry conflict.
+            record.stage=base==snapshot()?Stage::verified:Stage::conflict;
+            saveRecord(record);intent.cancel();report(c.tr(L"Alta cancelada",L"Registration cancelled"));return;
+        }
+        if (!call(ABM_NEW,data)) {
             record.stage=Stage::conflict; saveRecord(record); intent.cancel();
             report(c.tr(L"Alta incierta. Revisar registro",L"Registration uncertain. Review journal"));return;
         }
@@ -160,23 +178,36 @@ struct Owner {
         if (!inside(g,d.monitor) || g.top!=adjusted->top || g.bottom!=adjusted->bottom || !current() ||
             !SetWindowPos(bar,HWND_TOPMOST,g.left,g.top,g.right-g.left,g.bottom-g.top,SWP_NOACTIVATE|SWP_SHOWWINDOW)) {remove();return;}
         record.stage=Stage::applied;
-        if (!sameEffect() || !saveRecord(record) || !current()) {remove();return;}
+        if (!sameEffect() || !saveRecord(record) || !current() || (recovery && GetTickCount64()>deadline)) {remove();return;}
         report(c.tr(L"Reserva observada",L"Reservation observed"));
     }
+    void probeReplacement() {
+        auto tick=GetTickCount64();
+        auto pid=shellProcess();
+        if(pid && pid!=GetProcessId(shellHandle.value) && !replacement) {
+            replacement=pid;deadline=tick+15000;
+        }
+        if(!current() || tick >= (replacement?deadline:unavailableDeadline) ||
+           (pid && replacement && pid!=replacement)) {remove(true);return;}
+        if(!replacement || !pid || snapshot()!=record.baseline) {
+            if(!SetTimer(bar,1,250,nullptr))remove(true);
+            return;
+        }
+        record.stage=Stage::removed;
+        if(!saveRecord(record) || !peerVerify(tick)) {remove(true);return;}
+        record.stage=Stage::verified;
+        if(!saveRecord(record)) {remove(true);return;}
+        awaitingShell=false;
+        if(current() && GetTickCount64()<deadline)reserve(true);
+        else intent.cancel();
+    }
     void reconcile() {
-        if (!registered) {restartHint=false;check=false;return;}
-        if (restartHint && WaitForSingleObject(shellHandle.value,0)==WAIT_OBJECT_0) {
-            if (!shellProcess() || shellProcess()==GetProcessId(shellHandle.value) || snapshot()!=record.baseline) {
-                remove(true);return;
-            }
-            deadline=GetTickCount64()+15000;
-            registered=false; ++intent.shell; ShowWindow(bar,SW_HIDE);
-            record.stage=Stage::removed;
-            if (!saveRecord(record) || !peerVerify(GetTickCount64())) {intent.cancel();report(c.tr(L"Base incierta",L"Baseline uncertain"));return;}
-            record.stage=Stage::verified;
-            if (saveRecord(record) && current()) SetTimer(bar,1,300,nullptr);
-            else intent.cancel();
-        } else if (check && (!sameEffect() || primary!=MonitorFromPoint({0,0},MONITOR_DEFAULTTOPRIMARY))) remove(true);
+        if (registered && WaitForSingleObject(shellHandle.value,0)==WAIT_OBJECT_0) {
+            registered=false;awaitingShell=true;++intent.shell;
+            ShowWindow(bar,SW_HIDE);
+            replacement=0;unavailableDeadline=GetTickCount64()+15000;
+            probeReplacement();
+        } else if (registered && check && (!sameEffect() || primary!=MonitorFromPoint({0,0},MONITOR_DEFAULTTOPRIMARY))) remove(true);
         restartHint=false;check=false;
     }
     static LRESULT CALLBACK proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
@@ -218,10 +249,13 @@ struct Owner {
         bar=CreateWindowExW(WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW,barClass,L"GWinNOME 01D",WS_POPUP,
                             0,0,1,1,nullptr,nullptr,wc.hInstance,this);
         sessionWatch=bar && WTSRegisterSessionNotification(bar,NOTIFY_FOR_THIS_SESSION);
-        HANDLE waits[]{c.release.value,c.wake.value};
+        HANDLE waits[]{c.release.value,c.wake.value,nullptr};
         while (!done && bar && restart && waits[0] && waits[1]) {
-            DWORD result=MsgWaitForMultipleObjectsEx(2,waits,INFINITE,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
+            waits[2]=shellHandle.value;
+            DWORD count=registered?3:2;
+            DWORD result=MsgWaitForMultipleObjectsEx(count,waits,INFINITE,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
             if (result==WAIT_FAILED) break;
+            if (count==3 && result==WAIT_OBJECT_0+2)restartHint=true;
             if (result==WAIT_OBJECT_0) {
                 ResetEvent(c.release.value);
                 {std::lock_guard hold(c.lock); ++c.serial;if (!c.closing)c.pending=Command::idle;}
@@ -229,14 +263,13 @@ struct Owner {
             }
             Command next;
             {std::lock_guard hold(c.lock);next=c.pending;c.pending=Command::idle;if(next==Command::reserve) ticket=c.serial;}
-            busy=true;
             if (next==Command::reserve) reserve();
             if (next==Command::release || next==Command::stop) remove();
             done=next==Command::stop;
             MSG m{};
             for (int n=0;n<32 && PeekMessageW(&m,nullptr,0,0,PM_REMOVE);++n) DispatchMessageW(&m);
             if (restartHint || check) reconcile();
-            if (retry) {retry=false;if(current() && !registered)reserve(true);}
+            if (retry) {retry=false;if(awaitingShell)probeReplacement();}
             if (activation && registered) {APPBARDATA data{sizeof(data),bar};call(ABM_ACTIVATE,data);}
             activation=false;
             if (registered && fullscreen>=0 && lowered!=(fullscreen!=0)) {
@@ -244,7 +277,7 @@ struct Owner {
             }
             fullscreen=-1;
             if (registered && notifyPosition) {APPBARDATA data{sizeof(data),bar};call(ABM_WINDOWPOSCHANGED,data);}
-            notifyPosition=false;busy=false;
+            notifyPosition=false;
         }
         remove();
         if (sessionWatch) WTSUnRegisterSessionNotification(bar);
