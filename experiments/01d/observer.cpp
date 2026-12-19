@@ -1,0 +1,212 @@
+#include "native.hpp"
+#include <dwmapi.h>
+#include <psapi.h>
+#include <algorithm>
+#include <iostream>
+#include <string_view>
+using namespace explorer;
+namespace {
+ULONGLONG now(){return GetTickCount64();}
+template<class F> bool until(ULONGLONG end,F f) {
+    do {if(f())return now()<=end;Sleep(25);}while(now()<end);
+    return false;
+}
+bool restored(const Snapshot& base,ULONGLONG start) {
+    ULONGLONG first{};
+    return base.count && until(start+5000,[&]{
+        if(snapshot()!=base)first=0;
+        else if(!first)first=now();
+        return first && now()-first>=250;
+    });
+}
+struct Child {
+    Handle process;
+    DWORD pid{};
+    HWND panel{},demo{},bar{};
+    bool launch(const wchar_t* name,std::wstring args) {
+        wchar_t path[MAX_PATH]{};
+        auto n=GetModuleFileNameW(nullptr,path,MAX_PATH);if(!n || n==MAX_PATH)return false;
+        std::wstring exe(path,n);
+        exe=exe.substr(0,exe.find_last_of(L'\\')+1)+name;
+        auto cmd=L"\""+exe+L"\" "+args;
+        STARTUPINFOW si{sizeof(si)};PROCESS_INFORMATION p{};
+        if(!CreateProcessW(exe.c_str(),cmd.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&si,&p))return false;
+        Handle initial(p.hThread);
+        process.value=p.hProcess;pid=p.dwProcessId;return true;
+    }
+    static BOOL CALLBACK collect(HWND w,LPARAM data) {
+        auto& c=*reinterpret_cast<Child*>(data);
+        DWORD id{};GetWindowThreadProcessId(w,&id);if(id!=c.pid)return TRUE;
+        wchar_t cls[80]{};GetClassNameW(w,cls,80);
+        if(!wcscmp(cls,panelClass))c.panel=w;
+        if(!wcscmp(cls,demoClass))c.demo=w;
+        if(!wcscmp(cls,barClass))c.bar=w;
+        return TRUE;
+    }
+    bool ready() {
+        return until(now()+5000,[&]{EnumWindows(collect,reinterpret_cast<LPARAM>(this));return panel && demo && bar;});
+    }
+    bool kill() {
+        return TerminateProcess(process.value,77) && WaitForSingleObject(process.value,2000)==WAIT_OBJECT_0;
+    }
+    int code(DWORD timeout) {
+        DWORD code{};
+        if(WaitForSingleObject(process.value,timeout)!=WAIT_OBJECT_0 || !GetExitCodeProcess(process.value,&code))return -1;
+        return static_cast<int>(code);
+    }
+};
+int recovery() {
+    Child c;
+    if(!c.launch(L"gwin-explorer-lab.exe",L"--recover --quiet"))return -1;
+    auto t=now();auto result=c.code(5500);
+    std::cout<<"recover_ms="<<now()-t<<" exit="<<result<<std::endl;
+    return result;
+}
+bool active(Child& c,const Snapshot& base) {
+    auto d=base.screens[0];
+    auto b=strip(d.monitor,d.work,d.dpi);
+    if(!b)return false;
+    auto expected=base;
+    expected.screens[0].work.top=b->bottom;
+    RECT actual{};
+    return IsWindowVisible(c.bar) && GetWindowRect(c.bar,&actual) && box(actual)==*b && snapshot()==expected;
+}
+bool frame(Child& c) {
+    RECT visible{},outer{};
+    auto s=snapshot();
+    if(!s.count || !IsZoomed(c.demo) || !GetWindowRect(c.demo,&outer) ||
+       FAILED(DwmGetWindowAttribute(c.demo,DWMWA_EXTENDED_FRAME_BOUNDS,&visible,sizeof(visible))))return false;
+    std::wcout<<L"visible="<<format(box(visible))<<L" outer="<<format(box(outer))<<std::endl;
+    return inside(box(visible),s.screens[0].work) && visible.top==s.screens[0].work.top;
+}
+bool resources(HANDLE h,const char* role) {
+    PROCESS_MEMORY_COUNTERS_EX m{};m.cb=sizeof(m);
+    FILETIME created{},exit{},kernel{},user{};DWORD handles{};
+    if(!GetProcessMemoryInfo(h,reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&m),sizeof(m)) ||
+       !GetProcessTimes(h,&created,&exit,&kernel,&user) || !GetProcessHandleCount(h,&handles))return false;
+    auto ticks=[](FILETIME f){return (static_cast<ULONGLONG>(f.dwHighDateTime)<<32)|f.dwLowDateTime;};
+    std::cout<<role<<" tick_ms="<<now()<<" cpu_100ns="<<ticks(user)+ticks(kernel)<<" private="<<m.PrivateUsage
+        <<" handles="<<handles<<" USER="<<GetGuiResources(h,GR_USEROBJECTS)<<" GDI="<<GetGuiResources(h,GR_GDIOBJECTS)<<std::endl;
+    return true;
+}
+bool campaign(std::wstring_view test) {
+    Handle witness(exclusiveEvent(watchName));
+    if(!witness.value || !standard() || !console() || !shellProcess())return false;
+    Record r{};auto state=readRecord(r);
+    if(state==Read::invalid || (state==Read::valid && r.stage!=Stage::verified))return false;
+    auto base=snapshot();Sleep(250);
+    if(!base.count || snapshot()!=base)return false;
+    // Exclude an unrelated lab before launching a fixture.
+    Handle existing(OpenEventW(SYNCHRONIZE,FALSE,instanceName));
+    if(existing.value || GetLastError()!=ERROR_FILE_NOT_FOUND)return false;
+    Handle reached(test==L"crash-setpos"?exclusiveEvent(L"Local\\GWinNOME.01D.SetPos"):nullptr);
+    if(test==L"crash-setpos" && !reached.value)return false;
+    Child c;
+    if(!c.launch(L"gwin-explorer-fixture.exe",L"--campaign --es"))return false;
+    bool ok=c.ready();
+    int count=test==L"cycles"?10:1;
+    bool dead=false;
+    for(int i=0;ok && i<count;i++) {
+        std::cout<<"attempt="<<i+1<<" request_tick="<<now()<<std::endl;
+        ok=PostMessageW(c.panel,WM_COMMAND,1,0)!=0;
+        if(test==L"crash-setpos") {
+            ok=ok && WaitForSingleObject(reached.value,5000)==WAIT_OBJECT_0;
+        } else ok=ok && until(now()+5000,[&]{return active(c,base);});
+        if(!ok)break;
+        if(test==L"cycles") {
+            PostMessageW(c.panel,WM_COMMAND,4,0);
+            ok=until(now()+2500,[&]{return IsZoomed(c.demo);}) && frame(c);
+        } else if(test==L"fullscreen") {
+            PostMessageW(c.panel,WM_COMMAND,4,0);
+            ok=until(now()+2500,[&]{return GetForegroundWindow()==c.demo;});
+            PostMessageW(c.demo,WM_KEYDOWN,VK_F11,0);
+            ok=ok && until(now()+3000,[&]{return !(GetWindowLongPtrW(c.bar,GWL_EXSTYLE)&WS_EX_TOPMOST)
+                        && GetForegroundWindow()==c.demo && active(c,base);});
+            PostMessageW(c.demo,WM_KEYDOWN,VK_F11,0);
+            ok=ok && until(now()+3000,[&]{return (GetWindowLongPtrW(c.bar,GWL_EXSTYLE)&WS_EX_TOPMOST) && active(c,base);});
+        } else if(test==L"idle") {
+            for(int k=0;k<3;k++) {
+                if(k)Sleep(30000);
+                ok=resources(c.process.value,"lab") && resources(GetCurrentProcess(),"observer") && active(c,base) && ok;
+                wchar_t label[512]{};
+                auto status=FindWindowExW(c.panel,nullptr,L"Static",nullptr);
+                DWORD_PTR length{};
+                if(status && SendMessageTimeoutW(status,WM_GETTEXT,512,reinterpret_cast<LPARAM>(label),SMTO_ABORTIFHUNG,200,&length)){
+                    auto pos=std::wstring_view(label).find(L"Shell: ");
+                    if(pos!=std::wstring_view::npos)std::cout<<"shell_calls="<<_wtoi(label+pos+7)<<std::endl;
+                }
+            }
+        } else if(test==L"restart") {
+            auto access=[](){
+                for(auto prompt:{"Abra Inicio.","Compruebe la barra de tareas.","Abra la bandeja y el desbordamiento si existe.",
+                                  "Cambie de ventana con Alt+Tab.","Recorra el panel con Tab y compruebe el foco."}){
+                    std::cout<<prompt<<" Escriba SI si funciona: "<<std::flush;
+                    std::string answer;std::getline(std::cin,answer);if(answer!="SI")return false;
+                }return true;
+            };
+            ok=access();
+            auto old=shellProcess();
+            if(ok)std::cout<<"Reserva activa. Reinicie Explorer manualmente desde el Administrador de tareas."<<std::endl;
+            ULONGLONG absent{};
+            ok=ok && until(now()+120000,[&]{auto p=shellProcess();if(!p && !absent)absent=now();return p && p!=old;});
+            auto available=now();
+            std::cout<<"new_shell_tick="<<available<<" unavailable_observed_ms="<<(absent?available-absent:0)<<std::endl;
+            ok=ok && until(available+15000,[&]{Record next{};return readRecord(next)==Read::valid &&
+                next.stage==Stage::applied && next.generation>=r.generation+2 && active(c,base);});
+            std::cout<<"recovery_ms="<<now()-available<<std::endl;
+            ok=ok && access();
+        }
+        ULONGLONG start=now();
+        if(test==L"crash-setpos" || test==L"crash-stable") {
+            dead=c.kill();start=now();std::cout<<"death_tick="<<start<<std::endl;ok=dead && ok;
+        } else if(test==L"panel-hang" || test==L"owner-hang") {
+            auto panel=test==L"panel-hang";
+            PostMessageW(panel?c.panel:c.bar,panel?WM_APP+10:WM_APP+11,0,0);
+            DWORD_PTR unused{};
+            bool blocked=until(now()+1000,[&]{return !SendMessageTimeoutW(panel?c.panel:c.bar,WM_NULL,0,0,SMTO_BLOCK,100,&unused);});
+            start=now();
+            int rc=recovery();
+            if(panel)ok=blocked && rc==0 && ok;
+            else {
+                dead=c.kill();start=now();std::cout<<"death_tick="<<start<<std::endl;
+                ok=blocked && rc==4 && dead && ok;
+            }
+        } else PostMessageW(c.panel,WM_COMMAND,2,0);
+        bool clean=restored(base,start);
+        std::cout<<"release_or_death_tick="<<start<<" verification_tick="<<now()<<" clean="<<clean<<std::endl;
+        ok=ok && clean;
+        if(ok && !dead)ok=until(start+5000,[&]{Record journal{};return readRecord(journal)==Read::valid && journal.stage==Stage::verified;});
+    }
+    if(!dead) {
+        PostMessageW(c.panel,WM_CLOSE,0,0);
+        if(c.code(8000)!=0)ok=false;
+    }
+    if(!ok) {
+        std::cerr<<"STOP. Conserve el intento. Ejecute --recover; compruebe el escritorio antes del rescate."<<std::endl;
+        return false;
+    }
+    return recovery()==0 && recovery()==0;
+}
+}
+int wmain(int argc,wchar_t** argv) {
+    if(!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) || argc<2)return 2;
+    std::wstring_view op=argv[1];
+    if(op==L"snapshot") {
+        auto s=snapshot();std::wcout<<L"monitors="<<s.count<<std::endl;
+        for(unsigned i=0;i<s.count;i++)std::wcout<<format(s.screens[i].monitor)<<L" work="<<format(s.screens[i].work)<<L" dpi="<<s.screens[i].dpi<<std::endl;
+        return s.count?0:1;
+    }
+    if(op==L"verify" && argc==3) {
+        Record r{};return readRecord(r)==Read::valid && r.stage==Stage::removed &&
+            restored(r.baseline,_wcstoui64(argv[2],nullptr,10))?0:1;
+    }
+    if(op==L"watch") {
+        Handle h(exclusiveEvent(watchName));if(!h.value)return 1;
+        std::cout<<"Observador preparado. Intro para salir."<<std::endl;std::string line;std::getline(std::cin,line);return 0;
+    }
+    if(argc==3 && std::wstring_view(argv[2])==L"--disposable-confirmed") {
+        for(auto allowed:{L"cycles",L"fullscreen",L"idle",L"restart",L"crash-setpos",L"crash-stable",L"owner-hang",L"panel-hang"})
+            if(op==allowed)return campaign(op)?0:1;
+    }
+    return 2;
+}
