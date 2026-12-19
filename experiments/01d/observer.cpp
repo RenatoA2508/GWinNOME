@@ -1,5 +1,6 @@
 #include "native.hpp"
 #include <dwmapi.h>
+#include <shellapi.h>
 #include <psapi.h>
 #include <algorithm>
 #include <iostream>
@@ -104,6 +105,12 @@ bool campaign(std::wstring_view test) {
     Child c;
     if(!c.launch(L"gwin-explorer-fixture.exe",L"--campaign --es"))return false;
     bool ok=c.ready();
+    UINT hint=RegisterWindowMessageW(L"TaskbarCreated");
+    if(ok && test==L"fullscreen") {
+        PostMessageW(c.bar,hint,0,0);
+        ok=restored(base,now()) && !IsWindowVisible(c.bar);
+        std::cout<<"simulated_inactive_restart="<<ok<<std::endl;
+    }
     int count=test==L"cycles"?10:1;
     bool dead=false;
     for(int i=0;ok && i<count;i++) {
@@ -117,8 +124,18 @@ bool campaign(std::wstring_view test) {
             PostMessageW(c.panel,WM_COMMAND,4,0);
             ok=until(now()+2500,[&]{return IsZoomed(c.demo);}) && frame(c);
         } else if(test==L"fullscreen") {
+            Record before{},after{};
+            ok=readRecord(before)==Read::valid;
+            PostMessageW(c.bar,hint,0,0);
+            PostMessageW(c.bar,hint,0,0);
+            PostMessageW(c.bar,WM_APP+2,ABN_FULLSCREENAPP,1);
+            ok=ok && until(now()+2000,[&]{return !(GetWindowLongPtrW(c.bar,GWL_EXSTYLE)&WS_EX_TOPMOST) && active(c,base);});
+            PostMessageW(c.bar,WM_APP+2,ABN_FULLSCREENAPP,0);
+            ok=ok && until(now()+2000,[&]{return (GetWindowLongPtrW(c.bar,GWL_EXSTYLE)&WS_EX_TOPMOST) && active(c,base);});
+            ok=ok && readRecord(after)==Read::valid && after.generation==before.generation;
+            std::cout<<"simulated_notifications="<<ok<<std::endl;
             PostMessageW(c.panel,WM_COMMAND,4,0);
-            ok=until(now()+2500,[&]{return GetForegroundWindow()==c.demo;});
+            ok=ok && until(now()+2500,[&]{return GetForegroundWindow()==c.demo;});
             PostMessageW(c.demo,WM_KEYDOWN,VK_F11,0);
             ok=ok && until(now()+3000,[&]{return !(GetWindowLongPtrW(c.bar,GWL_EXSTYLE)&WS_EX_TOPMOST)
                         && GetForegroundWindow()==c.demo && active(c,base);});
@@ -128,13 +145,9 @@ bool campaign(std::wstring_view test) {
             for(int k=0;k<3;k++) {
                 if(k)Sleep(30000);
                 ok=resources(c.process.value,"lab") && resources(GetCurrentProcess(),"observer") && active(c,base) && ok;
-                wchar_t label[512]{};
-                auto status=FindWindowExW(c.panel,nullptr,L"Static",nullptr);
-                DWORD_PTR length{};
-                if(status && SendMessageTimeoutW(status,WM_GETTEXT,512,reinterpret_cast<LPARAM>(label),SMTO_ABORTIFHUNG,200,&length)){
-                    auto pos=std::wstring_view(label).find(L"Shell: ");
-                    if(pos!=std::wstring_view::npos)std::cout<<"shell_calls="<<_wtoi(label+pos+7)<<std::endl;
-                }
+                DWORD_PTR calls{};
+                if(!SendMessageTimeoutW(c.bar,WM_APP+12,0,0,SMTO_ABORTIFHUNG,200,&calls))ok=false;
+                std::cout<<"shell_calls="<<calls<<std::endl;
             }
         } else if(test==L"restart") {
             auto access=[](){
@@ -199,6 +212,31 @@ int wmain(int argc,wchar_t** argv) {
     if(op==L"verify" && argc==3) {
         Record r{};return readRecord(r)==Read::valid && r.stage==Stage::removed &&
             restored(r.baseline,_wcstoui64(argv[2],nullptr,10))?0:1;
+    }
+    if(op==L"safe-channel") {
+        Handle existing(OpenEventW(SYNCHRONIZE,FALSE,instanceName));
+        if(existing.value || GetLastError()!=ERROR_FILE_NOT_FOUND)return 3;
+        Record journal{};
+        auto state=readRecord(journal);
+        if(state==Read::invalid || (state==Read::valid && journal.stage!=Stage::verified))return 3;
+        auto base=snapshot();
+        Child primary,duplicate;
+        if(!primary.launch(L"gwin-explorer-lab.exe",L"--safe-mode --en"))return 1;
+        bool ok=primary.ready();
+        if(ok && duplicate.launch(L"gwin-explorer-lab.exe",L"--es")) {
+            ok=until(now()+3000,[&]{EnumWindows(Child::collect,reinterpret_cast<LPARAM>(&duplicate));return duplicate.panel!=nullptr;});
+            HWND button=GetDlgItem(duplicate.panel,1);
+            ok=ok && button && !IsWindowEnabled(button);
+            PostMessageW(duplicate.panel,WM_CLOSE,0,0);
+            ok=duplicate.code(3000)==0 && ok;
+        } else ok=false;
+        if(ok) {
+            int expected=state==Read::absent?2:0;
+            int a=recovery(), b=recovery();
+            ok=a==expected && b==expected && !IsWindowVisible(primary.bar);
+        }
+        PostMessageW(primary.panel,WM_CLOSE,0,0);
+        return primary.code(5000)==0 && ok && restored(base,now())?0:1;
     }
     if(op==L"watch") {
         Handle h(exclusiveEvent(watchName));if(!h.value)return 1;

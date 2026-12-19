@@ -188,6 +188,7 @@ struct Owner {
         if (!self) return DefWindowProcW(w,msg,wp,lp);
         auto& o=*self;
         #ifdef EXPLORER_TEST_FIXTURE
+        if (msg==WM_APP+12) return o.calls;
         if (msg==WM_APP+11) {Sleep(7500);return 0;}
 #endif
         if (msg==o.restart && o.restart) o.restartHint=true;

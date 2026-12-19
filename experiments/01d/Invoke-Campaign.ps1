@@ -27,9 +27,19 @@ if((Read-Host 'Abra Administrador de tareas y ejecute el recuperador indicado. E
 $p=Start-Process $lab -ArgumentList '--recover','--quiet' -PassThru -Wait
 if($p.ExitCode -notin 0,2){throw 'Recuperación previa no operativa'}
 & (Join-Path $PSScriptRoot Test-Panel.ps1) -Bin $Bin
+& $observer safe-channel
+if($LASTEXITCODE){throw 'Falló el canal sin reserva'}
 foreach($case in 'cycles','fullscreen','crash-setpos','crash-stable','panel-hang','owner-hang','idle','restart'){
     $passed=Join-Path $Evidence "$case.pass"
-    if(Test-Path $passed){continue}
+    if(Test-Path $passed){
+        $lines=@(Get-Content $passed)
+        if($lines.Count -ne 2 -or !(Test-Path (Join-Path $Evidence $lines[0])) -or
+          (Get-FileHash (Join-Path $Evidence $lines[0])).Hash -ne $lines[1]){throw 'Evidencia previa incoherente'}
+        continue
+    }
+    if($case -eq 'restart' -and (Get-ChildItem $Evidence -Filter 'restart-*.trace' | Select-String 'Reinicie Explorer')){
+        throw 'Reinicio ya solicitado. Revise el intento anterior antes de cualquier repetición.'
+    }
     $stamp=[DateTime]::UtcNow.ToString('yyyyMMddTHHmmssffffZ')
     $log=Join-Path $Evidence "$case-$stamp.log"
     "START $stamp $case" | Out-File $log -Encoding utf8
@@ -37,6 +47,6 @@ foreach($case in 'cycles','fullscreen','crash-setpos','crash-stable','panel-hang
     $rc=$LASTEXITCODE
     "END $([DateTime]::UtcNow.ToString('o')) exit=$rc" | Out-File $log -Append -Encoding utf8
     if($rc){throw "Campaña detenida en $case. Conserve el intento y compruebe el rescate."}
-    (Get-FileHash "$log.trace").Hash | Set-Content $passed
+    @((Split-Path "$log.trace" -Leaf),(Get-FileHash "$log.trace").Hash) | Set-Content $passed
 }
 Write-Host 'Campaña terminada. Conserve los registros locales para revisión y aceptación de Renato.'

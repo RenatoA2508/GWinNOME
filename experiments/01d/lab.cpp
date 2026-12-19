@@ -1,5 +1,8 @@
 #include "owner.hpp"
 #include <memory>
+#ifdef _MSC_VER
+#pragma comment(linker,"/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+#endif
 using namespace explorer;
 namespace {
 Control* context{};
@@ -44,6 +47,11 @@ LRESULT CALLBACK panelProc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         case 4:ShowWindow(demo,SW_MAXIMIZE);return 0;
         }
         break;
+    case WM_NEXTDLGCTL: {
+        HWND target=lp ? reinterpret_cast<HWND>(wp) : GetNextDlgTabItem(w,GetFocus(),wp!=0);
+        if(target && IsChild(w,target)) SetFocus(target);
+        return 0;
+    }
     case WM_WTSSESSION_CHANGE:
         if(wp!=WTS_SESSION_UNLOCK && wp!=WTS_CONSOLE_CONNECT)c.send(Command::release);
         return 0;
