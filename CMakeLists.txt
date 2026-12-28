@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(GWinNOMEExperiments LANGUAGES CXX)
+project(GWinNOME LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 include(CTest)
+add_subdirectory(app)
 add_subdirectory(experiments/01a)
 add_subdirectory(experiments/01b)
 add_subdirectory(experiments/01c)

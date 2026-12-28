@@ -1,0 +1,166 @@
+#include "inspector.hpp"
+#include <algorithm>
+
+namespace gwin::ui {
+namespace {
+constexpr wchar_t window_class[] = L"GWinNOME.SessionInspector";
+constexpr int first_button = 100;
+}
+
+bool Inspector::create(HINSTANCE instance, int show) {
+    WNDCLASSW cls{};
+    cls.lpfnWndProc = procedure;
+    cls.hInstance = instance;
+    cls.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    cls.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    cls.hbrBackground = GetSysColorBrush(COLOR_BTNFACE);
+    cls.lpszClassName = window_class;
+    if (!RegisterClassW(&cls)) return false;
+    host_ = CreateWindowExW(WS_EX_CONTROLPARENT, window_class, L"GWinNOME",
+        WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT,
+        940, 640, nullptr, nullptr, instance, this);
+    if (!host_) return false;
+    ShowWindow(host_, show);
+    UpdateWindow(host_);
+    SetFocus(buttons_[0]);
+    return true;
+}
+
+bool Inspector::controls() {
+    const auto font = GetStockObject(DEFAULT_GUI_FONT);
+    auto make = [&](LPCWSTR cls, DWORD style, int id, DWORD ex = 0) {
+        const auto child = CreateWindowExW(ex, cls, L"", WS_CHILD | WS_VISIBLE | style,
+            0, 0, 0, 0, host_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
+            GetModuleHandleW(nullptr), nullptr);
+        if (child) SendMessageW(child, WM_SETFONT, reinterpret_cast<WPARAM>(font), FALSE);
+        return child;
+    };
+    for (size_t i = 0; i < buttons_.size(); ++i) {
+        buttons_[i] = make(L"BUTTON", WS_TABSTOP | (i < 4 ? BS_PUSHLIKE | BS_CHECKBOX : BS_PUSHBUTTON),
+                           first_button + static_cast<int>(i));
+        if (!buttons_[i]) return false;
+    }
+    summary_ = make(L"STATIC", SS_LEFT | SS_NOPREFIX, 120);
+    text_ = make(L"EDIT", WS_TABSTOP | WS_VSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL,
+                 121, WS_EX_CLIENTEDGE);
+    labels();
+    return summary_ && text_;
+}
+
+void Inspector::labels() {
+    constexpr const wchar_t* en[]{L"&Windows", L"&Monitors", L"&Capabilities", L"&Diagnostics",
+        L"&Refresh (F5)", L"&Español", L"&Safe mode", L"E&xport…", L"C&lose"};
+    constexpr const wchar_t* es[]{L"&Ventanas", L"&Monitores", L"&Capacidades", L"&Diagnóstico",
+        L"&Actualizar (F5)", L"&English", L"Modo &seguro", L"E&xportar…", L"Sa&lir"};
+    SetWindowTextW(host_, spanish_ ? L"GWinNOME · Inspector de sesión" : L"GWinNOME · Session Inspector");
+    for (size_t i = 0; i < buttons_.size(); ++i) {
+        SetWindowTextW(buttons_[i], (spanish_ ? es : en)[i]);
+        if (i < 4) SendMessageW(buttons_[i], BM_SETCHECK, i == static_cast<size_t>(view_), 0);
+    }
+    EnableWindow(buttons_[6], !safe_);
+}
+
+void Inspector::layout() {
+    if (!text_) return;
+    RECT rc{};
+    GetClientRect(host_, &rc);
+    const auto dpi = GetDpiForWindow(host_);
+    auto d = [dpi](int n) { return MulDiv(n, static_cast<int>(dpi), 96); };
+    const int pad = d(12), gap = d(6), h = d(30);
+    const int width = std::max(1L, rc.right - 2 * pad);
+    for (size_t i = 0; i < buttons_.size(); ++i) {
+        const int count = i < 4 ? 4 : 5;
+        const int column = static_cast<int>(i < 4 ? i : i - 4);
+        const int span = (width + gap) / count;
+        MoveWindow(buttons_[i], pad + column * span, pad + (i < 4 ? 0 : h + gap),
+                   span - gap, h, TRUE);
+    }
+    const int top = pad + 2 * (h + gap);
+    MoveWindow(summary_, pad, top, width, d(28), TRUE);
+    MoveWindow(text_, pad, top + d(31), width, std::max(1L, rc.bottom - top - d(31) - pad), TRUE);
+}
+
+void Inspector::switch_language() {
+    spanish_ = !spanish_;
+    labels();
+}
+
+void Inspector::safe_mode() {
+    safe_ = true;
+    if (GetFocus() == buttons_[6]) SetFocus(buttons_[4]);
+    labels();
+}
+
+void Inspector::display(std::wstring summary, std::wstring body, bool purge) {
+    SetWindowTextW(summary_, summary.c_str());
+    if (body == displayed_ && !purge) return;
+    DWORD start{}, end{};
+    SendMessageW(text_, EM_GETSEL, reinterpret_cast<WPARAM>(&start), reinterpret_cast<LPARAM>(&end));
+    const auto line = SendMessageW(text_, EM_GETFIRSTVISIBLELINE, 0, 0);
+    SetWindowTextW(text_, body.c_str());
+    SendMessageW(text_, EM_EMPTYUNDOBUFFER, 0, 0);
+    if (!purge) {
+        SendMessageW(text_, EM_SETSEL, start, end);
+        SendMessageW(text_, EM_LINESCROLL, 0, line - SendMessageW(text_, EM_GETFIRSTVISIBLELINE, 0, 0));
+    }
+    displayed_ = std::move(body);
+}
+
+bool Inspector::keyboard(MSG& msg) {
+    if (msg.hwnd != host_ && !IsChild(host_, msg.hwnd)) return false;
+    if (msg.message == WM_KEYDOWN && (msg.wParam == VK_F5 || msg.wParam == VK_ESCAPE)) {
+        if (!(msg.lParam & (1LL << 30))) send(msg.wParam == VK_F5 ? Intent::refresh : Intent::close);
+        return true;
+    }
+    return IsDialogMessageW(host_, &msg) != FALSE;
+}
+
+LRESULT CALLBACK Inspector::procedure(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
+    auto self = reinterpret_cast<Inspector*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+    if (message == WM_NCCREATE) {
+        self = static_cast<Inspector*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);
+        self->host_ = hwnd;
+        SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
+    }
+    if (self) return self->message(message, w, l);
+    return DefWindowProcW(hwnd, message, w, l);
+}
+
+LRESULT Inspector::message(UINT msg, WPARAM w, LPARAM l) {
+    switch (msg) {
+    case WM_CREATE: return controls() ? 0 : -1;
+    case WM_SIZE: layout(); return 0;
+    case WM_GETMINMAXINFO: {
+        auto& min = reinterpret_cast<MINMAXINFO*>(l)->ptMinTrackSize;
+        const auto dpi = GetDpiForWindow(host_);
+        min = {MulDiv(620, dpi, 96), MulDiv(350, dpi, 96)};
+        return 0;
+    }
+    case WM_DPICHANGED: {
+        const auto& rc = *reinterpret_cast<const RECT*>(l);
+        SetWindowPos(host_, nullptr, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top,
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+        layout();
+        return 0;
+    }
+    case WM_COMMAND: {
+        const int index = LOWORD(w) - first_button;
+        if (HIWORD(w) || index < 0 || index >= static_cast<int>(buttons_.size())) break;
+        if (index < 4) {
+            view_ = static_cast<View>(index);
+            labels();
+            send(Intent::view);
+        } else {
+            constexpr Intent intents[]{Intent::refresh, Intent::language, Intent::safe_mode,
+                                       Intent::export_diagnostics, Intent::close};
+            send(intents[index - 4]);
+        }
+        return 0;
+    }
+    case WM_CLOSE: send(Intent::close); return 0;
+    case WM_DESTROY: PostQuitMessage(0); return 0;
+    }
+    return DefWindowProcW(host_, msg, w, l);
+}
+
+} // namespace gwin::ui

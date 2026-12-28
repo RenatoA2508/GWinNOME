@@ -33,4 +33,4 @@
 
 ## Current authorization
 
-[Phase 03 — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_03_CLOSURE.md) is closed under D97–D104. D22, D44 and D79 remain in effect, and D46 applies exclusively to the historical 01C validation. Phase 04 and all subsequent phases are not authorized. Use the [Phase 03 handoff](docs/experiments/GWinNOME-FASE-03-HANDOFF.md) for continuity and the [Phase 02 closure](docs/experiments/PHASE_02_CLOSURE.md) for historical evidence.
+[Phase 04](docs/experiments/PHASE_04_OWNER_APPROVAL.md) is authorized for implementation and validation under D105–D129. Work on main with local commits only. Formal acceptance requires independent ChatGPT audit and Renato's approval. Phase 05 and later require separate authorization. [Phase 03](docs/experiments/PHASE_03_CLOSURE.md) remains closed with limitations under D97–D104. D22, D44, D79 and D103 remain in effect. D46 applies exclusively to historical 01C validation.
