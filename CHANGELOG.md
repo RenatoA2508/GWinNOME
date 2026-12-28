@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27 · Phase 01D formal closure
+
+- Audited and preserved the final G16 evidence and recorded the owner’s **ACCEPTED WITH LIMITATIONS** decision. Accepted ADR 0018 solely for the validated experiment, with session, energy, instrumentation and stability limits retained. Phase 02 requires separate authorization. [Closure](docs/experiments/PHASE_01D_CLOSURE.md) · [Validation](docs/experiments/PHASE_01D_FINAL_VALIDATION.md).
+
 ## 2026-12-19 · Phase 01D experimental delivery
 
 - Added the isolated bilingual AppBar lab, independent recovery, observer and resumable disposable-account campaign under D49–D58. Recorded native safe-mode and portable results. [Partial assessment](docs/experiments/PHASE_01D_RESULTS.md).

@@ -1,9 +1,9 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**13 de diciembre de 2026 · 00 completada · 01A aceptada con excepciones**
+**27 de diciembre de 2026 · 01D cerrada · Fase 02 sin autorización de inicio**
 
 - **[Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md).** Este cierre es la referencia para futuras conversaciones. D27 cierra el experimento sin R3.
-- **[01C — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01C_CLOSURE.md)**. [D29–D48](experiments/PHASE_01C_OWNER_APPROVAL.md) documentan el experimento y su cierre. [ADR 0017](adr/0017-keyboard-gestures.md) Accepted solo para 01C. [Validación portable de D46](experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) completada en Fedora 44 nativo con 5/5 PASS. [Handoff](experiments/GWinNOME-FASE-01C-HANDOFF.md). [D49–D58](experiments/PHASE_01D_OWNER_APPROVAL.md) autorizan exclusivamente 01D. Aceptación pendiente.
+- **[01C — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01C_CLOSURE.md)**. [D29–D48](experiments/PHASE_01C_OWNER_APPROVAL.md) documentan el experimento y su cierre. [ADR 0017](adr/0017-keyboard-gestures.md) Accepted solo para 01C. [Validación portable de D46](experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) completada en Fedora 44 nativo con 5/5 PASS. [Handoff](experiments/GWinNOME-FASE-01C-HANDOFF.md). [D49–D58](experiments/PHASE_01D_OWNER_APPROVAL.md) autorizaron exclusivamente el experimento 01D.
 
 Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.md), [índice de ADR](adr/README.md) y [dictamen 01A](experiments/PHASE_01A_CLOSURE.md). Comprobar estado, historial y rama antes de asumir que el remoto contiene los cambios locales. El commit que introdujo este expediente se localiza con `git log -1 --diff-filter=A -- docs/experiments/PHASE_01A_CLOSURE.md`.
 
@@ -48,4 +48,6 @@ El laboratorio de entrada parte de f839b44. Tras corregir la revocación nativa 
 
 ## 01D
 
-[Entrega de sesión](experiments/GWinNOME-FASE-01D-HANDOFF.md). Ejecutar la campaña en cuenta desechable confirmada. Aceptación formal pendiente. [ADR 0018](adr/0018-reversible-explorer-integration.md) Proposed.
+**[01D — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01D_CLOSURE.md)**. La campaña final en la G16 sobre 7ca10a0fc1d4e45b91e2b26f77464fc02b52db22 acreditó diez ciclos con restitución exacta, recuperación tras caídas y bloqueos por las rutas ensayadas y acceso nativo antes y después de un reinicio manual de Explorer. [Validación y evidencia](experiments/PHASE_01D_FINAL_VALIDATION.md) · [Handoff](experiments/GWinNOME-FASE-01D-HANDOFF.md).
+
+[ADR 0018](adr/0018-reversible-explorer-integration.md) Accepted solo para 01D. Permanecen REVIEW parcial de E02, la barrera D44 de Modern Standby y los límites de instrumentación, estabilidad prolongada y compatibilidad. D22 y los límites de 01A–01C siguen vigentes. Mantener Nivel 1, reversibilidad obligatoria y recuperación independiente. Trabajar en main del repositorio principal. Cualquier fase posterior exige autorización expresa e independiente.
