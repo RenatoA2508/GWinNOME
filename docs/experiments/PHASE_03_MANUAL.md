@@ -32,7 +32,9 @@ Duración prevista de 20–30 minutos. Usa una sesión desbloqueada con usuario 
 
 Entrega las observaciones por número de paso y, si procede, el fichero `03-owner-*.txt`.
 
-## Pruebas portables pendientes en Fedora 45 nativo
+## Reproducción de las pruebas portables en Fedora 45 nativo
+
+Renato completó este bloque con 3/3 PASS. [Registro original](evidence/03/03-fedora45-20261228-173353.txt).
 
 Arranca Fedora 45 en la G16 y abre Bash en la raíz del repositorio. El bloque comprueba que el código de Fase 03 coincide con el validado en Windows, configura Release con GCC y compila solo `workspace_tests`. Requiere `git`, `g++`, `make`, `cmake` y `ctest` disponibles.
 

@@ -46,7 +46,7 @@ Residual work area after death, a blocked Shell call, ambiguous registration, co
 
 ## 03 · Workspace Explorer
 
-Las consultas públicas pueden devolver GUID nulo con pertenencia actual válida. El conjunto de grupos es parcial y una transición puede alterar hechos entre lecturas. Las notificaciones restringidas a Explorer requieren activación o actualización manual para otros cambios. Un trabajador COM atascado puede mantener degradado el modo nativo hasta reiniciar el panel. La demo y la salida tienen rutas independientes del trabajador. Permanecen pendientes la cobertura física de sesión y topología y la validación en otras builds. [Diseño](experiments/PHASE_03_DESIGN.md) · [Matriz y evidencia](experiments/PHASE_03_VALIDATION.md).
+Las consultas públicas pueden devolver GUID nulo con pertenencia actual válida. Las 88 publicaciones del recorrido carecieron de GUID para dos o tres filas del escritorio activo en cada muestra y quedaron degradadas. Persiste el inventario parcial y una transición puede alterar hechos entre lecturas. Las notificaciones restringidas a Explorer requieren activación o actualización manual para otros cambios. El propietario necesitó F5 tras suspensión. Un trabajador COM atascado puede mantener degradado el modo nativo hasta reiniciar el panel. La demo y la salida tienen rutas independientes del trabajador. La cobertura de otras builds y las garantías generales de Modern Standby siguen sin acreditar. [Diseño](experiments/PHASE_03_DESIGN.md) · [Matriz y evidencia](experiments/PHASE_03_VALIDATION.md).
 
 ## 02
 

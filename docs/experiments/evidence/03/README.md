@@ -14,7 +14,8 @@ Base oficial verificada el 28 de diciembre de 2026 por `git ls-remote origin ref
 | Modos reportados por controladores | NVIDIA GeForce RTX 5060 Laptop GPU 1920 × 1080 a 179 Hz. AMD Radeon 610M 1920 × 1200 a 165 Hz. Lectura CIM del modo, no medición de presentación. |
 | MSVC/MSBuild/SDK | 19.44.35230 x64, 17.14.60, SDK 10.0.26100.0 |
 | CMake/CTest | 3.31.6-msvc6, generador Visual Studio 17 2022 x64, Release y Debug |
-| Ejecución portátil | GCC 13.3.0 en Ubuntu 24.04.4 bajo WSL, tres casos directos. Fedora 45 nativo pendiente. |
+| Ejecución portátil nativa | Fedora 45 x86_64, virtualización `none`, GCC 16.2.1 (Red Hat 16.2.1-3), CMake y CTest 4.3.0, Release, árbol limpio en `04b88f808580b3ac54165eca5dc6ed24de4470a5`. |
+| Antecedente portable | GCC 13.3.0 en Ubuntu 24.04.4 bajo WSL, tres casos directos. |
 
 ## Huellas y resultados
 
@@ -27,8 +28,14 @@ Base oficial verificada el 28 de diciembre de 2026 por `git ls-remote origin ref
 | `out/phase03-final/ui-smoke.txt` | `b59fe76154787a78ff66dbc59da8d997afd37b49d5cc632c91712fab5e824c6c` |
 | `out/phase03-final/idle-report.txt` | `b68fcfe43da3a29d4d96018cf78ba482a5faebf7719d68eabf171a7688446ae0` |
 | `out/phase03-final/idle-measurement.json` | `e977337b2f143de9416b10011adccf964d606da4c8b59c96996a8a82722dc851` |
+| [Original de Fedora 45](03-fedora45-20261228-173353.txt) | `e339c9de6b7a048fe91ace8c05fb93966cccffe8afba1f341c04c84f71944087` |
+| [Traza original del recorrido Windows](03-owner-20261228-165033.txt) | `dbeb0a351cafd01fb1255e0edd90f61db861aa9fbbd6523b9c662fa3cedfe773` |
 
-Las rutas de los binarios son relativas a `out/windows-x64-release/experiments/03/`. Se mantienen localmente los logs de build, CTest completos, dos trazas agregadas del smoke y medición de reposo. [Matriz W01–W08 y capacidades](../../PHASE_03_VALIDATION.md). No se creó un paquete ni se versionaron binarios.
+Las rutas de los binarios son relativas a `out/windows-x64-release/experiments/03/`. Se mantienen localmente los logs de build, CTest completos, dos trazas agregadas del smoke y medición de reposo. Los dos originales enlazados se conservaron byte por byte. [Matriz W01–W08 y capacidades](../../PHASE_03_VALIDATION.md). No se creó un paquete ni se versionaron binarios.
+
+## Fedora 45 nativo
+
+Renato ejecutó la prueba en la G16 el 28 de diciembre de 2026 a las 17:33:53 −05:00. El original de Descargas registra **3/3 PASS** (`workspace.policy`, `workspace.membership`, `workspace.generations`) en 0,01 s de CTest y código de salida 0. Codex cotejó el resultado y calculó el SHA-256 del original y de la copia incorporada. Ambas huellas coinciden con la que Renato comunicó tras la revisión independiente del fichero por ChatGPT. Se comprobó que la revisión de Fedora y la revisión Windows tienen el mismo árbol para `CMakeLists.txt`, `CMakePresets.json` y `experiments/03/`. La verificación actual fue documental. [Original](03-fedora45-20261228-173353.txt).
 
 Incidentes de iteración resueltos antes del registro final: firma del render target DC en MSVC, sincronización de disponibilidad del fixture hijo y dependencia de Invoke en el cliente UIA administrado. W02 conserva como resultado la lectura satisfactoria con GUID nulo. C04 histórico y el FAIL original de G12 se preservan. La aceptación del propietario está pendiente.
 
@@ -36,4 +43,4 @@ Incidentes de iteración resueltos antes del registro final: firma del render ta
 
 Traza local `out/03-owner-20261228-165033.txt`, SHA-256 `dbeb0a351cafd01fb1255e0edd90f61db861aa9fbbd6523b9c662fa3cedfe773`. El binario Release coincidió con la huella anterior antes del recorrido.
 
-La primera instancia instrumentada registró 88 publicaciones, todas con dos fixtures y estado degradado. Hubo 43 publicaciones con alguna ventana en otro escritorio, 17 con alguna minimizada y nueve con alguna propietaria observada. Esos contadores son del conjunto observado. Corroboran la presencia de esos estados, mientras que la asociación a un fixture concreto procede de la lectura de Renato. La traza incluye la demo y un registro de salida. La reconexión, el bloqueo, la suspensión y las comprobaciones de recuperación posteriores corresponden al relato del propietario. [Resultados por paso](../../PHASE_03_VALIDATION.md#recorrido-físico-del-propietario).
+La primera instancia instrumentada registró 88 publicaciones, todas con dos fixtures y estado degradado. Hubo 43 publicaciones con alguna ventana en otro escritorio, 17 con alguna minimizada y nueve con alguna propietaria observada. Esos contadores son del conjunto observado. Corroboran la presencia de esos estados, mientras que la asociación a un fixture concreto procede de la lectura de Renato. La traza incluye la demo y un registro de salida. La reconexión, el bloqueo, la suspensión y las comprobaciones de recuperación posteriores corresponden al relato del propietario. Narrador se acredita mediante la confirmación humana de Renato para el paso 7. [Resultados por paso](../../PHASE_03_VALIDATION.md#recorrido-físico-del-propietario) · [Análisis de degradación](../../PHASE_03_VALIDATION.md#diagnóstico-documental-de-las-88-publicaciones-degradadas).

@@ -1,8 +1,9 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**28 de diciembre de 2026 · Fase 03 en ejecución autorizada**
+**28 de diciembre de 2026 · Expediente de Fase 03 preparado para revisión independiente**
 
 - **03 · Workspace Explorer.** Renato autorizó [D81–D96](experiments/PHASE_03_OWNER_APPROVAL.md). Alternativa C de solo lectura, demo de política dinámica sobre datos propios y ADR 0006 Proposed. Aceptación pendiente de revisión independiente y decisión de Renato. Fase 04 y posteriores requieren autorización separada. [Estado y continuidad](experiments/GWinNOME-FASE-03-HANDOFF.md).
+- 03 dispone del recorrido físico de Renato en la G16, incluida su observación de Narrador en el paso 7, y de **3/3 PASS en Fedora 45 nativo** con original verificado. W02 conserva la agrupación parcial por GUID. W08 conserva F5 tras suspensión. D22, D44 y D79 siguen vigentes. [Validación y matriz](experiments/PHASE_03_VALIDATION.md) · [Originales y huellas](experiments/evidence/03/README.md).
 - **[02 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_02_CLOSURE.md)**. Renato aprobó el cierre y [D75–D80](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). [Handoff histórico](experiments/GWinNOME-FASE-02-HANDOFF.md).
 - [Validación final](experiments/PHASE_02_FINAL_VALIDATION.md) y [custodia de evidencias](experiments/evidence/02/README.md#custodia-y-verificación-de-cierre). Campaña multimonitor 14/18, piloto separado 2/2, cuatro bloques físicos y Fedora 45 nativo 3/3. Fedora 44 GNOME sigue como referencia original, la ASUS ROG Strix G16 como equipo principal y Windows 11 x86-64 como objetivo.
 - G12 conserva FAIL original y PASS dirigido. G12 general sigue REVIEW. D22 y D44 siguen vigentes. [Validación dirigida](experiments/PHASE_02_G12_DISPLAY_VALIDATION.md).
