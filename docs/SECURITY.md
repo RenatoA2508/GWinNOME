@@ -34,3 +34,7 @@ An unqueryable process stays in inventory without a trusted identity. A late lif
 ## 01D experimental boundary
 
 Only the owned AppBar negotiates with Explorer. Confirm a disposable standard console session, working recovery channel and private journal before activation. The observer may terminate only the child it created via its retained process handle. Preserve conflicted state and stop on residual space or loss of native access. [Independent recovery](experiments/PHASE_01D_WINDOWS.md).
+
+## 02 capture boundary
+
+Only explicitly chosen, registered synthetic fixture HWNDs can enter the capture provider. WGC requires an active unlocked session, known affinity, live identity and a visible destination. Session barriers and hiding retire capture resources and require a new action. Indicators stay under Windows control. Pixel tests read only a generated offscreen buffer. The campaign can stop its own child by process handle. D22 and D44 retain their historical limits. [Design](experiments/PHASE_02_DESIGN.md) · [Recovery](experiments/PHASE_02_WINDOWS.md).

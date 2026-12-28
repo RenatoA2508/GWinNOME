@@ -1,6 +1,8 @@
 # ADR 0012 · Dependency sourcing
 
-**Status:** Accepted (01A, 01B, 01C and 01D)
+**Status:** Accepted (01A–01D and 02 experiments)
+
+[D60–D64](../experiments/PHASE_02_OWNER_APPROVAL.md) authorize the C++ standard library and Windows SDK graphics APIs, including the SDK WinRT projection for WGC, in 02.
 
 ## Context and alternatives
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27 · Phase 02 experimental delivery
+
+- Recorded D59–D74 and added the isolated Win32 render lab, bilingual controls, synthetic inputs, Direct2D/DirectWrite, DirectComposition, DWM and bounded WGC. Added injected recovery, process-scoped test recovery and a resumable evidence campaign. [Results and open validation](docs/experiments/PHASE_02_RESULTS.md).
+
 ## 2026-12-27 · Phase 01D formal closure
 
 - Audited and preserved the final G16 evidence and recorded the owner’s **ACCEPTED WITH LIMITATIONS** decision. Accepted ADR 0018 solely for the validated experiment, with session, energy, instrumentation and stability limits retained. Phase 02 requires separate authorization. [Closure](docs/experiments/PHASE_01D_CLOSURE.md) · [Validation](docs/experiments/PHASE_01D_FINAL_VALIDATION.md).

@@ -43,3 +43,7 @@ Risk 5 remains open. [Native trials](experiments/PHASE_01C_RESULTS.md) found a c
 ## 01D
 
 Residual work area after death, a blocked Shell call, ambiguous registration, concurrent topology changes and missing native access remain acceptance risks. An external deadline cannot cancel an in-flight Shell call. Preserve both the pre-rescue measurements and the outcome of manual rescue. [Evidence and remaining checks](experiments/PHASE_01D_RESULTS.md).
+
+## 02
+
+DWM order, first recognizable image, WGC device/adapter and session behavior, actual presentation cadence and attribution of GPU costs remain evidence gates. A timeout bounds the observer and recovery of its own child. Driver retention requires comparison with logical resource counts. [Results and pending validation](experiments/PHASE_02_RESULTS.md).

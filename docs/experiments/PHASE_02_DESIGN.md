@@ -8,6 +8,8 @@ La selección de captura está limitada a registros de fixtures que crea el labo
 
 El modelo usa DIP para layout, rectángulos físicos cliente para DWM y DComp, píxeles fuente para captura y coordenadas globales Win32 para monitores. La escena incluye tarjeta, identificación, alfa, clip, textos truncables y transformación de grupo. Los cambios de DPI crean recursos apropiados y cancelan la transición que ya usaba otro tamaño. Política pura para geometría, tiempo y recursos. Recuperación limitada a un intento sobre un incidente y panel Win32 opaco sin dependencias gráficas. Un supervisor invocado como prueba posee el objeto de proceso del hijo desde su creación. El tiempo de espera limita solo al supervisor.
 
+El alfa de la escena afecta el resultado visual. Los HWND mantienen la entrada ordinaria de Windows. El panel añade explícitamente rol y acciones UIA a sus botones, después de observar que la proyección nativa en esta sesión no devolvía roles Button. El proveedor responde a consultas sin depender del dispositivo y publica el comando en el hilo propietario.
+
 ## Referencias
 
 Contratos de Microsoft Learn consultados el 27-12-2026, vinculados por símbolo. La revisión del SDK aplicable se registra en el manifiesto de compilación.

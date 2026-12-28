@@ -26,6 +26,10 @@ One visual specification across presentation surfaces. Custom UI may miss access
 
 Compare idle memory, Narrator navigation, DPI and cold start.
 
+## Phase 02 evidence
+
+[D59–D62](../experiments/PHASE_02_OWNER_APPROVAL.md) authorize native Win32 controls and Direct2D/DirectWrite for the comparison. The isolated laboratory includes the ordinary Win32 exit and fallback independent of the graphics device. The [results](../experiments/PHASE_02_RESULTS.md) record tested accessibility and DPI scope. WinUI 3, Qt Quick and web frameworks remain documentary comparisons. Production framework selection remains open.
+
 ## References
 
 [Technical evidence and alternatives](../TECH_STACK.md) · [project constraints](../PROJECT_SCOPE.md)

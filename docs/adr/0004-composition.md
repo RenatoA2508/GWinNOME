@@ -26,6 +26,10 @@ A shared adapter-matched device becomes a session resource. Mixed adapters or al
 
 Trace 60/120/144 Hz, reset and mixed-DPI destination clipping.
 
+## Phase 02 evidence
+
+[D61–D71](../experiments/PHASE_02_OWNER_APPROVAL.md) authorize a Direct2D HWND reference, a retained DirectComposition visual and separate thumbnail and capture variants. The comparison tests retained property changes independently of pixel updates, premultiplied BGRA, DWM order and optional WGC texture insertion. Windows.UI.Composition offers a documented retained visual layer with additional Win32 interop and dispatcher ownership. There is no qualified evidence that it solves DWM layer placement. Keep the microprobe conditional on a material limit and a testable improvement. [Results and open validation](../experiments/PHASE_02_RESULTS.md).
+
 ## References
 
 [Technical evidence and alternatives](../RENDERING.md) · [project constraints](../PROJECT_SCOPE.md)

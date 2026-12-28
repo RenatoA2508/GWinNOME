@@ -1,6 +1,8 @@
 # ADR 0011 · Build system
 
-**Status:** Accepted (01A, 01B, 01C and 01D)
+**Status:** Accepted (01A–01D and 02 experiments)
+
+[D60](../experiments/PHASE_02_OWNER_APPROVAL.md) extends MSVC x64, CMake and CTest to the isolated render lab.
 
 ## Context and alternatives
 

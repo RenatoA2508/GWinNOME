@@ -1,6 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**27 de diciembre de 2026 · 01D cerrada · Fase 02 sin autorización de inicio**
+**27 de diciembre de 2026 · Fase 02 en auditoría experimental**
+
+- **02 · Render and Composition Experiment.** [D59–D74](experiments/PHASE_02_OWNER_APPROVAL.md) autorizan el laboratorio gráfico aislado. [Resultados](experiments/PHASE_02_RESULTS.md) · [Handoff](experiments/GWinNOME-FASE-02-HANDOFF.md). La aceptación queda pendiente de Renato. Fase 03 y posteriores sin autorización.
 
 - **[Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md).** Este cierre es la referencia para futuras conversaciones. D27 cierra el experimento sin R3.
 - **[01C — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01C_CLOSURE.md)**. [D29–D48](experiments/PHASE_01C_OWNER_APPROVAL.md) documentan el experimento y su cierre. [ADR 0017](adr/0017-keyboard-gestures.md) Accepted solo para 01C. [Validación portable de D46](experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) completada en Fedora 44 nativo con 5/5 PASS. [Handoff](experiments/GWinNOME-FASE-01C-HANDOFF.md). [D49–D58](experiments/PHASE_01D_OWNER_APPROVAL.md) autorizaron exclusivamente el experimento 01D.
@@ -14,7 +16,7 @@ Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.m
 [Arquitectura](ARCHITECTURE.md) distingue inventario, identidad, estado y ciclo de vida, elegibilidad, eventos, proveedores de vista previa y presentación/composición. Cada relación del PoC tiene dueño RAII. El diseño completo de procesos e hilos sigue abierto. Consultar [seguridad](SECURITY.md), [riesgos](RISKS.md), [presupuestos](PERFORMANCE.md), [pruebas](TESTING.md) y [entorno Windows](WINDOWS_DEVELOPMENT.md) antes de actuar.
 
 - Aceptados 0001, 0009 y 0010. Ningún adaptador privado concreto aprobado.
-- Aceptados para 01A, 01B, 01C y 01D los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo).
+- Aceptados para los experimentos 01A–01D y 02 los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo).
 - [0005](adr/0005-previews.md) acepta DWM prioritario en el alcance probado. WGC complementaria y DirectComposition candidata para 02. Sin renderer de producción seleccionado. Permanecen propuestos 0003–0004, 0006–0008 y 0013–0015. [0016](adr/0016-incremental-observation.md) está aceptado únicamente para la observación experimental de solo lectura de 01B. Los tokens no habilitan operaciones sobre ventanas reales. El índice mantiene los estados oficiales.
 
 ## Antecedentes de 00 y 01A

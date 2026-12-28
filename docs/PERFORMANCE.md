@@ -55,3 +55,7 @@ The [final review](experiments/PHASE_01B_FINAL_VALIDATION.md) retains 9/60 short
 ## 01C
 
 [C12](experiments/PHASE_01C_RESULTS.md) measures one 30 s settle plus 120 s idle interval, normalized by actual duration and logical CPUs. The [protocol](experiments/PHASE_01C_TEST_PROTOCOL.md) limits command timing to reception through model application. The [C07 record](experiments/PHASE_01C_C09_INCIDENT.md) includes 25 Toggle commands across 20 intervals, including ambiguous trials. Nearest-rank p95 was 0.6072 ms and p99 equalled the maximum of 0.6764 ms. The tail estimate is uncertain. Product budgets remain proposed. Historical idle and latency measurements predate the retained controller in ce5b690. [Scope of the final review](experiments/PHASE_01C_FINAL_VALIDATION.md).
+
+## 02
+
+[D70 and G09–G10](experiments/PHASE_02_TEST_PROTOCOL.md) set separate experimental video and resource goals. The telemetry measures application calls and logical ownership, plus process memory and DXGI budget. Presentation events, physical response and GPU-engine samples need external attribution. Compare private resident memory and private commit separately. The short [results](experiments/PHASE_02_RESULTS.md) and longer scenarios have separate observation windows. ADR 0015 remains Proposed.

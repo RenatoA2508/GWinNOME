@@ -42,3 +42,7 @@ Re-check contracts and release health when selecting the first supported Windows
 ## 01C
 
 Consulted 2026-12-13. [File, revision, symbol and Windows contract ledger](experiments/PHASE_01C_KEYBOARD_GESTURES.md) includes the pinned GNOME and Seelen trees and the exact win-hotkeys Git dependency resolved by Cargo.lock. [Target SDK and runtime observations](experiments/PHASE_01C_RESULTS.md).
+
+## 02
+
+Consulted Microsoft Learn 2026-12-27. The [02 contract ledger](experiments/PHASE_02_DESIGN.md#referencias) maps graphics contracts to symbols and experiment scope. Historical upstream revisions remain GNOME Shell `f56828ce31c9c68a808ee63692368d36802c95dc`, Mutter `1aff888481eda3c4a987332c466bf229a5561c7d` and Seelen UI `442866b44df1357ae8aa15e4ba86015336aefe1d`. [New evidence](experiments/evidence/02/README.md).
