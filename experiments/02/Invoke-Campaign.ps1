@@ -73,6 +73,7 @@ switch ($Mode) {
         foreach ($fault in 1..8) { $plan["G11-fault-$fault"] = "--probe B --fault $fault" }
         $plan['G11-close-init'] = '--probe B --fault 9'
         $plan['G08-mixed'] = '--probe B --dpi-travel'
+        $plan['G07-reduced'] = '--probe B --reduced-motion'
         $plan['G05-lifecycle'] = '--probe C --lifecycle'
         if ($AllowOwnWgc) { $plan['G06-lifecycle'] = '--probe D --count 2 --wgc-own 1 --lifecycle' }
         $plan['G12-crash'] = '--probe C --crash'
@@ -137,6 +138,7 @@ function Test-Trace([string]$Name, [string]$Arguments, [string]$Trace, [int]$Exi
     if ($Name -eq 'G03-pixel') { return $content -match 'synthetic_pixel_verified=1 tolerance=2' }
     if ($content -notmatch 'shutdown_verified=1') { return $false }
     if ($Name -eq 'G08-mixed') { return $content -match 'mixed_dpi_travel_verified=1' }
+    if ($Name -eq 'G07-reduced') { return $content -match 'reduced_motion_verified=1' }
     if ($Name -eq 'G11-close-init') { return $content -match 'initialization_cancelled=1' }
     if ($Name -like 'G11-*') { return $content -match 'recovery_verified=1' }
     if ($Name -eq 'G05-lifecycle') {

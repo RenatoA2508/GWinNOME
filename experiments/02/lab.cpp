@@ -23,7 +23,7 @@ struct Options {
     unsigned count{5}, cycles{1}, idle_ms{};
     unsigned explicit_wgc{};
     Failure failure{Failure::none};
-    bool spanish{}, hang{}, crash{}, baseline{}, no_provider{}, lifecycle{}, dpi_travel{};
+    bool spanish{}, hang{}, crash{}, baseline{}, no_provider{}, lifecycle{}, dpi_travel{}, reduced_motion{};
 };
 struct FileCloser { void operator()(FILE* file) const { std::fclose(file); } };
 
@@ -101,7 +101,7 @@ private:
     Variant variant_{Variant::a};
     Failure fault_{Failure::none};
     bool wts_{}, fallback_{}, rebuilding_{}, initializing_{}, closing_{}, layering_{};
-    bool reduced_{}, dirty_{}, capture_denied_{};
+    bool dirty_{}, capture_denied_{};
     HRESULT error_{S_OK}, release_error_{S_OK};
     unsigned probe_stage_{}, completed_{}, result_{};
     unsigned long long initial_pool_{};
@@ -250,23 +250,28 @@ void Lab::setup() {
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, CW_USEDEFAULT, CW_USEDEFAULT,
         620, 440, nullptr, nullptr, module, this));
     if (!panel_) check(HRESULT_FROM_WIN32(GetLastError()));
+    const auto dpi = GetDpiForWindow(panel_.get());
+    SetWindowPos(panel_.get(), nullptr, 0, 0, MulDiv(620, dpi, 96), MulDiv(440, dpi, 96),
+        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
     fixtures_ = std::make_unique<Fixtures>(panel_.get(), counts_);
     wts_ = WTSRegisterSessionNotification(panel_.get(), NOTIFY_FOR_THIS_SESSION) != FALSE;
     log("wts_registered", wts_);
+    const auto label = [&](int id) {
+        const HWND child = CreateWindowEx(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_LEFT,
+            0, 0, 0, 0, panel_.get(), reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), module, nullptr);
+        if (!child) check(HRESULT_FROM_WIN32(GetLastError()));
+        SendMessage(child, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), TRUE);
+    };
     for (int id = backend; id <= exit_lab; ++id) {
         const bool combo = id == backend || id == cardinality || id == source || id == fault;
+        if (combo) label(id == fault ? 194 : 191+id-backend);
         const HWND child = CreateWindowEx(0, combo ? L"COMBOBOX" : L"BUTTON", L"",
             WS_CHILD | WS_VISIBLE | WS_TABSTOP | (combo ? CBS_DROPDOWNLIST | WS_VSCROLL : BS_PUSHBUTTON),
             0, 0, 0, 0, panel_.get(), reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), module, nullptr);
         if (!child) check(HRESULT_FROM_WIN32(GetLastError()));
         SendMessage(child, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), TRUE);
     }
-    for (int id : {190, 191, 192, 193, 194}) {
-        const HWND child = CreateWindowEx(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_LEFT,
-            0, 0, 0, 0, panel_.get(), reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), module, nullptr);
-        if (!child) check(HRESULT_FROM_WIN32(GetLastError()));
-        SendMessage(child, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), TRUE);
-    }
+    label(190);
     labels(true);
     controls_layout();
     status();
@@ -442,7 +447,7 @@ void Lab::change_motion(bool reverse) {
     if (reverse) {
         BOOL enabled = TRUE;
         SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0);
-        motion_.reverse(seconds(), reduced_ || !enabled);
+        motion_.reverse(seconds(), opt_.reduced_motion || !enabled);
     } else motion_.settle(motion_.at(seconds()));
     KillTimer(panel_.get(), animation_timer);
     if (variant_ == Variant::a) {
@@ -597,10 +602,10 @@ void Lab::run_probe() {
         model_.count = opt_.count;
         log("variant", opt_.probe);
         if (opt_.baseline) {
-            sample("baseline_start");
+            sample("stabilizing");
             probe_time_ = seconds();
-            probe_stage_ = 4;
-            SetTimer(panel_.get(), probe_timer, opt_.idle_ms, nullptr);
+            probe_stage_ = 1;
+            if (!SetTimer(panel_.get(), probe_timer, 120000, nullptr)) check(E_FAIL);
             return;
         }
         if (opt_.hang || opt_.crash) {
@@ -686,19 +691,28 @@ void Lab::run_probe() {
         probe_stage_ = 1;
         if (opt_.idle_ms) {
             sample("stabilizing");
-            SetTimer(panel_.get(), probe_timer, 120000, nullptr);
+            if (!SetTimer(panel_.get(), probe_timer, 120000, nullptr)) check(E_FAIL);
         }
         else {
             sample("visible");
             change_motion(true);
+            if (opt_.reduced_motion) {
+                const bool immediate = !motion_.active && motion_.to == 1.f;
+                log("reduced_motion_verified", immediate);
+                if (!immediate) result_ = 14;
+            }
         }
     } else if (probe_stage_ == 1) {
         if (opt_.idle_ms) {
-            if (seconds()-probe_time_ < 120.) return;
-            sample("idle_start");
+            const double remaining = 120.-(seconds()-probe_time_);
+            if (remaining > 0) {
+                if (!SetTimer(panel_.get(), probe_timer, 1+static_cast<UINT>(remaining*1000.), nullptr)) check(E_FAIL);
+                return;
+            }
+            sample(opt_.baseline ? "baseline_start" : "idle_start");
             probe_time_ = seconds();
             probe_stage_ = 4;
-            SetTimer(panel_.get(), probe_timer, opt_.idle_ms, nullptr);
+            if (!SetTimer(panel_.get(), probe_timer, opt_.idle_ms, nullptr)) check(E_FAIL);
             return;
         }
         if (seconds()-probe_time_ < .12) return;
@@ -723,7 +737,14 @@ void Lab::run_probe() {
         ++completed_;
         probe_stage_ = completed_ < opt_.cycles && !result_ ? 0u : 3u;
     } else if (probe_stage_ == 4) {
-        if ((seconds()-probe_time_)*1000. < opt_.idle_ms) return;
+        const double remaining = opt_.idle_ms-(seconds()-probe_time_)*1000.;
+        if (remaining > 0) {
+            if (!SetTimer(panel_.get(), probe_timer, 1+static_cast<UINT>(remaining), nullptr)) check(E_FAIL);
+            return;
+        }
+        if (!opt_.baseline && (!model_.visible || counts_.failures ||
+            (variant_ == Variant::c && !opt_.no_provider && resources().thumbnails != model_.count) ||
+            (variant_ == Variant::d && resources().captures != opt_.explicit_wgc))) result_ = 13;
         sample(opt_.baseline ? "baseline_end" : "idle_end");
         probe_stage_ = 3;
     } else if (probe_stage_ == 5 && seconds()-probe_time_ >= .55) {
@@ -950,6 +971,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
             else if (arg == L"--fixtures-only") options.no_provider = true;
             else if (arg == L"--lifecycle") options.lifecycle = true;
             else if (arg == L"--dpi-travel") options.dpi_travel = true;
+            else if (arg == L"--reduced-motion") options.reduced_motion = true;
             else if (arg == L"--count") options.count = numerical(i, max_cards);
             else if (arg == L"--cycles") options.cycles = numerical(i, 100);
             else if (arg == L"--idle-ms") options.idle_ms = numerical(i, 1'800'000);
