@@ -4,6 +4,7 @@
 
 - **02 · Render and Composition Experiment.** [D59–D74](experiments/PHASE_02_OWNER_APPROVAL.md) autorizan el laboratorio gráfico aislado. [Resultados](experiments/PHASE_02_RESULTS.md) · [Handoff](experiments/GWinNOME-FASE-02-HANDOFF.md). La aceptación queda pendiente de Renato. Fase 03 y posteriores sin autorización.
 - [Complemento de auditoría 02](experiments/PHASE_02_COMPLEMENT.md) registra diagnóstico de C04, series de memoria y G01–G12. [Campaña a 60 Hz, recorrido físico y Fedora 45](experiments/PHASE_02_VALIDATION_60HZ.md).
+- [Dictamen para auditoría independiente](experiments/PHASE_02_FINAL_VALIDATION.md) consolida 14/18 casos multimonitor, un piloto separado de 2/2 y los cuatro bloques físicos. La retirada de escena y captura durante Modern Standby sigue como bloqueo para recomendar la aceptación. D44 permanece pendiente.
 - PresentMon CLI 2.6.1 x64 está autorizado como instrumento portable de 02. El [preflight ETW](experiments/evidence/02/README.md#presentmon-cli--28-de-diciembre-de-2026) fue denegado en el token estándar de la G16. El procedimiento final integra la observación óptica, cuando esté disponible, y empaqueta la evidencia propia.
 
 - **[Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md).** Este cierre es la referencia para futuras conversaciones. D27 cierra el experimento sin R3.

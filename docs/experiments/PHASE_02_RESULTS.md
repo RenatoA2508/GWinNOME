@@ -4,6 +4,8 @@
 
 La [auditoría complementaria](PHASE_02_COMPLEMENT.md) actualiza el diagnóstico y el alcance de G01–G12, con una [campaña de validación preparada](PHASE_02_VALIDATION_60HZ.md).
 
+El [informe para auditoría independiente](PHASE_02_FINAL_VALIDATION.md) consolida la campaña a 60 Hz, el recorrido físico y el dictamen vigente. Las tablas de este archivo conservan los resultados originales de entrega.
+
 ## Entorno
 
 ASUS ROG Strix G16 G614PM_G614PM, Windows 11 Pro 26H2 x64 build 26300.10251, cuenta interactiva de integridad media (RID 8192), AMD Ryzen 9 8940HX de 16 núcleos y 32 procesadores lógicos, 33.511.686.144 bytes de RAM. VS 2022, MSVC 19.44.35230, SDK 10.0.26100.0, CMake y CTest 3.31.6-msvc6. Plan Equilibrado. Controladores NVIDIA 32.0.16.2147 y AMD 32.0.21036.11002.

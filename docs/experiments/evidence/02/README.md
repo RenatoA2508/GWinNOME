@@ -2,6 +2,21 @@
 
 [Protocolo G01–G12](../../PHASE_02_TEST_PROTOCOL.md) · [Resultados](../../PHASE_02_RESULTS.md) · [Reproducción](../../PHASE_02_WINDOWS.md).
 
+## Expediente para auditoría independiente
+
+El [informe de validación final](../../PHASE_02_FINAL_VALIDATION.md) identifica la matriz consolidada y el bloqueo de sesión. Los originales de la sesión de Renato se conservan localmente en `out/02/owner-final-60hz` y `out/02/pilot-asus-only-20261228T1620167808217Z`.
+
+| Serie en el expediente ZIP | Archivos clave |
+|---|---|
+| `windows-60hz-multimonitor/` | Trazas y marcas de 14/18 casos, preflight de energía rechazado, intentos DWM, TSV parcial y dispersión. |
+| `windows-60hz-monomonitor/` | Base propia y B, 2/2. Inventario de topología, lecturas DWM y hashes del piloto. |
+| `windows-physical/` | Cuatro notas humanas, trazas y verificaciones de salida. Originales de sesión, extracto System, revisión suplementaria y manifiesto físico. |
+| `published/` | Los cuatro ZIP anteriores y el registro de preflight PresentMon portable. Se preservan sus hashes originales. |
+| `report/` | Dictamen, protocolo e instrucciones para reproducir la prueba portable. |
+| `fedora45/` | Registro portable nativo al incorporarse a la recopilación. D46 y su evidencia se conservan en 01C. |
+
+El paquete de auditoría queda en `out/02` con su SHA-256 externo y `SHA256SUMS` interno. La matriz y el contenido del paquete distinguen el registro portable pendiente del resto de evidencias.
+
 ## Windows nativo · G16
 
 [windows-short-g16.zip](windows-short-g16.zip) contiene 360 archivos, incluidos manifiestos, trazas originales, verificaciones por caso, intentos fallidos, salidas de CTest y UIA con rutas saneadas y un TSV de datos derivados. SHA-256 `E1618594F46749BEF6FE8DCACF778B90671B8A8DF679D787CB15C237E95FD80B`. Se cotejaron todos los bytes descomprimidos con SHA-256 y se inspeccionó el conjunto textual para excluir rutas de usuario y campos sensibles. El ZIP incluye `SHA256SUMS` de los archivos internos. Los logs de compilación con rutas de instalación se conservan localmente en `out/02/build`.

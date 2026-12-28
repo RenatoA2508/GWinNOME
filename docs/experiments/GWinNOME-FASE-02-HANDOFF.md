@@ -1,5 +1,7 @@
 # Entrega 02 · Render and Composition Experiment
 
+**Dictamen vigente.** [Validación final para auditoría independiente](PHASE_02_FINAL_VALIDATION.md). La campaña multimonitor quedó en 14/18, con piloto separado de 2/2. El recorrido físico terminó. La retirada durante Modern Standby sigue como bloqueo para recomendar la aceptación. La evidencia portable se recoge con el procedimiento de Fedora 45 nativo.
+
 **Complemento del 28 de diciembre.** [Diagnóstico de C04, memoria B/C y matriz G01–G12](PHASE_02_COMPLEMENT.md). [Secuencia para Renato a 60 Hz, recorrido físico y Fedora 45](PHASE_02_VALIDATION_60HZ.md).
 
 PresentMon CLI 2.6.1 x64 portable fue verificado y ejecutado en usuario estándar con PID propio. ETW devolvió acceso denegado. La ruta preparada utiliza el asistente de 60 Hz y reúne las tomas ópticas en los mismos pasos del recorrido físico. [Preflight y evidencia](evidence/02/README.md#presentmon-cli--28-de-diciembre-de-2026).
