@@ -44,6 +44,10 @@ Risk 5 remains open. [Native trials](experiments/PHASE_01C_RESULTS.md) found a c
 
 Residual work area after death, a blocked Shell call, ambiguous registration, concurrent topology changes and missing native access remain acceptance risks. An external deadline cannot cancel an in-flight Shell call. Preserve both the pre-rescue measurements and the outcome of manual rescue. [Evidence and remaining checks](experiments/PHASE_01D_RESULTS.md).
 
+## 03 · Workspace Explorer
+
+Las consultas públicas pueden devolver GUID nulo con pertenencia actual válida. El conjunto de grupos es parcial y una transición puede alterar hechos entre lecturas. Las notificaciones restringidas a Explorer requieren activación o actualización manual para otros cambios. Un trabajador COM atascado puede mantener degradado el modo nativo hasta reiniciar el panel. La demo y la salida tienen rutas independientes del trabajador. Permanecen pendientes la cobertura física de sesión y topología y la validación en otras builds. [Diseño](experiments/PHASE_03_DESIGN.md) · [Matriz y evidencia](experiments/PHASE_03_VALIDATION.md).
+
 ## 02
 
 DWM order, first recognizable image, WGC device/adapter and session behavior, actual presentation cadence and attribution of GPU costs remain evidence gates. A timeout bounds the observer and recovery of its own child. Driver retention requires comparison with logical resource counts. [Results and pending validation](experiments/PHASE_02_RESULTS.md).

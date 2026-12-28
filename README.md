@@ -2,7 +2,9 @@
 
 GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experience to real Windows 11 x86-64 applications. The planned companion shell keeps Explorer and Desktop Window Manager active while providing Activities Overview, a top bar, Dash, application grid, search and workspace-aware interaction. The priorities are fidelity, low idle overhead, responsiveness and reliable recovery.
 
-**[Phase 02 — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_02_CLOSURE.md)** · Render and Composition Experiment. Renato approved the experimental closure. D22 and D44 remain in effect. Phase 03 and later require separate owner authorization. [Handoff](docs/experiments/GWinNOME-FASE-02-HANDOFF.md) · [Evidence](docs/experiments/evidence/02/README.md).
+**Phase 03 · Workspace Explorer.** Read-only observation of eligible Windows windows and their virtual desktop membership, plus a separate synthetic dynamic-workspace demo. Available in English and Spanish. Owner acceptance is pending. [Run and build](docs/WINDOWS_DEVELOPMENT.md#fase-03--workspace-explorer) · [Evidence and remaining validation](docs/experiments/PHASE_03_VALIDATION.md) · [Handoff](docs/experiments/GWinNOME-FASE-03-HANDOFF.md).
+
+**[Phase 02 — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_02_CLOSURE.md)** · Render and Composition Experiment. Renato approved the experimental closure. D22 and D44 remain in effect. Work beyond Phase 03 requires separate owner authorization. [Handoff](docs/experiments/GWinNOME-FASE-02-HANDOFF.md) · [Evidence](docs/experiments/evidence/02/README.md).
 
 **[01D — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_01D_CLOSURE.md)** · Reversible Explorer Integration, 2026-12-27. The G16 campaign verified exact work-area restoration in ten cycles, recovery after the tested failures, and native desktop access across one Explorer restart. [Final validation](docs/experiments/PHASE_01D_FINAL_VALIDATION.md) · [Handoff](docs/experiments/GWinNOME-FASE-01D-HANDOFF.md) · [ADR 0018](docs/adr/0018-reversible-explorer-integration.md).
 

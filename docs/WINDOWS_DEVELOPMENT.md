@@ -1,5 +1,19 @@
 # Entorno de desarrollo Windows x64 · 01A y 01B
 
+## Fase 03 · Workspace Explorer
+
+En PowerShell de usuario estándar, desde la raíz, con MSVC x64 y CMake disponibles:
+
+```powershell
+& .\scripts\Enter-GWinNOMEDev.ps1
+cmake --preset windows-x64-release
+cmake --build --preset windows-x64-release --target gwin-workspace-explorer workspace_tests workspace_native_tests
+ctest --preset windows-x64-release -R '^workspace\.'
+& .\out\windows-x64-release\experiments\03\Release\gwin-workspace-explorer.exe --es
+```
+
+`--en` elige inglés, `--fixture` abre una ventana desechable con botón de diálogo y `--fallback` fuerza dibujo GDI. `--report <ruta-nueva>` guarda agregados y tiempos locales a pedido. El panel puede abrirse explícitamente en otro escritorio. Tab y Shift+Tab recorren controles, F5 actualiza la observación y Escape cierra. [Recorrido del propietario](experiments/PHASE_03_MANUAL.md).
+
 El preset `windows-x64-release` usa Visual Studio 17 2022 y MSBuild. Requiere Windows 11 x86-64, Git, PowerShell x64, MSVC v143, el SDK de Windows 11 10.0.26100 o superior compatible y CMake/CTest 3.21 o posterior. El visor usa Win32, eventos de ventana y miniaturas DWM. El contador usa User32 y GDI. El código y sus pruebas solo requieren la biblioteca estándar y el SDK. [Presets](../CMakePresets.json) · [Destinos y bibliotecas](../experiments/01a/CMakeLists.txt)
 
 ## Preparar otro equipo

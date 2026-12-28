@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 · Phase 03 Workspace Explorer experiment
+
+- Recorded D81–D96 and added bilingual Win32 Workspace Explorer. It reads documented native membership and monitor metadata, distinguishes stale and partial observations, and runs a separate synthetic dynamic workspace policy. [Design](docs/experiments/PHASE_03_DESIGN.md) · [Validation](docs/experiments/PHASE_03_VALIDATION.md).
+
 ## 2026-12-28 · Phase 02 formal closure
 
 - Recorded Renato’s **ACCEPTED WITH LIMITATIONS** decision and D75–D80. Preserved the individual verdicts, including the original Modern Standby FAIL and the directed PASS, and pinned both original audit archives by SHA-256. D22 and D44 remain in effect. Phase 03 and later require separate authorization. [Closure](docs/experiments/PHASE_02_CLOSURE.md) · [Handoff](docs/experiments/GWinNOME-FASE-02-HANDOFF.md).

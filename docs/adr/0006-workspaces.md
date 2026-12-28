@@ -8,7 +8,7 @@ GNOME dynamic desktops depend on compositor authority absent from public Windows
 
 ## Decision proposed
 
-Start C with public current-desktop observations; gate all mutations by capability.
+Phase 03 evaluates C with the two public query methods of `IVirtualDesktopManager`. Windows owns native membership and topology. Workspace Explorer models partial groups and local selection. The dynamic policy runs on synthetic data. D81–D96 authorize this experiment and reserve backend acceptance to Renato. [Owner approval](../experiments/PHASE_03_OWNER_APPROVAL.md) · [Design](../experiments/PHASE_03_DESIGN.md).
 
 ## Rationale and trade-offs
 
@@ -20,11 +20,11 @@ Retains actual Windows membership and native recovery while testing the largest 
 
 ## Consequences and risks
 
-Keep dynamic creation disabled until verified; no implicit B fallback. Private ABI churn or synthetic visibility stranding.
+Native creation, switching, removal, window mutations and private adapters are excluded. A supplies the public native baseline. B remains a comparison of policy and owned fixtures. D22 and D44 continue to gate external operations. The observation model must preserve unavailable, restricted, stale and inconsistent states.
 
 ## Pending validation
 
-Compare all three under Phase 03 kill/hotplug/rapid-switch tests.
+Review W01–W08, physical Task View and session coverage, and per-build capabilities. Future mutation tests would require separate authorization and independently verified restoration. [Validation](../experiments/PHASE_03_VALIDATION.md).
 
 ## References
 

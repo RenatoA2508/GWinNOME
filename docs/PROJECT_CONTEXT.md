@@ -1,8 +1,9 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**28 de diciembre de 2026 · Fase 02 cerrada**
+**28 de diciembre de 2026 · Fase 03 en ejecución autorizada**
 
-- **[02 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_02_CLOSURE.md)**. Renato aprobó el cierre y [D75–D80](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). Fase 03 y posteriores sin autorización. [Handoff](experiments/GWinNOME-FASE-02-HANDOFF.md).
+- **03 · Workspace Explorer.** Renato autorizó [D81–D96](experiments/PHASE_03_OWNER_APPROVAL.md). Alternativa C de solo lectura, demo de política dinámica sobre datos propios y ADR 0006 Proposed. Aceptación pendiente de revisión independiente y decisión de Renato. Fase 04 y posteriores requieren autorización separada. [Estado y continuidad](experiments/GWinNOME-FASE-03-HANDOFF.md).
+- **[02 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_02_CLOSURE.md)**. Renato aprobó el cierre y [D75–D80](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). [Handoff histórico](experiments/GWinNOME-FASE-02-HANDOFF.md).
 - [Validación final](experiments/PHASE_02_FINAL_VALIDATION.md) y [custodia de evidencias](experiments/evidence/02/README.md#custodia-y-verificación-de-cierre). Campaña multimonitor 14/18, piloto separado 2/2, cuatro bloques físicos y Fedora 45 nativo 3/3. Fedora 44 GNOME sigue como referencia original, la ASUS ROG Strix G16 como equipo principal y Windows 11 x86-64 como objetivo.
 - G12 conserva FAIL original y PASS dirigido. G12 general sigue REVIEW. D22 y D44 siguen vigentes. [Validación dirigida](experiments/PHASE_02_G12_DISPLAY_VALIDATION.md).
 
@@ -18,7 +19,7 @@ Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.m
 [Arquitectura](ARCHITECTURE.md) distingue inventario, identidad, estado y ciclo de vida, elegibilidad, eventos, proveedores de vista previa y presentación/composición. Cada relación del PoC tiene dueño RAII. El diseño completo de procesos e hilos sigue abierto. Consultar [seguridad](SECURITY.md), [riesgos](RISKS.md), [presupuestos](PERFORMANCE.md), [pruebas](TESTING.md) y [entorno Windows](WINDOWS_DEVELOPMENT.md) antes de actuar.
 
 - Aceptados 0001, 0009 y 0010. Ningún adaptador privado concreto aprobado.
-- Aceptados para los experimentos 01A–01D y 02 los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo).
+- Los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo) cubren los experimentos 01A–01D y 02. D87 extiende ese stack al experimento 03.
 - [0005](adr/0005-previews.md) acepta DWM prioritario en el alcance probado. WGC complementaria en el laboratorio y DirectComposition candidata prioritaria para superficies propias según el cierre de 02. Sin renderer de producción seleccionado. Permanecen propuestos 0003–0004, 0006–0008 y 0013–0015. [0016](adr/0016-incremental-observation.md) está aceptado únicamente para la observación experimental de solo lectura de 01B. Los tokens no habilitan operaciones sobre ventanas reales. El índice mantiene los estados oficiales.
 
 ## Antecedentes de 00 y 01A
@@ -54,4 +55,4 @@ El laboratorio de entrada parte de f839b44. Tras corregir la revocación nativa 
 
 **[01D — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01D_CLOSURE.md)**. La campaña final en la G16 sobre 7ca10a0fc1d4e45b91e2b26f77464fc02b52db22 acreditó diez ciclos con restitución exacta, recuperación tras caídas y bloqueos por las rutas ensayadas y acceso nativo antes y después de un reinicio manual de Explorer. [Validación y evidencia](experiments/PHASE_01D_FINAL_VALIDATION.md) · [Handoff](experiments/GWinNOME-FASE-01D-HANDOFF.md).
 
-[ADR 0018](adr/0018-reversible-explorer-integration.md) Accepted solo para 01D. Permanecen REVIEW parcial de E02, la barrera D44 de Modern Standby y los límites de instrumentación, estabilidad prolongada y compatibilidad. D22 y los límites de 01A–01C siguen vigentes. Mantener Nivel 1, reversibilidad obligatoria y recuperación independiente. Trabajar en main del repositorio principal. Cualquier fase posterior exige autorización expresa e independiente.
+[ADR 0018](adr/0018-reversible-explorer-integration.md) Accepted solo para 01D. Permanecen REVIEW parcial de E02, la barrera D44 de Modern Standby y los límites de instrumentación, estabilidad prolongada y compatibilidad. D22 y los límites de 01A–01C siguen vigentes. Mantener Nivel 1, reversibilidad obligatoria y recuperación independiente. Trabajar en main del repositorio principal.
