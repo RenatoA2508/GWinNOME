@@ -13,7 +13,8 @@ endif()
 
 if(WIN32)
     add_compile_definitions(UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
-    add_executable(gwin-render-lab WIN32 lab.cpp graphics.cpp fixtures.cpp capture.cpp)
+    add_executable(gwin-render-lab WIN32 lab.cpp graphics.cpp fixtures.cpp capture.cpp access.cpp)
     target_link_libraries(gwin-render-lab PRIVATE d2d1 dwrite dcomp d3d11 dxgi dwmapi
-        runtimeobject windowsapp wtsapi32 shell32 ole32 user32 gdi32 psapi shcore windowscodecs)
+        runtimeobject windowsapp wtsapi32 shell32 ole32 user32 gdi32 psapi shcore windowscodecs
+        comctl32 uiautomationcore oleaut32)
 endif()

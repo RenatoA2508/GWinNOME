@@ -1,3 +1,4 @@
+#include "access.hpp"
 #include "capture.hpp"
 #include <psapi.h>
 #include <shellapi.h>
@@ -270,6 +271,7 @@ void Lab::setup() {
             0, 0, 0, 0, panel_.get(), reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), module, nullptr);
         if (!child) check(HRESULT_FROM_WIN32(GetLastError()));
         SendMessage(child, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), TRUE);
+        if (!combo && !expose_action(child)) log("uia_provider_unavailable", id);
     }
     label(190);
     labels(true);
@@ -298,7 +300,7 @@ void Lab::labels(bool refresh_lists) {
             L"Device removed", L"Device reset", L"Rebuild failure"});
     }
     const auto caption = [&](int id, const wchar_t* es, const wchar_t* en) {
-        SetWindowText(control(id), opt_.spanish ? es : en);
+        caption_action(control(id), opt_.spanish ? es : en);
     };
     caption(191,L"Backend",L"Backend");
     caption(192,L"Elementos",L"Elements");
