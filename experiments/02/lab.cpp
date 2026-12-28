@@ -78,6 +78,7 @@ private:
     void capture_step();
     void session_barrier();
     void begin_capture(unsigned index);
+    void finish_fixture(unsigned index, UINT generation);
     void status();
     void manifest();
     void sample(const char* phase);
@@ -523,6 +524,16 @@ void Lab::session_barrier() {
     labels();
     status();
 }
+void Lab::finish_fixture(unsigned index, UINT generation) {
+    if (!model_.visible || index >= max_cards || fixtures_->generation(index) != generation) return;
+    if (resources().captures && index < capture_.size() && capture_[index].active()) {
+        log("source_close_stopping_capture", index);
+        stop_capture();
+        log("source_close_capture_stopped", index);
+    }
+    fixtures_->close(index, generation);
+    render_scene(true);
+}
 
 void Lab::command(int id) {
     log("command", id);
@@ -555,7 +566,7 @@ void Lab::command(int id) {
     case stop: stop_capture(); break;
     case resize_fixture: fixtures_->resize_first(); break;
     case min_fixture: fixtures_->minimize_first(); break;
-    case close_fixture: if (resources().captures) stop_capture(); fixtures_->close_first(); render_scene(true); break;
+    case close_fixture: finish_fixture(0, fixtures_->generation(0)); break;
     case protect_fixture: {
         if (resources().captures) stop_capture();
         log("fixture_protection_applied", fixtures_->protect_first());
@@ -743,7 +754,7 @@ void Lab::run_probe() {
             const bool resized = capture_[0].active() && capture_[0].image() && resources().pool != initial_pool_;
             log("pool_resized_with_image", resized);
             if (!resized) result_ = 8;
-            fixtures_->close_first();
+            finish_fixture(0, fixtures_->generation(0));
         }
         probe_time_ = seconds();
         probe_stage_ = 7;
@@ -838,6 +849,9 @@ LRESULT Lab::panel(UINT msg, WPARAM w, LPARAM l) {
                 if (slot.active() && !slot.eligible(*fixtures_)) { stop_capture(); break; }
             }
         } else if (model_.visible && variant_ == Variant::c) dirty_ = true;
+        return 0;
+    case Fixtures::close_requested:
+        finish_fixture(static_cast<unsigned>(w), static_cast<UINT>(l));
         return 0;
     case hide_minimized_scene:
         if (stage_ && IsIconic(stage_.get())) session_barrier();

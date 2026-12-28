@@ -10,11 +10,12 @@ public:
     void clear();
     void resize_first();
     void minimize_first();
-    void close_first();
+    void close(unsigned index, UINT generation);
     bool protect_first();
     HWND eligible(unsigned index, bool allow_minimized = false) const;
     UINT generation(unsigned index) const { return entries_.at(index).generation; }
     static constexpr UINT changed = WM_APP+1;
+    static constexpr UINT close_requested = WM_APP+3;
 private:
     struct Entry {
         Fixtures* owner{};

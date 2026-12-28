@@ -55,7 +55,10 @@ void Fixtures::minimize_first() {
     if (auto window = eligible(0, true))
         ShowWindow(window, IsIconic(window) ? SW_SHOWNOACTIVATE : SW_SHOWMINNOACTIVE);
 }
-void Fixtures::close_first() { entries_[0].window.reset(); }
+void Fixtures::close(unsigned index, UINT generation) {
+    if (index < entries_.size() && generation == entries_[index].generation)
+        entries_[index].window.reset();
+}
 
 bool Fixtures::protect_first() {
     auto& entry = entries_[0];
@@ -103,7 +106,8 @@ LRESULT CALLBACK Fixtures::proc(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
         PostMessage(entry->owner->notify_, changed, entry->index, 0);
         return 0;
     case WM_CLOSE:
-        entry->window.reset();
+        // The lab must retire its preview and capture bindings before destroying the source.
+        PostMessage(entry->owner->notify_, close_requested, entry->index, entry->generation);
         return 0;
     case WM_PAINT: {
         const auto start = seconds();
