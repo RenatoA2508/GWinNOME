@@ -14,4 +14,18 @@ En Windows nativo, MSVC Release, compiló `gwin-render-lab`. El único caso auto
 
 ## Recorrido físico dirigido
 
-Un bloqueo de sesión como control, seguido de una suspensión interactiva del mismo laboratorio con un fixture. La revisión combina observación del operador, traza original y eventos de Windows de la ventana del intento. Se acredita retirada por la señal de pantalla únicamente si la traza registra Off con recursos activos y una barrera atribuible a esa señal que deje la escena y los recursos lógicos en cero. La ausencia de captura automática requiere el intervalo posterior a despertar hasta la salida. Si falta la señal, la retirada o su atribución, el resultado queda en revisión y se mantiene el aislamiento operativo.
+**PASS para el intento dirigido en la G16.** Se completó un bloqueo de control y una transición Modern Standby con un único fixture y el binario compilado sobre `5a41e3e` más el diff de `experiments/02/lab.cpp` registrado en `c8ba6c8`. Renato confirmó que desapareció la escena y los contadores volvieron a cero tras ambas acciones.
+
+| Paso | Evidencia |
+|---|---|
+| Bloqueo de control | La escena y la sesión WGC pasaron de activas a cero. La primera barrera se completó antes de registrarse `WTS_SESSION_LOCK`. La recepción de esa notificación invocó la barrera con los recursos ya retirados. No hubo nueva captura hasta la orden explícita para preparar la suspensión. |
+| Entrada en Modern Standby | Kernel-Power 506, registro 7640, a las 18:04:49.2165138 UTC. El laboratorio recibió Off a las 18:04:49.2343229, con escena visible, una sesión y 354.304 bytes nominales de pool. La barrera avanzó de generación 3 a 4 y registró escena, HWND, sesiones, pools, relaciones y animaciones en cero 35,284 ms después de recibir Off, con HRESULT de liberación cero. |
+| Salida de Modern Standby | Kernel-Power 507, registro 7645, a las 18:06:02.3129100 UTC. El laboratorio recibió On con los recursos ya en cero. Durante los 20,259 s entre On y el marcador de salida cooperativa no hubo otro inicio WGC y el contador acumulado de fotogramas permaneció en 398. La traza acredita el cierre lógico y se verificó que el proceso terminó. El código de salida de este recorrido físico no se recogió. |
+
+Los registros 506 y 507 distan 73,096 s. Renato comunicó que esperó antes de despertar y planteó que la reanudación rápida anterior pudo influir. Los dos intentos utilizaron binarios distintos y la duración anterior fue diferente. Los datos acreditan que la notificación activó la retirada en este intento. No permiten atribuir a la duración la causa del fallo anterior, fijar un tiempo mínimo de espera ni acreditar la fase Sleep de bajo consumo. Los intervalos anteriores son correlaciones entre señales de software, no mediciones ópticas.
+
+## Dictamen y evidencia
+
+G12 dirigido queda **PASS**, con una validación física de la ruta experimental optativa. Se conserva el **FAIL** de retirada del intento original y la incertidumbre sobre el estado de captura en esa transición. El dictamen general G12 sigue en **REVIEW** para la ruta original y las transiciones sin cobertura. D22 y D44 permanecen vigentes. La Fase 02 sigue pendiente de auditoría y aceptación de Renato.
+
+El suplemento local `out/02/g12-display-validation-*.zip` conserva las trazas automática y física, la nota original de Renato, el extracto System, el diff exacto, los manifiestos y `SHA256SUMS`. Su revisión enlaza la huella SHA-256 del [expediente anterior](evidence/02/README.md#expediente-para-auditoría-independiente), que conserva los originales adversos.

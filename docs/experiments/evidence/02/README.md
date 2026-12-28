@@ -17,6 +17,8 @@ El [informe de validación final](../../PHASE_02_FINAL_VALIDATION.md) identifica
 
 El paquete definitivo de auditoría queda en `out/02` con su SHA-256 externo y `SHA256SUMS` interno. El original de Fedora conserva las rutas locales que imprimió CMake y se entrega en el expediente local. El informe registra el resultado del contraste de huellas.
 
+La [validación dirigida posterior de G12](../../PHASE_02_G12_DISPLAY_VALIDATION.md) se entrega como suplemento separado, con su propia lista SHA-256 y un enlace al digest del expediente original. El ZIP original conserva la observación adversa y sus trazas.
+
 ## Windows nativo · G16
 
 [windows-short-g16.zip](windows-short-g16.zip) contiene 360 archivos, incluidos manifiestos, trazas originales, verificaciones por caso, intentos fallidos, salidas de CTest y UIA con rutas saneadas y un TSV de datos derivados. SHA-256 `E1618594F46749BEF6FE8DCACF778B90671B8A8DF679D787CB15C237E95FD80B`. Se cotejaron todos los bytes descomprimidos con SHA-256 y se inspeccionó el conjunto textual para excluir rutas de usuario y campos sensibles. El ZIP incluye `SHA256SUMS` de los archivos internos. Los logs de compilación con rutas de instalación se conservan localmente en `out/02/build`.
