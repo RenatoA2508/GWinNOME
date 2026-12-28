@@ -58,7 +58,7 @@ Se conservan las clasificaciones del informe original. El complemento acota el m
 | G06 | PASS WITH LIMITATIONS | WGC propio, resize, cierre y protección acreditados en Windows. Indicadores y barrera de sesión con observación física pendiente. |
 | G07 | REVIEW | Reversión y modo reducido tienen oráculos internos. Primer intervalo visible, continuidad y cancelación física pendientes. |
 | G08 | PASS WITH LIMITATIONS | 96→120 DPI acreditado. Traslado, 150/200 % físicos y cambios de topología según disponibilidad. |
-| G09 | NOT MEASURED | La ayuda de 60 Hz conserva información de pantalla y reloj DWM. Cadencia atribuida, pérdidas de refresco y latencias visibles pendientes de instrumento. |
+| G09 | NOT MEASURED | El reloj DWM caracteriza el escritorio. El preflight del PresentMon CLI 2.6.1 x64 quedó bloqueado al abrir ETW en la sesión estándar. Verificar cadencia y latencias visibles con una toma óptica adecuada durante el recorrido físico. [Preflight](evidence/02/README.md#presentmon-cli--28-de-diciembre-de-2026). |
 | G10 | REVIEW | Caracterización en alta frecuencia y primera pareja B. Preparadas tres repeticiones comparables a 60 Hz. |
 | G11 | PASS WITH LIMITATIONS | Fallos inyectados y recuperación acotada acreditados. Cambios reales del dispositivo fuera de la cobertura. |
 | G12 | PASS WITH LIMITATIONS | Liberación automatizada y estabilidad histórica acreditadas. Reposo complementario tras cerrar escena y verificación física de sesión/escritorio. D44 vigente. |

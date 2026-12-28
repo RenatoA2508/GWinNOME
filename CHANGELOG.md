@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Phase 02 complementary validation
 
+- Verified official portable PresentMon CLI 2.6.1 x64 and recorded denied ETW access under the current standard token. Added an owner evidence archive with linked hash checks. [Preflight and evidence](docs/experiments/evidence/02/README.md#presentmon-cli--28-de-diciembre-de-2026).
+
 - Characterized post-hide memory for B and C, confirmed the Windows hotkey conflict that affected historical C04, and prepared the resumable 60 Hz and owner validation sequence. [Complement](docs/experiments/PHASE_02_COMPLEMENT.md).
 
 ## 2026-12-27 · Phase 02 experimental delivery

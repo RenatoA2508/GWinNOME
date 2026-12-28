@@ -1,0 +1,138 @@
+t=1503.812981 wts_registered=1
+environment qpc_hz=10000000 logical_cpu=32 ram_bytes=33511686144 session=1 integrity_rid=8192 dpi_v2=1
+adapter index=0 vendor=10de device=2d59 luid=00000000:000154e4 dedicated_bytes=8282701824 shared_bytes=16755843072
+output adapter=0 index=0 rect=0,0,1920,1080 dpi=96,96 configured_hz=180 bits_per_color=8 color_space=0
+adapter index=1 vendor=1002 device=164e luid=00000000:00013820 dedicated_bytes=506920960 shared_bytes=16755843072
+output adapter=1 index=0 rect=-1920,0,0,1200 dpi=120,120 configured_hz=165 bits_per_color=8 color_space=0
+adapter index=2 vendor=1414 device=008c luid=00000000:0001547a dedicated_bytes=0 shared_bytes=16755843072
+t=1503.897562 variant=1
+t=1504.125532 model_ready=2
+sample phase=visible t=1504.132484 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=1 presents=1 commits=1 frames=0 failures=0 rebuilds=0 draw_ms=3.216 present_ms=3.175 commit_ms=0.025 fixture_paint_ms=0.000 cpu_100ns=2500000 ws_bytes=49586176 private_bytes=58826752 private_ws_bytes=14102528 handles=390 user=38 gdi=2
+threads phase=visible count=26
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=9805824 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1712128 budget_bytes=15950536704
+t=1504.161591 model_ready=2
+sample phase=active t=1504.720785 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=2 presents=2 commits=3 frames=0 failures=0 rebuilds=0 draw_ms=3.706 present_ms=3.682 commit_ms=0.067 fixture_paint_ms=0.000 cpu_100ns=2812500 ws_bytes=49766400 private_bytes=58843136 private_ws_bytes=14151680 handles=393 user=39 gdi=2
+threads phase=active count=26
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=12034048 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1744896 budget_bytes=15950536704
+sample phase=hidden t=1504.761285 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=2 presents=2 commits=3 frames=0 failures=0 rebuilds=0 draw_ms=3.706 present_ms=3.682 commit_ms=0.067 fixture_paint_ms=0.000 cpu_100ns=2968750 ws_bytes=29417472 private_bytes=22765568 private_ws_bytes=6574080 handles=253 user=35 gdi=2
+threads phase=hidden count=5
+t=1504.786037 hidden_verified=1
+t=1504.786055 variant=1
+t=1504.940687 model_ready=4
+sample phase=visible t=1504.946762 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=3 presents=3 commits=4 frames=0 failures=0 rebuilds=0 draw_ms=6.289 present_ms=5.902 commit_ms=0.086 fixture_paint_ms=0.000 cpu_100ns=4843750 ws_bytes=51605504 private_bytes=60796928 private_ws_bytes=15839232 handles=390 user=38 gdi=2
+threads phase=visible count=26
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=9805824 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1843200 budget_bytes=15950536704
+t=1504.972379 model_ready=4
+sample phase=active t=1505.545111 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=4 presents=4 commits=6 frames=0 failures=0 rebuilds=0 draw_ms=6.663 present_ms=6.554 commit_ms=0.117 fixture_paint_ms=0.000 cpu_100ns=5156250 ws_bytes=51691520 private_bytes=60821504 private_ws_bytes=15892480 handles=393 user=39 gdi=2
+threads phase=active count=26
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=12034048 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1859584 budget_bytes=15950536704
+sample phase=hidden t=1505.585695 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=4 presents=4 commits=6 frames=0 failures=0 rebuilds=0 draw_ms=6.663 present_ms=6.554 commit_ms=0.117 fixture_paint_ms=0.000 cpu_100ns=5625000 ws_bytes=31096832 private_bytes=23183360 private_ws_bytes=8245248 handles=253 user=35 gdi=2
+threads phase=hidden count=5
+t=1505.608496 hidden_verified=1
+t=1505.608512 variant=1
+t=1505.760542 model_ready=6
+sample phase=visible t=1505.764954 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=5 presents=5 commits=7 frames=0 failures=0 rebuilds=0 draw_ms=8.579 present_ms=8.459 commit_ms=0.153 fixture_paint_ms=0.000 cpu_100ns=7187500 ws_bytes=53530624 private_bytes=61513728 private_ws_bytes=17756160 handles=390 user=38 gdi=2
+threads phase=visible count=26
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=9805824 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1843200 budget_bytes=15950536704
+t=1505.791515 model_ready=6
+sample phase=active t=1506.352753 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=6 presents=6 commits=9 frames=0 failures=0 rebuilds=0 draw_ms=9.229 present_ms=9.155 commit_ms=0.177 fixture_paint_ms=0.000 cpu_100ns=7500000 ws_bytes=53587968 private_bytes=61513728 private_ws_bytes=17780736 handles=393 user=39 gdi=2
+threads phase=active count=26
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=12034048 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1859584 budget_bytes=15950536704
+sample phase=hidden t=1506.394168 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=6 presents=6 commits=9 frames=0 failures=0 rebuilds=0 draw_ms=9.229 present_ms=9.155 commit_ms=0.177 fixture_paint_ms=0.000 cpu_100ns=7812500 ws_bytes=32489472 private_bytes=24248320 private_ws_bytes=9629696 handles=253 user=35 gdi=2
+threads phase=hidden count=5
+t=1506.417411 hidden_verified=1
+t=1506.417428 variant=1
+t=1506.573920 model_ready=8
+sample phase=visible t=1506.578580 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=7 presents=7 commits=10 frames=0 failures=0 rebuilds=0 draw_ms=11.249 present_ms=10.985 commit_ms=0.200 fixture_paint_ms=0.000 cpu_100ns=9687500 ws_bytes=53977088 private_bytes=61554688 private_ws_bytes=18194432 handles=390 user=38 gdi=2
+threads phase=visible count=26
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=9805824 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1843200 budget_bytes=15950536704
+t=1506.606521 model_ready=8
+sample phase=active t=1507.175251 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=8 presents=8 commits=12 frames=0 failures=0 rebuilds=0 draw_ms=11.579 present_ms=11.558 commit_ms=0.223 fixture_paint_ms=0.000 cpu_100ns=9843750 ws_bytes=54018048 private_bytes=61554688 private_ws_bytes=18202624 handles=393 user=39 gdi=2
+threads phase=active count=26
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=12034048 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1859584 budget_bytes=15950536704
+sample phase=hidden t=1507.215193 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=8 presents=8 commits=12 frames=0 failures=0 rebuilds=0 draw_ms=11.579 present_ms=11.558 commit_ms=0.223 fixture_paint_ms=0.000 cpu_100ns=10156250 ws_bytes=33079296 private_bytes=24244224 private_ws_bytes=10215424 handles=253 user=35 gdi=2
+threads phase=hidden count=5
+t=1507.237901 hidden_verified=1
+t=1507.238047 variant=1
+t=1507.392531 model_ready=10
+sample phase=visible t=1507.398939 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=9 presents=9 commits=13 frames=0 failures=0 rebuilds=0 draw_ms=13.547 present_ms=15.237 commit_ms=0.242 fixture_paint_ms=0.000 cpu_100ns=12031250 ws_bytes=54394880 private_bytes=61509632 private_ws_bytes=18608128 handles=387 user=38 gdi=2
+threads phase=visible count=25
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=9805824 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1843200 budget_bytes=15950536704
+t=1507.423961 model_ready=10
+sample phase=active t=1507.980684 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=10 presents=10 commits=15 frames=0 failures=0 rebuilds=0 draw_ms=14.051 present_ms=16.155 commit_ms=0.288 fixture_paint_ms=0.000 cpu_100ns=12343750 ws_bytes=54431744 private_bytes=61509632 private_ws_bytes=18612224 handles=390 user=39 gdi=2
+threads phase=active count=25
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=12034048 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1859584 budget_bytes=15950536704
+sample phase=hidden t=1508.020979 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=10 presents=10 commits=15 frames=0 failures=0 rebuilds=0 draw_ms=14.051 present_ms=16.155 commit_ms=0.288 fixture_paint_ms=0.000 cpu_100ns=12656250 ws_bytes=33505280 private_bytes=24285184 private_ws_bytes=10641408 handles=253 user=35 gdi=2
+threads phase=hidden count=5
+t=1508.044029 hidden_verified=1
+t=1508.044126 variant=1
+t=1508.193352 model_ready=12
+sample phase=visible t=1508.198099 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=11 presents=11 commits=16 frames=0 failures=0 rebuilds=0 draw_ms=16.144 present_ms=18.213 commit_ms=0.304 fixture_paint_ms=0.000 cpu_100ns=14218750 ws_bytes=54771712 private_bytes=61534208 private_ws_bytes=18984960 handles=387 user=38 gdi=2
+threads phase=visible count=25
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=9805824 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1843200 budget_bytes=15950536704
+t=1508.225264 model_ready=12
+sample phase=active t=1508.786967 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=12 presents=12 commits=18 frames=0 failures=0 rebuilds=0 draw_ms=16.479 present_ms=18.869 commit_ms=0.336 fixture_paint_ms=0.000 cpu_100ns=14531250 ws_bytes=54804480 private_bytes=61517824 private_ws_bytes=18984960 handles=390 user=39 gdi=2
+threads phase=active count=25
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=12034048 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1859584 budget_bytes=15950536704
+sample phase=hidden t=1508.829065 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=12 presents=12 commits=18 frames=0 failures=0 rebuilds=0 draw_ms=16.479 present_ms=18.869 commit_ms=0.336 fixture_paint_ms=0.000 cpu_100ns=15000000 ws_bytes=34086912 private_bytes=24354816 private_ws_bytes=11223040 handles=253 user=35 gdi=2
+threads phase=hidden count=5
+t=1508.853982 hidden_verified=1
+t=1508.853999 variant=1
+t=1509.014487 model_ready=14
+sample phase=visible t=1509.019707 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=13 presents=13 commits=19 frames=0 failures=0 rebuilds=0 draw_ms=18.789 present_ms=21.208 commit_ms=0.357 fixture_paint_ms=0.000 cpu_100ns=16875000 ws_bytes=55455744 private_bytes=61452288 private_ws_bytes=19668992 handles=381 user=38 gdi=2
+threads phase=visible count=23
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=9805824 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1843200 budget_bytes=15950536704
+t=1509.046887 model_ready=14
+sample phase=active t=1509.608334 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=14 presents=14 commits=21 frames=0 failures=0 rebuilds=0 draw_ms=19.134 present_ms=21.850 commit_ms=0.386 fixture_paint_ms=0.000 cpu_100ns=17031250 ws_bytes=55521280 private_bytes=61480960 private_ws_bytes=19697664 handles=386 user=39 gdi=2
+threads phase=active count=24
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=12034048 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1859584 budget_bytes=15950536704
+sample phase=hidden t=1509.648429 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=14 presents=14 commits=21 frames=0 failures=0 rebuilds=0 draw_ms=19.134 present_ms=21.850 commit_ms=0.386 fixture_paint_ms=0.000 cpu_100ns=17343750 ws_bytes=35082240 private_bytes=24756224 private_ws_bytes=12206080 handles=253 user=35 gdi=2
+threads phase=hidden count=6
+t=1509.670955 hidden_verified=1
+t=1509.670971 variant=1
+t=1509.819031 model_ready=16
+sample phase=visible t=1509.822850 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=15 presents=15 commits=22 frames=0 failures=0 rebuilds=0 draw_ms=21.013 present_ms=23.293 commit_ms=0.401 fixture_paint_ms=0.000 cpu_100ns=18906250 ws_bytes=56356864 private_bytes=62312448 private_ws_bytes=20557824 handles=390 user=38 gdi=2
+threads phase=visible count=27
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=9805824 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1843200 budget_bytes=15950536704
+t=1509.851299 model_ready=16
+sample phase=active t=1510.417981 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=16 presents=16 commits=24 frames=0 failures=0 rebuilds=0 draw_ms=21.657 present_ms=23.883 commit_ms=0.422 fixture_paint_ms=0.000 cpu_100ns=19218750 ws_bytes=56410112 private_bytes=62312448 private_ws_bytes=20578304 handles=393 user=39 gdi=2
+threads phase=active count=27
+graphics_device luid=00000000:000154e4 removed_reason=00000000
+gpu segment=0 usage_bytes=12034048 budget_bytes=7477395456
+gpu segment=1 usage_bytes=1875968 budget_bytes=15950536704
+sample phase=hidden t=1510.455778 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=16 presents=16 commits=24 frames=0 failures=0 rebuilds=0 draw_ms=21.657 present_ms=23.883 commit_ms=0.422 fixture_paint_ms=0.000 cpu_100ns=19687500 ws_bytes=35753984 private_bytes=25370624 private_ws_bytes=12877824 handles=253 user=35 gdi=2
+threads phase=hidden count=6
+t=1510.478439 hidden_verified=1
+sample phase=shutdown t=1510.478448 dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=16 presents=16 commits=24 frames=0 failures=0 rebuilds=0 draw_ms=21.657 present_ms=23.883 commit_ms=0.422 fixture_paint_ms=0.000 cpu_100ns=19843750 ws_bytes=35753984 private_bytes=25370624 private_ws_bytes=12877824 handles=253 user=35 gdi=2
+threads phase=shutdown count=6
+t=1510.500898 shutdown_verified=1

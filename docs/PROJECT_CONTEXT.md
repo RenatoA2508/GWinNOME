@@ -4,6 +4,7 @@
 
 - **02 · Render and Composition Experiment.** [D59–D74](experiments/PHASE_02_OWNER_APPROVAL.md) autorizan el laboratorio gráfico aislado. [Resultados](experiments/PHASE_02_RESULTS.md) · [Handoff](experiments/GWinNOME-FASE-02-HANDOFF.md). La aceptación queda pendiente de Renato. Fase 03 y posteriores sin autorización.
 - [Complemento de auditoría 02](experiments/PHASE_02_COMPLEMENT.md) registra diagnóstico de C04, series de memoria y G01–G12. [Campaña a 60 Hz, recorrido físico y Fedora 45](experiments/PHASE_02_VALIDATION_60HZ.md).
+- PresentMon CLI 2.6.1 x64 está autorizado como instrumento portable de 02. El [preflight ETW](experiments/evidence/02/README.md#presentmon-cli--28-de-diciembre-de-2026) fue denegado en el token estándar de la G16. El procedimiento final integra la observación óptica, cuando esté disponible, y empaqueta la evidencia propia.
 
 - **[Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md).** Este cierre es la referencia para futuras conversaciones. D27 cierra el experimento sin R3.
 - **[01C — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01C_CLOSURE.md)**. [D29–D48](experiments/PHASE_01C_OWNER_APPROVAL.md) documentan el experimento y su cierre. [ADR 0017](adr/0017-keyboard-gestures.md) Accepted solo para 01C. [Validación portable de D46](experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) completada en Fedora 44 nativo con 5/5 PASS. [Handoff](experiments/GWinNOME-FASE-01C-HANDOFF.md). [D49–D58](experiments/PHASE_01D_OWNER_APPROVAL.md) autorizaron exclusivamente el experimento 01D.

@@ -24,3 +24,7 @@ Renato aprobó expresamente, en su totalidad y sin modificaciones, D59–D74 el 
 La aprobación inicia el experimento. La aceptación de resultados, la Fase 02 y cualquier backend de producción corresponde al propietario. Fase 03 y posteriores sin autorización. La discrepancia histórica de visibilidad queda pendiente de resolución independiente. Sin push, publicación ni cambios de visibilidad o licencia.
 
 [Diseño](PHASE_02_DESIGN.md) · [Protocolo](PHASE_02_TEST_PROTOCOL.md) · [Cierre 01D](PHASE_01D_CLOSURE.md)
+
+## Instrumento autorizado para la auditoría · 28 de diciembre de 2026
+
+Renato autorizó descargar y ejecutar únicamente PresentMon CLI oficial estable x86-64 y portable para la validación externa de 02. La autorización cubre el preflight ETW y mediciones de PID y swap chains propios. La ejecución se mantiene en usuario estándar y cualquier cambio de permisos o grupos requiere autorización expresa. D59–D74, D22, D44 y el alcance de D46 conservan su vigencia. [Resultado del preflight](evidence/02/README.md#presentmon-cli--28-de-diciembre-de-2026) · [Procedimiento](PHASE_02_VALIDATION_60HZ.md).

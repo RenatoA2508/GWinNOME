@@ -1,0 +1,21 @@
+{
+  "pid": 27080,
+  "arguments": [
+    "--process_id",
+    "27080",
+    "--session_name",
+    "GWinNOME02-66898217e4b846d7b5aca9a6bf29f412",
+    "--timed",
+    "8",
+    "--terminate_after_timed",
+    "--no_console_stats",
+    "--no_track_input",
+    "--no_track_gpu",
+    "--qpc_time",
+    "--v1_metrics",
+    "--output_stdout"
+  ],
+  "exit": 6,
+  "labExit": 0,
+  "csvLines": 0
+}

@@ -1,0 +1,58 @@
+{
+  "utc": "2026-12-28T11:42:28.6137019+00:00",
+  "projectRevision": "a0b5843fbc1b25c00694913e31bdb472627bf27c",
+  "releaseTag": "v2.6.1",
+  "releaseCommit": "95d0312ab564d89f4b98278a3501ba347259f6cb",
+  "stable": true,
+  "releaseUrl": "https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1",
+  "assetUrl": "https://github.com/GameTechDev/PresentMon/releases/download/v2.6.1/PresentMon-2.6.1-x64.exe",
+  "officialDigest": "sha256:809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a",
+  "version": "2.6.1",
+  "architecture": "PE AMD64 (0x8664)",
+  "sha256": "809C339627136CB618B1C702A330045614D90BED42A9A4C74F0D817D8142845A",
+  "authenticode": {
+    "status": "Valid",
+    "signer": "CN=Intel Corporation, O=Intel Corporation, S=California, C=US"
+  },
+  "session": {
+    "elevated": false,
+    "seDebugPrivilege": false,
+    "performanceLogUsers": false
+  },
+  "helpArguments": [
+    "--help"
+  ],
+  "labArguments": [
+    "--probe",
+    "B",
+    "--cycles",
+    "8",
+    "--log",
+    "lab.trace"
+  ],
+  "labBinarySHA256": "C1DEDAAD131A5649B86B91304A907DBB31BC7061229911846352D21BF16A06FB",
+  "labTraceSHA256": "B20FAEB97D7D9E4305828807DF54CED9B4D78FD6DACE4921E982A7D2492AE1CF",
+  "run": {
+    "pid": 27080,
+    "arguments": [
+      "--process_id",
+      "27080",
+      "--session_name",
+      "GWinNOME02-66898217e4b846d7b5aca9a6bf29f412",
+      "--timed",
+      "8",
+      "--terminate_after_timed",
+      "--no_console_stats",
+      "--no_track_input",
+      "--no_track_gpu",
+      "--qpc_time",
+      "--v1_metrics",
+      "--output_stdout"
+    ],
+    "exit": 6,
+    "labExit": 0,
+    "csvLines": 0
+  },
+  "etwStart": "ACCESS_DENIED",
+  "metrics": "NOT MEASURED"
+}
