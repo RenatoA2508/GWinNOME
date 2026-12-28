@@ -18,5 +18,5 @@ if(WIN32)
         runtimeobject windowsapp wtsapi32 shell32 ole32 user32 gdi32 psapi shcore windowscodecs
         comctl32 uiautomationcore oleaut32)
     add_executable(gwin-dwm-timing dwm_timing.cpp)
-    target_link_libraries(gwin-dwm-timing PRIVATE dwmapi)
+    target_link_libraries(gwin-dwm-timing PRIVATE dwmapi d3d11 user32)
 endif()

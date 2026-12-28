@@ -245,10 +245,14 @@ void Graphics::budgets(FILE* file) const {
             static_cast<unsigned long>(desc.AdapterLuid.HighPart), desc.AdapterLuid.LowPart,
             static_cast<unsigned long>(device_->GetDeviceRemovedReason()));
     const auto budget_adapter = adapter_.try_as<IDXGIAdapter3>();
-    if (!budget_adapter) return;
+    budgets(file, budget_adapter.get());
+}
+
+void Graphics::budgets(FILE* file, IDXGIAdapter3* adapter) {
+    if (!adapter) return;
     for (const auto group : {DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL}) {
         DXGI_QUERY_VIDEO_MEMORY_INFO budget{};
-        if (SUCCEEDED(budget_adapter->QueryVideoMemoryInfo(0, group, &budget)))
+        if (SUCCEEDED(adapter->QueryVideoMemoryInfo(0, group, &budget)))
             std::fprintf(file, "gpu segment=%u usage_bytes=%llu budget_bytes=%llu\n",
                 static_cast<unsigned>(group), budget.CurrentUsage, budget.Budget);
     }

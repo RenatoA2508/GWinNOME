@@ -25,6 +25,7 @@ struct Options {
     unsigned explicit_wgc{};
     Failure failure{Failure::none};
     bool spanish{}, hang{}, crash{}, baseline{}, no_provider{}, lifecycle{}, dpi_travel{}, reduced_motion{};
+    bool memory_release{}, require_60{};
 };
 struct FileCloser { void operator()(FILE* file) const { std::fclose(file); } };
 
@@ -95,6 +96,7 @@ private:
     Window panel_, stage_;
     std::unique_ptr<Fixtures> fixtures_;
     std::unique_ptr<Graphics> graphics_;
+    winrt::com_ptr<IDXGIAdapter3> observed_adapter_;
     Thumbnails thumbnails_;
     Scene model_;
     Motion motion_;
@@ -105,9 +107,22 @@ private:
     bool dirty_{}, capture_denied_{};
     HRESULT error_{S_OK}, release_error_{S_OK};
     unsigned probe_stage_{}, completed_{}, result_{};
+    unsigned rest_checkpoint_{};
     unsigned long long initial_pool_{};
     double probe_time_{};
 };
+
+// The primary monitor is also the placement target for the timed 60 Hz run.
+unsigned configured_refresh(HWND window) {
+    MONITORINFOEX monitor{};
+    monitor.cbSize = sizeof monitor;
+    if (!GetMonitorInfo(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &monitor) ||
+        !(monitor.dwFlags & MONITORINFOF_PRIMARY)) return 0;
+    DEVMODE mode{};
+    mode.dmSize = sizeof mode;
+    if (!EnumDisplaySettings(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode)) return 0;
+    return mode.dmDisplayFrequency;
+}
 
 void Lab::log(const char* event, long long value) const {
     if (log_) {
@@ -232,6 +247,7 @@ void Lab::sample(const char* phase) {
         }
     }
     if (graphics_) graphics_->budgets(log_);
+    else Graphics::budgets(log_, observed_adapter_.get());
     std::fflush(log_);
 }
 
@@ -599,10 +615,18 @@ void Lab::command(int id) {
 }
 
 void Lab::run_probe() {
+    constexpr std::array rest_ms{15000u, 60000u, 120000u};
     if (probe_stage_ == 0) {
         variant_ = static_cast<Variant>(opt_.probe);
         model_.count = opt_.count;
         log("variant", opt_.probe);
+        if (opt_.require_60 && configured_refresh(panel_.get()) != 60) {
+            log("configured_preflight_hz", configured_refresh(panel_.get()));
+            result_ = 15;
+            probe_stage_ = 3;
+            return;
+        }
+        if (opt_.memory_release && completed_ == 0) sample("before_cycles");
         if (opt_.baseline) {
             sample("stabilizing");
             probe_time_ = seconds();
@@ -711,6 +735,11 @@ void Lab::run_probe() {
                 if (!SetTimer(panel_.get(), probe_timer, 1+static_cast<UINT>(remaining*1000.), nullptr)) check(E_FAIL);
                 return;
             }
+            if (opt_.require_60) {
+                const auto rate = configured_refresh(stage_ ? stage_.get() : panel_.get());
+                log("configured_start_hz", rate);
+                if (rate != 60) { result_ = 15; probe_stage_ = 3; return; }
+            }
             sample(opt_.baseline ? "baseline_start" : "idle_start");
             probe_time_ = seconds();
             probe_stage_ = 4;
@@ -731,6 +760,7 @@ void Lab::run_probe() {
                 if (!slot.active() || !slot.frames()) result_ = 8;
             }
         }
+        if (opt_.memory_release && graphics_ && !observed_adapter_) observed_adapter_ = graphics_->budget_adapter();
         teardown();
         const bool clean = resources().quiescent() && !stage_ && !graphics_ && SUCCEEDED(release_error_);
         sample("hidden");
@@ -738,6 +768,11 @@ void Lab::run_probe() {
         if (!clean) result_ = 9;
         ++completed_;
         probe_stage_ = completed_ < opt_.cycles && !result_ ? 0u : 3u;
+        if (probe_stage_ == 3 && opt_.memory_release && !result_) {
+            probe_time_ = seconds();
+            probe_stage_ = 8;
+            if (!SetTimer(panel_.get(), probe_timer, rest_ms.front(), nullptr)) check(E_FAIL);
+        }
     } else if (probe_stage_ == 4) {
         const double remaining = opt_.idle_ms-(seconds()-probe_time_)*1000.;
         if (remaining > 0) {
@@ -747,8 +782,33 @@ void Lab::run_probe() {
         if (!opt_.baseline && (!model_.visible || counts_.failures ||
             (variant_ == Variant::c && !opt_.no_provider && resources().thumbnails != model_.count) ||
             (variant_ == Variant::d && resources().captures != opt_.explicit_wgc))) result_ = 13;
+        if (variant_ == Variant::d) {
+            for (unsigned i = 0; i < opt_.explicit_wgc; ++i) {
+                log(i == 0 ? "source_1_frames" : "source_2_frames", capture_[i].frames());
+                if (!capture_[i].frames()) result_ = 8;
+            }
+        }
+        if (opt_.require_60) {
+            const auto rate = configured_refresh(stage_ ? stage_.get() : panel_.get());
+            log("configured_end_hz", rate);
+            if (rate != 60) result_ = 15;
+        }
         sample(opt_.baseline ? "baseline_end" : "idle_end");
         probe_stage_ = 3;
+    } else if (probe_stage_ == 8) {
+        const auto remaining = rest_ms[rest_checkpoint_]-(seconds()-probe_time_)*1000.;
+        if (remaining > 0) {
+            if (!SetTimer(panel_.get(), probe_timer, 1+static_cast<UINT>(remaining), nullptr)) check(E_FAIL);
+            return;
+        }
+        constexpr std::array phases{"rest_15", "rest_60", "rest_120"};
+        sample(phases[rest_checkpoint_++]);
+        if (rest_checkpoint_ == rest_ms.size()) probe_stage_ = 3;
+        else {
+            const auto until_next = rest_ms[rest_checkpoint_]-(seconds()-probe_time_)*1000.;
+            if (!SetTimer(panel_.get(), probe_timer, 1+static_cast<UINT>(std::max(0., until_next)), nullptr))
+                check(E_FAIL);
+        }
     } else if (probe_stage_ == 5 && seconds()-probe_time_ >= .55) {
         if (variant_ == Variant::c) {
             const bool restored = resources().thumbnails == model_.count;
@@ -974,6 +1034,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
             else if (arg == L"--lifecycle") options.lifecycle = true;
             else if (arg == L"--dpi-travel") options.dpi_travel = true;
             else if (arg == L"--reduced-motion") options.reduced_motion = true;
+            else if (arg == L"--memory-release") options.memory_release = true;
+            else if (arg == L"--require-60") options.require_60 = true;
             else if (arg == L"--count") options.count = numerical(i, max_cards);
             else if (arg == L"--cycles") options.cycles = numerical(i, 100);
             else if (arg == L"--idle-ms") options.idle_ms = numerical(i, 1'800'000);
@@ -991,6 +1053,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
             (options.explicit_wgc && (options.probe != 3 || options.count < options.explicit_wgc)) ||
             ((options.hang || options.crash) && (!trace || options.probe < 0 || options.baseline)) ||
             (options.baseline && !options.idle_ms) ||
+            (options.require_60 && !options.idle_ms) ||
+            (options.memory_release && ((options.probe != 1 && options.probe != 2) || options.idle_ms ||
+                options.lifecycle || options.dpi_travel || options.failure != Failure::none || !trace)) ||
             (options.lifecycle && (options.probe != 2 && (options.probe != 3 || options.explicit_wgc != 1))))
             check(E_INVALIDARG);
         if (pixel) {

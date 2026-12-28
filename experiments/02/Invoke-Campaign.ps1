@@ -1,10 +1,11 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Directory,
-    [ValidateSet('Smoke','Matrix','Cycles','Idle','Soak')][string]$Mode = 'Smoke',
+    [ValidateSet('Smoke','Matrix','Cycles','Idle','Soak','Memory','Hz60','Physical')][string]$Mode = 'Smoke',
     [ValidateSet('Release','Debug')][string]$Configuration = 'Release',
     [switch]$AllowOwnWgc,
-    [string[]]$Case
+    [string[]]$Case,
+    [switch]$PlanOnly
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -27,10 +28,14 @@ $manifest = [ordered]@{
     mode = $Mode
     configuration = $Configuration
     ownWgc = [bool]$AllowOwnWgc
+    ownerHelperSHA256 = Sha256 (Join-Path $PSScriptRoot 'Owner-Validation.ps1')
+    timingSHA256 = if ($Mode -eq 'Hz60') { Sha256 (Join-Path (Split-Path -Parent $exe) 'gwin-dwm-timing.exe') }
 }
 $manifestPath = Join-Path $folder 'parameters.json'
 $serialized = $manifest | ConvertTo-Json -Depth 5
-if (Test-Path -LiteralPath $manifestPath) {
+if ($PlanOnly) {
+    # Planning does not freeze a manifest or inspect live display settings.
+} elseif (Test-Path -LiteralPath $manifestPath) {
     if ((Get-Content -Raw -LiteralPath $manifestPath).TrimEnd() -cne $serialized.TrimEnd()) {
         throw 'Parameters, revision, source status, or binary changed. Use a new evidence directory.'
     }
@@ -110,10 +115,52 @@ switch ($Mode) {
     Soak {
         $plan['G12-soak-C'] = '--probe C --count 20 --idle-ms 1800000'
     }
+    Memory {
+        foreach ($variant in 'B','C') { $plan["G12-memory-$variant"] = "--probe $variant --cycles 100 --memory-release" }
+    }
+    Hz60 {
+        foreach ($rep in 1..3) {
+            $plan["G10-windows-r$rep"] = 'windows-without-lab'
+            $plan["G10-hidden-r$rep"] = '--baseline --idle-ms 300000 --require-60'
+            $variants = if ($rep -eq 2) { 'D','C','B','A' } else { 'A','B','C','D' }
+            foreach ($variant in $variants) {
+                if ($variant -eq 'D' -and !$AllowOwnWgc) { continue }
+                $suffix = if ($variant -eq 'D') { '--count 2 --wgc-own 2' } else { '--count 5' }
+                $plan["G10-idle-$variant-r$rep"] = "--probe $variant $suffix --idle-ms 300000 --require-60"
+            }
+        }
+    }
+    Physical {
+        $plan['G03-G04-G07-AB'] = 'AB'
+        $plan['G05-C'] = 'C'
+        $plan['G06-D'] = 'D'
+        $plan['G08-G12-session'] = 'session'
+    }
 }
 if ($Case) {
     foreach ($requested in $Case) {
         if (!$plan.Contains($requested)) { throw "Unknown case $requested." }
+    }
+}
+if ($PlanOnly) {
+    foreach ($name in $plan.Keys) {
+        if (!$Case -or $name -in $Case) { "$name $($plan[$name])" }
+    }
+    return
+}
+. (Join-Path $PSScriptRoot 'Owner-Validation.ps1')
+if ($Mode -eq 'Physical') { Invoke-PhysicalReview; return }
+if ($Mode -eq 'Hz60') {
+    $preflight = Read-DisplayTiming
+    $preflightPath = Join-Path $folder ('display-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffffZ') + '.json')
+    $preflight | ConvertTo-Json -Depth 4 | Out-File -LiteralPath $preflightPath -Encoding utf8 -NoClobber
+    if (!(Test-Display60 $preflight)) { throw 'Set the test primary display to 60 Hz manually and check DWM timing. Preflight retained.' }
+    $displayProfile = Join-Path $folder 'primary-resolution.txt'
+    if (!(Test-Path -LiteralPath $displayProfile)) {
+        $preflight.primaryPixels | Out-File -LiteralPath $displayProfile -Encoding ascii -NoClobber
+    }
+    if ((Get-Content -Raw -LiteralPath $displayProfile).Trim() -cne $preflight.primaryPixels) {
+        throw 'Primary resolution changed. Use the original resolution or start a separate campaign.'
     }
 }
 
@@ -135,8 +182,13 @@ function Test-Trace([string]$Name, [string]$Arguments, [string]$Trace, [int]$Exi
     if ($Name -eq 'G12-hang') { return $TimedOut -and $content -match 'intentional_block=1' }
     if ($Name -eq 'G12-crash') { return !$TimedOut -and $Exit -eq 73 -and $content -match 'phase=before_interrupt' }
     if ($Exit -ne 0 -or $TimedOut) { return $false }
+    if ($Arguments -eq 'windows-without-lab') { return Test-WindowsBaseline $Trace }
     if ($Name -eq 'G03-pixel') { return $content -match 'synthetic_pixel_verified=1 tolerance=2' }
     if ($content -notmatch 'shutdown_verified=1') { return $false }
+    if ($Arguments -match '--require-60' -and
+        ($content -notmatch 'configured_start_hz=60\b' -or $content -notmatch 'configured_end_hz=60\b')) {
+        return $false
+    }
     if ($Name -eq 'G08-mixed') { return $content -match 'mixed_dpi_travel_verified=1' }
     if ($Name -eq 'G07-reduced') { return $content -match 'reduced_motion_verified=1' }
     if ($Name -eq 'G11-close-init') { return $content -match 'initialization_cancelled=1' }
@@ -163,8 +215,26 @@ function Test-Trace([string]$Name, [string]$Arguments, [string]$Trace, [int]$Exi
     }
     $expected = 1
     if ($Arguments -match '--cycles ([0-9]+)') { $expected = [int]$Matches[1] }
-    return [regex]::Matches($content, 'hidden_verified=1').Count -eq $expected -and
-        $content -notmatch 'graphics_error=|thumbnail_release_error=|capture_release_error='
+    if ([regex]::Matches($content, 'hidden_verified=1').Count -ne $expected -or
+        $content -match 'graphics_error=|thumbnail_release_error=|capture_release_error=') { return $false }
+    if ($Arguments -match '--memory-release') {
+        $tail = @(($content -split '\r?\n') | Where-Object { $_ -match '^sample phase=(hidden|rest_\d+)' } |
+            Select-Object -Last 4)
+        if ($tail.Count -ne 4) { return $false }
+        $quiet = 'dwm=0 wgc=0 pool_nominal_bytes=0 animations=0 draws=(\d+) presents=(\d+) commits=(\d+)'
+        $first = [regex]::Match($tail[0], $quiet)
+        if (!$first.Success) { return $false }
+        foreach ($i in 1..3) {
+            $sample = [regex]::Match($tail[$i], '^sample phase=rest_(15|60|120) t=([0-9.]+) (.*)$')
+            if (!$sample.Success -or [regex]::Match($tail[$i], $quiet).Value -cne $first.Value -or
+                [int]$sample.Groups[1].Value -ne @(0,15,60,120)[$i]) { return $false }
+            $start = [regex]::Match($tail[0], ' t=([0-9.]+)').Groups[1].Value
+            $elapsed = [double]::Parse($sample.Groups[2].Value, [cultureinfo]::InvariantCulture) -
+                [double]::Parse($start, [cultureinfo]::InvariantCulture)
+            if ($elapsed -lt [int]$sample.Groups[1].Value) { return $false }
+        }
+    }
+    return $true
 }
 
 $failed = 0
@@ -175,7 +245,11 @@ foreach ($name in $plan.Keys) {
         $prior = Get-Content -Raw -LiteralPath $marker | ConvertFrom-Json
         if ([IO.Path]::GetFileName($prior.trace) -cne $prior.trace) { throw "Invalid trace path in $name marker." }
         $priorTrace = Join-Path $folder $prior.trace
-        if ((Sha256 $priorTrace) -cne $prior.traceSHA256 -or
+        if ($prior.case -cne $name -or $prior.arguments -cne $plan[$name] -or
+            ($Mode -eq 'Hz60' -and (!(Test-Display60 $prior.displayBefore) -or !(Test-Display60 $prior.displayAfter) -or
+                $prior.displayBefore.primaryPixels -cne $preflight.primaryPixels -or
+                $prior.displayAfter.primaryPixels -cne $preflight.primaryPixels)) -or
+            (Sha256 $priorTrace) -cne $prior.traceSHA256 -or
             !(Test-Trace $name $plan[$name] $priorTrace $prior.exit $prior.timedOut)) {
             throw "Integrity or result mismatch in $name."
         }
@@ -185,36 +259,54 @@ foreach ($name in $plan.Keys) {
     $attempt = "$name-" + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffffZ')
     $trace = Join-Path $folder "$attempt.trace"
     $timeout = if ($name -eq 'G12-hang') { 6500 } elseif ($Mode -eq 'Soak') { 1980000 }
-        elseif ($Mode -eq 'Idle') { 480000 } elseif ($Mode -eq 'Cycles') { 150000 } else { 15000 }
+        elseif ($Mode -in 'Idle','Hz60') { 480000 } elseif ($Mode -eq 'Memory') { 270000 }
+        elseif ($Mode -eq 'Cycles') { 150000 } else { 15000 }
     $before = Read-ExternalCounters
-    $p = Start-Process -FilePath $exe -ArgumentList ($plan[$name] + ' --log "' + $trace + '"') -WindowStyle Hidden -PassThru
+    $displayBefore = if ($Mode -eq 'Hz60') { Read-DisplayTiming }
     $timedOut = $false
     $exitCode = $null
-    try {
-        # Acquire and retain the process handle while it is alive. Recovery targets only this child object.
-        $null = $p.Handle
-        $timer = [Diagnostics.Stopwatch]::StartNew()
-        while (!$p.WaitForExit(250)) {
-            if ($timer.ElapsedMilliseconds -lt $timeout) { continue }
-            $timedOut = $true
-            break
+    $attemptError = $null
+    $dwmSamples = [System.Collections.Generic.List[object]]::new()
+    if ($plan[$name] -eq 'windows-without-lab') {
+        try { Invoke-WindowsBaseline $trace; $exitCode = 0 }
+        catch { $attemptError = $_.Exception.Message }
+    } else {
+        $p = Start-Process -FilePath $exe -ArgumentList ($plan[$name] + ' --log "' + $trace + '"') -WindowStyle Hidden -PassThru
+        try {
+            # Acquire and retain the process handle while it is alive. Recovery targets only this child object.
+            $null = $p.Handle
+            $timer = [Diagnostics.Stopwatch]::StartNew()
+            while (!$p.WaitForExit(250)) {
+                if ($Mode -eq 'Hz60' -and $dwmSamples.Count -lt 2 -and
+                    $timer.ElapsedMilliseconds -ge @(121000,419000)[$dwmSamples.Count]) {
+                    $dwmSamples.Add(@{ childWallSeconds = $timer.Elapsed.TotalSeconds; perf = Read-PerfDwm })
+                }
+                if ($timer.ElapsedMilliseconds -lt $timeout) { continue }
+                $timedOut = $true
+                break
+            }
+            if ($p.HasExited) { $exitCode = $p.ExitCode }
+        } finally {
+            if (!$p.HasExited) {
+                $p.Kill()
+                if (!$p.WaitForExit(5000)) { throw "Experimental child did not terminate for $name." }
+            }
+            $p.Dispose()
         }
-        if ($p.HasExited) { $exitCode = $p.ExitCode }
-    } finally {
-        if (!$p.HasExited) {
-            $p.Kill()
-            if (!$p.WaitForExit(5000)) { throw "Experimental child did not terminate for $name." }
-        }
-        $p.Dispose()
     }
+    $displayAfter = if ($Mode -eq 'Hz60') { Read-DisplayTiming }
     $after = Read-ExternalCounters
-    $passed = Test-Trace $name $plan[$name] $trace $exitCode $timedOut
+    $passed = !$attemptError -and (Test-Trace $name $plan[$name] $trace $exitCode $timedOut) -and
+        ($Mode -ne 'Hz60' -or ((Test-Display60 $displayBefore) -and (Test-Display60 $displayAfter) -and
+            $displayBefore.primaryPixels -ceq $preflight.primaryPixels -and $displayAfter.primaryPixels -ceq $preflight.primaryPixels))
     $audit = [ordered]@{
         case = $name; arguments = $plan[$name]; exit = $exitCode; timedOut = $timedOut
         verification = if ($passed) { 'observed machine conditions' } else { 'failed machine conditions' }
         trace = [IO.Path]::GetFileName($trace)
         traceSHA256 = if (Test-Path -LiteralPath $trace) { Sha256 $trace }
         before = $before; after = $after
+        displayBefore = $displayBefore; displayAfter = $displayAfter; error = $attemptError
+        dwmSamples = @($dwmSamples.ToArray())
     }
     $audit | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $folder "$attempt.json")
     if ($passed) {

@@ -16,7 +16,24 @@ function Read-Fields([string]$Line) {
 function Read-Number($Fields, [string]$Key) {
     if ($Fields.ContainsKey($Key)) { [double]::Parse($Fields[$Key], $culture) }
 }
+function Read-DwmPerf($First, $Last, [double]$Logical) {
+    $result = @{ interval = $null; core = $null; normalized = $null }
+    if ($First.identity -and $First.identity -ceq $Last.identity -and $First.id -eq $Last.id -and
+        [decimal]$Last.t100ns -gt [decimal]$First.t100ns -and [decimal]$Last.cpu100ns -ge [decimal]$First.cpu100ns) {
+        $span = [decimal]$Last.t100ns - [decimal]$First.t100ns
+        $core = 1000*([decimal]$Last.cpu100ns - [decimal]$First.cpu100ns)/$span
+        $result.interval = ($span/10000000).ToString('F6',$culture)
+        $result.core = $core.ToString('F6',$culture)
+        if ($Logical -gt 0) { $result.normalized = ($core/($Logical*10)).ToString('F6',$culture) }
+    }
+    $result
+}
 $directory = (Resolve-Path -LiteralPath $CampaignDirectory).Path
+$environment = Join-Path $directory 'environment.json'
+$hostLogical = if (Test-Path -LiteralPath $environment) {
+    ((Get-Content -Raw -LiteralPath $environment | ConvertFrom-Json).cpu |
+        Measure-Object NumberOfLogicalProcessors -Sum).Sum
+}
 $rows = foreach ($file in Get-ChildItem -LiteralPath $directory -Filter '*.pass' -File | Sort-Object Name) {
     $marker = Get-Content -Raw -LiteralPath $file.FullName | ConvertFrom-Json
     if ([IO.Path]::GetFileName($marker.trace) -cne $marker.trace) { throw "Invalid marker $($file.Name)." }
@@ -24,6 +41,23 @@ $rows = foreach ($file in Get-ChildItem -LiteralPath $directory -Filter '*.pass'
     if ((Get-FileHash -LiteralPath $trace -Algorithm SHA256).Hash -cne $marker.traceSHA256) {
         throw "Trace hash mismatch for $($file.Name)."
     }
+    $row = [ordered]@{
+        case=$marker.case; phase=$null; elapsed_s=$null; cpu_pct_machine=$null; core_ms_s=$null
+        ws_bytes=$null; private_ws_bytes=$null; private_bytes=$null; handles=$null; user=$null; gdi=$null
+        dwm_relations=$null; wgc_sessions=$null; pool_nominal_bytes=$null
+        draws_delta=$null; presents_delta=$null; commits_delta=$null; wgc_frames_delta=$null
+        fixture_paint_ms_total=$null; trace_sha256=$marker.traceSHA256
+        dwm_interval_s=$null; dwm_core_ms_s=$null; dwm_cpu_pct_machine=$null
+        dwm_ws_bytes=$null; dwm_private_ws_bytes=$null; dwm_private_bytes=$null
+    }
+    if ($marker.arguments -eq 'windows-without-lab') {
+        $baseline = Get-Content -Raw -LiteralPath $trace | ConvertFrom-Json
+        $row.phase = 'windows_no_lab'
+        $row.elapsed_s = ($baseline.measurementEnd-$baseline.measurementStart).ToString('F6',$culture)
+        $firstDwm = $baseline.dwmBefore
+        $lastDwm = $baseline.dwmAfter
+        $logical = $hostLogical
+    } else {
     $lines = Get-Content -LiteralPath $trace
     $envLine = $lines | Where-Object { $_ -like 'environment *' } | Select-Object -First 1
     $begin = $lines | Where-Object { $_ -match '^sample phase=(visible|idle_start|baseline_start) ' } | Select-Object -First 1
@@ -37,7 +71,7 @@ $rows = foreach ($file in Get-ChildItem -LiteralPath $directory -Filter '*.pass'
         ((Read-Number $endFields 'cpu_100ns') - (Read-Number $startFields 'cpu_100ns')) / (10000*$duration)
     }
     $cpuPct = if ($null -ne $coreMs -and $logical -gt 0) { $coreMs / ($logical*10) }
-    [pscustomobject][ordered]@{
+    $labValues = [ordered]@{
         case = $marker.case
         phase = $endFields.phase
         elapsed_s = $duration.ToString('F6',$culture)
@@ -59,5 +93,21 @@ $rows = foreach ($file in Get-ChildItem -LiteralPath $directory -Filter '*.pass'
         fixture_paint_ms_total = $endFields.fixture_paint_ms
         trace_sha256 = $marker.traceSHA256
     }
+        foreach ($field in $labValues.Keys) { $row[$field]=$labValues[$field] }
+        $firstDwm = $null
+        $lastDwm = $null
+        if (@($marker.dwmSamples).Count -eq 2) {
+            $firstDwm = $marker.dwmSamples[0].perf
+            $lastDwm = $marker.dwmSamples[1].perf
+        }
+    }
+    $dwm = Read-DwmPerf $firstDwm $lastDwm $logical
+    $row.dwm_interval_s=$dwm.interval
+    $row.dwm_core_ms_s=$dwm.core
+    $row.dwm_cpu_pct_machine=$dwm.normalized
+    $row.dwm_ws_bytes=$lastDwm.wsBytes
+    $row.dwm_private_ws_bytes=$lastDwm.privateWsBytes
+    $row.dwm_private_bytes=$lastDwm.privateBytes
+    [pscustomobject]$row
 }
 $rows | Export-Csv -LiteralPath $Output -Delimiter "`t" -Encoding UTF8 -NoTypeInformation -NoClobber

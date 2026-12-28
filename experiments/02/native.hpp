@@ -53,6 +53,8 @@ public:
     void draw(const DrawState& state, const Motion& motion, Failure fault);
     void animate(const Motion& motion, UINT dpi);
     void budgets(FILE* file) const;
+    winrt::com_ptr<IDXGIAdapter3> budget_adapter() const { return adapter_.try_as<IDXGIAdapter3>(); }
+    static void budgets(FILE* file, IDXGIAdapter3* adapter);
     ID3D11Device* device() const { return device_.get(); }
     ID3D11DeviceContext* immediate() const { return immediate_.get(); }
     ID2D1DeviceContext* context() const { return context_.get(); }
