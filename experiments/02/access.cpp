@@ -62,7 +62,7 @@ public:
             out->lVal = UIA_ButtonControlTypeId;
             break;
         case UIA_NamePropertyId: {
-            const std::lock_guard lock(label_lock_);
+            const std::lock_guard lock(state_lock_);
             out->bstrVal = SysAllocString(label_.data());
             if (!out->bstrVal) return E_OUTOFMEMORY;
             out->vt = VT_BSTR;
@@ -77,13 +77,14 @@ public:
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE Invoke() override {
+        const std::lock_guard lock(state_lock_);
         const HWND button = button_.load();
         if (!button) return UIA_E_ELEMENTNOTAVAILABLE;
         if (!IsWindowEnabled(button)) return UIA_E_ELEMENTNOTENABLED;
         return PostMessage(button, action_message, cookie_, 0) ? S_OK : HRESULT_FROM_WIN32(GetLastError());
     }
     void caption(const wchar_t* label) {
-        const std::lock_guard lock(label_lock_);
+        const std::lock_guard lock(state_lock_);
         wcsncpy_s(label_.data(), label_.size(), label, _TRUNCATE);
     }
 
@@ -99,12 +100,17 @@ public:
                 PostMessage(GetParent(button), WM_COMMAND,
                     MAKEWPARAM(GetDlgCtrlID(button), BN_CLICKED), reinterpret_cast<LPARAM>(button));
             return 0;
-        case WM_NCDESTROY:
-            action.button_.store(nullptr);
+        case WM_NCDESTROY: {
+            {
+                // Keep the native handle alive until an in-flight Invoke finishes posting.
+                const std::lock_guard lock(action.state_lock_);
+                action.button_.store(nullptr);
+            }
             RemoveWindowSubclass(button, owner, subclass_id);
             UiaReturnRawElementProvider(button, 0, 0, nullptr);
             action.Release();
             break;
+        }
         }
         return DefSubclassProc(button, message, w, l);
     }
@@ -112,7 +118,7 @@ private:
     std::atomic<ULONG> refs_{1};
     std::atomic<HWND> button_;
     const UINT_PTR cookie_;
-    std::mutex label_lock_;
+    std::mutex state_lock_;
     std::array<wchar_t, 96> label_{};
 };
 }
