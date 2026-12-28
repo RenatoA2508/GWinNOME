@@ -30,4 +30,35 @@ Duración prevista de 20–30 minutos. Usa una sesión desbloqueada con usuario 
 9. Con el panel abierto, pulsa **Win+L**, desbloquea y vuelve al panel. Si primero aparece una vista pendiente, pulsa **F5** y verifica que se publica una muestra nueva. Repite una vez con suspensión y reanudación por los controles de Windows si están disponibles. Evalúa solo la recuperación de este panel.
 10. Prueba el cierre convencional. Vuelve a abrir y termina únicamente la instancia propia de Workspace Explorer desde el Administrador de tareas. Abre **Win+Tab** y una ventana normal del Explorador de archivos. Verifica que el proceso terminado desapareció. Cierra las ventanas de prueba por sus botones. Retira manualmente solo los escritorios de prueba que creaste si deseas devolver tu configuración al estado anterior.
 
-Entrega las observaciones por número de paso y, si procede, el fichero `03-owner-*.txt`. La validación portátil se puede ejecutar en una sesión de Fedora 45 nativo con `cmake --preset fedora-release`, `cmake --build --preset fedora-release --target workspace_tests` y `ctest --preset fedora-release -R '^workspace\.'`. Registra `g++ --version`, `cmake --version`, revisión y resultado, si la sesión de Fedora está disponible.
+Entrega las observaciones por número de paso y, si procede, el fichero `03-owner-*.txt`.
+
+## Pruebas portables pendientes en Fedora 45 nativo
+
+Arranca Fedora 45 en la G16 y abre Bash en la raíz del repositorio. El bloque comprueba que el código de Fase 03 coincide con el validado en Windows, configura Release con GCC y compila solo `workspace_tests`. Requiere `git`, `g++`, `make`, `cmake` y `ctest` disponibles.
+
+```bash
+mkdir -p out
+trace="out/03-fedora45-$(date +%Y%m%d-%H%M%S).txt"
+build=out/fedora45-phase03
+set -o pipefail
+(
+  set -e
+  date -Is
+  cat /etc/fedora-release
+  uname -m
+  systemd-detect-virt || true
+  git rev-parse HEAD
+  git status --short --branch
+  git diff --exit-code 949944ec64c200ddce08fffa378905965c9b8ffc -- CMakeLists.txt CMakePresets.json experiments/03
+  g++ --version
+  cmake --version
+  ctest --version
+  cmake --preset fedora-release -B "$build" -DCMAKE_CXX_COMPILER=g++
+  cmake --build "$build" --target workspace_tests
+  ctest --test-dir "$build" --output-on-failure -R '^workspace\.(policy|membership|generations)$'
+) 2>&1 | tee "$trace"
+result=$?
+printf 'Exit status: %s\nTrace: %s\n' "$result" "$trace" | tee -a "$trace"
+```
+
+Confirma que el entorno indica Fedora 45 nativo y que CTest ejecuta exactamente `workspace.policy`, `workspace.membership` y `workspace.generations`. El resultado esperado es **3/3 PASS**. Comparte el fichero de salida, también si hay un fallo o falta una herramienta. El resultado queda adscrito a Fase 03.

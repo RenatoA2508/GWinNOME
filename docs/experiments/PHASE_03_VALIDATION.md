@@ -6,14 +6,28 @@
 
 | Prueba | Dictamen | Evidencia y frontera |
 |---|---|---|
-| W01 · Política dinámica | PASS | CTest cubre mínimo, reserva, creación, poda, ID, activo, fijados, tres protecciones, selecciones caducadas y 500 secuencias rápidas por cada cardinalidad 1/5/10/20. El recorrido automatizado de controles propios cubrió creación, poda y reset. |
-| W02 · Topología y pertenencia | PASS WITH LIMITATIONS | Lectura real mediante las dos consultas públicas. Raíz propia con GUID y pertenencia actual. Popup propio con GUID nulo y consulta de escritorio activo satisfactoria. Modelo puro cubre fallos parciales, obsolescencia y contradicciones. El cambio mediante Task View y pertenencia real a otro escritorio quedan pendientes de verificación física. |
+| W01 · Política dinámica | PASS | CTest cubre mínimo, reserva, creación, poda, ID, activo, fijados, tres protecciones, selecciones caducadas y 500 secuencias rápidas por cada cardinalidad 1/5/10/20. El propietario confirmó por teclado la reserva, conservación, poda y reinicio. Fedora 45 nativo pendiente. |
+| W02 · Topología y pertenencia | PASS WITH LIMITATIONS | El propietario verificó filtro local, movimiento voluntario con Task View y pertenencia desde los dos escritorios. La traza incluye lecturas de otro escritorio y muestras degradadas. Se conserva el resultado nativo del popup con GUID nulo y pertenencia actual válida y el límite de inventario parcial. El modelo puro cubre fallos parciales, obsolescencia y contradicciones. |
 | W03 · Concurrencia | PASS WITH LIMITATIONS | Prueba pura invalida 10.000 revisiones y rechaza duplicados y generaciones anteriores. Buzón del trabajador entrega la revisión sustituta. El límite de enumeración y la pérdida de HWND a mitad de recorrido se revisaron en código. La desaparición exacta entre dos llamadas y las ráfagas de eventos físicos quedan NOT MEASURED. |
-| W04 · Minimización y modales | PASS WITH LIMITATIONS | Fixture de CTest acredita la relación observable entre raíz y ventana propia. Estado desconocido e inconsistencia cubiertos por modelo. Minimización voluntaria, MessageBox físico y desaparición durante una consulta quedan NOT MEASURED. |
-| W05 · Monitores | PASS WITH LIMITATIONS | Dos monitores y DPI mixto en la G16. Lectura independiente muestra coordenada negativa. Se comprobó en código la invalidación de topología y la ausencia de recolocación ajena. Desconexión/reconexión y movimiento del panel entre DPI quedan NOT MEASURED. |
+| W04 · Minimización y modales | PASS WITH LIMITATIONS | El propietario verificó Normal → Minimizada → Normal y un diálogo modal con propietaria observable. La traza registra ambos tipos de observación. La desaparición durante una consulta sigue NOT MEASURED. |
+| W05 · Monitores | PASS WITH LIMITATIONS | Dos monitores efectivos a 120 y 96 DPI, con coordenada negativa. El propietario confirmó legibilidad al mover el panel y recuento 2 → 1 → 2 tras actualización. La invalidación y la ausencia de recolocación ajena se verificaron en código. Los tiempos de convergencia automática quedan NOT MEASURED. |
 | W06 · Fallos de proveedor | PASS WITH LIMITATIONS | Rama adversa de inicialización inyectada con `E_FAIL`, HRESULT y lecturas incompletas en modelo, muestra degradada real, discrepancia de generaciones y fallback Win32 dirigido. Bloqueo indefinido de COM y reinicio de Explorer quedan NOT MEASURED. |
 | W07 · Capacidades y seguridad | PASS | Inspección del diff, rutas e imports. Solo catálogo SDK público de lectura, WinEvent limitado por PID de Explorer, observaciones de monitores y controles propios. No se habilitan mutaciones, captura, hooks globales, input sintético ni API privadas. D22 y D44 vigentes. |
-| W08 · Salida y recuperación | PASS WITH LIMITATIONS | Cierre normal, botón Salir, terminación independiente del PID de la prueba y ausencia observada de procesos propios restantes. El laboratorio se ejecutó con Explorer en sesión 1. Escape físico, Task View, Explorer tras terminación, Narrador y sesión/energía quedan NOT MEASURED. |
+| W08 · Salida y recuperación | PASS WITH LIMITATIONS | El propietario confirmó Escape, cierre convencional, terminación por PID, continuidad del fixture y acceso posterior mediante Win+Tab y Win+E. Tras desbloquear publicó automáticamente #61 frente a #54. Tras suspensión requirió F5. Narrador y garantías generales de Modern Standby quedan sin acreditar. |
+
+## Recorrido físico del propietario
+
+| Paso | Observación comunicada por Renato |
+|---|---|
+| 1–2 | Abrieron el panel ES y los dos fixtures. Ambos estaban normales en el monitor principal y en el grupo del escritorio activo. Filtro local verificado. Vista «Muestra degradada» y dos monitores a 120/96 DPI. |
+| 3–4 | Tras mover un fixture con Win+Tab, quedó en otro escritorio y cloaked por DWM. El otro seguía en el activo. El atajo nativo y una segunda instancia en inglés mostraron la pertenencia esperada desde el otro escritorio. |
+| 5a–5b | Se observó Normal → Minimizada → Normal y un diálogo modal separado con referencia a su propietaria. |
+| 6–7 | Confirmó el recorrido dinámico y el manejo por teclado, cambio ES/EN, foco visible y Escape. La prueba específica de Narrador quedó sin confirmar. |
+| 8 | Legibilidad en el secundario y recuento 2 → 1 → 2 al desconectar y reconectar. |
+| 9a–9b | Tras Win+L y desbloqueo, actualización automática #54 → #61. Tras suspender y reanudar, actualización válida al pulsar F5. |
+| 10a–10b | Cierre convencional y terminación independiente por PID. Fixture siguió abierto. Win+Tab y Win+E funcionaron después. |
+
+La traza corresponde a la primera instancia instrumentada, hasta su salida con Escape. El resto se acredita por observación del propietario. [Custodia y corroboración agregada](evidence/03/README.md#recorrido-físico-del-propietario).
 
 ## Compilación y regresiones
 
@@ -21,14 +35,14 @@
 - Release: **4/4** pruebas de Workspace Explorer. Batería completa **37/38**, con `input.C04` FAIL en la comprobación de colisión del proceso hijo de 01C (líneas 122 y 140). Es la ruta del fallo ambiental registrado en 02. En esta ejecución no se identificó el titular del atajo ni se midió nuevamente el código Win32 1409. En el incremento no cambian el test, la biblioteca de atajos ni el ejecutable 01C. [Registro histórico](PHASE_02_COMPLEMENT.md#c04-de-01c--diagnóstico-acotado).
 - Debug: **4/4** de 03 y **35/35** de la batería configurada. `input.C04` no forma parte de Debug.
 - GCC 13.3.0 en Ubuntu 24.04.4 bajo WSL: los tres casos portables pasaron compilados con `-std=c++20 -O2 -Wall -Wextra -Wpedantic`. Fedora 45 nativo y CTest en ese entorno quedan NOT MEASURED. El preflight solo encontró Ubuntu en WSL y GCC disponible. D46 pertenece a la antigua validación de 01C.
-- El smoke de interfaz comprobó nombres de controles mediante UIA y acciones por los controles accesibles. Cuando el cliente administrado presentó controles como Pane sin Invoke, la acción MSAA de Win32 funcionó. El smoke ejercitó render Direct2D/DirectWrite, fallback GDI forzado, primeras publicaciones reales, ES/EN, demo y terminación. Cobertura física sigue pendiente. [Recorrido](PHASE_03_MANUAL.md).
+- El smoke de interfaz comprobó nombres de controles mediante UIA y acciones por los controles accesibles. Cuando el cliente administrado presentó controles como Pane sin Invoke, la acción MSAA de Win32 funcionó. El smoke ejercitó render Direct2D/DirectWrite, fallback GDI forzado, primeras publicaciones reales, ES/EN, demo y terminación. El recorrido físico acreditó teclado y foco visible. [Procedimiento físico y portátil](PHASE_03_MANUAL.md).
 
 ## Capacidades por build
 
 | Capacidad | Windows 11 Pro 26300.10251 x64 | Otras builds |
 |---|---|---|
 | `IVirtualDesktopManager` creado, lectura de escritorio activo y GUID no nulo | PASS con fixtures y sesión estándar desbloqueada | NOT MEASURED |
-| Lectura real de ventana fuera del escritorio activo | NOT MEASURED en esta sesión inicial. Clasificación y ambigüedad cubiertas con datos propios. | NOT MEASURED |
+| Lectura real de ventana fuera del escritorio activo | PASS con fixtures trasladados voluntariamente mediante Task View y verificados desde ambos escritorios | NOT MEASURED |
 | Inventario, orden, escritorios vacíos, suscripción completa de topología | NOT APPLICABLE al contrato de las consultas públicas. La UI informa inventario parcial. | Mismo límite del contrato |
 | Monitor, coordenadas y DPI efectivo informado | PASS WITH LIMITATIONS, dos pantallas a 120 y 96 DPI | NOT MEASURED |
 | Creación, cierre y cambio de escritorio, movimiento, API privadas | BLOCKED por decisión del propietario | BLOCKED |
@@ -45,4 +59,4 @@ En el smoke activo la demo Direct2D alcanzó **57.237.504 bytes privados**, 368 
 
 ## Dictamen propuesto
 
-Remitir el incremento a revisión como candidato de observación limitada. Se acreditaron ejecución, consultas reales, separación de incertidumbre, UI y demo, rutas de recuperación automatizadas y revisión de seguridad. Para decidir el cierre se requiere la revisión independiente y el recorrido físico pendiente, con foco en cambios de Task View, diálogo/minimización, reconexión de monitor, barreras de sesión y acceso nativo tras salir. La eventual aprobación de ADR 0006 sigue siendo una decisión separada. No se amplía la autorización mediante estos resultados.
+Remitir el incremento a revisión como candidato de observación limitada. El recorrido del propietario acredita cambios por Task View, minimización, diálogo, reconexión y recuperación del panel en la G16. Registrar Fedora 45 nativo como pendiente y conservar las limitaciones de la matriz. La decisión de aceptación corresponde a Renato después de la revisión independiente. ADR 0006 sigue Proposed y D22, D44 y D79 mantienen sus alcances.

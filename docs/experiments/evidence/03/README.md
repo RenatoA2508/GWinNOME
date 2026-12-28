@@ -30,4 +30,10 @@ Base oficial verificada el 28 de diciembre de 2026 por `git ls-remote origin ref
 
 Las rutas de los binarios son relativas a `out/windows-x64-release/experiments/03/`. Se mantienen localmente los logs de build, CTest completos, dos trazas agregadas del smoke y medición de reposo. [Matriz W01–W08 y capacidades](../../PHASE_03_VALIDATION.md). No se creó un paquete ni se versionaron binarios.
 
-Incidentes de iteración resueltos antes del registro final: firma del render target DC en MSVC, sincronización de disponibilidad del fixture hijo y dependencia de Invoke en el cliente UIA administrado. W02 conserva como resultado la lectura satisfactoria con GUID nulo. C04 histórico y el FAIL original de G12 se preservan. Las observaciones físicas y la aceptación del propietario están pendientes.
+Incidentes de iteración resueltos antes del registro final: firma del render target DC en MSVC, sincronización de disponibilidad del fixture hijo y dependencia de Invoke en el cliente UIA administrado. W02 conserva como resultado la lectura satisfactoria con GUID nulo. C04 histórico y el FAIL original de G12 se preservan. La aceptación del propietario está pendiente.
+
+## Recorrido físico del propietario
+
+Traza local `out/03-owner-20261228-165033.txt`, SHA-256 `dbeb0a351cafd01fb1255e0edd90f61db861aa9fbbd6523b9c662fa3cedfe773`. El binario Release coincidió con la huella anterior antes del recorrido.
+
+La primera instancia instrumentada registró 88 publicaciones, todas con dos fixtures y estado degradado. Hubo 43 publicaciones con alguna ventana en otro escritorio, 17 con alguna minimizada y nueve con alguna propietaria observada. Esos contadores son del conjunto observado. Corroboran la presencia de esos estados, mientras que la asociación a un fixture concreto procede de la lectura de Renato. La traza incluye la demo y un registro de salida. La reconexión, el bloqueo, la suspensión y las comprobaciones de recuperación posteriores corresponden al relato del propietario. [Resultados por paso](../../PHASE_03_VALIDATION.md#recorrido-físico-del-propietario).

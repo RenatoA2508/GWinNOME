@@ -2,6 +2,7 @@
 
 ## 2026-12-28 · Phase 03 Workspace Explorer experiment
 
+- Recorded Renato's physical G16 walkthrough and corroborating application aggregates. Updated W01–W08 and documented the three remaining native Fedora 45 tests. Owner acceptance remains pending. [Validation](docs/experiments/PHASE_03_VALIDATION.md).
 - Recorded D81–D96 and added bilingual Win32 Workspace Explorer. It reads documented native membership and monitor metadata, distinguishes stale and partial observations, and runs a separate synthetic dynamic workspace policy. [Design](docs/experiments/PHASE_03_DESIGN.md) · [Validation](docs/experiments/PHASE_03_VALIDATION.md).
 
 ## 2026-12-28 · Phase 02 formal closure
