@@ -6,10 +6,12 @@ using System;
 using System.Runtime.InteropServices;
 public static class GWinRenderPanelNative {
     [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr parent, int id);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, UIntPtr key, IntPtr data);
 }
 '@
 }
-foreach ($locale in 'en','es') {
+foreach ($case in 'en','es','escape') {
+    $locale = if ($case -eq 'es') { 'es' } else { 'en' }
     $launch = @{ FilePath = $Lab; PassThru = $true }
     if ($locale -eq 'es') { $launch.ArgumentList = '--es' }
     $p = Start-Process @launch
@@ -44,9 +46,17 @@ foreach ($locale in 'en','es') {
         if (!$exit -or $elements.Count -ne 17 -or $keyboard -ne 17 -or $named -ne 17) {
             throw 'Expected named and keyboard-focusable UIA actions for every button.'
         }
-        $exit.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-        if (!$p.WaitForExit(5000) -or $p.ExitCode -ne 0) { throw 'UIA exit did not close cleanly.' }
-        Write-Output "locale=$locale uia_exit=1"
+        if ($case -eq 'escape') {
+            $escape = [UIntPtr]::new([uint32]27)
+            if (![GWinRenderPanelNative]::PostMessage($hwnd, 0x0100, $escape, [IntPtr]1)) {
+                throw 'Could not post Escape to the owned lab panel.'
+            }
+        } else {
+            $exit.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        }
+        if (!$p.WaitForExit(5000) -or $p.ExitCode -ne 0) { throw 'Cooperative exit did not complete cleanly.' }
+        if ($case -eq 'escape') { Write-Output 'synthetic_local_escape=1' }
+        else { Write-Output "locale=$locale uia_exit=1" }
     } finally {
         if (!$p.HasExited) { $p.Kill(); $null = $p.WaitForExit(5000) }
         $p.Dispose()

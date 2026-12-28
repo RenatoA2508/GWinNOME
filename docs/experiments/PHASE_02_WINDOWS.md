@@ -9,10 +9,10 @@ ctest --preset windows-x64-release --no-tests=error
 cmake --build --preset windows-x64-release --config Debug --parallel 4
 ctest --preset windows-x64-release -C Debug -R '^render\.' --no-tests=error
 & ./experiments/02/Test-Panel.ps1 -Lab (Resolve-Path ./out/windows-x64-release/experiments/02/Release/gwin-render-lab.exe).Path
-Start-Process ./out/windows-x64-release/experiments/02/Release/gwin-render-lab.exe -ArgumentList '--es' -PassThru
+$labProcess = Start-Process ./out/windows-x64-release/experiments/02/Release/gwin-render-lab.exe -ArgumentList '--es' -PassThru
 ```
 
-La prueba UIA abre brevemente cada idioma y comprueba el nombre y la invocación de salida y la capacidad de foco de los botones. El último comando devuelve el proceso del lab. Conservar el objeto de proceso si se lanza desde un supervisor propio. La escena tiene una ventana aparte. Alt+Tab devuelve el panel nativo. Ocultar, Escape o **Salir** retiran la escena y sus proveedores. Si el cuadro desplegable tiene foco y está abierto, Escape primero lo cierra. En un bloqueo usar Administrador de tareas para terminar específicamente `gwin-render-lab.exe` identificado como la instancia propia. El supervisor de campaña conserva su handle y solo termina ese hijo.
+La prueba UIA abre brevemente cada idioma y comprueba el nombre y la invocación de salida y la capacidad de foco de los botones. También comprueba un Escape sintético dirigido al HWND propio. El último comando devuelve el proceso del lab. Conservar el objeto de proceso si se lanza desde un supervisor propio. La escena tiene una ventana aparte. Alt+Tab devuelve el panel nativo. Ocultar, Escape o **Salir** retiran la escena y sus proveedores. Si el cuadro desplegable tiene foco y está abierto, Escape primero lo cierra. En un bloqueo usar Administrador de tareas para terminar específicamente `gwin-render-lab.exe` identificado como la instancia propia. El supervisor de campaña conserva su handle y solo termina ese hijo.
 
 ## Campaña automática
 
@@ -29,6 +29,10 @@ $run = "out/02/owner-" + (Get-Date -Format 'yyyyMMdd-HHmmss')
 `-AllowOwnWgc` autoriza explícitamente al asistente a elegir los fixtures sintéticos de su propio hijo. Sin ese parámetro los casos que abren WGC quedan fuera. `-Case G06-lifecycle` o `-Case G10-idle-B-r1` limitan una reanudación del modo correspondiente. Repetir con el mismo directorio y parámetros originales para reusar trazas verificadas. Si cambian la revisión, binarios, fuente o modo, abrir otro directorio. Los intentos fallidos permanecen con su marca UTC. Ctrl+C activa la limpieza del hijo mientras se ejecuta el supervisor. Las marcas automatizadas acreditan las condiciones de cada traza, con el alcance de [protocolo](PHASE_02_TEST_PROTOCOL.md).
 
 Idle ejecuta base y escenarios secuenciales y necesita más de una hora. Soak observa C con 20 miniaturas durante 30 minutos después de estabilizar. Las muestras externas de DWM y del observador abarcan el intervalo de vida del hijo. Medir la ventana estabilizada de DWM con un contador externo alineado en QPC si se requiere un incremento estricto. Registrar carga ajena para comparar. La ejecución estándar no instala instrumentos, cambia la frecuencia o solicita privilegios. Para 60 Hz, seleccionar manualmente una topología ya disponible o registrar el caso como pendiente. Preservar la configuración original si se cambia voluntariamente.
+
+`& ./experiments/02/Measure-GpuEngines.ps1 -LabProcessId $labProcess.Id -Output "$run/gpu.tsv"` toma muestras breves del contador CIM de motores con el laboratorio abierto. Conserva filas por motor y rol del proceso, errores, QPC y el coste CPU de cada consulta. El máximo de un motor y la suma de actividad de motores representan métricas distintas. Ejecutar el muestreo como caracterización separada de una comparación de CPU en reposo.
+
+`./out/windows-x64-release/experiments/02/Release/gwin-dwm-timing.exe` consulta cuatro veces la temporización del escritorio. El informe describe la tasa que declara DWM. La cadencia percibida en el lab necesita una observación diferenciada.
 
 ## Validación física agrupada
 

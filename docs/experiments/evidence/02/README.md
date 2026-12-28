@@ -17,4 +17,8 @@
 
 Los `.pass` son comprobaciones de máquina, vinculadas al hash y la traza de un intento. Los manifiestos identifican fuente, entorno y binario. La CPU normalizada usa los deltas de tiempo de proceso, duración QPC y 32 procesadores lógicos. El cambio de recurso antes/después se conserva separado de las cifras de uso y presupuesto DXGI. Las observaciones físicas pendientes figuran en los resultados. No se registraron píxeles en disco.
 
+[windows-idle-g16.zip](windows-idle-g16.zip) conserva 12 archivos de la primera pareja estabilizada, con 120 s de estabilización y 300 s de observación de base instrumentada y B. SHA-256 `F74806134A8C210EBB76B2C5826E7A0E9EE736B8E10995AFD2BB1E5407814A1E`. La repetición `hardware-tools-retry.log` aclara el error de acceso ACPI y confirma que el contador de motores GPU está disponible. El inventario preliminar de herramientas permanece en la misma carpeta.
+
+[windows-stability-g16.zip](windows-stability-g16.zip) conserva 84 archivos. SHA-256 `22BCDA0EEE763807BF69C46D8CEE33C3DFC05485E0472CB1F64158B4C5F33314`. Incluye 1.800,047 s con 20 miniaturas, el punto medio y la baja, muestreos CIM de motores y PerfProc, temporización de escritorio DWM, hash e importaciones x64 del binario de estabilidad y los 20 casos de humo, CTest y UIA/Escape del binario de entrega. Los tamaños, revisiones y hashes de cada ventana se registran por separado. El código Release de entrega corresponde a `9c94dc00cc879cb87ee38d4905b51b3ace1f724f`, SHA-256 `47BC76B907D15085E01526386D985B5B0CEE2207BF18415B04EA56C44148894A`. Los tres ZIP incluyen `SHA256SUMS` interno y se cotejaron byte a byte tras descompresión.
+
 Los antecedentes se conservan en [01A](../01a/README.md), [01B](../01b/README.md), [01C y D46](../01c/README.md) y [01D](../01d/README.md).
