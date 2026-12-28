@@ -33,4 +33,4 @@
 
 ## Current authorization
 
-[Phase 03 — Workspace Experiments](docs/experiments/PHASE_03_OWNER_APPROVAL.md) is authorized under D81–D96. Acceptance is reserved to Renato after independent review. D22 and D44 remain in effect, and D46 applies exclusively to the historical 01C validation. Phase 04 and later require separate authorization. Use the [Phase 03 handoff](docs/experiments/GWinNOME-FASE-03-HANDOFF.md) for continuity and the [Phase 02 closure](docs/experiments/PHASE_02_CLOSURE.md) for historical evidence.
+[Phase 03 — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_03_CLOSURE.md) is closed under D97–D104. D22, D44 and D79 remain in effect, and D46 applies exclusively to the historical 01C validation. Phase 04 and all subsequent phases are not authorized. Use the [Phase 03 handoff](docs/experiments/GWinNOME-FASE-03-HANDOFF.md) for continuity and the [Phase 02 closure](docs/experiments/PHASE_02_CLOSURE.md) for historical evidence.

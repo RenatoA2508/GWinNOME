@@ -1,6 +1,6 @@
 # Fase 03 · Diseño experimental
 
-Workspace Explorer es el incremento autorizado en [D81–D96](PHASE_03_OWNER_APPROVAL.md). Windows conserva la autoridad sobre escritorios reales. [ADR 0006](../adr/0006-workspaces.md) sigue Proposed.
+Workspace Explorer es el incremento autorizado en [D81–D96](PHASE_03_OWNER_APPROVAL.md). Windows conserva la autoridad sobre escritorios reales. [ADR 0006](../adr/0006-workspaces.md) pasó de Proposed durante la implementación a Accepted para el alcance experimental acreditado al [cierre de la fase](PHASE_03_CLOSURE.md).
 
 | Alternativa | Alcance evaluado en 03 |
 |---|---|

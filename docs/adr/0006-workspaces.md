@@ -1,14 +1,14 @@
 # ADR 0006 · Workspace backend
 
-**Status:** Proposed
+**Status:** Accepted · Phase 03 experimental scope only
 
 ## Context and alternatives
 
 GNOME dynamic desktops depend on compositor authority absent from public Windows APIs. Alternatives considered: A native, B own minimize/restore, C native observation and shell policy.
 
-## Decision proposed
+## Accepted decision
 
-Phase 03 evaluates C with the two public query methods of `IVirtualDesktopManager`. Windows owns native membership and topology. Workspace Explorer models partial groups and local selection. The dynamic policy runs on synthetic data. D81–D96 authorize this experiment and reserve backend acceptance to Renato. [Owner approval](../experiments/PHASE_03_OWNER_APPROVAL.md) · [Design](../experiments/PHASE_03_DESIGN.md).
+D98 accepts alternative C as the Phase 03 experimental baseline. Observation uses the public `IsWindowOnCurrentVirtualDesktop` and `GetWindowDesktopId` queries of `IVirtualDesktopManager`. Windows retains authority over real desktops and native membership. Workspace Explorer keeps independent logical identity, partial grouping, explicit uncertainty, generation-based invalidation and local selection. Dynamic policy runs on synthetic data. The observer has read authority only. [Owner approval](../experiments/PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026) · [Design](../experiments/PHASE_03_DESIGN.md).
 
 ## Rationale and trade-offs
 
@@ -20,11 +20,11 @@ Retains actual Windows membership and native recovery while testing the largest 
 
 ## Consequences and risks
 
-Native creation, switching, removal, window mutations and private adapters are excluded. A supplies the public native baseline. B remains a comparison of policy and owned fixtures. D22 and D44 continue to gate external operations. The observation model must preserve unavailable, restricted, stale and inconsistent states.
+The production backend, programmatic creation, removal or switching of real desktops, moving external windows, minimizing, restoring or hiding external windows, private COM integration, and WGC capture are outside the accepted scope. A remains the native reference. B remains a documentary and experimental comparison within the prior limits for policy and owned fixtures. D22 and D44 continue to gate external operations. The model preserves unavailable, restricted, stale and inconsistent states. Incomplete GUID grouping and F5 after suspend are accepted limitations.
 
-## Pending validation
+## Evidence and remaining boundaries
 
-Review W01–W08, physical Task View and session coverage, and per-build capabilities. Future mutation tests would require separate authorization and independently verified restoration. [Validation](../experiments/PHASE_03_VALIDATION.md).
+The independent audit reviewed the implementation, W01–W08, physical Task View and session coverage, and per-build capabilities. Production readiness and other Windows builds remain outside this decision. Future mutation tests require separate authorization and independently verified restoration. D79 and D103 govern any further investigation. [Validation](../experiments/PHASE_03_VALIDATION.md) · [Formal closure](../experiments/PHASE_03_CLOSURE.md).
 
 ## References
 

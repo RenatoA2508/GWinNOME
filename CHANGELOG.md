@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 · Phase 03 formal closure
+
+- Recorded Renato's acceptance with limitations and D97–D104 following the independent audit. Accepted ADR 0006 within the experimental observation and synthetic-policy scope, preserved the evidence and limitations, and recorded that Phase 04 and later phases are not authorized. [Closure](docs/experiments/PHASE_03_CLOSURE.md) · [Handoff](docs/experiments/GWinNOME-FASE-03-HANDOFF.md).
+
 ## 2026-12-28 · Phase 03 Workspace Explorer experiment
 
 - Archived the native Fedora 45 validation log and Windows walkthrough trace, recorded the owner's Narrator confirmation and documented the missing GUIDs behind all 88 degraded publications. [Audit evidence](docs/experiments/evidence/03/README.md).

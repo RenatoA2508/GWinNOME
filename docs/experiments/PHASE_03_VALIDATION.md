@@ -1,6 +1,6 @@
 # Fase 03 · Validación de Workspace Explorer
 
-**Expediente de validación preparado para auditoría independiente.** La aceptación queda pendiente de Renato. El código probado en Windows corresponde a `949944ec64c200ddce08fffa378905965c9b8ffc`. Fedora ejecutó el mismo código desde `04b88f808580b3ac54165eca5dc6ed24de4470a5`. [Autorización](PHASE_03_OWNER_APPROVAL.md) · [Diseño y fuentes](PHASE_03_DESIGN.md) · [Originales y huellas](evidence/03/README.md).
+**PHASE 03 — ACCEPTED WITH LIMITATIONS.** Renato aprobó el dictamen y D97–D104 después de la auditoría independiente de ChatGPT sobre `cc74fb44b3be3c1cc4c266e44030d89634f7e9a0`. El código probado en Windows corresponde a `949944ec64c200ddce08fffa378905965c9b8ffc`. Fedora ejecutó el mismo código desde `04b88f808580b3ac54165eca5dc6ed24de4470a5`. [Cierre](PHASE_03_CLOSURE.md) · [Diseño y fuentes](PHASE_03_DESIGN.md) · [Originales y huellas](evidence/03/README.md).
 
 ## W01–W08
 
@@ -37,12 +37,14 @@ La traza corresponde a la primera instancia instrumentada, hasta su salida con E
 
 **Impacto funcional observado.** Esas filas conservan la indicación de pertenencia al escritorio activo y quedan fuera de los grupos por GUID. Las demás filas pueden seguir formando grupos. El propietario verificó que el filtro, la pertenencia desde dos escritorios y la demo funcionaron. La etiqueta global advierte que la información de agrupación está incompleta en cada muestra. La actualización mediante F5 tras suspensión se conserva como limitación separada.
 
+La auditoría independiente consideró correcto el tratamiento conservador de la incertidumbre. Renato aceptó la agrupación parcial en D100. [Cierre y límites](PHASE_03_CLOSURE.md#limitaciones-aceptadas).
+
 ## Compilación y regresiones
 
 - Windows 11 Pro 26H2 x64, build **26300.10251**, ASUS ROG Strix G16, sesión interactiva estándar. MSVC **19.44.35230** x64, Visual Studio Build Tools 17.14.47, MSBuild 17.14.60, Windows SDK **10.0.26100.0**, CMake/CTest **3.31.6-msvc6**.
 - Release: **4/4** pruebas de Workspace Explorer. Batería completa **37/38**, con `input.C04` FAIL en la comprobación de colisión del proceso hijo de 01C (líneas 122 y 140). Es la ruta del fallo ambiental registrado en 02. En esta ejecución no se identificó el titular del atajo ni se midió nuevamente el código Win32 1409. En el incremento no cambian el test, la biblioteca de atajos ni el ejecutable 01C. [Registro histórico](PHASE_02_COMPLEMENT.md#c04-de-01c--diagnóstico-acotado).
 - Debug: **4/4** de 03 y **35/35** de la batería configurada. `input.C04` no forma parte de Debug.
-- Fedora 45 nativo en la G16, x86_64, virtualización `none`, GCC 16.2.1 (Red Hat 16.2.1-3), CMake y CTest 4.3.0. En Release, `workspace.policy`, `workspace.membership` y `workspace.generations` dieron **3/3 PASS**, código de salida **0**, árbol limpio en `04b88f8`. Se verificó el original y la coincidencia de código con el incremento Windows. Se conserva el antecedente separado de GCC 13.3.0 bajo Ubuntu WSL. D46 pertenece a la validación histórica de 01C. [Registro original](evidence/03/03-fedora45-20261228-173353.txt).
+- Fedora 45 nativo en la G16, x86_64, virtualización `none`, GCC 16.2.1 (Red Hat 16.2.1-3), CMake y CTest 4.3.0. En Release, `workspace.policy`, `workspace.membership` y `workspace.generations` dieron **3/3 PASS**, código de salida **0**, árbol limpio en `04b88f8`. Se verificó el original y la coincidencia de código con el incremento Windows. El antecedente separado con GCC 13.3.0 bajo Ubuntu WSL dio **3/3 PASS**. D46 pertenece a la validación histórica de 01C. [Registro original](evidence/03/03-fedora45-20261228-173353.txt).
 - El smoke de interfaz comprobó nombres de controles mediante UIA y acciones por los controles accesibles. Cuando el cliente administrado presentó controles como Pane sin Invoke, la acción MSAA de Win32 funcionó. El smoke ejercitó render Direct2D/DirectWrite, fallback GDI forzado, primeras publicaciones reales, ES/EN, demo y terminación. El recorrido físico acreditó teclado y foco visible. [Procedimiento físico y portátil](PHASE_03_MANUAL.md).
 
 ## Capacidades por build
@@ -61,10 +63,12 @@ La traza corresponde a la primera instancia instrumentada, hasta su salida con E
 
 Tres arranques visibles instrumentados en Release publicaron en **51,9–60,6 ms** desde la entrada de la aplicación. Las reconciliaciones publicadas duraron **4,1–20,8 ms** en los dos smokes y la muestra en reposo. La prueba nativa aislada midió **26,9 ms** en Release y **17,5 ms** en Debug. Son tiempos internos en este equipo.
 
+La auditoría identificó en la primera publicación del recorrido físico un tiempo de **17,519126 s** desde la entrada de la aplicación y **3,020 ms** de reconciliación interna (`elapsed_us=17519126`, `reconcile_us=3020`). La traza carece de datos para atribuir la diferencia a una causa concreta. Los tiempos de primera publicación de los smoke tests caracterizan únicamente esas ejecuciones. [Traza original](evidence/03/03-owner-20261228-165033.txt#L2).
+
 Durante la ventana de reposo de **25,0004 s** tras el asentamiento, el tiempo de CPU registrado no aumentó a la resolución de la medición. CPU normalizada sobre 32 procesadores lógicos **0,000 %**, 2.863.104 bytes privados y 193 handles en ambos extremos. Hubo una publicación inicial y cero adicionales durante el proceso de reposo de 28,14 s. Se registraron 18 objetos GDI y 37 USER en la publicación, y 13/3 en el último punto antes de terminar. El proceso terminó con código 0.
 
 En el smoke activo la demo Direct2D alcanzó **57.237.504 bytes privados**, 368 handles y GDI/USER 22/39. En el fallback los puntos activos llegaron a **2.859.008 bytes privados**, 193 handles y GDI/USER 23/37. Al salir de Direct2D, el último punto previo a terminar registró 21.659.648 bytes privados, 267 handles y GDI/USER 14/3. Son muestras de proceso, sin atribución a un subsistema ni conclusión de estabilidad prolongada. 60 Hz, cadencia visible, latencia input-to-photon, DWM y GPU quedan NOT MEASURED. Los presupuestos históricos siguen siendo referencias.
 
-## Dictamen propuesto
+## Dictamen definitivo
 
-Remitir el expediente a revisión independiente como candidato de observación limitada. Incluye el recorrido del propietario, la traza de Windows y la validación portable de Fedora 45 nativo. Conservar las limitaciones de la matriz, en particular la cobertura parcial de GUID y el uso de F5 tras suspensión. La decisión de aceptación corresponde a Renato después de la revisión independiente. ADR 0006 sigue Proposed y D22, D44 y D79 mantienen sus alcances.
+Renato aceptó la Fase 03 con limitaciones. La matriz definitiva contiene **2 PASS, 6 PASS WITH LIMITATIONS y 0 casos bloqueantes** dentro del alcance experimental. ADR 0006 está Accepted exclusivamente para la observación pública y la política sintética acreditadas. Se mantienen D22, D44 y D79, el inventario parcial por GUID y F5 tras suspensión. El cierre fue documental y conserva las ejecuciones registradas. [Cierre formal](PHASE_03_CLOSURE.md) · [Decisiones D97–D104](PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026).

@@ -31,13 +31,13 @@ Base oficial verificada el 28 de diciembre de 2026 por `git ls-remote origin ref
 | [Original de Fedora 45](03-fedora45-20261228-173353.txt) | `e339c9de6b7a048fe91ace8c05fb93966cccffe8afba1f341c04c84f71944087` |
 | [Traza original del recorrido Windows](03-owner-20261228-165033.txt) | `dbeb0a351cafd01fb1255e0edd90f61db861aa9fbbd6523b9c662fa3cedfe773` |
 
-Las rutas de los binarios son relativas a `out/windows-x64-release/experiments/03/`. Se mantienen localmente los logs de build, CTest completos, dos trazas agregadas del smoke y medición de reposo. Los dos originales enlazados se conservaron byte por byte. [Matriz W01–W08 y capacidades](../../PHASE_03_VALIDATION.md). No se creó un paquete ni se versionaron binarios.
+Las rutas de los binarios son relativas a `out/windows-x64-release/experiments/03/`. Se mantienen localmente los logs de build, CTest completos, dos trazas agregadas del smoke y medición de reposo. Los dos originales enlazados se conservaron byte por byte. ChatGPT verificó directamente ambos originales publicados mediante GitHub en la revisión auditada `cc74fb44b3be3c1cc4c266e44030d89634f7e9a0` y obtuvo las huellas de la tabla. Los otros siete artefactos son de verificación local de Codex y quedan fuera de la inspección directa de ChatGPT mediante GitHub. [Matriz W01–W08 y capacidades](../../PHASE_03_VALIDATION.md) · [Cierre formal](../../PHASE_03_CLOSURE.md).
 
 ## Fedora 45 nativo
 
 Renato ejecutó la prueba en la G16 el 28 de diciembre de 2026 a las 17:33:53 −05:00. El original de Descargas registra **3/3 PASS** (`workspace.policy`, `workspace.membership`, `workspace.generations`) en 0,01 s de CTest y código de salida 0. Codex cotejó el resultado y calculó el SHA-256 del original y de la copia incorporada. Ambas huellas coinciden con la que Renato comunicó tras la revisión independiente del fichero por ChatGPT. Se comprobó que la revisión de Fedora y la revisión Windows tienen el mismo árbol para `CMakeLists.txt`, `CMakePresets.json` y `experiments/03/`. La verificación actual fue documental. [Original](03-fedora45-20261228-173353.txt).
 
-Incidentes de iteración resueltos antes del registro final: firma del render target DC en MSVC, sincronización de disponibilidad del fixture hijo y dependencia de Invoke en el cliente UIA administrado. W02 conserva como resultado la lectura satisfactoria con GUID nulo. C04 histórico y el FAIL original de G12 se preservan. La aceptación del propietario está pendiente.
+Incidentes de iteración resueltos antes del registro final: firma del render target DC en MSVC, sincronización de disponibilidad del fixture hijo y dependencia de Invoke en el cliente UIA administrado. W02 conserva como resultado la lectura satisfactoria con GUID nulo. C04 histórico y el FAIL original de G12 se preservan. Renato aceptó el expediente con las limitaciones del [cierre formal](../../PHASE_03_CLOSURE.md).
 
 ## Recorrido físico del propietario
 

@@ -22,3 +22,18 @@ Renato autorizó expresamente implementar, compilar, validar y documentar Worksp
 | D96 | Reservar una autorización de implementación independiente para 03, con documentación, evidencia, commits locales descriptivos en main y actualización del contexto. No autorizar pushes, 04 ni fases posteriores. |
 
 El mandato ejecuta la autorización prevista en D96. D01–D80 mantienen sus alcances. D12 preserva la visibilidad actual. D46 corresponde exclusivamente al complemento histórico 01C.
+
+## Cierre formal del 28 de diciembre de 2026
+
+Renato, propietario de GWinNOME, conoció y aprobó expresamente el resultado de la auditoría independiente de ChatGPT sobre `cc74fb44b3be3c1cc4c266e44030d89634f7e9a0`. Aprobó la totalidad de D97–D104 y el [cierre formal](PHASE_03_CLOSURE.md). D01–D96 conservan sus alcances.
+
+| ID | Decisión aprobada por Renato |
+|---|---|
+| D97 | Aceptar formalmente la Fase 03 como ACCEPTED WITH LIMITATIONS, incluyendo implementación, evidencias, limitaciones y riesgos residuales. |
+| D98 | Aceptar ADR 0006 exclusivamente para la arquitectura experimental de observación pública y política dinámica sintética acreditada. |
+| D99 | Incorporar Workspace Explorer y sus componentes reutilizables al patrimonio técnico de GWinNOME, sin convertir sus contratos experimentales en contratos definitivos de producción. |
+| D100 | Aceptar la agrupación parcial por GUID como limitación conocida. Mantener la incertidumbre explícita y no introducir mecanismos privados para resolverla sin autorización independiente. |
+| D101 | Aceptar F5 tras suspensión como limitación funcional actual. Conservar la barrera de Modern Standby y D22/D44 sin modificaciones. |
+| D102 | Aceptar el alcance limitado de la evidencia de Narrador, la compatibilidad acreditada por build, las mediciones de recursos y las limitaciones de concurrencia y recuperación. |
+| D103 | Mantener D79. No repetir pruebas ni ampliar investigaciones de la Fase 03 salvo necesidad técnica demostrada en un incremento posterior autorizado. |
+| D104 | Autorizar exclusivamente el cierre documental, actualización de ADR, contexto, roadmap y handoff, y commits descriptivos correspondientes sobre main. No autoriza push ni inicio de la Fase 04. |
