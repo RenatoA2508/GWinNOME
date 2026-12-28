@@ -17,4 +17,6 @@ if(WIN32)
     target_link_libraries(gwin-render-lab PRIVATE d2d1 dwrite dcomp d3d11 dxgi dwmapi
         runtimeobject windowsapp wtsapi32 shell32 ole32 user32 gdi32 psapi shcore windowscodecs
         comctl32 uiautomationcore oleaut32)
+    add_executable(gwin-dwm-timing dwm_timing.cpp)
+    target_link_libraries(gwin-dwm-timing PRIVATE dwmapi)
 endif()

@@ -1,13 +1,14 @@
 param([Parameter(Mandatory)][string]$Lab)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-Add-Type @'
+if (!('GWinRenderPanelNative' -as [type])) { Add-Type @'
 using System;
 using System.Runtime.InteropServices;
-public static class LabWindows {
+public static class GWinRenderPanelNative {
     [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr parent, int id);
 }
 '@
+}
 foreach ($locale in 'en','es') {
     $launch = @{ FilePath = $Lab; PassThru = $true }
     if ($locale -eq 'es') { $launch.ArgumentList = '--es' }
@@ -24,21 +25,25 @@ foreach ($locale in 'en','es') {
         } while ($watch.ElapsedMilliseconds -lt 4000)
         if ($hwnd -eq [IntPtr]::Zero) { throw 'Lab panel unavailable.' }
         $panel = [Windows.Automation.AutomationElement]::FromHandle($hwnd)
-        $exitHwnd = [LabWindows]::GetDlgItem($hwnd, 121)
+        $exitHwnd = [GWinRenderPanelNative]::GetDlgItem($hwnd, 121)
         if ($exitHwnd -eq [IntPtr]::Zero) { throw "Exit HWND missing. Panel: $($panel.Current.Name)" }
         $elements = @(101..121 | ForEach-Object {
-            $child = [LabWindows]::GetDlgItem($hwnd, $_)
+            $child = [GWinRenderPanelNative]::GetDlgItem($hwnd, $_)
             if ($child -ne [IntPtr]::Zero) { [Windows.Automation.AutomationElement]::FromHandle($child) }
         } | Where-Object { $_.Current.ControlType -eq [Windows.Automation.ControlType]::Button })
         $test = if ($locale -eq 'es') { 'Salir (Esc)' } else { 'Exit (Esc)' }
         $exit = $null
         $keyboard = 0
+        $named = 0
         foreach ($el in $elements) {
             if ($el.Current.IsKeyboardFocusable) { $keyboard++ }
+            if ($el.Current.Name.Trim()) { $named++ }
             if ($el.Current.Name -eq $test) { $exit = $el }
         }
-        Write-Output "locale=$locale button_count=$($elements.Count) keyboard_focusable=$keyboard exit_found=$($null -ne $exit)"
-        if (!$exit -or $keyboard -lt 1) { throw 'UIA button or keyboard capability missing.' }
+        Write-Output "locale=$locale button_count=$($elements.Count) named=$named keyboard_focusable=$keyboard exit_found=$($null -ne $exit)"
+        if (!$exit -or $elements.Count -ne 17 -or $keyboard -ne 17 -or $named -ne 17) {
+            throw 'Expected named and keyboard-focusable UIA actions for every button.'
+        }
         $exit.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
         if (!$p.WaitForExit(5000) -or $p.ExitCode -ne 0) { throw 'UIA exit did not close cleanly.' }
         Write-Output "locale=$locale uia_exit=1"
