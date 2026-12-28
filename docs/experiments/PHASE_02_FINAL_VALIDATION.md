@@ -1,6 +1,6 @@
 # 02 · Validación final para auditoría independiente
 
-**Fase 02 pendiente de auditoría independiente y aceptación de Renato.** Evidencia Windows de cierre de recopilación referida a `60e25af447b03f1306eb3fcbf2dc10f4eda8082f`. Los manifiestos de campañas anteriores identifican sus propias revisiones y binarios. [Mandato D59–D74](PHASE_02_OWNER_APPROVAL.md) · [Protocolo](PHASE_02_TEST_PROTOCOL.md) · [Índice de evidencia](evidence/02/README.md).
+**[PHASE 02 — ACCEPTED WITH LIMITATIONS](PHASE_02_CLOSURE.md).** Renato aprobó el cierre. El [índice de evidencias](evidence/02/README.md#custodia-y-verificación-de-cierre) registra el cotejo de Codex y el alcance de la revisión independiente. Evidencia Windows de cierre de recopilación referida a `60e25af447b03f1306eb3fcbf2dc10f4eda8082f`. Los manifiestos de campañas anteriores identifican sus propias revisiones y binarios. [Mandato D59–D74](PHASE_02_OWNER_APPROVAL.md) · [Protocolo](PHASE_02_TEST_PROTOCOL.md) · [Índice de evidencia](evidence/02/README.md).
 
 ## Matriz G01–G12
 
@@ -71,7 +71,9 @@ El piloto ASUS solamente preserva su propia base Windows y B. Sus 56 lecturas DW
 
 **PASS 3/3.** Renato ejecutó el procedimiento en Fedora 45 Workstation x86_64 nativo (`virtualization=none`), en `b5db533b6a60c6a2fdbb5e019f9153a6f58a851b` y con árbol limpio según el registro. Con GCC 16.2.1 y CMake/CTest 4.3.0, compiló `render_policy_tests` y aprobó `render.geometry`, `render.generations` y `render.motion`. Se cotejó el archivo original, byte por byte mediante SHA-256, con el digest comunicado por la auditoría independiente: `396ec8db8e31a19b8b4ee558bc0f00013b19530545d3f9d8dcfa4166b38ef12d`. El ZIP conserva el archivo original en `fedora45/phase02-fedora45.txt`. Fedora Workstation 44 con GNOME Shell y Mutter 50.6 permanece como referencia original. D46 acredita exclusivamente la campaña de 01C sobre Fedora 44 nativo. [Procedimiento](PHASE_02_VALIDATION_60HZ.md#4-fedora-45-nativo-y-entrega) · [D46](evidence/01c/README.md#complemento-fedora-44-nativo-d46).
 
-## Propuesta experimental para dictamen
+## Propuesta experimental previa al cierre
+
+La propuesta siguiente se conserva como antecedente. El [dictamen de Renato](PHASE_02_CLOSURE.md) y D75–D80 establecen el estado vigente.
 
 Remitir el expediente completo y el suplemento G12 a auditoría independiente. Considerar acreditada la retirada en el intento dirigido con la ruta optativa. Mantener aislada la ruta original durante transiciones de energía y aplazar cualquier aceptación general de G12. Los resultados justifican conservar A como referencia diagnóstica, B como candidato de escena propia retenida, C como transporte prioritario en el alcance de ADR 0005 y D como técnica complementaria de laboratorio con fuentes sintéticas. Una eventual propuesta de cierre debe conservar las limitaciones de atribución visual, cobertura a 60 Hz, accesibilidad, memoria y transiciones de sesión. La aceptación queda reservada a Renato.
 

@@ -29,3 +29,5 @@ Kill/hang UI and confirm offline external restoration; count all helper costs.
 ## References
 
 [Technical evidence and alternatives](../ARCHITECTURE.md) · [project constraints](../PROJECT_SCOPE.md)
+
+[Phase 02 closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental findings and confirms the status and scope of this ADR.

@@ -33,3 +33,5 @@ Compare idle memory, Narrator navigation, DPI and cold start.
 ## References
 
 [Technical evidence and alternatives](../TECH_STACK.md) · [project constraints](../PROJECT_SCOPE.md)
+
+[Phase 02 closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental findings and confirms the status and scope of this ADR.

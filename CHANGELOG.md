@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 · Phase 02 formal closure
+
+- Recorded Renato’s **ACCEPTED WITH LIMITATIONS** decision and D75–D80. Preserved the individual verdicts, including the original Modern Standby FAIL and the directed PASS, and pinned both original audit archives by SHA-256. D22 and D44 remain in effect. Phase 03 and later require separate authorization. [Closure](docs/experiments/PHASE_02_CLOSURE.md) · [Handoff](docs/experiments/GWinNOME-FASE-02-HANDOFF.md).
+
 ## 2026-12-28 · Phase 02 complementary validation
 
 - Added an opt-in, single-fixture G12 probe for Windows session display notifications and the lab's existing teardown barrier. [Directed validation](docs/experiments/PHASE_02_G12_DISPLAY_VALIDATION.md).

@@ -1,11 +1,10 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**28 de diciembre de 2026 · Fase 02 en auditoría experimental**
+**28 de diciembre de 2026 · Fase 02 cerrada**
 
-- **02 · Render and Composition Experiment.** [D59–D74](experiments/PHASE_02_OWNER_APPROVAL.md) autorizan el laboratorio gráfico aislado. [Resultados](experiments/PHASE_02_RESULTS.md) · [Handoff](experiments/GWinNOME-FASE-02-HANDOFF.md). La aceptación queda pendiente de Renato. Fase 03 y posteriores sin autorización.
-- [Complemento de auditoría 02](experiments/PHASE_02_COMPLEMENT.md) registra diagnóstico de C04, series de memoria y G01–G12. [Campaña a 60 Hz, recorrido físico y Fedora 45](experiments/PHASE_02_VALIDATION_60HZ.md).
-- [Dictamen para auditoría independiente](experiments/PHASE_02_FINAL_VALIDATION.md) consolida 14/18 casos multimonitor, un piloto separado de 2/2, cuatro bloques físicos y 3/3 pruebas en Fedora 45 nativo. La retirada de escena y captura durante Modern Standby sigue como bloqueo para recomendar la aceptación. D44 permanece pendiente.
-- PresentMon CLI 2.6.1 x64 está autorizado como instrumento portable de 02. El [preflight ETW](experiments/evidence/02/README.md#presentmon-cli--28-de-diciembre-de-2026) fue denegado en el token estándar de la G16. El procedimiento final integra la observación óptica, cuando esté disponible, y empaqueta la evidencia propia.
+- **[02 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_02_CLOSURE.md)**. Renato aprobó el cierre y [D75–D80](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). Fase 03 y posteriores sin autorización. [Handoff](experiments/GWinNOME-FASE-02-HANDOFF.md).
+- [Validación final](experiments/PHASE_02_FINAL_VALIDATION.md) y [custodia de evidencias](experiments/evidence/02/README.md#custodia-y-verificación-de-cierre). Campaña multimonitor 14/18, piloto separado 2/2, cuatro bloques físicos y Fedora 45 nativo 3/3. Fedora 44 GNOME sigue como referencia original, la ASUS ROG Strix G16 como equipo principal y Windows 11 x86-64 como objetivo.
+- G12 conserva FAIL original y PASS dirigido. G12 general sigue REVIEW. D22 y D44 siguen vigentes. [Validación dirigida](experiments/PHASE_02_G12_DISPLAY_VALIDATION.md).
 
 - **[Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md).** Este cierre es la referencia para futuras conversaciones. D27 cierra el experimento sin R3.
 - **[01C — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01C_CLOSURE.md)**. [D29–D48](experiments/PHASE_01C_OWNER_APPROVAL.md) documentan el experimento y su cierre. [ADR 0017](adr/0017-keyboard-gestures.md) Accepted solo para 01C. [Validación portable de D46](experiments/PHASE_01C_RESULTS.md#validación-portable-en-fedora-44-nativo) completada en Fedora 44 nativo con 5/5 PASS. [Handoff](experiments/GWinNOME-FASE-01C-HANDOFF.md). [D49–D58](experiments/PHASE_01D_OWNER_APPROVAL.md) autorizaron exclusivamente el experimento 01D.
@@ -20,7 +19,7 @@ Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.m
 
 - Aceptados 0001, 0009 y 0010. Ningún adaptador privado concreto aprobado.
 - Aceptados para los experimentos 01A–01D y 02 los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo).
-- [0005](adr/0005-previews.md) acepta DWM prioritario en el alcance probado. WGC complementaria y DirectComposition candidata para 02. Sin renderer de producción seleccionado. Permanecen propuestos 0003–0004, 0006–0008 y 0013–0015. [0016](adr/0016-incremental-observation.md) está aceptado únicamente para la observación experimental de solo lectura de 01B. Los tokens no habilitan operaciones sobre ventanas reales. El índice mantiene los estados oficiales.
+- [0005](adr/0005-previews.md) acepta DWM prioritario en el alcance probado. WGC complementaria en el laboratorio y DirectComposition candidata prioritaria para superficies propias según el cierre de 02. Sin renderer de producción seleccionado. Permanecen propuestos 0003–0004, 0006–0008 y 0013–0015. [0016](adr/0016-incremental-observation.md) está aceptado únicamente para la observación experimental de solo lectura de 01B. Los tokens no habilitan operaciones sobre ventanas reales. El índice mantiene los estados oficiales.
 
 ## Antecedentes de 00 y 01A
 

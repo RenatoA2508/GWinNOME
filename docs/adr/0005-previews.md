@@ -33,3 +33,5 @@ Track the [protocol and first-image gaps](../experiments/PHASE_01A_CLOSURE.md) i
 ## References
 
 [Technical evidence and alternatives](../RENDERING.md) · [project constraints](../PROJECT_SCOPE.md)
+
+[Phase 02 closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental findings and confirms the status and scope of this ADR.

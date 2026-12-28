@@ -19,6 +19,19 @@ El paquete definitivo de auditoría queda en `out/02` con su SHA-256 externo y `
 
 La [validación dirigida posterior de G12](../../PHASE_02_G12_DISPLAY_VALIDATION.md) se entrega como suplemento separado, con su propia lista SHA-256 y un enlace al digest del expediente original. El ZIP original conserva la observación adversa y sus trazas.
 
+## Custodia y verificación de cierre
+
+Los dos ZIP definitivos y sus archivos contiguos `.zip.sha256` se conservan en `out/02/` de la copia local de la G16, ruta ignorada por Git. El expediente contiene originales con rutas locales. Para revisar en otra copia, trasladar los ZIP y sus archivos de huellas originales por un canal autorizado a la misma ruta relativa. Una clonación de Git contiene los cuatro ZIP publicados y el preflight PresentMon.
+
+| ZIP en `out/02/` | Archivos cubiertos por `SHA256SUMS` | SHA-256 externo |
+|---|---:|---|
+| `phase02-audit-final-20261228T1747209648075Z.zip` | 135 | `2173371C66484A3BF94D97E5F8C715606565238981DF360466C8715841A9BFA2` |
+| `g12-display-validation-20261228T1808525054524Z.zip` | 11 | `5EA41722EA362973B65FF50091DA7EB56472B898904A6EAF0B1EDA9DFCAF0F7E` |
+
+Cada ZIP definitivo contiene además su propio `SHA256SUMS`, para 136 y 12 entradas respectivamente. Para reproducir la comprobación en Windows, ejecutar `Get-FileHash -Algorithm SHA256 -LiteralPath <ruta-del-ZIP>` y cotejar con la tabla y el archivo contiguo. Abrir el ZIP con `System.IO.Compression.ZipFile.OpenRead` y calcular SHA-256 sobre el stream descomprimido de cada ruta registrada en `SHA256SUMS`. Comprobar que cada ruta aparece una vez, que ninguna entrada queda fuera salvo el propio manifiesto y que el digest del expediente coincide con `originalAdverse` en `directed-review.json` del suplemento.
+
+Codex comprobó 135/135 y 11/11 hashes internos, ambas huellas externas, el enlace entre paquetes y las huellas de traza, eventos y observación humana del suplemento. Verificó 539/539 hashes internos de los cuatro ZIP publicados y la coincidencia de sus copias y los archivos PresentMon con el repositorio. El registro Fedora dentro del ZIP coincide con el hash comunicado por ChatGPT. La evidencia contiene 14 marcas multimonitor, dos del piloto y cuatro notas humanas del recorrido original. Las notas preservan sus propios textos y etiquetas, incluido el resultado agrupado del bloque de sesión que contiene la observación adversa. El [cierre](../../PHASE_02_CLOSURE.md#revisión-y-verificación) distingue estas comprobaciones de la revisión independiente.
+
 ## Windows nativo · G16
 
 [windows-short-g16.zip](windows-short-g16.zip) contiene 360 archivos, incluidos manifiestos, trazas originales, verificaciones por caso, intentos fallidos, salidas de CTest y UIA con rutas saneadas y un TSV de datos derivados. SHA-256 `E1618594F46749BEF6FE8DCACF778B90671B8A8DF679D787CB15C237E95FD80B`. Se cotejaron todos los bytes descomprimidos con SHA-256 y se inspeccionó el conjunto textual para excluir rutas de usuario y campos sensibles. El ZIP incluye `SHA256SUMS` de los archivos internos. Los logs de compilación con rutas de instalación se conservan localmente en `out/02/build`.

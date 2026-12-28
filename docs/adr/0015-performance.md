@@ -33,3 +33,5 @@ Collect baseline, p95/p99 intervals, power and memory in Phase 01/02.
 [D10](../experiments/PHASE_01B_OWNER_APPROVAL.md) sets separate [experimental acceptance targets](../experiments/PHASE_01B_TEST_PROTOCOL.md). The product budgets in this ADR are unchanged.
 
 [D16 and R2 results](../experiments/PHASE_01B_R2_RESULTS.md) preserve the original experimental budgets without exceptions. No production threshold has been approved here.
+
+[Phase 02 closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental findings and confirms the status and scope of this ADR.

@@ -1,6 +1,6 @@
 # 02 · Resultados del laboratorio gráfico
 
-**Pendiente de auditoría y aceptación final de Renato.** [Mandato D59–D74](PHASE_02_OWNER_APPROVAL.md) · [Protocolo previo](PHASE_02_TEST_PROTOCOL.md) · [Evidencia](evidence/02/README.md).
+**Resultados históricos de entrega.** El [cierre formal](PHASE_02_CLOSURE.md) registra la aceptación de Renato y la matriz definitiva. [Mandato D59–D74](PHASE_02_OWNER_APPROVAL.md) · [Protocolo previo](PHASE_02_TEST_PROTOCOL.md) · [Evidencia](evidence/02/README.md).
 
 La [auditoría complementaria](PHASE_02_COMPLEMENT.md) actualiza el diagnóstico y el alcance de G01–G12, con una [campaña de validación preparada](PHASE_02_VALIDATION_60HZ.md).
 
@@ -94,7 +94,7 @@ Al comparar primera y última baja de los 100 ciclos adicionales, B retuvo de 6,
 - C04 de 01C falló en Release en la comprobación de un atajo secundario del proceso hijo. La repetición aislada reprodujo el resultado. Las fuentes y el protocolo de 01C conservan su alcance y su historial. El registro de regresión incluye ambos resultados.
 - La primera comprobación UIA devolvió cero roles Button. Se añadió un proveedor para los botones Win32, con la acción entregada en el hilo propietario. La prueba de la revisión corregida comprobó 17 roles con foco por idioma y salida invocada en los dos.
 
-## Propuesta para el propietario
+## Propuesta original para el propietario
 
 Mantener A como referencia de dibujo y diagnóstico, B como candidato para superficies propias retenidas, C como transporte prioritario dentro de ADR 0005 y D como complemento de laboratorio cuando se necesiten píxeles propios recortables o texto en la capa.
 

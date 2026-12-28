@@ -2,7 +2,7 @@
 
 GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experience to real Windows 11 x86-64 applications. The planned companion shell keeps Explorer and Desktop Window Manager active while providing Activities Overview, a top bar, Dash, application grid, search and workspace-aware interaction. The priorities are fidelity, low idle overhead, responsiveness and reliable recovery.
 
-**Phase 02 · Render and Composition Experiment.** D59–D74 authorize the isolated A–D graphics lab. Owner audit and acceptance are pending. [Approval](docs/experiments/PHASE_02_OWNER_APPROVAL.md) · [Windows instructions](docs/experiments/PHASE_02_WINDOWS.md) · [Results](docs/experiments/PHASE_02_RESULTS.md).
+**[Phase 02 — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_02_CLOSURE.md)** · Render and Composition Experiment. Renato approved the experimental closure. D22 and D44 remain in effect. Phase 03 and later require separate owner authorization. [Handoff](docs/experiments/GWinNOME-FASE-02-HANDOFF.md) · [Evidence](docs/experiments/evidence/02/README.md).
 
 **[01D — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_01D_CLOSURE.md)** · Reversible Explorer Integration, 2026-12-27. The G16 campaign verified exact work-area restoration in ten cycles, recovery after the tested failures, and native desktop access across one Explorer restart. [Final validation](docs/experiments/PHASE_01D_FINAL_VALIDATION.md) · [Handoff](docs/experiments/GWinNOME-FASE-01D-HANDOFF.md) · [ADR 0018](docs/adr/0018-reversible-explorer-integration.md).
 

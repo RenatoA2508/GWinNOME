@@ -26,6 +26,6 @@ Los registros 506 y 507 distan 73,096 s. Renato comunicó que esperó antes de d
 
 ## Dictamen y evidencia
 
-G12 dirigido queda **PASS**, con una validación física de la ruta experimental optativa. Se conserva el **FAIL** de retirada del intento original y la incertidumbre sobre el estado de captura en esa transición. El dictamen general G12 sigue en **REVIEW** para la ruta original y las transiciones sin cobertura. D22 y D44 permanecen vigentes. La Fase 02 sigue pendiente de auditoría y aceptación de Renato.
+G12 dirigido queda **PASS**, con una validación física de la ruta experimental optativa. Se conserva el **FAIL** de retirada del intento original y la incertidumbre sobre el estado de captura en esa transición. El dictamen general G12 sigue en **REVIEW** para la ruta original y las transiciones sin cobertura. D22 y D44 permanecen vigentes. Renato cerró [la Fase 02 como ACCEPTED WITH LIMITATIONS](PHASE_02_CLOSURE.md), con los límites de G12 y D44 vigentes.
 
-El suplemento local `out/02/g12-display-validation-*.zip` conserva las trazas automática y física, la nota original de Renato, el extracto System, el diff exacto, los manifiestos y `SHA256SUMS`. Su revisión enlaza la huella SHA-256 del [expediente anterior](evidence/02/README.md#expediente-para-auditoría-independiente), que conserva los originales adversos.
+El suplemento local `out/02/g12-display-validation-20261228T1808525054524Z.zip` conserva las trazas automática y física, la nota original de Renato, el extracto System, el diff exacto, los manifiestos y `SHA256SUMS`. Su revisión enlaza la huella SHA-256 del [expediente anterior](evidence/02/README.md#expediente-para-auditoría-independiente), que conserva los originales adversos.

@@ -1,6 +1,6 @@
 # 02 · Preparación de validación complementaria
 
-**Pendiente de auditoría y aceptación de Renato.** D59–D74 conservan su alcance. Este trabajo se inició en `6d72a066d35abcce9fb0a8d31847ca1b288c0771` con main, origin/main, punta oficial, índice y árbol concordantes. Sin cambios en 01C ni en el alcance de los ADR.
+**Registro histórico del complemento.** El [cierre formal](PHASE_02_CLOSURE.md) registra la aceptación de Renato y los resultados consolidados posteriores. D59–D74 conservan su alcance. Este trabajo se inició en `6d72a066d35abcce9fb0a8d31847ca1b288c0771` con main, origin/main, punta oficial, índice y árbol concordantes. Sin cambios en 01C ni en el alcance de los ADR.
 
 ## Auditoría preliminar recibida
 

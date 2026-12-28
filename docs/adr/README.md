@@ -23,4 +23,6 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0017 | [Keyboard and gestures](0017-keyboard-gestures.md) | Accepted · validated [01C experimental architecture](../experiments/PHASE_01C_CLOSURE.md) only |
 | 0018 | [Reversible Explorer Integration](0018-reversible-explorer-integration.md) | Accepted · validated [01D experimental architecture](../experiments/PHASE_01D_CLOSURE.md) only |
 
+[Phase 02 formal closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental graphics priorities and maintains the status and scope in this index.
+
 [01B final review](../experiments/PHASE_01B_FINAL_VALIDATION.md) · [Owner decisions](../experiments/PHASE_01B_OWNER_APPROVAL.md). On 2026-12-13 D23 accepted 0016 within 01B only. Records 0007, 0008 and 0015 remain Proposed. The scope of 0005 is unchanged.

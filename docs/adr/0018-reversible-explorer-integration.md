@@ -17,3 +17,5 @@ La implementación limita la topología a ocho monitores, exige coincidencia exa
 ## Evidencia y pendientes
 
 [Protocolo](../experiments/PHASE_01D_TEST_PROTOCOL.md) · [Resultados y límites](../experiments/PHASE_01D_RESULTS.md) · [Guía de rescate](../experiments/PHASE_01D_WINDOWS.md). Renato aceptó el alcance probado en cuenta estándar desechable, con los límites de sesión y energía, instrumentación de pantalla completa, compatibilidad y estabilidad prolongada. La recuperación ante bloqueo del propietario requirió terminar el hijo experimental tras el timeout. Los ADR generales 0007, 0008 y 0015 siguen Proposed. [Validación final](../experiments/PHASE_01D_FINAL_VALIDATION.md) · [Cierre formal](../experiments/PHASE_01D_CLOSURE.md).
+
+[Phase 02 closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental findings and confirms the status and scope of this ADR.

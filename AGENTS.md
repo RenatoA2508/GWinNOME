@@ -30,3 +30,7 @@
 28. Keep this repository the source of truth for future sessions; update indexes and cross-references.
 29. Never store secrets, credentials, personal window contents or sensitive user information in the repository.
 30. Leave a handoff that identifies current phase, decisions, verification performed and next authorization gate.
+
+## Current authorization
+
+[Phase 02 — ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_02_CLOSURE.md). D22 and D44 remain in effect, and D46 applies exclusively to the historical 01C validation. Phase 03 and later require separate authorization from Renato before research, design or implementation. Use the [Phase 02 handoff](docs/experiments/GWinNOME-FASE-02-HANDOFF.md) to reuse existing evidence.
