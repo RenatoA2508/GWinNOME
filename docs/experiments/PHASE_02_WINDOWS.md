@@ -2,6 +2,8 @@
 
 Desde la raíz en PowerShell de usuario estándar con Windows 11 x64, Visual Studio 2022 Build Tools, SDK 10.0.26100.0 y CMake/CTest. Usar el escritorio interactivo normal para WGC. En la G16, la misma llamada al API rechazó los fixtures bajo el sandbox de herramientas y funcionó como usuario estándar fuera de él.
 
+Para la validación complementaria de Renato, seguir la [campaña a 60 Hz y el recorrido físico reanudable](PHASE_02_VALIDATION_60HZ.md). Los comandos y resultados históricos de esta guía siguen disponibles.
+
 ```powershell
 cmake --preset windows-x64-release
 cmake --build --preset windows-x64-release --parallel 4
@@ -42,4 +44,4 @@ Idle ejecuta base y escenarios secuenciales y necesita más de una hora. Soak ob
 4. Pasar la escena entre pantallas y mover o desconectar solo la pantalla de prueba, por decisión manual. Comprobar arranque de una escena nueva y su DPI. Con la sesión WGC activa, bloquear y desbloquear Windows, repetir con desconexión o suspensión si el entorno lo permite, y verificar escena retirada y ausencia de reanudación sin nueva selección. Registrar el resto de accesos normales del escritorio. Esta prueba no cierra D44.
 5. Si se dispone de instrumentación aprobada, obtener eventos de presentación por proceso y DWM y motor GPU, anotar eventos perdidos, refresco efectivo y tiempo de base. Usar observación óptica documentada para input-to-photon o primera respuesta visible. Las capturas de evidencia deben contener exclusivamente superficies sintéticas autorizadas.
 
-Para reproducir G01 en Fedora 44 nativo, ejecutar `cmake --preset fedora-release`, `cmake --build --preset fedora-release --target render_policy_tests` y `ctest --preset fedora-release -R '^render\.' --no-tests=error`. Registrar `systemd-detect-virt`, revisión, compilador, CMake y CTest. D46 ya pertenece al cierre previo de 01C.
+Para G01 del complemento, usar los [comandos de Fedora 45 nativo](PHASE_02_VALIDATION_60HZ.md#4-fedora-45-nativo-y-entrega). Fedora 44 GNOME sigue siendo la referencia histórica. D46 acredita exclusivamente 01C.

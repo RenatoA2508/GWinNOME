@@ -22,3 +22,13 @@ Los `.pass` son comprobaciones de máquina, vinculadas al hash y la traza de un 
 [windows-stability-g16.zip](windows-stability-g16.zip) conserva 84 archivos. SHA-256 `22BCDA0EEE763807BF69C46D8CEE33C3DFC05485E0472CB1F64158B4C5F33314`. Incluye 1.800,047 s con 20 miniaturas, el punto medio y la baja, muestreos CIM de motores y PerfProc, temporización de escritorio DWM, hash e importaciones x64 del binario de estabilidad y los 20 casos de humo, CTest y UIA/Escape del binario de entrega. Los tamaños, revisiones y hashes de cada ventana se registran por separado. El código Release de entrega corresponde a `9c94dc00cc879cb87ee38d4905b51b3ace1f724f`, SHA-256 `47BC76B907D15085E01526386D985B5B0CEE2207BF18415B04EA56C44148894A`. Los tres ZIP incluyen `SHA256SUMS` interno y se cotejaron byte a byte tras descompresión.
 
 Los antecedentes se conservan en [01A](../01a/README.md), [01B](../01b/README.md), [01C y D46](../01c/README.md) y [01D](../01d/README.md).
+
+## Auditoría complementaria · 28 de diciembre de 2026
+
+[windows-complement-g16.zip](windows-complement-g16.zip) contiene 87 archivos. SHA-256 `EF7B5BA603311CA2F93F2010A93C3A230A60F1181A69F71BD89A152D810373C5`. Se cotejaron los bytes de cada entrada con su copia de preparación, se incluyó `SHA256SUMS` y se comprobaron los oráculos finales de ambas trazas nuevas de memoria. Los tres archivos publicados anteriormente se preservan.
+
+- `complement-memory` conserva las trazas, manifiesto y dos marcas de B/C con 100 ciclos y 120 s de reposo por variante. Binario `674864C1DB880613152819C8C7E340C6B9A5B80D9579064AB324BF54277A4AD1`.
+- `complement-evidence-info` contiene las cuatro series completas TSV, C04 aislada y la sonda nativa, la disponibilidad de capa de depuración, las negativas a calificar 180 Hz, el ensayo breve Windows sin lab y un ejemplo sintético del resumen de cadencia. El ensayo breve y el ejemplo sintético acreditan el flujo de herramientas. No califican G09 ni G10.
+- `complement-smoke-final` contiene 20 marcas con sus trazas y manifiesto. Binario `C1DEDAAD131A5649B86B91304A907DBB31BC7061229911846352D21BF16A06FB`. Los manifiestos conservan el HEAD base y los cambios de trabajo en cada compilación. El humo ejercitó el código registrado en `17c350e`. Los dos lotes de memoria se corrieron durante el desarrollo sobre el código de instrumentación previo a finalizar la puerta de 60 Hz.
+
+[Diagnóstico y matriz](../../PHASE_02_COMPLEMENT.md) · [Campaña para el propietario](../../PHASE_02_VALIDATION_60HZ.md).

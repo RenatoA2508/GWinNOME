@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 · Phase 02 complementary validation
+
+- Characterized post-hide memory for B and C, confirmed the Windows hotkey conflict that affected historical C04, and prepared the resumable 60 Hz and owner validation sequence. [Complement](docs/experiments/PHASE_02_COMPLEMENT.md).
+
 ## 2026-12-27 · Phase 02 experimental delivery
 
 - Recorded D59–D74 and added the isolated Win32 render lab, bilingual controls, synthetic inputs, Direct2D/DirectWrite, DirectComposition, DWM and bounded WGC. Added injected recovery, process-scoped test recovery and a resumable evidence campaign. [Results and open validation](docs/experiments/PHASE_02_RESULTS.md).

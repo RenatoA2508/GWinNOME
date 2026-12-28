@@ -1,5 +1,7 @@
 # Entrega 02 · Render and Composition Experiment
 
+**Complemento del 28 de diciembre.** [Diagnóstico de C04, memoria B/C y matriz G01–G12](PHASE_02_COMPLEMENT.md). [Secuencia para Renato a 60 Hz, recorrido físico y Fedora 45](PHASE_02_VALIDATION_60HZ.md).
+
 Renato autorizó expresamente D59–D74 sobre la revisión `ff7b8c3f62c5352a40a35a7f9d16f0901631fef2`. El índice y el árbol de trabajo estaban limpios y main local, origin/main y la punta oficial coincidían. La fase queda pendiente de auditoría y aceptación final del propietario. Fase 03 y posteriores sin autorización.
 
 El laboratorio nativo está en [experiments/02](../../experiments/02). A dibuja con Direct2D y DirectWrite. B agrega DirectComposition con cambios retenidos. C agrega miniaturas DWM sobre el destino HWND. D integra la textura de hasta dos fixtures WGC elegidos explícitamente. La recuperación de prueba termina exclusivamente el hijo experimental que crea el supervisor. [Diseño](PHASE_02_DESIGN.md) · [Mandato](PHASE_02_OWNER_APPROVAL.md).
