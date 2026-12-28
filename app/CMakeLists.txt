@@ -1,8 +1,9 @@
 if(WIN32)
-    add_executable(gwinnome WIN32 main.cpp ../ui/session_inspector/inspector.cpp)
+    add_executable(gwinnome WIN32 main.cpp ../ui/session_inspector/inspector.cpp
+        ../ui/session_inspector/projection.cpp)
     target_include_directories(gwinnome PRIVATE ${PROJECT_SOURCE_DIR})
     target_compile_definitions(gwinnome PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(gwinnome PRIVATE shell32)
+    target_link_libraries(gwinnome PRIVATE shell32 gwin-platform-windows)
     if(MSVC)
         target_compile_options(gwinnome PRIVATE /W4 /permissive- /utf-8)
         target_link_options(gwinnome PRIVATE "/MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/gwinnome.manifest")

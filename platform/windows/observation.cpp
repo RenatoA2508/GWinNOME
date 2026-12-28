@@ -1,0 +1,312 @@
+#include <initguid.h>
+#include "observation.hpp"
+#include <dwmapi.h>
+#include <shellscalingapi.h>
+#include <wtsapi32.h>
+#include <string_view>
+#include <cstring>
+
+namespace gwin::windows {
+namespace {
+Handle token_for(HANDLE process) {
+    HANDLE token{};
+    return OpenProcessToken(process, TOKEN_QUERY, &token) ? Handle(token) : Handle{};
+}
+
+std::vector<std::byte> token_info(HANDLE token, TOKEN_INFORMATION_CLASS kind) {
+    DWORD size{};
+    GetTokenInformation(token, kind, nullptr, 0, &size);
+    if (!size || size > 4096) return {};
+    std::vector<std::byte> storage(size);
+    if (!GetTokenInformation(token, kind, storage.data(), size, &size)) return {};
+    return storage;
+}
+
+std::optional<DWORD> integrity(HANDLE token) {
+    const auto data = token_info(token, TokenIntegrityLevel);
+    if (data.empty()) return {};
+    const auto sid = reinterpret_cast<const TOKEN_MANDATORY_LABEL*>(data.data())->Label.Sid;
+    if (!IsValidSid(sid) || !*GetSidSubAuthorityCount(sid)) return {};
+    return *GetSidSubAuthority(sid, *GetSidSubAuthorityCount(sid) - 1);
+}
+
+Fingerprint identify(HWND hwnd, DWORD pid, DWORD tid, HANDLE process) {
+    FILETIME created{}, exited{}, kernel{}, user{};
+    if (!process || !GetProcessTimes(process, &created, &exited, &kernel, &user)) return {};
+    return {pid, tid, (static_cast<Id>(created.dwHighDateTime) << 32) | created.dwLowDateTime,
+            GetClassLongPtrW(hwnd, GCW_ATOM)};
+}
+
+Rect rectangle(RECT rc) { return {rc.left, rc.top, rc.right, rc.bottom}; }
+
+bool access_allowed(HANDLE process, PSID current_user, DWORD level, DWORD current_session) {
+    DWORD session{};
+    if (!ProcessIdToSessionId(GetProcessId(process), &session) || session != current_session) return false;
+    const auto token = token_for(process);
+    if (!token) return false;
+    const auto owner = token_info(token.get(), TokenUser);
+    const auto rid = integrity(token.get());
+    return !owner.empty() && rid && *rid <= level && *rid < SECURITY_MANDATORY_HIGH_RID &&
+           EqualSid(current_user, reinterpret_cast<const TOKEN_USER*>(owner.data())->User.Sid);
+}
+
+std::wstring monitor_key(HMONITOR h) {
+    MONITORINFOEXW info{};
+    info.cbSize = sizeof(info);
+    if (!h || !GetMonitorInfoW(h, &info)) return {};
+    return info.szDevice;
+}
+
+std::optional<Facts> inspect(HWND hwnd, PSID user, DWORD level, DWORD session, bool delta) {
+    DWORD pid{};
+    const auto tid = GetWindowThreadProcessId(hwnd, &pid);
+    if (!tid || GetAncestor(hwnd, GA_ROOT) != hwnd) return {};
+    Facts facts;
+    const Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
+    DWORD affinity{};
+    if (!process || !access_allowed(process.get(), user, level, session) ||
+        (GetWindowDisplayAffinity(hwnd, &affinity) && affinity != WDA_NONE)) {
+        facts.access = Access::restricted;
+        return facts;
+    }
+    const auto identity = identify(hwnd, pid, tid, process.get());
+    if (!identity.complete()) return facts;
+
+    facts.own = pid == GetCurrentProcessId();
+    facts.visible = IsWindowVisible(hwnd) != FALSE;
+    facts.enabled = IsWindowEnabled(hwnd) != FALSE;
+    DWORD cloak{};
+    if (SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &cloak, sizeof(cloak))))
+        facts.cloaked = cloak != 0;
+    WINDOWPLACEMENT placement{};
+    placement.length = sizeof(placement);
+    if (GetWindowPlacement(hwnd, &placement))
+        facts.show = IsIconic(hwnd) ? Show::minimized : IsZoomed(hwnd) ? Show::maximized : Show::normal;
+    RECT bounds{};
+    if (GetWindowRect(hwnd, &bounds)) facts.bounds = rectangle(bounds);
+    SetLastError(ERROR_SUCCESS);
+    const auto owner = GetWindow(hwnd, GW_OWNER);
+    if (owner || !GetLastError()) facts.owner = reinterpret_cast<NativeKey>(owner);
+
+    wchar_t cls[64]{};
+    if (GetClassNameW(hwnd, cls, static_cast<int>(std::size(cls)))) {
+        facts.dialog_role = std::wstring_view(cls) == L"#32770";
+        const std::wstring_view name(cls);
+        facts.auxiliary = name == L"Shell_TrayWnd" || name == L"Shell_SecondaryTrayWnd" ||
+            name == L"WorkerW" || name == L"Progman";
+    }
+    const auto style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    facts.auxiliary |= (style & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) != 0;
+    facts.monitor_key = monitor_key(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL));
+    if (const auto dpi = GetDpiForWindow(hwnd)) facts.dpi = dpi;
+    DWORD post_pid{};
+    const auto post_tid = GetWindowThreadProcessId(hwnd, &post_pid);
+    if (pid != post_pid || tid != post_tid || identity.atom != GetClassLongPtrW(hwnd, GCW_ATOM) ||
+        (owner && GetWindow(hwnd, GW_OWNER) != owner) ||
+        (delta && GetAncestor(hwnd, GA_ROOT) != hwnd)) {
+        Facts unstable;
+        unstable.access = Access::unstable;
+        return unstable;
+    }
+    facts.fingerprint = identity;
+    facts.access = Access::known;
+    return facts;
+}
+
+struct Windows {
+    std::array<HWND, inventory_limit> handles{};
+    size_t size{};
+    static BOOL CALLBACK collect(HWND hwnd, LPARAM data) {
+        auto& self = *reinterpret_cast<Windows*>(data);
+        if (self.size == self.handles.size()) {
+            SetLastError(ERROR_MORE_DATA);
+            return FALSE;
+        }
+        self.handles[self.size++] = hwnd;
+        return TRUE;
+    }
+};
+
+struct Monitors {
+    std::array<HMONITOR, 64> handles{};
+    size_t size{};
+    static BOOL CALLBACK collect(HMONITOR h, HDC, LPRECT, LPARAM data) {
+        auto& self = *reinterpret_cast<Monitors*>(data);
+        if (self.size == self.handles.size()) return FALSE;
+        self.handles[self.size++] = h;
+        return TRUE;
+    }
+};
+
+void read_topology(Inventory& result) {
+    Monitors monitors;
+    result.monitors_complete = EnumDisplayMonitors(nullptr, nullptr, Monitors::collect,
+        reinterpret_cast<LPARAM>(&monitors)) && monitors.size;
+    for (size_t i = 0; i < monitors.size; ++i) {
+        MONITORINFOEXW info{};
+        info.cbSize = sizeof(info);
+        const auto handle = monitors.handles[i];
+        if (!GetMonitorInfoW(handle, &info)) {
+            result.monitors_complete = false;
+            continue;
+        }
+        UINT x{}, y{};
+        std::optional<unsigned> dpi;
+        if (SUCCEEDED(GetDpiForMonitor(handle, MDT_EFFECTIVE_DPI, &x, &y))) dpi = x;
+        else result.monitors_complete = false;
+        result.monitors.push_back({info.szDevice, rectangle(info.rcMonitor), rectangle(info.rcWork),
+                                   dpi, (info.dwFlags & MONITORINFOF_PRIMARY) != 0});
+    }
+}
+}
+
+bool standard_user() {
+    const auto token = token_for(GetCurrentProcess());
+    if (!token) return false;
+    const auto level = integrity(token.get());
+    TOKEN_ELEVATION elevation{};
+    DWORD bytes{};
+    return level && *level < SECURITY_MANDATORY_HIGH_RID &&
+        GetTokenInformation(token.get(), TokenElevation, &elevation, sizeof(elevation), &bytes) &&
+        !elevation.TokenIsElevated;
+}
+
+bool readable_session() {
+    LPWSTR raw{};
+    DWORD size{};
+    if (!WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE, WTS_CURRENT_SESSION,
+            WTSSessionInfoEx, &raw, &size)) return false;
+    const std::unique_ptr<void, decltype(&WTSFreeMemory)> data(raw, WTSFreeMemory);
+    if (size < sizeof(WTSINFOEXW)) return false;
+    const auto& info = *reinterpret_cast<const WTSINFOEXW*>(raw);
+    if (info.Level != 1 || info.Data.WTSInfoExLevel1.SessionState != WTSActive ||
+        info.Data.WTSInfoExLevel1.SessionFlags != WTS_SESSIONSTATE_UNLOCK) return false;
+    const std::unique_ptr<std::remove_pointer_t<HDESK>, decltype(&CloseDesktop)> desktop(
+        OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS), CloseDesktop);
+    wchar_t name[32]{};
+    return desktop && GetUserObjectInformationW(desktop.get(), UOI_NAME, name, sizeof(name), nullptr) &&
+           std::wstring_view(name) == L"Default";
+}
+
+Fingerprint fingerprint(HWND window) {
+    DWORD pid{};
+    const auto tid = GetWindowThreadProcessId(window, &pid);
+    if (!tid) return {};
+    const Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
+    return identify(window, pid, tid, process.get());
+}
+
+Inventory InventoryReader::read(const Scan& scan) const {
+    Inventory result;
+    const auto token = token_for(GetCurrentProcess());
+    const auto user = token ? token_info(token.get(), TokenUser) : std::vector<std::byte>{};
+    const auto level = token ? integrity(token.get()) : std::nullopt;
+    DWORD session{};
+    if (user.empty() || !level || !ProcessIdToSessionId(GetCurrentProcessId(), &session)) {
+        result.error = ERROR_ACCESS_DENIED;
+        return result;
+    }
+    const auto sid = reinterpret_cast<const TOKEN_USER*>(user.data())->User.Sid;
+    if (scan.topology_read) read_topology(result);
+    const auto first_focus = GetForegroundWindow();
+    Windows windows;
+    if (scan.full) {
+        SetLastError(0);
+        result.complete = EnumWindows(Windows::collect, reinterpret_cast<LPARAM>(&windows)) != FALSE;
+        if (!result.complete) result.error = GetLastError();
+    } else {
+        for (auto key : scan.keys) windows.handles[windows.size++] = reinterpret_cast<HWND>(key);
+        result.complete = true;
+    }
+    for (size_t i = 0; i < windows.size; ++i) {
+        const auto hwnd = windows.handles[i];
+        const auto key = reinterpret_cast<NativeKey>(hwnd);
+        if (auto value = inspect(hwnd, sid, *level, session, !scan.full))
+            result.rows.emplace(key, std::move(*value));
+        else result.complete = false;
+    }
+    for (auto& [key, facts] : result.rows) {
+        const auto owner = result.rows.find(facts.owner.value_or(0));
+        if (owner != result.rows.end() && owner->second.access == Access::known && owner->second.enabled)
+            facts.owner_disabled = !*owner->second.enabled;
+    }
+    const auto focus = GetForegroundWindow();
+    if (focus && focus == first_focus) result.foreground = reinterpret_cast<NativeKey>(focus);
+    return result;
+}
+
+thread_local EventSource* EventSource::owner_{};
+
+bool EventSource::start(void* consumer, Admit admit) {
+    if (owner_) return false;
+    owner_ = this;
+    consumer_ = consumer;
+    admit_ = admit;
+    constexpr DWORD ranges[][2]{
+        {EVENT_OBJECT_CREATE, EVENT_OBJECT_HIDE}, {EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE},
+        {EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED}, {EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND},
+        {EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND}, {EVENT_OBJECT_PARENTCHANGE, EVENT_OBJECT_PARENTCHANGE},
+        {EVENT_OBJECT_STATECHANGE, EVENT_OBJECT_STATECHANGE}, {EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_DESKTOPSWITCH},
+        {EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND}, {EVENT_OBJECT_REORDER, EVENT_OBJECT_REORDER}
+    };
+    for (size_t i = 0; i < hooks_.size(); ++i) {
+        hooks_[i] = SetWinEventHook(ranges[i][0], ranges[i][1], nullptr, event, 0, 0,
+                                   WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+        if (!hooks_[i]) {
+            error_ = GetLastError();
+            stop();
+            return false;
+        }
+    }
+    return true;
+}
+
+void EventSource::stop() {
+    if (owner_ == this) owner_ = nullptr;
+    for (auto& hook : hooks_) if (hook) UnhookWinEvent(std::exchange(hook, nullptr));
+}
+
+void CALLBACK EventSource::event(HWINEVENTHOOK, DWORD id, HWND hwnd, LONG object,
+                                 LONG child, DWORD, DWORD) {
+    if (!owner_ || (id != EVENT_SYSTEM_DESKTOPSWITCH && (!hwnd || object != OBJID_WINDOW || child))) return;
+    if (hwnd && id != EVENT_OBJECT_DESTROY && GetAncestor(hwnd, GA_ROOT) != hwnd) return;
+    Kind kind{};
+    switch (id) {
+    case EVENT_OBJECT_CREATE: kind = Kind::create; break;
+    case EVENT_OBJECT_DESTROY: kind = Kind::destroy; break;
+    case EVENT_OBJECT_SHOW: kind = Kind::show; break;
+    case EVENT_OBJECT_HIDE: kind = Kind::hide; break;
+    case EVENT_OBJECT_LOCATIONCHANGE: kind = Kind::location; break;
+    case EVENT_OBJECT_CLOAKED: kind = Kind::cloak; break;
+    case EVENT_OBJECT_UNCLOAKED: kind = Kind::uncloak; break;
+    case EVENT_SYSTEM_MINIMIZESTART: kind = Kind::minimize; break;
+    case EVENT_SYSTEM_MINIMIZEEND: kind = Kind::restore; break;
+    case EVENT_OBJECT_PARENTCHANGE: kind = Kind::moveEnd; break;
+    default: kind = Kind::foreground; break;
+    }
+    owner_->admit_(owner_->consumer_, reinterpret_cast<NativeKey>(hwnd), kind);
+}
+
+bool SessionWatch::start(HWND window) {
+    if (WTSRegisterSessionNotification(window, NOTIFY_FOR_THIS_SESSION)) window_ = window;
+    else error_ = GetLastError();
+    power_ = RegisterPowerSettingNotification(window, &GUID_SESSION_DISPLAY_STATUS, DEVICE_NOTIFY_WINDOW_HANDLE);
+    if (!power_ && !error_) error_ = GetLastError();
+    return window_ && power_;
+}
+
+void SessionWatch::stop() {
+    if (power_) UnregisterPowerSettingNotification(std::exchange(power_, nullptr));
+    if (window_) WTSUnRegisterSessionNotification(std::exchange(window_, nullptr));
+}
+
+std::optional<bool> display_on(LPARAM param) {
+    const auto* setting = reinterpret_cast<const POWERBROADCAST_SETTING*>(param);
+    if (!setting || !IsEqualGUID(setting->PowerSetting, GUID_SESSION_DISPLAY_STATUS) ||
+        setting->DataLength != sizeof(DWORD)) return {};
+    DWORD value{};
+    std::memcpy(&value, setting->Data, sizeof(value));
+    return value != 0;
+}
+
+} // namespace gwin::windows

@@ -159,6 +159,11 @@ LRESULT Inspector::message(UINT msg, WPARAM w, LPARAM l) {
     }
     case WM_CLOSE: send(Intent::close); return 0;
     case WM_DESTROY: PostQuitMessage(0); return 0;
+    case WM_WTSSESSION_CHANGE: case WM_POWERBROADCAST: case WM_DISPLAYCHANGE:
+    case WM_SETTINGCHANGE: case WM_TIMER: case WM_ACTIVATEAPP: case WM_APP:
+        system_(owner_, msg, w, l);
+        if (msg == WM_POWERBROADCAST) return TRUE;
+        break;
     }
     return DefWindowProcW(host_, msg, w, l);
 }

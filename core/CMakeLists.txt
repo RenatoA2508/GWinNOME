@@ -1,0 +1,5 @@
+add_library(gwin-core STATIC state.cpp)
+target_include_directories(gwin-core PUBLIC ${PROJECT_SOURCE_DIR})
+if(MSVC)
+    target_compile_options(gwin-core PRIVATE /W4 /permissive- /utf-8)
+endif()
