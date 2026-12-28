@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Phase 02 complementary validation
 
+- Added an opt-in, single-fixture G12 probe for Windows session display notifications and the lab's existing teardown barrier. [Directed validation](docs/experiments/PHASE_02_G12_DISPLAY_VALIDATION.md).
+
 - Added the original 3/3 native Fedora 45 record to the final audit archive and documented options for addressing the G12 Modern Standby gate. [Final validation](docs/experiments/PHASE_02_FINAL_VALIDATION.md).
 
 - Consolidated the partial 60 Hz campaign, the separate single-monitor pilot and the physical walkthrough. Recorded the Modern Standby safety gate and the evidence required for independent audit. [Final validation](docs/experiments/PHASE_02_FINAL_VALIDATION.md).

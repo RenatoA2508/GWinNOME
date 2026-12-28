@@ -37,6 +37,8 @@ En los escenarios probados no hay evidencia de captura de una fuente ajena, efec
 
 ### Opciones de intervención para revisión del propietario
 
+Renato autorizó una única intervención sobre la notificación de pantalla de la sesión. [Validación dirigida de G12](PHASE_02_G12_DISPLAY_VALIDATION.md).
+
 En `b5db533`, el manejador `WM_POWERBROADCAST` en `experiments/02/lab.cpp` llama a `Lab::session_barrier` para `PBT_APMSUSPEND` y `PBT_APMRESUMEAUTOMATIC`. La barrera avanza la generación y usa `Lab::teardown` en el hilo propietario. Microsoft distingue las fases Screen Off y Sleep de una sesión Modern Standby. Los eventos 506/507 de este intento acreditan la sesión del sistema y dejan sin establecer la fase Sleep, el mensaje entregado a la aplicación y el momento de cualquier liberación. Contratos consultados el 28-12-2026. [Fases de Modern Standby](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-states).
 
 | Opción | Alcance e impacto |

@@ -5,6 +5,7 @@
 #include <shellscalingapi.h>
 #include <tlhelp32.h>
 #include <wtsapi32.h>
+#include <cstring>
 #include <cwchar>
 #include <string>
 
@@ -14,6 +15,7 @@ constexpr wchar_t panel_class[] = L"GWinNOME Render Lab";
 constexpr wchar_t scene_class[] = L"GWinNOME Render Scene";
 constexpr UINT_PTR animation_timer = 1, probe_timer = 2;
 constexpr UINT hide_minimized_scene = WM_APP+2;
+constexpr GUID session_display_status{0x2b84c20e, 0xad23, 0x4ddf, {0x93,0xdb,0x05,0xff,0xbd,0x7e,0xfc,0xa5}};
 enum Id {
     backend = 101, cardinality, source, visibility, animate, cancel, alpha, clipping, background,
     layering, move, start, stop, resize_fixture, min_fixture, close_fixture, protect_fixture,
@@ -26,8 +28,12 @@ struct Options {
     Failure failure{Failure::none};
     bool spanish{}, hang{}, crash{}, baseline{}, no_provider{}, lifecycle{}, dpi_travel{}, reduced_motion{};
     bool memory_release{}, require_60{};
+    bool g12_display{}, g12_probe{};
 };
 struct FileCloser { void operator()(FILE* file) const { std::fclose(file); } };
+struct PowerNotificationCloser {
+    void operator()(HPOWERNOTIFY handle) const { UnregisterPowerSettingNotification(handle); }
+};
 
 bool active_session() {
     LPWSTR data{};
@@ -79,6 +85,9 @@ private:
     void recover(HRESULT code) noexcept;
     void capture_step();
     void session_barrier();
+    void display_state(const BYTE* data, DWORD length);
+    void trace_session(const char* event, long long value) const;
+    void run_g12_probe();
     void begin_capture(unsigned index);
     void finish_fixture(unsigned index, UINT generation);
     void status();
@@ -94,6 +103,7 @@ private:
     std::array<Capture, max_captures> capture_;
     Counters counts_;
     Window panel_, stage_;
+    std::unique_ptr<std::remove_pointer_t<HPOWERNOTIFY>, PowerNotificationCloser> display_notification_;
     std::unique_ptr<Fixtures> fixtures_;
     std::unique_ptr<Graphics> graphics_;
     winrt::com_ptr<IDXGIAdapter3> observed_adapter_;
@@ -109,6 +119,7 @@ private:
     unsigned probe_stage_{}, completed_{}, result_{};
     unsigned rest_checkpoint_{};
     unsigned long long initial_pool_{};
+    DWORD session_display_{MAXDWORD};
     double probe_time_{};
 };
 
@@ -129,6 +140,20 @@ void Lab::log(const char* event, long long value) const {
         std::fprintf(log_, "t=%.6f %s=%lld\n", seconds(), event, value);
         std::fflush(log_);
     }
+}
+void Lab::trace_session(const char* event, long long value) const {
+    if (!opt_.g12_display || !log_) return;
+    const double time = seconds();
+    FILETIME utc{};
+    GetSystemTimePreciseAsFileTime(&utc);
+    const auto ticks = (static_cast<unsigned long long>(utc.dwHighDateTime) << 32) | utc.dwLowDateTime;
+    const auto r = resources();
+    std::fprintf(log_, "g12 t=%.6f utc_filetime=%llu %s=%lld gen=%llu scene=%d hwnd=%d shown=%d "
+        "wgc=%u pool=%llu dwm=%u animations=%u frames=%llu release_hr=%08lx\n",
+        time, ticks, event, value, session_.value, model_.visible, stage_ != nullptr,
+        stage_ && IsWindowVisible(stage_.get()), r.captures, r.pool, r.thumbnails, r.animations,
+        counts_.frames, static_cast<unsigned long>(release_error_));
+    std::fflush(log_);
 }
 Resources Lab::resources() const {
     Resources result{thumbnails_.count(), 0, motion_.active ? 1u : 0u, 0};
@@ -290,7 +315,21 @@ void Lab::setup() {
         if (!combo && !expose_action(child)) log("uia_provider_unavailable", id);
     }
     label(190);
+    if (opt_.g12_display) {
+        variant_ = Variant::d;
+        model_.count = 1;
+        display_notification_.reset(RegisterPowerSettingNotification(
+            panel_.get(), &session_display_status, DEVICE_NOTIFY_WINDOW_HANDLE));
+        const DWORD registration_error = display_notification_ ? ERROR_SUCCESS : GetLastError();
+        trace_session("display_registration_error", registration_error);
+    }
     labels(true);
+    if (opt_.g12_display) {
+        SendMessage(control(backend), CB_SETCURSEL, 3, 0);
+        EnableWindow(control(backend), FALSE);
+        EnableWindow(control(cardinality), FALSE);
+        EnableWindow(control(source), FALSE);
+    }
     controls_layout();
     status();
 }
@@ -377,7 +416,7 @@ void Lab::open() {
     if (injected == Failure::close_init) { teardown(); return; }
     if (closing_) { teardown(); return; }
     if (variant_ == Variant::c || variant_ == Variant::d)
-        fixtures_->configure(variant_ == Variant::c ? model_.count : max_captures,
+        fixtures_->configure(variant_ == Variant::c || opt_.g12_display ? model_.count : max_captures,
                              variant_ == Variant::d, variant_ == Variant::c && opt_.lifecycle);
     initializing_ = false;
     ShowWindow(stage_.get(), SW_SHOWNOACTIVATE);
@@ -509,7 +548,9 @@ void Lab::recover(HRESULT code) noexcept {
 void Lab::begin_capture(unsigned index) {
     capture_denied_ = false;
     if (variant_ != Variant::d || !model_.visible || !graphics_ || !stage_ || IsIconic(stage_.get()) ||
-        FAILED(release_error_) || !wts_ || !active_session() || index >= capture_.size() || !model_.cards[index].visible ||
+        FAILED(release_error_) || !wts_ || !active_session() ||
+        (opt_.g12_display && (!display_notification_ || session_display_ != PowerMonitorOn || index != 0)) ||
+        index >= capture_.size() || !model_.cards[index].visible ||
         !fixtures_->eligible(index)) {
         capture_denied_ = true;
         error_ = E_ACCESSDENIED;
@@ -520,6 +561,7 @@ void Lab::begin_capture(unsigned index) {
     try {
         if (!capture_[index].active()) capture_[index].start(index, *fixtures_, *graphics_, session_.value);
         log("capture_started", index);
+        trace_session("capture_started", index);
     } catch (...) {
         error_ = winrt::to_hresult();
         capture_denied_ = true;
@@ -541,11 +583,21 @@ void Lab::capture_step() {
     } else if (update) render_scene(false);
 }
 void Lab::session_barrier() {
+    trace_session("barrier_before", 1);
     session_.advance();
+    if (opt_.g12_display && stage_) ShowWindow(stage_.get(), SW_HIDE);
     teardown();
     log("session_barrier", static_cast<long long>(session_.value));
+    trace_session("barrier_after", 1);
     labels();
     status();
+}
+void Lab::display_state(const BYTE* data, DWORD length) {
+    session_display_ = MAXDWORD;
+    if (length == sizeof session_display_)
+        std::memcpy(&session_display_, data, sizeof session_display_);
+    trace_session("display_state", session_display_);
+    if (session_display_ != PowerMonitorOn && (stage_ || model_.visible)) session_barrier();
 }
 void Lab::finish_fixture(unsigned index, UINT generation) {
     if (!model_.visible || index >= max_cards || fixtures_->generation(index) != generation) return;
@@ -559,6 +611,7 @@ void Lab::finish_fixture(unsigned index, UINT generation) {
 }
 
 void Lab::command(int id) {
+    if (opt_.g12_display && (id == backend || id == cardinality || id == source)) return;
     log("command", id);
     switch (id) {
     case backend:
@@ -606,12 +659,44 @@ void Lab::command(int id) {
         closing_ = true;
         teardown();
         sample("exit");
-        PostQuitMessage(FAILED(release_error_) ? 3 : 0);
+        trace_session("exit", 1);
+        PostQuitMessage(FAILED(release_error_) ? 3 : static_cast<int>(result_));
         return;
     default: return;
     }
     labels();
     status();
+}
+
+void Lab::run_g12_probe() {
+    const auto finish = [this](bool verified) {
+        trace_session("probe_verified", verified);
+        result_ = verified ? 0u : 4u;
+        command(exit_lab);
+    };
+    if (seconds()-probe_time_ > 6.) { finish(false); return; }
+    if (probe_stage_ == 0 && session_display_ == PowerMonitorOn) {
+        open();
+        begin_capture(0);
+        probe_stage_ = 1;
+    } else if (probe_stage_ == 1 && counts_.frames > 0) {
+        const auto inject = [this](DWORD state) {
+            trace_session("probe_injected_display", state);
+            display_state(reinterpret_cast<const BYTE*>(&state), state == MAXDWORD ? 0 : sizeof state);
+        };
+        const auto generation = session_.value;
+        inject(PowerMonitorOff);
+        const bool retired = !stage_ && !model_.visible && resources().quiescent() &&
+            session_.value > generation && SUCCEEDED(release_error_);
+        open();
+        begin_capture(0);
+        const bool off_denied = capture_denied_ && resources().captures == 0;
+        inject(MAXDWORD);
+        const bool invalid_retired = !stage_ && !model_.visible && resources().quiescent();
+        inject(PowerMonitorOn);
+        finish(retired && off_denied && invalid_retired && !stage_ && !model_.visible &&
+            resources().quiescent() && SUCCEEDED(release_error_));
+    }
 }
 
 void Lab::run_probe() {
@@ -906,13 +991,23 @@ LRESULT Lab::panel(UINT msg, WPARAM w, LPARAM l) {
                 status();
             }
             if (variant_ == Variant::a) render_scene(false);
-        } else if (w == probe_timer) run_probe();
+        } else if (w == probe_timer) {
+            if (opt_.g12_probe) run_g12_probe();
+            else run_probe();
+        }
         return 0;
     case WM_WTSSESSION_CHANGE:
+        trace_session("wts_event", w);
         if (w == WTS_SESSION_LOCK || w == WTS_SESSION_LOGOFF || w == WTS_CONSOLE_DISCONNECT ||
             w == WTS_REMOTE_DISCONNECT || w == WTS_SESSION_REMOTE_CONTROL) session_barrier();
         return 0;
     case WM_POWERBROADCAST:
+        trace_session("power_event", w);
+        if (opt_.g12_display && w == PBT_POWERSETTINGCHANGE && l) {
+            const auto& setting = *reinterpret_cast<const POWERBROADCAST_SETTING*>(l);
+            if (IsEqualGUID(setting.PowerSetting, session_display_status))
+                display_state(setting.Data, setting.DataLength);
+        }
         if (w == PBT_APMSUSPEND || w == PBT_APMRESUMEAUTOMATIC) session_barrier();
         return TRUE;
     case WM_DISPLAYCHANGE:
@@ -972,7 +1067,8 @@ int Lab::run(int show) {
     setup();
     manifest();
     if (!opt_.baseline) ShowWindow(panel_.get(), show);
-    if (opt_.probe >= 0 && !SetTimer(panel_.get(), probe_timer, 50, nullptr)) check(E_FAIL);
+    if (opt_.g12_probe) probe_time_ = seconds();
+    if ((opt_.probe >= 0 || opt_.g12_probe) && !SetTimer(panel_.get(), probe_timer, 50, nullptr)) check(E_FAIL);
     const HANDLE wake = wake_.get();
     for (;;) {
         const DWORD event = MsgWaitForMultipleObjectsEx(1, &wake, INFINITE, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
@@ -1026,6 +1122,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
         for (int i = 1; i < argc; ++i) {
             const std::wstring_view arg(args[i]);
             if (arg == L"--es") options.spanish = true;
+            else if (arg == L"--g12-display") options.g12_display = true;
+            else if (arg == L"--g12-display-probe") options.g12_display = options.g12_probe = true;
             else if (arg == L"--pixel") pixel = true;
             else if (arg == L"--baseline") { options.baseline = true; options.probe = 0; }
             else if (arg == L"--hang") options.hang = true;
@@ -1050,6 +1148,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
             } else check(E_INVALIDARG);
         }
         if (!options.count || !options.cycles ||
+            (options.g12_display && (!trace || options.probe >= 0 || options.baseline || pixel)) ||
             (options.explicit_wgc && (options.probe != 3 || options.count < options.explicit_wgc)) ||
             ((options.hang || options.crash) && (!trace || options.probe < 0 || options.baseline)) ||
             (options.baseline && !options.idle_ms) ||
