@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Phase 02 complementary validation
 
+- Added the original 3/3 native Fedora 45 record to the final audit archive and documented options for addressing the G12 Modern Standby gate. [Final validation](docs/experiments/PHASE_02_FINAL_VALIDATION.md).
+
 - Consolidated the partial 60 Hz campaign, the separate single-monitor pilot and the physical walkthrough. Recorded the Modern Standby safety gate and the evidence required for independent audit. [Final validation](docs/experiments/PHASE_02_FINAL_VALIDATION.md).
 
 - Verified official portable PresentMon CLI 2.6.1 x64 and recorded denied ETW access under the current standard token. Added an owner evidence archive with linked hash checks. [Preflight and evidence](docs/experiments/evidence/02/README.md#presentmon-cli--28-de-diciembre-de-2026).

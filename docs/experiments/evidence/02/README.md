@@ -13,9 +13,9 @@ El [informe de validación final](../../PHASE_02_FINAL_VALIDATION.md) identifica
 | `windows-physical/` | Cuatro notas humanas, trazas y verificaciones de salida. Originales de sesión, extracto System, revisión suplementaria y manifiesto físico. |
 | `published/` | Los cuatro ZIP anteriores y el registro de preflight PresentMon portable. Se preservan sus hashes originales. |
 | `report/` | Dictamen, protocolo e instrucciones para reproducir la prueba portable. |
-| `fedora45/` | Registro portable nativo al incorporarse a la recopilación. D46 y su evidencia se conservan en 01C. |
+| `fedora45/` | `phase02-fedora45.txt` original, Fedora 45 Workstation x86_64 nativo, 3/3 pruebas, revisión `b5db533b6a60c6a2fdbb5e019f9153a6f58a851b`. SHA-256 `396ec8db8e31a19b8b4ee558bc0f00013b19530545d3f9d8dcfa4166b38ef12d`. D46 y su evidencia se conservan en 01C. |
 
-El paquete de auditoría queda en `out/02` con su SHA-256 externo y `SHA256SUMS` interno. La matriz y el contenido del paquete distinguen el registro portable pendiente del resto de evidencias.
+El paquete definitivo de auditoría queda en `out/02` con su SHA-256 externo y `SHA256SUMS` interno. El original de Fedora conserva las rutas locales que imprimió CMake y se entrega en el expediente local. El informe registra el resultado del contraste de huellas.
 
 ## Windows nativo · G16
 
