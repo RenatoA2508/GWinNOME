@@ -22,16 +22,21 @@ DwmPreviews::Thumbnail::~Thumbnail() {
 
 DwmPreviews::~DwmPreviews() { clear(); }
 
-bool DwmPreviews::begin(HWND destination, previews::Stamp stamp) {
-    if (destination_ || quarantine_ || !stamp.generation) return false;
+bool DwmPreviews::begin(HWND destination, previews::Stamp stamp, previews::Lease lease) {
+    if (destination_ || quarantine_ || !stamp.generation ||
+        !lease.can_attach(now(), metrics_.active, metrics_.uncertain) || GetForegroundWindow() != destination)
+        return false;
     destination_ = destination;
     if (!destination_valid()) {
         destination_ = nullptr;
         return false;
     }
     stamp_ = stamp;
-    metrics_.first_link = {};
-    started_ = now();
+    if (lease.opened != lease_.opened) {
+        metrics_.first_link = {};
+        started_ = lease.opened;
+    }
+    lease_ = lease;
     return true;
 }
 
@@ -85,10 +90,11 @@ bool DwmPreviews::clear() {
     return clean;
 }
 
-void DwmPreviews::destination_destroyed() {
+bool DwmPreviews::end() {
+    const bool clean = clear();
     destination_ = nullptr;
     stamp_ = {};
-    clear(); // Preserve uncertain handles and keep the transport quarantined.
+    return clean; // Preserve uncertain handles and keep the transport quarantined.
 }
 
 bool DwmPreviews::admitted(const State& state, NativeKey key, Kind kind) {
@@ -144,7 +150,8 @@ bool DwmPreviews::update(const State& state, Id generation, std::span<const prev
     statuses.fill(Status::disabled);
     if (!destination_) return true;
     const auto snapshot = state.snapshot();
-    if (quarantine_ || generation != stamp_.generation || !destination_valid() || !IsWindowVisible(destination_) ||
+    if (quarantine_ || !lease_.permits(now()) || generation != stamp_.generation ||
+        !destination_valid() || !IsWindowVisible(destination_) ||
         IsIconic(destination_) || GetForegroundWindow() != destination_ ||
         !previews::current(*snapshot, stamp_) || !PreviewSource::continuous(state) ||
         !readable_session()) return clear();

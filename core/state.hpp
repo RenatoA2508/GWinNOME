@@ -100,6 +100,7 @@ struct MonitorView {
     Rect bounds, work;
     std::optional<unsigned> dpi;
     bool primary{};
+    bool operator==(const MonitorView&) const = default;
 };
 
 enum class FullReason { requested, recovery, stale, lifecycle, foreground, placement, desktop,

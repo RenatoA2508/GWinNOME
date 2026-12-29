@@ -1,5 +1,7 @@
 # Rendering and window previews
 
+05.3 uses one renderer per host. Layout and pagination are local in DIP, hit testing uses client device pixels, and directional navigation compares centers in the virtual desktop in device pixels. Only the foreground host can link the shared DWM transport. Other hosts render placeholders. Direct2D/DirectWrite and Win32 remain the drawing paths. [05.3 design](experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz).
+
 05.1 shares the Direct2D DC target and DirectWrite card path with Win32 fallback. 05.2 adds DWM as an opt-in transport on the Overview top-level HWND. The aspect-fitted client-pixel rectangle fits within a content pane. The native footer and focus or selection border remain outside that pane. The renderer and layout remain shared with 05.1. DWM keeps ownership of composition, and the physical layer ordering and dynamic image are checked separately from API success. [Design](experiments/PHASE_05_DESIGN.md) · [Validation](experiments/PHASE_05_02_VALIDATION.md).
 
 Use a per-monitor, per-monitor-DPI-aware host for visible Overview, one shared device per compatible adapter when possible, retained DirectComposition visuals for own surfaces, Direct2D/DirectWrite for raster content and D3D11/DXGI for GPU interop as needed. A static panel should require zero application-driven presents between changes. DWM continues composing the desktop. Design selection depends on actual latency, memory and composition order. [Windows contracts](WINDOWS_APIS.md) · [stack comparison](TECH_STACK.md)

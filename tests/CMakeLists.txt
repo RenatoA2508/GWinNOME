@@ -6,7 +6,7 @@ foreach(case replay identity admission overflow correlation snapshot providers a
 endforeach()
 add_executable(gwin-overview-tests unit/overview_tests.cpp)
 target_link_libraries(gwin-overview-tests PRIVATE gwin-overview)
-foreach(case projection layout navigation lifecycle preview-policy)
+foreach(case projection layout navigation lifecycle preview-policy multi-monitor multi-navigation)
     add_test(NAME overview.${case} COMMAND gwin-overview-tests ${case})
     set_tests_properties(overview.${case} PROPERTIES LABELS "overview;portable")
 endforeach()
@@ -22,7 +22,7 @@ if(WIN32)
         set_tests_properties(core.windows.${case} PROPERTIES
             LABELS "core;windows" TIMEOUT 90 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
     endforeach()
-    foreach(case integration recovery metrics preview-lifecycle preview-resources)
+    foreach(case integration recovery metrics preview-lifecycle preview-resources rollback displays)
         add_test(NAME overview.windows.${case}
             COMMAND gwin-core-native-tests overview-${case} $<TARGET_FILE:gwinnome>)
         set_tests_properties(overview.windows.${case} PROPERTIES

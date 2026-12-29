@@ -1,5 +1,9 @@
 # Entorno de desarrollo Windows x64 · 01A y 01B
 
+## 05.3 · Activities Overview multimonitor
+
+El objetivo `gwinnome` sigue siendo el único ejecutable integrado. Usa el Inspector o `--overview` para abrir superficies coordinadas y `--experimental-dwm-previews` para la variante de primer plano. Consulta compilación Release y Debug, verificación dirigida y recorrido físico. [Guía 05.3](experiments/PHASE_05_03_MANUAL.md).
+
 ## Fase 04 · GWinNOME Core
 
 Desde PowerShell estándar, con MSVC x64, SDK y CMake ya instalados:

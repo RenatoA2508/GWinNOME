@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 · 05.3 Multi-Monitor Activities Overview
+
+- Coordinated one Overview session across observed Windows monitors, with independent layouts and pages, shared selection, and navigation in virtual desktop coordinates.
+- Kept one foreground-only DWM provider under the original relationship budget and a shared opening lease. Added coordinated rollback and revocation, directed tests and a G16 walkthrough. [05.3 design](docs/experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz) · [Protocol](docs/experiments/PHASE_05_03_TEST_PROTOCOL.md).
+
 ## 2026-12-29 · 05.2 formal closure
 
 - Recorded Renato’s acceptance with limitations, independent audit, native Fedora 45 results and global physical walkthrough. Preserved O12 REVIEW and Proposed ADR 0020. Registered the separate 05.3 mandate. [Closure](docs/experiments/PHASE_05_02_CLOSURE.md).

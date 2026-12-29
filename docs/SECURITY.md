@@ -1,5 +1,9 @@
 # Security, recovery and ownership of side effects
 
+## Activities Overview · 05.3
+
+All hosts and controls belong to the application UI thread. Local activation and focus transfer apply to those HWNDs. Core tokens carry observational selection only. Closing or revoking the session removes all hosts, cancels DWM checking and withdraws the single preview destination. A failed retirement leaves the transport quarantined. App keeps its session, power, safe-mode and independent PID recovery routes. [Design](experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz).
+
 ## Dynamic Window Previews · 05.2
 
 The standard startup keeps placeholders. The opt-in route uses observations from the existing ledger, verifies source identity, session, user, integrity, eligibility and known display affinity, and keeps tokens observational. DWM receives only a native source and an owned destination. The application retains no source pixels. Loss of eligibility, known session and power barriers, invalidation, or closing retires the relations. Persistent retirement failure hides and destroys the owned destination and quarantines the transport. D44 and the general G12 REVIEW continue to require physical energy validation. [05.2 protocol](experiments/PHASE_05_02_TEST_PROTOCOL.md) · [Recovery](experiments/PHASE_05_02_MANUAL.md).

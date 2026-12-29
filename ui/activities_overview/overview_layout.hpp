@@ -21,8 +21,9 @@ struct Page {
     bool operator==(const Page&) const = default;
 };
 enum class Direction { left, right, up, down };
+struct Point { double x{}, y{}; };
 
 Page layout(std::span<const Card>, Area, size_t requested_page);
-std::optional<size_t> navigate(const Page&, std::span<const Card>, size_t from, Direction);
+std::optional<size_t> navigate(std::span<const Point> centers, Point from, Direction);
 
 } // namespace gwin::overview

@@ -5,6 +5,15 @@ namespace gwin::previews {
 
 inline constexpr size_t relation_limit = 20;
 
+struct Lease {
+    static constexpr auto duration = std::chrono::seconds(60);
+    Tick opened{};
+    bool permits(Tick now) const { return now >= opened && now - opened < duration; }
+    bool can_attach(Tick now, size_t active, size_t uncertain) const {
+        return permits(now) && active == 0 && uncertain == 0;
+    }
+};
+
 enum class Status { unavailable, eligible, linked, minimized, restricted, protection_unknown,
                     identity, stale, error, limit, disabled };
 

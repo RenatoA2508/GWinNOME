@@ -130,8 +130,8 @@ public:
     HANDLE process() const { return process_.get(); }
     DWORD pid() const { return pid_; }
     HWND window() const { return window_; }
-    HWND overview() const {
-        struct Search { DWORD pid; HWND found; } search{pid_, nullptr};
+    std::vector<HWND> overviews() const {
+        struct Search { DWORD pid; std::vector<HWND> found; } search{pid_, {}};
         EnumWindows([](HWND hwnd, LPARAM value) -> BOOL {
             auto& candidate = *reinterpret_cast<Search*>(value);
             DWORD pid{};
@@ -140,10 +140,20 @@ public:
             wchar_t cls[48]{};
             GetClassNameW(hwnd, cls, static_cast<int>(std::size(cls)));
             if (std::wstring_view(cls) != L"GWinNOME.ActivitiesOverview") return TRUE;
-            candidate.found = hwnd;
-            return FALSE;
+            candidate.found.push_back(hwnd);
+            return TRUE;
         }, reinterpret_cast<LPARAM>(&search));
         return search.found;
+    }
+
+    HWND overview() const {
+        const auto windows = overviews();
+        const auto monitor = MonitorFromWindow(window_, MONITOR_DEFAULTTONULL);
+        const auto entry = std::ranges::find_if(windows, [monitor](HWND hwnd) {
+            return MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL) == monitor;
+        });
+        if (entry != windows.end()) return *entry;
+        return windows.empty() ? nullptr : windows.front();
     }
 
 private:
@@ -601,7 +611,7 @@ void overview_metrics(std::wstring_view exe, bool fallback) {
         CHECK(wait_for([&] {
             const auto report = app.body();
             return includes(report, L"first card draw") && includes(report, L"first host paint") &&
-                includes(report, renderer) && counter(report, L"visible cards") == cards;
+                includes(report, renderer) && counter(report, L"visible cards") >= cards;
         }));
         const auto data = app.body();
         std::cout << "host_us=" << counter(data, L"  host  ") << " projection_us=" << counter(data, L"  projection  ")
@@ -882,6 +892,159 @@ void preview_resources(std::wstring_view exe) {
         app.exit();
     }
 }
+
+void overview_rollback(std::wstring_view exe) {
+    Child app(exe, L"--en --simulate-overview-host-failure --simulate-workspace-unavailable");
+    app.ready();
+    app.click(109);
+    app.click(103);
+    CHECK(app.contains(L"Activities · opening rolled back"));
+    CHECK(app.overviews().empty());
+    const auto host = open_overview(app);
+    CHECK(PostMessageW(host, WM_CLOSE, 0, 0));
+    PostMessageW(host, WM_CLOSE, 0, 0); // First close may already have removed the HWND.
+    CHECK(wait_for([&] { return app.overviews().empty(); }) && IsWindow(app.window()));
+    app.exit();
+}
+
+bool overview_displays(std::wstring_view exe) {
+    std::vector<HMONITOR> monitors;
+    CHECK(EnumDisplayMonitors(nullptr, nullptr, [](HMONITOR monitor, HDC, LPRECT, LPARAM data) -> BOOL {
+        reinterpret_cast<std::vector<HMONITOR>*>(data)->push_back(monitor);
+        return TRUE;
+    }, reinterpret_cast<LPARAM>(&monitors)));
+    if (monitors.size() < 2) {
+        std::cout << "SKIP: two Windows logical monitors required\n";
+        return false;
+    }
+    auto shell = GetShellWindow();
+    CHECK(shell);
+    auto first = preview_fixture();
+    auto second = preview_fixture();
+    auto place = [](HWND window, HMONITOR monitor) {
+        MONITORINFO info{sizeof(info)};
+        CHECK(GetMonitorInfoW(monitor, &info));
+        CHECK(SetWindowPos(window, nullptr, info.rcWork.left + 65, info.rcWork.top + 70, 343, 219,
+                           SWP_NOZORDER | SWP_NOACTIVATE));
+        CHECK(MonitorFromWindow(window, MONITOR_DEFAULTTONULL) == monitor);
+    };
+    std::vector<RECT> before(2);
+    place(first.get(), monitors[0]);
+    place(second.get(), monitors[1]);
+    CHECK(GetWindowRect(first.get(), &before[0]) && GetWindowRect(second.get(), &before[1]));
+    Child app(exe, L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-workspace-unavailable");
+    place(app.window(), monitors[0]);
+    app.ready();
+    app.click(103);
+    CHECK(app.contains(L"Workspace STA  Unavailable"));
+    const auto closed = sample(app);
+    const auto entry = open_preview_test(app);
+    auto hosts = app.overviews();
+    CHECK(hosts.size() == monitors.size());
+    std::set<HMONITOR> presented;
+    HWND other{};
+    for (const auto host : hosts) {
+        const auto monitor = MonitorFromWindow(host, MONITOR_DEFAULTTONULL);
+        CHECK(monitor && presented.insert(monitor).second);
+        CHECK(IsWindowVisible(host) && GetWindow(host, GW_OWNER) == app.window());
+        CHECK(GetDpiForWindow(host) == GetDpiForWindow(monitor == monitors[0] ? first.get() : second.get()) ||
+              (monitor != monitors[0] && monitor != monitors[1]));
+        MONITORINFO info{sizeof(info)};
+        RECT window{};
+        CHECK(GetMonitorInfoW(monitor, &info) && GetWindowRect(host, &window));
+        CHECK(window.left >= info.rcWork.left && window.top >= info.rcWork.top &&
+              window.right <= info.rcWork.right && window.bottom <= info.rcWork.bottom);
+        if (monitor == monitors[1]) other = host;
+        if (monitor != monitors[0] && monitor != monitors[1])
+            CHECK(includes(text(GetDlgItem(host, 233)), L"No eligible windows on this monitor"));
+    }
+    CHECK(other && other != entry);
+    const auto left_button = overview_card(entry, L"Test window");
+    const auto other_button = overview_card(other, L"Test window");
+    CHECK(left_button && other_button);
+    CHECK(!GetDlgItem(entry, 201) && !GetDlgItem(other, 201));
+    CHECK(wait_for([&] { return includes(text(left_button), L"DWM thumbnail linked"); }));
+    CHECK(!includes(text(other_button), L"DWM thumbnail linked") && preview_count(app, 1));
+    const auto opened = sample(app);
+    const auto report = app.body();
+    std::cout << "hosts=" << hosts.size() << " entry_dpi=" << GetDpiForWindow(entry)
+              << " other_dpi=" << GetDpiForWindow(other)
+              << " ready_us=" << counter(report, L"  ready  ")
+              << " projection_us=" << counter(report, L"  projection  ") << '\n';
+    size_t surface{};
+    for (const auto host : hosts) {
+        const auto layout_key = L"  surface " + std::to_wstring(++surface) + L" create_us ";
+        const auto position = report.find(layout_key);
+        CHECK(position != report.npos && IsWindowVisible(host));
+        const auto line = report.substr(position, report.find(L'\n', position) - position);
+        std::cout << "surface=" << surface << " create_us=" << counter(line, L"create_us ")
+                  << " layout_us=" << counter(line, L"layout_us ") << '\n';
+    }
+
+    // Footer remains inside the real host client. F5 keeps the shared selection.
+    const auto card_geometry = [](HWND host, HWND button) {
+        RECT client{}, card{};
+        CHECK(GetClientRect(host, &client) && GetWindowRect(button, &card));
+        POINT top_left{card.left, card.top}, bottom_right{card.right, card.bottom};
+        CHECK(ScreenToClient(host, &top_left) && ScreenToClient(host, &bottom_right));
+        CHECK(top_left.x >= 0 && top_left.y >= 0 && bottom_right.x <= client.right &&
+              bottom_right.y <= client.bottom && card.right > card.left && card.bottom > card.top);
+        return card;
+    };
+    const auto a = card_geometry(entry, left_button);
+    const auto b = card_geometry(other, other_button);
+    overview_key(left_button, VK_RETURN);
+    CHECK(wait_for([&] { return includes(text(left_button), L"(selected)"); }));
+    CHECK(text(GetDlgItem(entry, 233)) == text(GetDlgItem(other, 233)));
+    const auto dx = b.left + b.right - a.left - a.right;
+    const auto dy = b.top + b.bottom - a.top - a.bottom;
+    overview_key(left_button, std::abs(dx) > std::abs(dy) ? (dx > 0 ? VK_RIGHT : VK_LEFT) :
+        (dy > 0 ? VK_DOWN : VK_UP));
+    CHECK(wait_for([&] { return GetForegroundWindow() == other && includes(text(other_button), L"(selected)"); }));
+    CHECK(wait_for([&] { return includes(text(other_button), L"DWM thumbnail linked"); }));
+    CHECK(!includes(text(left_button), L"(selected)") && !includes(text(left_button), L"DWM thumbnail linked"));
+    CHECK(preview_count(app, 1) && preview_counter(app, L" peak ") == 1 &&
+          preview_counter(app, L" removed ") >= 1 && preview_counter(app, L" uncertain ") == 0);
+    std::cout << "transfer_us=" << counter(app.body(), L"  transfer_us ")
+              << " transferred=" << counter(app.body(), L"  transfers ") << '\n';
+    const auto exit = GetDlgItem(other, 232);
+    overview_key(exit, VK_TAB);
+    if (hosts.size() == 2) CHECK(wait_for([&] { return GetForegroundWindow() == entry; }));
+    RECT after{};
+    CHECK(GetWindowRect(first.get(), &after) && EqualRect(&before[0], &after));
+    CHECK(GetWindowRect(second.get(), &after) && EqualRect(&before[1], &after));
+
+    // The test moves only its fixture through Win32. Core must move the card between hosts.
+    place(second.get(), monitors[0]);
+    overview_key(entry, VK_F5);
+    CHECK(wait_for([&] { return GetDlgItem(entry, 201) && !GetDlgItem(other, 200); }));
+    CHECK(includes(text(GetDlgItem(other, 233)), L"No eligible windows on this monitor"));
+    CHECK(includes(text(GetDlgItem(other, 233)), L"Local selection #"));
+    overview_key(other, VK_ESCAPE);
+    CHECK(wait_for([&] { return app.overviews().empty(); }) && preview_count(app, 0));
+    CHECK(preview_counter(app, L" uncertain ") == 0 && GetShellWindow() == shell);
+    const auto after_close = sample(app);
+    std::cout << "close_us=" << counter(app.body(), L"  close_us ") << '\n';
+    const auto resources = [](const char* label, const auto& m) {
+        std::cout << label << " private_bytes=" << m.bytes << " handles=" << m.handles
+                  << " USER=" << m.user << " GDI=" << m.gdi << '\n';
+    };
+    resources("closed", closed);
+    resources("open", opened);
+    resources("after_close", after_close);
+
+    open_overview(app);
+    CHECK(app.overviews().size() == monitors.size());
+    CHECK(PostMessageW(app.window(), WM_DISPLAYCHANGE, 32, 0));
+    CHECK(wait_for([&] { return app.overviews().empty(); }) && preview_count(app, 0));
+    app.ready();
+    CHECK(app.overviews().empty());
+    open_overview(app);
+    CHECK(app.overviews().size() == monitors.size());
+    app.exit();
+    CHECK(IsWindow(first.get()) && IsWindow(second.get()) && GetShellWindow() == shell);
+    return true;
+}
 }
 
 int wmain(int argc, wchar_t** argv) {
@@ -908,6 +1071,8 @@ int wmain(int argc, wchar_t** argv) {
         }
         else if (test == L"overview-preview-lifecycle") preview_lifecycle(exe);
         else if (test == L"overview-preview-resources") preview_resources(exe);
+        else if (test == L"overview-rollback") overview_rollback(exe);
+        else if (test == L"overview-displays") { if (!overview_displays(exe)) return 77; }
         else return 2;
         std::cout << "PASS\n";
         return 0;

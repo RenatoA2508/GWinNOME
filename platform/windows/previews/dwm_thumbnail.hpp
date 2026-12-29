@@ -20,11 +20,11 @@ public:
         : fixtures_only_(fixtures_only), registration_fault_(registration_fault) {}
     DwmPreviews(const DwmPreviews&) = delete;
     DwmPreviews& operator=(const DwmPreviews&) = delete;
-    bool begin(HWND, previews::Stamp);
+    bool begin(HWND, previews::Stamp, previews::Lease);
     bool update(const State&, Id generation, std::span<const previews::Request>, Statuses&, bool allow_new);
     bool admitted(const State&, NativeKey, Kind);
     bool clear();
-    void destination_destroyed();
+    bool end();
     const PreviewMetrics& metrics() const { return metrics_; }
 
 private:
@@ -53,6 +53,7 @@ private:
     std::array<Relation, previews::relation_limit> relations_{};
     HWND destination_{};
     previews::Stamp stamp_;
+    previews::Lease lease_;
     PreviewMetrics metrics_;
     Tick started_{};
     bool quarantine_{}, fixtures_only_{}, registration_fault_{};

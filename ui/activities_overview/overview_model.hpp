@@ -1,5 +1,6 @@
 #pragma once
 #include "core/state.hpp"
+#include <span>
 
 namespace gwin::overview {
 
@@ -35,7 +36,9 @@ public:
 
     Lifecycle lifecycle() const { return lifecycle_; }
     Id generation() const { return generation_; }
-    const std::vector<Card>& cards() const { return cards_; }
+    std::span<const MonitorView> displays() const { return displays_; }
+    Id surface_for(Id observed) const;
+    std::span<const Card> cards(Id surface) const;
     const std::optional<Token>& selection() const { return selection_; }
 
 private:
@@ -44,7 +47,9 @@ private:
 
     Lifecycle lifecycle_{};
     Id generation_{}, revision_{}, epoch_{}, topology_{}, provider_{}, monitor_{};
-    std::vector<Card> cards_;
+    std::vector<MonitorView> topology_reading_, displays_;
+    std::map<Id, Id> surface_ids_;
+    std::map<Id, std::vector<Card>> cards_;
     std::optional<Token> selection_;
     bool show_protected_{}, fixtures_only_{};
 };

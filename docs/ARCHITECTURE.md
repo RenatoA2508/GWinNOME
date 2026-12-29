@@ -1,5 +1,9 @@
 # Architecture proposal
 
+## Activities Overview · 05.3
+
+The UI-thread coordinator owns one logical Overview session and one host per observed display surface. It consumes Core snapshots through the portable model and projects one observational assignment and selection across the hosts. Each host owns its controls, client geometry and renderer. The application routes existing barriers to coordinated revocation. The single experimental DWM provider can bind only the foreground host under the shared lease and aggregate budget. [Design](experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz) · [ADR 0020 Proposed](adr/0020-activities-overview.md).
+
 ## Activities Overview · 05.1
 
 App consumes the existing Core publication on the UI thread and forwards it to the Overview's portable presentation model. Model, layout and directional navigation use observational values. The Win32 host owns its controls and graphics and uses the same rectangle for drawing and native hit testing. The Inspector remains the entry point and diagnostics surface. App fans out its existing session and topology barriers. Overview close and revocation release own state without waiting for the workspace STA. [Design](experiments/PHASE_05_DESIGN.md) · [ADR 0020 Proposed](adr/0020-activities-overview.md).

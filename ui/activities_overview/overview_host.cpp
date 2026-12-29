@@ -1,4 +1,4 @@
-#include "overview_host.hpp"
+#include "overview_controller.hpp"
 
 #include <cmath>
 #include <windowsx.h>
@@ -10,7 +10,6 @@ constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233;
 constexpr UINT_PTR preview_timer = 1;
 constexpr UINT preview_refresh = WM_APP + 1;
-constexpr auto preview_lease = std::chrono::seconds(60);
 
 const wchar_t* preview_label(previews::Status status, bool spanish) {
     using previews::Status;
@@ -43,6 +42,7 @@ std::wstring label(const Card& card, bool es, bool selected) {
     else if (card.show == Show::maximized) value += es ? L"\nMaximizada" : L"\nMaximized";
     else value += es ? L"\nVentana normal" : L"\nNormal window";
     if (card.disabled) value += es ? L" · Inhabilitada" : L" · Disabled";
+    if (!card.monitor) value += es ? L"\nMonitor desconocido" : L"\nUnknown monitor";
     if (card.dialog || card.has_owner) {
         value += card.dialog ? (es ? L"\nDiálogo" : L"\nDialog") :
             (es ? L"\nVentana dependiente" : L"\nOwned window");
@@ -72,31 +72,11 @@ Rect rectangle(RECT r) {
 
 } // namespace
 
-OverviewHost::~OverviewHost() { close(); }
+OverviewHost::~OverviewHost() { destroy(); }
 
-bool OverviewHost::open(HWND inspector, const Snapshot& snapshot, bool spanish) {
-    if (visible()) {
-        if (IsIconic(host_)) ShowWindow(host_, SW_RESTORE);
-        SetActiveWindow(host_);
-        return true;
-    }
-    if (host_) return false;
-    const auto monitor = MonitorFromWindow(inspector, MONITOR_DEFAULTTONULL);
-    MONITORINFO info{sizeof(info)};
-    if (!monitor || !GetMonitorInfoW(monitor, &info)) return false;
-    const auto display = std::ranges::find_if(snapshot.displays, [&](const MonitorView& m) {
-        return m.bounds == rectangle(info.rcMonitor) && m.work == rectangle(info.rcWork);
-    });
-    if (display == snapshot.displays.end()) return false;
-
-    started_ = std::chrono::steady_clock::now();
-    if (!model_.open(snapshot, display->identity, experimental_previews_ && !snapshot.safe, fixtures_only_))
-        return false;
-    metrics_ = {};
-    metrics_.project = elapsed(started_);
-    monitor_ = display->bounds;
-    spanish_ = spanish;
-    fallback_ = force_fallback_ || snapshot.safe;
+bool OverviewHost::create(HWND inspector) {
+    preview_layout_ &= dark_background();
+    preview_status_.fill(previews::Status::disabled);
     const auto instance = reinterpret_cast<HINSTANCE>(GetWindowLongPtrW(inspector, GWLP_HINSTANCE));
     WNDCLASSW wc{};
     wc.lpfnWndProc = procedure;
@@ -104,74 +84,36 @@ bool OverviewHost::open(HWND inspector, const Snapshot& snapshot, bool spanish) 
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
     wc.lpszClassName = window_class;
-    if (!RegisterClassW(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
-        close();
-        return false;
-    }
-    const auto& work = info.rcWork;
-    const auto width = (work.right - work.left) * 9 / 10;
-    const auto height = (work.bottom - work.top) * 9 / 10;
+    if (!RegisterClassW(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return false;
+    const auto& work = display_.work;
+    const auto width = MulDiv(work.right - work.left, 9, 10);
+    const auto height = MulDiv(work.bottom - work.top, 9, 10);
     const auto created = std::chrono::steady_clock::now();
     const auto window = CreateWindowExW(WS_EX_CONTROLPARENT, window_class,
         spanish_ ? L"Vista de actividades" : L"Activities Overview",
         WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, work.left + (work.right - work.left - width) / 2,
         work.top + (work.bottom - work.top - height) / 2, width, height, inspector, nullptr, instance, this);
     metrics_.create = elapsed(created);
-    if (!window || !model_.show(model_.generation())) {
-        close();
-        return false;
-    }
-    ShowWindow(window, SW_SHOWNORMAL);
-    if (!visible()) return false;
-    // Initial focus goes to a real control, with no implied selection.
-    const auto first = std::ranges::find_if(buttons_, [](const Button& b) { return b.window && b.enabled; });
-    SetFocus(first == buttons_.end() ? exit_ : first->window);
-    metrics_.ready = elapsed(started_);
-    if (experimental_previews_ && !fallback_ && dark_background() &&
-        previews_.begin(host_, {snapshot.epoch, snapshot.topology, model_.generation()})) {
-        preview_layout_ = true;
-        preview_deadline_ = std::chrono::steady_clock::now() + preview_lease;
-        layout(page_.number);
-        if (!visible()) return false;
-    }
-    UpdateWindow(window);
-    return visible();
+    return window && placement_current();
 }
 
-void OverviewHost::update(const Snapshot& snapshot, bool spanish) {
-    if (!host_) return;
-    const bool changed = model_.update(snapshot);
-    if (model_.lifecycle() == Lifecycle::revoking) { destroy(); return; }
-    const bool language_changed = spanish != spanish_;
-    if (language_changed) {
-        spanish_ = spanish;
-        labels();
-    }
-    if (changed || language_changed) layout(page_.number);
+bool OverviewHost::placement_current() const {
+    const auto monitor = MonitorFromWindow(host_, MONITOR_DEFAULTTONULL);
+    MONITORINFO info{sizeof(info)};
+    return monitor && GetMonitorInfoW(monitor, &info) && rectangle(info.rcMonitor) == display_.bounds &&
+        rectangle(info.rcWork) == display_.work && GetDpiForWindow(host_) == dpi_ && dpi_ == display_.dpi &&
+        ((info.dwFlags & MONITORINFOF_PRIMARY) != 0) == display_.primary;
 }
 
-void OverviewHost::revoke() {
-    model_.revoke();
-    destroy();
-}
-
-void OverviewHost::close() {
-    model_.close();
-    destroy();
-}
+bool OverviewHost::visible() const { return host_ && owner_.visible(); }
+bool OverviewHost::available() const { return visible() && IsWindowVisible(host_) && !IsIconic(host_); }
 
 void OverviewHost::destroy() {
-    if (destroying_) return;
+    if (!host_ || destroying_) return;
     destroying_ = true;
-    if (host_) {
-        if (preview_layout_) {
-            KillTimer(host_, preview_timer);
-            ShowWindow(host_, SW_HIDE);
-            previews_.clear();
-        }
-        DestroyWindow(host_);
-    }
-    model_.finish();
+    if (checking_) KillTimer(host_, preview_timer);
+    ShowWindow(host_, SW_HIDE);
+    DestroyWindow(host_);
     destroying_ = false;
 }
 
@@ -214,16 +156,16 @@ void OverviewHost::labels() {
     SetWindowTextW(exit_, spanish_ ? L"Salir de actividades" : L"Exit Activities");
 }
 
-void OverviewHost::layout(size_t number) {
-    if (!exit_) return;
+bool OverviewHost::layout(size_t number) {
+    if (!exit_) return false;
     RECT client{};
     GetClientRect(host_, &client);
     const auto dip = [this](LONG pixels) { return pixels * 96.0 / dpi_; };
     const auto pixel = [this](double n) { return static_cast<int>(std::lround(n * dpi_ / 96.0)); };
     const auto start = std::chrono::steady_clock::now();
-    const auto& cards = model_.cards();
+    const auto cards = owner_.model_.cards(display_.identity);
     page_ = overview::layout(cards, {0, 32, dip(client.right), dip(client.bottom) - 80}, number);
-    if (model_.lifecycle() == Lifecycle::opening) metrics_.layout = elapsed(start);
+    if (owner_.model_.lifecycle() == Lifecycle::opening) metrics_.layout = elapsed(start);
     metrics_.visible = page_.slots.size();
 
     const auto prior_focus = GetFocus();
@@ -247,6 +189,7 @@ void OverviewHost::layout(size_t number) {
         if (!card) continue;
         const auto& a = slot->area;
         RECT bounds{pixel(a.x), pixel(a.y), pixel(a.x + a.width), pixel(a.y + a.height)};
+        button.card = bounds;
         button.content = {};
         if (preview_layout_ && a.width >= 105 && a.height >= 74) {
             const auto footer = pixel(30);
@@ -255,12 +198,12 @@ void OverviewHost::layout(size_t number) {
                 static_cast<int>(bounds.right - edge), static_cast<int>(bounds.bottom - footer - edge)};
             bounds.top = bounds.bottom - footer;
         }
-        const bool selected = model_.selection() == card->token;
+        const bool selected = owner_.model_.selection() == card->token;
         auto text = label(*card, spanish_, selected);
         const bool fresh = !button.window;
         if (fresh) {
             button.window = make_control(L"BUTTON", BS_OWNERDRAW | WS_TABSTOP, first_card + static_cast<int>(i));
-            if (!button.window) continue;
+            if (!button.window) return false;
             button.token = card->token;
             reorder = true;
         }
@@ -309,15 +252,15 @@ void OverviewHost::layout(size_t number) {
     }
 
     std::wstring status;
-    if (cards.empty()) status = spanish_ ? L"Sin ventanas elegibles en el inventario vigente" :
-        L"No eligible windows in the current inventory";
+    if (cards.empty()) status = spanish_ ? L"Sin ventanas elegibles en este monitor" :
+        L"No eligible windows on this monitor";
     else if (page_.slots.empty()) status = spanish_ ? L"Amplía la ventana para ver las tarjetas" :
         L"Resize the window to see the cards";
     else status = std::to_wstring(cards.size()) + (spanish_ ? L" ventanas · Página " : L" windows · Page ") +
         std::to_wstring(page_.number + 1) + L"/" + std::to_wstring(page_.count);
-    if (model_.selection()) {
+    if (owner_.model_.selection()) {
         status += spanish_ ? L" · Selección local #" : L" · Local selection #";
-        status += std::to_wstring(model_.selection()->instance);
+        status += std::to_wstring(owner_.model_.selection()->instance);
     }
     if (status != status_text_) {
         status_text_ = std::move(status);
@@ -329,15 +272,23 @@ void OverviewHost::layout(size_t number) {
     }
     if (preview_layout_) {
         InvalidateRect(host_, nullptr, TRUE);
-        sync_previews();
+        announce_previews();
     }
+    return true;
+}
+
+bool OverviewHost::relayout(size_t number) {
+    if (!layout(number)) { owner_.revoke(); return false; }
+    sync_previews();
+    return visible();
 }
 
 void OverviewHost::clear_previews() {
-    if (!preview_layout_ || destroying_) return;
-    KillTimer(host_, preview_timer);
+    if (!preview_layout_ || destroying_ || owner_.retiring_) return;
+    if (checking_) KillTimer(host_, preview_timer);
     checking_ = false;
-    if (!previews_.clear()) { revoke(); return; }
+    if (!owner_.unbind_previews(*this)) { owner_.revoke(); return; }
+    if (std::ranges::none_of(preview_status_, [](auto status) { return status != previews::Status::disabled; })) return;
     preview_status_.fill(previews::Status::disabled);
     announce_previews();
     InvalidateRect(host_, nullptr, FALSE);
@@ -345,28 +296,38 @@ void OverviewHost::clear_previews() {
 
 void OverviewHost::sync_previews(bool allow_new) {
     if (!preview_layout_ || !visible() || destroying_) return;
-    if (IsIconic(host_) || !IsWindowVisible(host_) || GetForegroundWindow() != host_ ||
-        std::chrono::steady_clock::now() >= preview_deadline_ || !dark_background()) {
+    if (!available() || GetForegroundWindow() != host_ || !dark_background()) {
+        clear_previews();
+        return;
+    }
+    if (!placement_current()) {
+        owner_.topology_changed();
+        return;
+    }
+    if (!owner_.bind_previews(*this)) {
+        if (!visible()) return;
         clear_previews();
         return;
     }
     std::array<previews::Request, overview::page_limit> requests{};
+    const auto cards = owner_.model_.cards(display_.identity);
     for (size_t i = 0; i < page_.slots.size(); ++i)
-        if (buttons_[i].window) requests[i] = {buttons_[i].token, buttons_[i].content};
+        if (buttons_[i].window && cards[page_.slots[i].index].monitor)
+            requests[i] = {buttons_[i].token, buttons_[i].content};
     windows::DwmPreviews::Statuses next{};
-    if (!previews_.update(state_, model_.generation(), std::span(requests).first(page_.slots.size()), next, allow_new)) {
-        revoke();
+    if (!owner_.updating_previews(*this, std::span(requests).first(page_.slots.size()), next, allow_new)) {
+        owner_.revoke();
         return;
     }
     for (size_t i = 0; i < page_.slots.size(); ++i)
-        if (model_.cards()[page_.slots[i].index].visual == Visual::protected_window)
+        if (cards[page_.slots[i].index].visual == Visual::protected_window)
             next[i] = previews::Status::restricted;
     if (next != preview_status_) {
         preview_status_ = next;
         InvalidateRect(host_, nullptr, FALSE);
     }
     announce_previews();
-    const bool active = previews_.metrics().active != 0;
+    const bool active = owner_.previews_.metrics().active != 0;
     if (active && !checking_) {
         checking_ = SetTimer(host_, preview_timer, 350, nullptr) != 0;
         if (!checking_) clear_previews();
@@ -404,7 +365,7 @@ void OverviewHost::paint_content(HDC dc) {
         const auto& box = button.content;
         if (!button.window || box.right <= box.left) continue;
         RECT interior{box.left, box.top, box.right, box.bottom};
-        const bool selected = model_.selection() == button.token;
+        const bool selected = owner_.model_.selection() == button.token;
         const int edge = MulDiv(5, dpi_, 96);
         RECT frame = interior;
         InflateRect(&frame, edge, edge);
@@ -418,21 +379,39 @@ void OverviewHost::paint_content(HDC dc) {
 }
 
 void OverviewHost::focus_card(size_t slot) {
-    if (slot < buttons_.size() && buttons_[slot].window && buttons_[slot].enabled)
-        SetFocus(buttons_[slot].window);
+    if (navigable(slot)) SetFocus(buttons_[slot].window);
 }
 
-void OverviewHost::select(size_t slot) {
-    if (slot >= page_.slots.size()) return;
-    if (model_.select(buttons_[slot].token, model_.generation())) {
-        focus_card(slot);
-        layout(page_.number);
+void OverviewHost::focus_edge(bool backwards) {
+    if (const auto control = tab_edge(backwards)) SetFocus(control);
+}
+
+HWND OverviewHost::tab_edge(bool backwards) const {
+    // The always-enabled Exit button is last in the native tab order.
+    return backwards ? exit_ : GetNextDlgTabItem(host_, exit_, FALSE);
+}
+
+bool OverviewHost::navigable(size_t slot) const {
+    return slot < page_.slots.size() && buttons_[slot].window && buttons_[slot].enabled;
+}
+
+std::optional<Point> OverviewHost::center(HWND control) const {
+    const auto card = std::ranges::find(buttons_, control, &Button::window);
+    if (card != buttons_.end()) {
+        POINT origin{};
+        if (!ClientToScreen(host_, &origin)) return {};
+        return Point{origin.x + (static_cast<double>(card->card.left) + card->card.right) / 2,
+                     origin.y + (static_cast<double>(card->card.top) + card->card.bottom) / 2};
     }
+    RECT rect{};
+    if (!GetWindowRect(control, &rect)) return {};
+    return Point{(static_cast<double>(rect.left) + rect.right) / 2,
+                 (static_cast<double>(rect.top) + rect.bottom) / 2};
 }
 
 void OverviewHost::turn_page(bool next) {
     if ((!next && page_.number == 0) || (next && page_.number + 1 >= page_.count)) return;
-    layout(next ? page_.number + 1 : page_.number - 1);
+    relayout(next ? page_.number + 1 : page_.number - 1);
 }
 
 bool OverviewHost::keyboard(MSG& message) {
@@ -442,26 +421,25 @@ bool OverviewHost::keyboard(MSG& message) {
         const auto it = std::ranges::find(buttons_, message.hwnd, &Button::window);
         const auto slot = static_cast<size_t>(it - buttons_.begin());
         switch (key) {
-        case VK_ESCAPE: close(); return true;
+        case VK_ESCAPE: owner_.close(); return true;
         case VK_F5:
-            if (!(message.lParam & (1LL << 30))) dispatch_(owner_, OverviewIntent::refresh);
+            if (!(message.lParam & (1LL << 30))) owner_.dispatch_(owner_.owner_, OverviewIntent::refresh);
             return true;
+        case VK_TAB:
+            if (owner_.tab(*this, message.hwnd, GetKeyState(VK_SHIFT) < 0)) return true;
+            break;
         case VK_RETURN:
-            if (it != buttons_.end()) { select(slot); return true; }
-            if (message.hwnd == exit_) { close(); return true; }
+            if (it != buttons_.end()) { owner_.select(*this, slot); return true; }
+            if (message.hwnd == exit_) { owner_.close(); return true; }
             if (message.hwnd == previous_ || message.hwnd == next_) {
                 turn_page(message.hwnd == next_);
                 return true;
             }
             break;
         case VK_LEFT: case VK_UP: case VK_RIGHT: case VK_DOWN:
-            if (slot < page_.slots.size()) {
+            if (navigable(slot) || (page_.slots.empty() && (message.hwnd == exit_ || message.hwnd == host_))) {
                 constexpr Direction directions[]{Direction::left, Direction::up, Direction::right, Direction::down};
-                const auto target = navigate(page_, model_.cards(), page_.slots[slot].index, directions[key - VK_LEFT]);
-                if (target) {
-                    const auto found = std::ranges::find(page_.slots, *target, &Placement::index);
-                    select(static_cast<size_t>(found - page_.slots.begin()));
-                }
+                owner_.navigate(*this, message.hwnd, directions[key - VK_LEFT]);
                 return true;
             }
             break;
@@ -478,7 +456,6 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
     }
     if (message == WM_NCDESTROY && self) {
-        if (self->preview_layout_) self->previews_.destination_destroyed();
         self->renderer_.release();
         if (self->font_) DeleteObject(self->font_);
         if (self->background_) DeleteObject(self->background_);
@@ -491,9 +468,8 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
         self->status_text_.clear();
         self->preview_status_.fill(previews::Status::disabled);
         self->preview_layout_ = self->checking_ = false;
-        self->model_.close();
-        self->model_.finish();
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+        self->owner_.surface_lost();
         return DefWindowProcW(hwnd, message, w, l);
     }
     return self ? self->message(message, w, l) : DefWindowProcW(hwnd, message, w, l);
@@ -503,11 +479,10 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     switch (msg) {
     case WM_CREATE:
         if (!controls()) return -1;
-        layout(0);
-        return 0;
+        return layout(0) && !creation_fault_ ? 0 : -1;
     case WM_SIZE:
         if (w == SIZE_MINIMIZED) clear_previews();
-        else layout(page_.number);
+        else if (visible()) relayout(page_.number);
         return 0;
     case WM_ACTIVATE:
         if (LOWORD(w) == WA_INACTIVE) clear_previews();
@@ -527,15 +502,12 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
             const auto& box = buttons_[i].content;
             if (box.right > box.left && x >= box.left - edge && x < box.right + edge &&
                 y >= box.top - edge && y < box.bottom + edge) {
-                select(i);
+                    owner_.select(*this, i);
                 return 0;
             }
         }
         break;
     }
-    case WM_DESTROY:
-        if (preview_layout_) previews_.clear();
-        return 0;
     case WM_GETMINMAXINFO: {
         auto& minimum = reinterpret_cast<MINMAXINFO*>(l)->ptMinTrackSize;
         minimum = {MulDiv(480, dpi_, 96), MulDiv(270, dpi_, 96)};
@@ -574,12 +546,12 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         auto label = std::wstring_view(button.label);
         if (button.content.right > button.content.left) {
             label = label.substr(0, label.find(L'\n'));
-            if (model_.selection() == button.token) label = label.substr(0, label.rfind(L" ("));
+            if (owner_.model_.selection() == button.token) label = label.substr(0, label.rfind(L" ("));
         }
         if (fallback_) {
             workspace::Cards win32(true, true);
-            win32.draw(item, label, model_.selection() == button.token, dpi_);
-        } else renderer_.draw(item, label, model_.selection() == button.token, dpi_);
+            win32.draw(item, label, owner_.model_.selection() == button.token, dpi_);
+        } else renderer_.draw(item, label, owner_.model_.selection() == button.token, dpi_);
         if (!metrics_.drew) metrics_.first_draw = elapsed(started_);
         metrics_.drew = true;
         metrics_.accelerated = !fallback_ && renderer_.accelerated();
@@ -589,32 +561,25 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         if (HIWORD(w) != BN_CLICKED || !l || !visible()) break;
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
-        if (id == exit_id && button == exit_) close();
+        if (id == exit_id && button == exit_) owner_.close();
         else if (id == previous_id && button == previous_) turn_page(false);
         else if (id == next_id && button == next_) turn_page(true);
         else if (id >= first_card && id < first_card + buttons_.size() &&
-                 button == buttons_[id - first_card].window) select(id - first_card);
+                 button == buttons_[id - first_card].window) owner_.select(*this, id - first_card);
         return 0;
     }
-    case WM_EXITSIZEMOVE: {
-        MONITORINFO info{sizeof(info)};
-        const auto monitor = MonitorFromWindow(host_, MONITOR_DEFAULTTONULL);
-        if (!monitor || !GetMonitorInfoW(monitor, &info) || rectangle(info.rcMonitor) != monitor_)
-            revoke();
+    case WM_MOVE: case WM_EXITSIZEMOVE:
+        if (available() && !placement_current()) owner_.topology_changed();
         return 0;
-    }
     case WM_DPICHANGED:
-        if (visible()) {
-            revoke();
-            dispatch_(owner_, OverviewIntent::topology);
-        }
+        if (visible()) owner_.topology_changed();
         return 0;
     case WM_SYSCOLORCHANGE: case WM_THEMECHANGED:
         if (preview_layout_ && !dark_background()) clear_previews();
         if (!host_) return 0;
         RedrawWindow(host_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
         break;
-    case WM_CLOSE: close(); return 0;
+    case WM_CLOSE: owner_.close(); return 0;
     }
     return DefWindowProcW(host_, msg, w, l);
 }

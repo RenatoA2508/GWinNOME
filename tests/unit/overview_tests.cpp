@@ -56,24 +56,24 @@ void projection() {
     s.windows[1].membership = workspace::Membership::other;
     Model m;
     CHECK(m.open(s, 7) && m.show(m.generation()));
-    CHECK(m.cards().size() == 3);
-    CHECK(m.cards()[0].token == s.windows[1].token && m.cards()[0].desktop == Desktop::other);
-    CHECK(m.cards()[0].show == Show::maximized && m.cards()[0].monitor == 7);
-    CHECK(m.cards()[1].owner == 2 && m.cards()[1].owner_disabled && m.cards()[1].dialog);
-    CHECK(m.cards()[1].visual == Visual::minimized && m.cards()[1].desktop == Desktop::current);
-    CHECK(!m.cards()[2].selectable && m.cards()[2].desktop == Desktop::unknown);
+    CHECK(m.cards(7).size() == 3);
+    CHECK(m.cards(7)[0].token == s.windows[1].token && m.cards(7)[0].desktop == Desktop::other);
+    CHECK(m.cards(7)[0].show == Show::maximized && m.cards(7)[0].monitor == 7);
+    CHECK(m.cards(7)[1].owner == 2 && m.cards(7)[1].owner_disabled && m.cards(7)[1].dialog);
+    CHECK(m.cards(7)[1].visual == Visual::minimized && m.cards(7)[1].desktop == Desktop::current);
+    CHECK(!m.cards(7)[2].selectable && m.cards(7)[2].desktop == Desktop::unknown);
     CHECK(!m.select({}, m.generation()));
     s.windows[0].membership = workspace::Membership::denied;
     s.windows[1].membership = workspace::Membership::inconsistent;
     ++s.revision;
     CHECK(m.update(s));
-    CHECK(m.cards()[0].desktop == Desktop::inconsistent && m.cards()[1].desktop == Desktop::restricted);
+    CHECK(m.cards(7)[0].desktop == Desktop::inconsistent && m.cards(7)[1].desktop == Desktop::restricted);
     s.workspace_freshness = Freshness::stale;
     s.provider = Provider::quarantined;
     ++s.revision;
     ++s.provider_generation;
     CHECK(m.update(s));
-    CHECK(m.cards()[0].desktop == Desktop::stale && m.cards()[0].selectable);
+    CHECK(m.cards(7)[0].desktop == Desktop::stale && m.cards(7)[0].selectable);
     auto obsolete = s;
     ++obsolete.revision;
     --obsolete.provider_generation;
@@ -82,7 +82,7 @@ void projection() {
         s.provider = provider;
         s.workspace_freshness = Freshness::unknown;
         ++s.revision;
-        CHECK(m.update(s) && m.cards()[0].desktop == Desktop::unknown);
+        CHECK(m.update(s) && m.cards(7)[0].desktop == Desktop::unknown);
     }
 }
 
@@ -144,8 +144,8 @@ void preview_policy() {
     s.windows = {row};
     Model model;
     CHECK(model.open(s, 7, true));
-    CHECK(model.cards().size() == 1 && model.cards()[0].visual == Visual::protected_window);
-    CHECK(!model.cards()[0].token.instance && !model.cards()[0].bounds && !model.cards()[0].selectable);
+    CHECK(model.cards(7).size() == 1 && model.cards(7)[0].visual == Visual::protected_window);
+    CHECK(!model.cards(7)[0].token.instance && !model.cards(7)[0].bounds && !model.cards(7)[0].selectable);
 }
 
 void geometries() {
@@ -192,21 +192,106 @@ void geometries() {
 }
 
 void navigation() {
-    Page p{0, 1, {{0, {0, 0, 100, 100}}, {1, {120, 0, 100, 100}},
-                  {2, {0, 120, 100, 100}}, {3, {120, 120, 100, 100}}}};
-    std::array<Card, 4> cards{};
-    for (auto& c : cards) c.selectable = true;
-    CHECK(navigate(p, cards, 0, Direction::right) == 1);
-    CHECK(navigate(p, cards, 3, Direction::left) == 2);
-    CHECK(navigate(p, cards, 3, Direction::up) == 1);
-    CHECK(navigate(p, cards, 0, Direction::down) == 2);
-    CHECK(!navigate(p, cards, 0, Direction::left));
-    cards[1].selectable = cards[3].selectable = false;
-    CHECK(!navigate(p, cards, 0, Direction::right));
-    CHECK(!navigate(p, cards, 9, Direction::right));
-    Page tie{0, 1, {{0, {0, 100, 100, 100}}, {2, {120, 140, 100, 100}}, {1, {120, 60, 100, 100}}}};
-    cards[1].selectable = true;
-    CHECK(navigate(tie, cards, 0, Direction::right) == 1);
+    const std::array grid{Point{50, 50}, Point{170, 50}, Point{50, 170}, Point{170, 170}};
+    CHECK(navigate(grid, grid[0], Direction::right) == 1);
+    CHECK(navigate(grid, grid[3], Direction::left) == 2);
+    CHECK(navigate(grid, grid[3], Direction::up) == 1);
+    CHECK(navigate(grid, grid[0], Direction::down) == 2);
+    CHECK(!navigate(grid, grid[0], Direction::left));
+    CHECK(!navigate(std::span(grid).first(1), grid[0], Direction::right));
+    const std::array tie{Point{50, 150}, Point{170, 110}, Point{170, 190}};
+    CHECK(navigate(tie, tie[0], Direction::right) == 1);
+}
+
+void multi_monitor() {
+    auto s = snapshot();
+    s.displays.push_back({8, {0, -160, 2560, 1280}, {0, -160, 2560, 1240}, 96, true});
+    s.displays.push_back({9, {-1080, -1920, 0, 0}, {-1080, -1920, 0, 0}, 120, false});
+    for (Id id = 1; id <= 21; ++id) s.windows.push_back(window(id));
+    // Positive and negative desktop coordinates, including a spanning window.
+    s.windows[0].bounds = Rect{-50, 40, 800, 480};
+    auto right = window(22);
+    right.bounds = Rect{100, 40, 1000, 420};
+    right.monitor = 8;
+    auto unknown = window(23);
+    unknown.monitor = 123;
+    auto inconsistent = right;
+    inconsistent.token = {2, 24, 24};
+    inconsistent.monitor = 7;
+    auto missing = window(25);
+    missing.monitor.reset();
+    auto stale = window(26);
+    stale.token.epoch = 1;
+    auto conflict = window(27);
+    s.windows.insert(s.windows.end(), {right, unknown, inconsistent, missing, stale, conflict, conflict});
+
+    Model m;
+    CHECK(m.open(s, 8) && m.show(m.generation()));
+    CHECK(m.displays().size() == 3);
+    CHECK(m.displays()[0].identity == 9 && m.displays()[1].identity == 8 && m.displays()[2].identity == 7);
+    CHECK(m.cards(9).empty() && m.cards(7).size() == 21 && m.cards(8).size() == 5);
+    CHECK(m.cards(7).front().token == s.windows[0].token && m.cards(7).front().monitor == 7);
+    CHECK(m.cards(8)[0].monitor == 8 && m.cards(8)[1].selectable);
+    CHECK(!m.cards(8)[1].monitor && !m.cards(8)[2].monitor && !m.cards(8)[3].monitor);
+    CHECK(!m.cards(8).back().token.instance && !m.cards(8).back().selectable);
+    CHECK(!m.select(conflict.token, m.generation()));
+    CHECK(m.select(s.windows[0].token, m.generation()));
+    const Area large{0, 32, 1700, 680};
+    CHECK(layout(m.cards(7), large, 1).slots.size() == 1);
+    CHECK(layout(m.cards(8), large, 1).number == 0);
+    CHECK(layout(m.cards(9), large, 0).slots.empty());
+
+    ++s.revision;
+    s.windows[0].bounds = right.bounds;
+    s.windows[0].monitor = 8;
+    CHECK(m.update(s) && m.cards(7).size() == 20 && m.cards(8).size() == 6);
+    CHECK(m.selection() == s.windows[0].token && m.cards(8)[0].token == m.selection());
+    CHECK(m.select(right.token, m.generation()) && m.selection() == right.token);
+    auto old = s;
+    ++s.topology;
+    ++s.revision;
+    CHECK(m.update(s) && m.lifecycle() == Lifecycle::revoking);
+    CHECK(m.cards(7).empty() && m.cards(8).empty() && !m.selection() && !m.update(old));
+    m.revoke();
+    m.close();
+    m.finish();
+    m.finish();
+    s.displays.pop_back();
+    const auto previous = m.generation();
+    CHECK(m.open(s, 8) && m.displays().size() == 2 && m.generation() != previous);
+    CHECK(m.show(m.generation()) && !m.select(right.token, previous));
+    ++s.revision;
+    s.displays[0].primary = true;
+    s.displays[1].primary = false;
+    CHECK(m.update(s) && m.lifecycle() == Lifecycle::revoking);
+    m.finish();
+    auto clone = s.displays[0];
+    clone.identity = 10;
+    clone.primary = false;
+    s.displays.push_back(clone);
+    CHECK(m.open(s, 10) && m.displays().size() == 2 && m.surface_for(10) == 7);
+    m.close();
+    m.finish();
+    ++*s.displays.back().dpi;
+    CHECK(!m.open(s, 10));
+}
+
+void multi_navigation() {
+    // Centers already converted from each host's DPI and client origin to device pixels.
+    const std::array centers{Point{-400, 280}, Point{650, 300}, Point{660, -510}, Point{645, 995}};
+    CHECK(navigate(centers, centers[0], Direction::right) == 1);
+    CHECK(navigate(centers, centers[1], Direction::left) == 0);
+    CHECK(navigate(centers, centers[1], Direction::up) == 2);
+    CHECK(navigate(centers, centers[1], Direction::down) == 3);
+    CHECK(!navigate(centers, centers[2], Direction::up));
+    const previews::Lease lease{Tick{} + std::chrono::seconds(100)};
+    const auto transfer = lease.opened + std::chrono::seconds(59);
+    CHECK(!lease.can_attach(transfer, previews::relation_limit, 0));
+    CHECK(!lease.can_attach(transfer, 0, 1));
+    CHECK(!lease.can_attach(transfer, previews::relation_limit - 1, 1));
+    CHECK(lease.can_attach(transfer, 0, 0));
+    CHECK(!lease.can_attach(lease.opened + std::chrono::seconds(60), 0, 0));
+    CHECK(!lease.permits(lease.opened - std::chrono::seconds(1)));
 }
 
 void lifecycle() {
@@ -223,7 +308,7 @@ void lifecycle() {
     ++s.revision;
     ++s.identity_generation;
     s.windows.insert(s.windows.begin(), window(3));
-    CHECK(m.update(s) && m.selection() == token && m.cards()[0].token == token);
+    CHECK(m.update(s) && m.selection() == token && m.cards(7)[0].token == token);
     CHECK(!m.update(earlier));
     ++s.revision;
     s.windows[1].token.generation = ++s.identity_generation;
@@ -239,7 +324,7 @@ void lifecycle() {
     ++s.revision;
     s.freshness = Freshness::stale;
     s.awaiting_resync = true;
-    CHECK(m.update(s) && !m.selection() && m.cards().empty());
+    CHECK(m.update(s) && !m.selection() && m.cards(7).empty());
     ++s.revision;
     ++s.topology;
     CHECK(m.update(s) && m.lifecycle() == Lifecycle::revoking && !m.open(s, 7));
@@ -256,7 +341,7 @@ void lifecycle() {
     s.session = Session::safe;
     CHECK(m.open(s, 7));
     m.close();
-    CHECK(m.lifecycle() == Lifecycle::closing && m.cards().empty());
+    CHECK(m.lifecycle() == Lifecycle::closing && m.cards(7).empty());
     m.finish();
     CHECK(m.lifecycle() == Lifecycle::closed);
 }
@@ -271,6 +356,8 @@ int main(int argc, char** argv) {
         else if (test == "navigation") navigation();
         else if (test == "lifecycle") lifecycle();
         else if (test == "preview-policy") preview_policy();
+        else if (test == "multi-monitor") multi_monitor();
+        else if (test == "multi-navigation") multi_navigation();
         else return 2;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

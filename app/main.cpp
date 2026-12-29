@@ -1,7 +1,7 @@
 #include "core/state.hpp"
 #include "platform/windows/observation.hpp"
 #include "platform/windows/workspaces.hpp"
-#include "ui/activities_overview/overview_host.hpp"
+#include "ui/activities_overview/overview_controller.hpp"
 #include "ui/session_inspector/projection.hpp"
 
 #include <commdlg.h>
@@ -20,13 +20,15 @@ constexpr UINT_PTR shutdown_timer = 3;
 Tick now() { return std::chrono::steady_clock::now(); }
 
 struct App {
-    bool safe, spanish, fallback, open_at_start, experimental_previews, fixture_previews, preview_fault;
+    bool safe, spanish, fallback, open_at_start, experimental_previews, fixture_previews, preview_fault,
+         overview_creation_fault;
     windows::WorkspaceFault fault;
     Tick started{now()};
     ui::Inspector view{this, route, system_message, spanish, safe, fallback};
     State state{};
     windows::DwmPreviews previews{fixture_previews, preview_fault};
-    ui::OverviewHost overview{this, overview_intent, fallback, experimental_previews, fixture_previews, state, previews};
+    ui::OverviewController overview{this, overview_intent, fallback, experimental_previews, fixture_previews,
+                                    overview_creation_fault, state, previews};
     windows::EventSource events;
     windows::SessionWatch watch;
     windows::InventoryReader reader;
@@ -232,18 +234,41 @@ struct App {
         header += (es ? L"Última proyección de interfaz (µs)  " : L"Last UI projection (µs)  ") +
             std::to_wstring(presentation_time.count()) + L"\r\n";
         const auto& m = overview.metrics();
+        if (m.rolled_back) header += es ? L"Actividades · apertura revertida\r\n" :
+                                        L"Activities · opening rolled back\r\n";
+        ui::OverviewHostMetrics summary;
+        for (const auto& host : overview.hosts()) {
+            const auto& h = host->metrics();
+            summary.create += h.create;
+            summary.layout += h.layout;
+            summary.visible += h.visible;
+            if (h.painted && (!summary.painted || h.first_paint < summary.first_paint)) summary.first_paint = h.first_paint;
+            if (h.drew && (!summary.drew || h.first_draw < summary.first_draw)) summary.first_draw = h.first_draw;
+            summary.painted |= h.painted;
+            summary.drew |= h.drew;
+            summary.accelerated |= h.accelerated;
+        }
         if (m.ready.count()) {
             header += es ? L"Actividades · tiempos internos (µs)\r\n" : L"Activities · internal times (µs)\r\n";
-            header += (es ? L"  ventana  " : L"  host  ") + std::to_wstring(m.create.count()) +
+            header += (es ? L"  ventana  " : L"  host  ") + std::to_wstring(summary.create.count()) +
                 (es ? L"  proyección  " : L"  projection  ") + std::to_wstring(m.project.count()) +
-                (es ? L"  distribución  " : L"  layout  ") + std::to_wstring(m.layout.count()) +
+                (es ? L"  distribución  " : L"  layout  ") + std::to_wstring(summary.layout.count()) +
                 (es ? L"  navegable  " : L"  ready  ") + std::to_wstring(m.ready.count()) +
-                (es ? L"  tarjetas visibles  " : L"  visible cards  ") + std::to_wstring(m.visible) + L"\r\n";
-            if (m.painted) header += (es ? L"  primer dibujo de ventana  " : L"  first host paint  ") +
-                std::to_wstring(m.first_paint.count()) + L"\r\n";
-            if (m.drew) header += (es ? L"  primer dibujo de tarjeta  " : L"  first card draw  ") +
-                std::to_wstring(m.first_draw.count()) + (es ? L"  Renderizador de actividades  " :
-                    L"  Activities renderer  ") + (m.accelerated ? L"D2D/DirectWrite\r\n" : L"Win32\r\n");
+                (es ? L"  tarjetas visibles  " : L"  visible cards  ") + std::to_wstring(summary.visible) + L"\r\n";
+            if (summary.painted) header += (es ? L"  primer dibujo de ventana  " : L"  first host paint  ") +
+                std::to_wstring(summary.first_paint.count()) + L"\r\n";
+            if (summary.drew) header += (es ? L"  primer dibujo de tarjeta  " : L"  first card draw  ") +
+                std::to_wstring(summary.first_draw.count()) + (es ? L"  Renderizador de actividades  " :
+                    L"  Activities renderer  ") + (summary.accelerated ? L"D2D/DirectWrite\r\n" : L"Win32\r\n");
+            header += (es ? L"  cierre_us " : L"  close_us ") + std::to_wstring(m.close.count()) +
+                (es ? L"  transferencias " : L"  transfers ") + std::to_wstring(m.transfers) +
+                (es ? L"  transferencia_us " : L"  transfer_us ") + std::to_wstring(m.transfer.count()) + L"\r\n";
+            size_t surface{};
+            for (const auto& host : overview.hosts()) {
+                header += (es ? L"  superficie " : L"  surface ") + std::to_wstring(++surface) +
+                    L" create_us " + std::to_wstring(host->metrics().create.count()) +
+                    L" layout_us " + std::to_wstring(host->metrics().layout.count()) + L"\r\n";
+            }
         }
         if (experimental_previews) {
             const auto& p = previews.metrics();
@@ -385,7 +410,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     int count{};
     const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) return 1;
-    bool safe{}, fallback{}, open_at_start{}, previews{}, fixture_previews{}, preview_fault{};
+    bool safe{}, fallback{}, open_at_start{}, previews{}, fixture_previews{}, preview_fault{}, overview_creation_fault{};
     bool spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
     windows::WorkspaceFault fault{};
     for (int i = 1; i < count; ++i) {
@@ -396,13 +421,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (arg == L"--experimental-dwm-previews") previews = true;
         if (arg == L"--overview-fixtures-only") fixture_previews = true;
         if (arg == L"--simulate-dwm-registration-failure") preview_fault = true;
+        if (arg == L"--simulate-overview-host-failure") overview_creation_fault = true;
         if (arg == L"--en") spanish = false;
         if (arg == L"--simulate-renderer-failure") fallback = true;
         if (arg == L"--simulate-workspace-unavailable") fault = windows::WorkspaceFault::unavailable;
         if (arg == L"--simulate-workspace-slow") fault = windows::WorkspaceFault::slow;
     }
     LocalFree(args);
-    App app{safe, spanish, fallback, open_at_start, previews, fixture_previews, preview_fault, fault};
+    App app{safe, spanish, fallback, open_at_start, previews, fixture_previews, preview_fault,
+            overview_creation_fault, fault};
     if (!app.view.create(instance, show)) return 2;
     app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
     app.start();

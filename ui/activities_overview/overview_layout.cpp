@@ -21,9 +21,6 @@ Placement fit(const Card& card, size_t index, Area cell) {
     return {index, {cell.x + (cell.width - w) / 2, cell.y + (cell.height - h) / 2, w, h}, false};
 }
 
-double center_x(const Area& a) { return a.x + a.width / 2; }
-double center_y(const Area& a) { return a.y + a.height / 2; }
-
 } // namespace
 
 Page layout(std::span<const Card> cards, Area area, size_t requested_page) {
@@ -74,21 +71,17 @@ Page layout(std::span<const Card> cards, Area area, size_t requested_page) {
     return best;
 }
 
-std::optional<size_t> navigate(const Page& page, std::span<const Card> cards,
-                              size_t from, Direction direction) {
-    const auto source = std::ranges::find(page.slots, from, &Placement::index);
-    if (source == page.slots.end()) return {};
+std::optional<size_t> navigate(std::span<const Point> centers, Point from, Direction direction) {
     const bool horizontal = direction == Direction::left || direction == Direction::right;
     const bool forward = direction == Direction::right || direction == Direction::down;
     std::optional<std::tuple<bool, double, size_t>> best;
-    for (const auto& slot : page.slots) {
-        if (!cards[slot.index].selectable || slot.index == from) continue;
-        const auto dx = center_x(slot.area) - center_x(source->area);
-        const auto dy = center_y(slot.area) - center_y(source->area);
+    for (size_t i = 0; i < centers.size(); ++i) {
+        const auto dx = centers[i].x - from.x;
+        const auto dy = centers[i].y - from.y;
         const auto advance = (horizontal ? dx : dy) * (forward ? 1 : -1);
         if (advance <= 0) continue;
         const auto cross = std::abs(horizontal ? dy : dx);
-        const auto score = std::tuple{cross > advance, advance * advance + 2 * cross * cross, slot.index};
+        const auto score = std::tuple{cross > advance, advance * advance + 2 * cross * cross, i};
         if (!best || score < *best) best = score;
     }
     return best ? std::optional{std::get<2>(*best)} : std::nullopt;

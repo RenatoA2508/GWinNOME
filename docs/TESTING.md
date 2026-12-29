@@ -1,5 +1,7 @@
 # Verification strategy
 
+05.3 adds controlled one-, two- and three-monitor projections, physical-coordinate navigation, shared lifetime and lease checks, and a native creation fault with rollback. The native displays case uses Windows logical monitors and its own HWND fixtures. The G16 walkthrough covers physical display and session transitions separately. [Protocol](experiments/PHASE_05_03_TEST_PROTOCOL.md) · [Walkthrough](experiments/PHASE_05_03_MANUAL.md).
+
 05.2 retains the O01–O12 structure with its own policy and DWM evidence. Its [limited closure](experiments/PHASE_05_02_CLOSURE.md) preserves the directed results and open physical oracles. The existing Inspector harness drives correlated real test windows, invalidation, protected affinity, fault fallback and paired resource sampling. The fixture-only switch restricts automated preview content. Native calls and geometry, optical observations, and physical energy transitions have separate oracles. [Protocol](experiments/PHASE_05_02_TEST_PROTOCOL.md) · [Matrix](experiments/PHASE_05_02_VALIDATION.md).
 
 05.1 uses directed O01–O12 subcases. The four portable tests exercise projection, layout, navigation and lifecycle. Three Windows tests use the existing Inspector harness with eligible real HWND fixtures, renderer fallback, simulated barriers and process measurements. CTest also runs the 11 portable and five native Core regressions. Human G16 and Fedora-native execution are reported separately. [Protocol](experiments/PHASE_05_01_TEST_PROTOCOL.md) · [Matrix](experiments/PHASE_05_01_VALIDATION.md).

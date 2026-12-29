@@ -1,5 +1,7 @@
 # Performance budgets and measurement protocol
 
+05.3 tracks projection and distribution, per-host creation and initial layout, session readiness, shared-DWM transfer and coordinated close. Durations measure local application-side work. The native harness samples private bytes, handles, USER, GDI and DWM counters for the tested session and repeated opens. O12, K09, K14, D25 and D26 retain their prior status. [05.3 protocol](experiments/PHASE_05_03_TEST_PROTOCOL.md).
+
 05.2 compares placeholders and DWM with the same Inspector renderer, simulated unavailable COM provider and fixture-only inventory projection. Aggregate call times and first-link time measure application-side work. Process resource samples include the test profile and carry no attribution of shared DWM or GPU cost. The 05.1 retained bytes observation and O12 REVIEW remain independent of this characterization. [05.2 measurements](experiments/PHASE_05_02_RESULTS.md).
 
 05.1 measures the same process before opening, with one and five controlled fixture windows, and after repeated Overview lifetime changes. Inspector diagnostics expose internal host creation, projection, layout, readiness and first host/card paint times. Process CPU, private bytes, handles, USER/GDI and thread counts come from directed Windows sampling. D25, D26, D126 and the historical budgets remain in effect. [05.1 results](experiments/PHASE_05_01_RESULTS.md).

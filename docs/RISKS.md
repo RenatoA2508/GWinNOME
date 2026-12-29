@@ -1,5 +1,11 @@
 # Ranked risk register
 
+## 05.3 · Multi-Monitor Activities Overview
+
+- A changed or unprovable topology can cause the session to close. The application uses a fresh publication and explicit reopen after a barrier. Windows monitor identities are scoped to the observed topology.
+- Native focus changes can be denied by Windows. Dynamic previews are contingent on the foreground host and known source conditions. A single provider counts active and uncertain relationships together. Mixed-DPI legibility, physical hot-plug, duplication and optical transfer remain separate oracles.
+- Each host adds controls and a renderer. Short process snapshots and timings characterize only the increment exercised. O12 remains REVIEW. [Protocol](experiments/PHASE_05_03_TEST_PROTOCOL.md) · [G16 walkthrough](experiments/PHASE_05_03_MANUAL.md).
+
 ## 05.2 · Dynamic Window Previews · Accepted with Limitations
 
 - Source identity and affinity checks are momentary. Changes between checks, silent reuse or missing energy notifications remain possible. The foreground-only experimental lease and retirement rules bound GWinNOME's use, with no guarantee of Modern Standby coverage.

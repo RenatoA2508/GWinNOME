@@ -1,7 +1,7 @@
 if(WIN32)
     add_executable(gwinnome WIN32 main.cpp ../ui/session_inspector/inspector.cpp
         ../ui/session_inspector/projection.cpp ../ui/rendering/cards.cpp
-        ../ui/activities_overview/overview_host.cpp)
+        ../ui/activities_overview/overview_host.cpp ../ui/activities_overview/overview_controller.cpp)
     target_include_directories(gwinnome PRIVATE ${PROJECT_SOURCE_DIR})
     target_compile_definitions(gwinnome PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
     execute_process(COMMAND git rev-parse --short=12 HEAD WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}

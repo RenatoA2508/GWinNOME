@@ -1,0 +1,64 @@
+#pragma once
+#include "overview_host.hpp"
+
+namespace gwin::ui {
+
+enum class OverviewIntent { refresh, topology };
+
+struct OverviewMetrics {
+    std::chrono::microseconds project{}, ready{}, close{}, transfer{};
+    size_t transfers{};
+    bool rolled_back{};
+};
+
+class OverviewController {
+public:
+    using Dispatch = void (*)(void*, OverviewIntent);
+    OverviewController(void* owner, Dispatch dispatch, bool fallback, bool experimental_previews,
+                       bool fixtures_only, bool creation_fault, const State& state, windows::DwmPreviews& previews)
+        : owner_(owner), dispatch_(dispatch), force_fallback_(fallback), experimental_previews_(experimental_previews),
+          fixtures_only_(fixtures_only), creation_fault_(creation_fault), state_(state), previews_(previews) {}
+    ~OverviewController();
+    OverviewController(const OverviewController&) = delete;
+    OverviewController& operator=(const OverviewController&) = delete;
+
+    bool open(HWND inspector, const Snapshot&, bool spanish);
+    void update(const Snapshot&, bool spanish);
+    void revoke();
+    bool keyboard(MSG&);
+    bool visible() const { return model_.lifecycle() == overview::Lifecycle::visible; }
+    const OverviewMetrics& metrics() const { return metrics_; }
+    std::span<const std::unique_ptr<OverviewHost>> hosts() const { return hosts_; }
+
+private:
+    friend class OverviewHost;
+    void close();
+    void destroy();
+    void surface_lost();
+    void topology_changed();
+    void select(OverviewHost&, size_t);
+    void navigate(OverviewHost&, HWND, overview::Direction);
+    bool tab(OverviewHost&, HWND, bool backwards);
+    bool activate(OverviewHost& from, OverviewHost& to);
+    bool bind_previews(OverviewHost&);
+    bool unbind_previews(OverviewHost&);
+    bool updating_previews(OverviewHost&, std::span<const previews::Request>,
+                           windows::DwmPreviews::Statuses&, bool allow_new);
+
+    void* owner_;
+    Dispatch dispatch_;
+    bool force_fallback_{}, experimental_previews_{}, fixtures_only_{}, creation_fault_{}, retiring_{};
+    const State& state_;
+    windows::DwmPreviews& previews_;
+    overview::Model model_;
+    std::vector<std::unique_ptr<OverviewHost>> hosts_;
+    OverviewHost* entry_{};
+    OverviewHost* preview_host_{};
+    Id previous_destination_{};
+    std::chrono::microseconds last_retirement_{};
+    previews::Stamp stamp_;
+    previews::Lease lease_;
+    OverviewMetrics metrics_;
+};
+
+} // namespace gwin::ui
