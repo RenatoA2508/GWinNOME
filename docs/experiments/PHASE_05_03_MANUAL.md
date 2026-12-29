@@ -26,3 +26,17 @@ Para Debug usa `--config Debug`, `-C Debug` y el directorio Debug. Si CMake est�
 13. Comprueba `gwinnome.exe --es --safe-mode --overview` en una instancia de prueba. Debe ofrecer controles Win32 y F5. Para recuperación independiente, anota el PID de esa instancia desde Diagnósticos o `Get-Process gwinnome`. Si no responde, confirma el PID, el ejecutable y la sesión, y termina exclusivamente esa instancia desde Administrador de tareas o con `Stop-Process -Id <PID>`. Verifica que Explorer y los documentos siguen abiertos.
 
 Las pruebas `overview.windows.rollback` y `overview.windows.displays` automatizan condiciones con HWND reales. El banco controla sus propios fixtures y registra los tiempos internos. Las observaciones de imagen, hot-plug y energía de este recorrido se registran aparte.
+
+## Fedora 45 nativo
+
+Usa el directorio de esta revisión con GCC, CMake y Make disponibles.
+
+```bash
+git rev-parse HEAD
+c++ --version
+cmake --preset fedora-release
+cmake --build --preset fedora-release --target gwin-core-tests gwin-overview-tests
+ctest --preset fedora-release -L portable
+```
+
+El filtro selecciona 18 casos portables de Core y Overview. Registra el conteo y cualquier fallo. Los casos de Win32 requieren Windows.

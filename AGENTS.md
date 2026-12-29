@@ -38,3 +38,5 @@
 [05.1 handoff](docs/experiments/GWinNOME-FASE-05-01-HANDOFF.md) records the delivered increment and its review gate.
 
 [05.2 handoff](docs/experiments/GWinNOME-FASE-05-02-HANDOFF.md) records the experimental DWM transport, remaining validation and next authorization gate.
+
+[05.3 handoff](docs/experiments/GWinNOME-FASE-05-03-HANDOFF.md) records the coordinated multi-monitor implementation and the pending independent review and owner walkthrough.

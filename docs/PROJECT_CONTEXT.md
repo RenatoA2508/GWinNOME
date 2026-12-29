@@ -1,6 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**29 de diciembre de 2026 · 05.2 cerrada con limitaciones · 05.3 autorizada**
+**29 de diciembre de 2026 · 05.3 entregada para revisión**
+
+- **[05.3 · Multi-Monitor Activities Overview](experiments/GWinNOME-FASE-05-03-HANDOFF.md).** `gwinnome.exe` abre superficies coordinadas con selección local y proyección común. DWM experimental conserva un destino propio en primer plano y presupuesto y plazo agregados. Auditoría, recorrido físico y aceptación de Renato pendientes. [Validación](experiments/PHASE_05_03_VALIDATION.md) · [Guía](experiments/PHASE_05_03_MANUAL.md).
 
 - **[05.2 · Dynamic Window Previews](experiments/GWinNOME-FASE-05-02-HANDOFF.md).** Renato autorizó exclusivamente 05.2 tras aceptar 05.1 con limitaciones. `gwinnome.exe` incorpora DWM opt-in con correlación, afinidad conocida, límite de 20 relaciones y fallbacks. [Cierre ACCEPTED WITH LIMITATIONS](experiments/PHASE_05_02_CLOSURE.md) con auditoría independiente, Fedora 45 nativo y recorrido físico global comunicado. Conserva los pendientes físicos específicos y O12 REVIEW. ADR 0020 Proposed. Mandato exclusivo para 05.3. Sigue pendiente la discrepancia de visibilidad. [Mandato](experiments/PHASE_05_OWNER_APPROVAL.md) · [Resultados](experiments/PHASE_05_02_RESULTS.md) · [Guía](experiments/PHASE_05_02_MANUAL.md).
 - **[05.1 · ACCEPTED WITH LIMITATIONS](experiments/GWinNOME-FASE-05-01-HANDOFF.md).** Windows 23/23 en Release y Debug, WSL2 15/15, auditoría independiente 15/15 en Linux, Fedora 45 nativo 15/15 y recorrido físico satisfactorio comunicado por Renato. O12 sigue REVIEW. [Consolidación](experiments/PHASE_05_01_VALIDATION.md#dictamen-consolidado-del-incremento).
