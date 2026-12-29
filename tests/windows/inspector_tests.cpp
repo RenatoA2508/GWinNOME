@@ -4,6 +4,8 @@
 #include <psapi.h>
 #include <tlhelp32.h>
 #include <uiautomation.h>
+#include <wtsapi32.h>
+#include <windowsx.h>
 #include <wrl/client.h>
 
 #include <iostream>
@@ -128,6 +130,21 @@ public:
     HANDLE process() const { return process_.get(); }
     DWORD pid() const { return pid_; }
     HWND window() const { return window_; }
+    HWND overview() const {
+        struct Search { DWORD pid; HWND found; } search{pid_, nullptr};
+        EnumWindows([](HWND hwnd, LPARAM value) -> BOOL {
+            auto& candidate = *reinterpret_cast<Search*>(value);
+            DWORD pid{};
+            GetWindowThreadProcessId(hwnd, &pid);
+            if (pid != candidate.pid) return TRUE;
+            wchar_t cls[48]{};
+            GetClassNameW(hwnd, cls, static_cast<int>(std::size(cls)));
+            if (std::wstring_view(cls) != L"GWinNOME.ActivitiesOverview") return TRUE;
+            candidate.found = hwnd;
+            return FALSE;
+        }, reinterpret_cast<LPARAM>(&search));
+        return search.found;
+    }
 
 private:
     static BOOL CALLBACK find(HWND hwnd, LPARAM arg) {
@@ -154,15 +171,17 @@ long long counter(const std::wstring& body, std::wstring_view name) {
     return std::stoll(body.substr(begin + name.size()));
 }
 
-Window fixture(HWND owner = nullptr) {
+Window fixture(HWND owner = nullptr, bool eligible = false) {
     WNDCLASSW cls{};
     cls.hInstance = GetModuleHandleW(nullptr);
     cls.lpfnWndProc = DefWindowProcW;
     cls.lpszClassName = windows::workspace_fixture_class;
     CHECK(RegisterClassW(&cls) || GetLastError() == ERROR_CLASS_ALREADY_EXISTS);
-    Window window(CreateWindowExW(WS_EX_NOACTIVATE, cls.lpszClassName, L"GWinNOME synthetic fixture",
-        WS_OVERLAPPEDWINDOW | WS_VISIBLE, 82, 94, 343, 219, owner, nullptr, GetModuleHandleW(nullptr), nullptr));
+    Window window(CreateWindowExW(eligible ? 0 : WS_EX_NOACTIVATE, cls.lpszClassName, L"GWinNOME synthetic fixture",
+        WS_OVERLAPPEDWINDOW | (eligible ? 0 : WS_VISIBLE),
+        82, 94, 343, 219, owner, nullptr, GetModuleHandleW(nullptr), nullptr));
     CHECK(window);
+    if (eligible) ShowWindow(window.get(), SW_SHOWNOACTIVATE);
     pump();
     return window;
 }
@@ -400,6 +419,221 @@ void recovery(std::wstring_view exe) {
     CHECK(includes(safe.status(), L"Safe mode"));
     safe.exit();
 }
+
+void overview_key(HWND target, WPARAM key) {
+    CHECK(target && PostMessageW(target, WM_KEYDOWN, key, 1));
+}
+
+HWND overview_card(HWND host, std::wstring_view prefix) {
+    for (int id = 200; id < 220; ++id) {
+        const auto card = GetDlgItem(host, id);
+        if (card && includes(text(card), prefix)) return card;
+    }
+    return nullptr;
+}
+
+void click_own(HWND host, int id) {
+    const auto button = GetDlgItem(host, id);
+    CHECK(button && PostMessageW(host, WM_COMMAND, MAKEWPARAM(id, BN_CLICKED), reinterpret_cast<LPARAM>(button)));
+}
+
+HWND open_overview(const Child& app) {
+    app.click(109);
+    HWND host{};
+    CHECK(wait_for([&] { host = app.overview(); return host && IsWindowVisible(host) && GetDlgItem(host, 232); }));
+    return host;
+}
+
+void overview_integration(std::wstring_view exe) {
+    const auto shell = GetShellWindow();
+    CHECK(shell);
+    auto owner = fixture(nullptr, true);
+    auto owned = fixture(owner.get(), true);
+    EnableWindow(owner.get(), FALSE);
+    RECT before{};
+    CHECK(GetWindowRect(owned.get(), &before));
+    Child app(exe, L"--en --simulate-workspace-unavailable");
+    app.ready();
+    accessible_button(GetDlgItem(app.window(), 109), L"Activities");
+    auto host = open_overview(app);
+    HWND dependent{}, parent{};
+    CHECK(wait_for([&] {
+        dependent = overview_card(host, L"owner disabled");
+        parent = overview_card(host, L"Normal window · Disabled");
+        return parent && dependent;
+    }));
+    accessible_button(dependent, L"Test window");
+    accessible_button(GetDlgItem(host, 232), L"Exit Activities");
+    const auto label = text(dependent);
+    CHECK(includes(label, L"Owned window of #"));
+    const auto first_line = label.substr(0, label.find(L'\n'));
+
+    // Mouse messages target the app's own real native button, never the observed fixture.
+    RECT button{};
+    CHECK(GetClientRect(dependent, &button));
+    const auto center = MAKELPARAM(button.right / 2, button.bottom / 2);
+    CHECK(PostMessageW(dependent, WM_LBUTTONDOWN, MK_LBUTTON, center));
+    CHECK(PostMessageW(dependent, WM_LBUTTONUP, 0, center));
+    CHECK(wait_for([&] { return includes(text(dependent), L"(selected)"); }));
+    CHECK(includes(text(GetDlgItem(host, 233)), L"Local selection #"));
+    const auto next_tab = GetNextDlgTabItem(host, dependent, FALSE);
+    CHECK(next_tab && next_tab != dependent && GetNextDlgTabItem(host, next_tab, TRUE) == dependent);
+    auto focus = [&] {
+        GUITHREADINFO info{};
+        info.cbSize = sizeof(info);
+        return GetGUIThreadInfo(GetWindowThreadProcessId(host, nullptr), &info) ? info.hwndFocus : nullptr;
+    };
+    CHECK(focus() == dependent);
+    overview_key(dependent, VK_TAB);
+    CHECK(wait_for([&] { return focus() == next_tab; }));
+    overview_key(parent, VK_RETURN);
+    CHECK(wait_for([&] { return includes(text(parent), L"(selected)") && !includes(text(dependent), L"(selected)"); }));
+    RECT from{}, to{};
+    CHECK(GetWindowRect(parent, &from) && GetWindowRect(dependent, &to));
+    const auto dx = to.left + to.right - from.left - from.right;
+    const auto dy = to.top + to.bottom - from.top - from.bottom;
+    overview_key(parent, std::abs(dx) > std::abs(dy) ? (dx > 0 ? VK_RIGHT : VK_LEFT) :
+        (dy > 0 ? VK_DOWN : VK_UP));
+    CHECK(wait_for([&] { return !includes(text(parent), L"(selected)"); }));
+    RECT after{};
+    CHECK(GetWindowRect(owned.get(), &after) && EqualRect(&before, &after) &&
+          !IsIconic(owned.get()) && IsWindowEnabled(owned.get()) && !IsWindowEnabled(owner.get()));
+
+    app.click(103);
+    CHECK(app.contains(L"Activities renderer  D2D/DirectWrite"));
+    const auto inventory = counter(app.body(), L"Inventory revision");
+    const auto selection = text(GetDlgItem(host, 233));
+    overview_key(dependent, VK_F5);
+    CHECK(wait_for([&] { return counter(app.body(), L"Inventory revision") > inventory; }));
+    CHECK(text(GetDlgItem(host, 233)) == selection);
+    ShowWindow(owned.get(), SW_SHOWMINNOACTIVE);
+    CHECK(wait_for([&] {
+        const auto card = overview_card(host, first_line);
+        return card && includes(text(card), L"Minimized");
+    }));
+    owned.reset();
+    CHECK(wait_for([&] { return !overview_card(host, first_line); }));
+    overview_key(host, VK_ESCAPE);
+    CHECK(wait_for([&] { return !app.overview(); }) && IsWindow(app.window()));
+    host = open_overview(app);
+    CHECK(PostMessageW(host, WM_CLOSE, 0, 0));
+    CHECK(wait_for([&] { return !app.overview(); }));
+    host = open_overview(app);
+    click_own(host, 232);
+    CHECK(wait_for([&] { return !app.overview(); }));
+    CHECK(IsWindow(owner.get()) && GetShellWindow() == shell);
+    app.exit();
+}
+
+void overview_recovery(std::wstring_view exe) {
+    auto source = fixture(nullptr, true);
+    Child safe(exe, L"--overview --safe-mode --es");
+    safe.ready(true);
+    CHECK(wait_for([&] { return overview_card(safe.overview(), L"Ventana de prueba"); }));
+    auto host = safe.overview();
+    accessible_button(GetDlgItem(safe.window(), 109), L"Actividades");
+    accessible_button(GetDlgItem(host, 232), L"Salir de actividades");
+    safe.click(103);
+    CHECK(safe.contains(L"Renderizador de actividades  Win32"));
+
+    CHECK(PostMessageW(safe.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK, 0));
+    CHECK(wait_for([&] { return !safe.overview(); }));
+    safe.click(109);
+    CHECK(PostMessageW(safe.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK, 0));
+    safe.ready(true);
+    CHECK(!safe.overview());
+    host = open_overview(safe);
+    // Replay a power notification on the existing App route without changing system power.
+    CHECK(PostMessageW(safe.window(), WM_POWERBROADCAST, PBT_APMSUSPEND, 0));
+    CHECK(wait_for([&] { return !safe.overview(); }));
+    CHECK(PostMessageW(safe.window(), WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0));
+    safe.ready(true);
+    CHECK(!safe.overview());
+    host = open_overview(safe);
+    CHECK(PostMessageW(safe.window(), WM_DISPLAYCHANGE, 32, 0));
+    CHECK(wait_for([&] { return !safe.overview(); }));
+    safe.ready(true);
+    CHECK(!safe.overview());
+    safe.exit();
+
+    Child slow(exe, L"--overview --en --simulate-workspace-slow --simulate-renderer-failure");
+    slow.ready();
+    slow.click(103);
+    CHECK(slow.contains(L"Workspace STA  Pending"));
+    CHECK(wait_for([&] { return overview_card(slow.overview(), L"Test window"); }));
+    const auto started = Clock::now();
+    overview_key(slow.overview(), VK_ESCAPE);
+    CHECK(wait_for([&] { return !slow.overview(); }, 1000ms) && IsWindow(slow.window()));
+    std::cout << "overview_exit_with_STA_pending_ms=" << ms(started) << '\n';
+    CHECK(slow.contains(L"Workspace STA  Quarantined"));
+    CHECK(slow.contains(L"Activities renderer  Win32"));
+    host = open_overview(slow);
+    CHECK(overview_card(host, L"Test window"));
+    click_own(host, 232);
+    CHECK(wait_for([&] { return !slow.overview(); }));
+    CHECK(IsWindow(source.get()));
+    slow.exit();
+}
+
+void overview_metrics(std::wstring_view exe) {
+    auto first = fixture(nullptr, true);
+    Child app(exe, L"--en --simulate-workspace-unavailable");
+    app.ready();
+    app.click(103);
+    CHECK(app.contains(L"Workspace STA  Unavailable"));
+    auto capture = [&](const char* name) {
+        Sleep(300);
+        const auto before = sample(app);
+        const auto start = Clock::now();
+        Sleep(1000);
+        const auto after = sample(app);
+        std::cout << name << " duration_ms=" << ms(start)
+                  << " cpu_100ns_delta=" << after.cpu - before.cpu
+                  << " private_bytes=" << after.bytes << " handles=" << after.handles
+                  << " USER=" << after.user << " GDI=" << after.gdi << " threads=" << after.threads
+                  << " logical_cpus=" << GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) << '\n';
+    };
+    auto timing = [&](long long cards) {
+        CHECK(wait_for([&] {
+            const auto report = app.body();
+            return includes(report, L"first card draw") && includes(report, L"first host paint") &&
+                counter(report, L"visible cards") == cards;
+        }));
+        const auto data = app.body();
+        std::cout << "host_us=" << counter(data, L"  host  ") << " projection_us=" << counter(data, L"  projection  ")
+                  << " layout_us=" << counter(data, L"  layout  ") << " first_host_paint_us="
+                  << counter(data, L"  first host paint  ") << " first_card_draw_us="
+                  << counter(data, L"  first card draw  ") << " ready_us=" << counter(data, L"  ready  ")
+                  << " visible_cards=" << counter(data, L"  visible cards  ") << '\n';
+    };
+    capture("closed");
+    auto host = open_overview(app);
+    CHECK(wait_for([&] { return overview_card(host, L"Test window"); }));
+    capture("open_one_fixture");
+    app.click(103);
+    const auto one = std::stoll(text(GetDlgItem(host, 233)));
+    timing(one);
+    click_own(host, 232);
+    CHECK(wait_for([&] { return !app.overview(); }));
+    std::array<Window, 4> more;
+    for (auto& window : more) window = fixture(nullptr, true);
+    host = open_overview(app);
+    CHECK(wait_for([&] { return std::stoll(text(GetDlgItem(host, 233))) == one + 4; }));
+    capture("open_five_fixtures");
+    app.click(103);
+    timing(one + 4);
+    click_own(host, 232);
+    CHECK(wait_for([&] { return !app.overview(); }));
+    const auto start = Clock::now();
+    for (int i = 0; i < 12; ++i) {
+        host = open_overview(app);
+        click_own(host, 232);
+        CHECK(wait_for([&] { return !app.overview(); }));
+    }
+    std::cout << "cycles=12 combined_elapsed_ms=" << ms(start) << '\n';
+    capture("after_cycles");
+    app.exit();
+}
 }
 
 int wmain(int argc, wchar_t** argv) {
@@ -418,6 +652,9 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"quiet") quiet(exe);
         else if (test == L"churn" || test == L"baseline-churn") churn(exe, test == L"baseline-churn");
         else if (test == L"recovery") recovery(exe);
+        else if (test == L"overview-integration") overview_integration(exe);
+        else if (test == L"overview-recovery") overview_recovery(exe);
+        else if (test == L"overview-metrics") overview_metrics(exe);
         else return 2;
         std::cout << "PASS\n";
         return 0;

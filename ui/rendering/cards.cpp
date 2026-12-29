@@ -1,4 +1,5 @@
 #include "cards.hpp"
+#include <algorithm>
 
 namespace workspace {
 using Microsoft::WRL::ComPtr;
@@ -19,7 +20,7 @@ bool Cards::paint(const DRAWITEMSTRUCT& item, std::wstring_view label, bool acti
         return false;
     if (!text_) {
         if (FAILED(write_->CreateTextFormat(L"Segoe UI", nullptr, DWRITE_FONT_WEIGHT_SEMI_BOLD,
-                    DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, 14.f, L"",
+                    DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, multiline_ ? 13.f : 14.f, L"",
                     text_.GetAddressOf()))) return false;
         text_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
         text_->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -54,8 +55,14 @@ void Cards::draw(const DRAWITEMSTRUCT& item, std::wstring_view label, bool activ
         SetBkMode(item.hDC, TRANSPARENT);
         SetTextColor(item.hDC, GetSysColor(active ? COLOR_HIGHLIGHTTEXT : COLOR_BTNTEXT));
         InflateRect(&rect, -5, -3);
-        DrawTextW(item.hDC, label.data(), static_cast<int>(label.size()), &rect,
-                  DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+        const auto length = static_cast<int>(label.size());
+        if (multiline_) {
+            RECT measured{rect.left, 0, rect.right, 0};
+            DrawTextW(item.hDC, label.data(), length, &measured, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX);
+            rect.top += std::max(0L, ((rect.bottom - rect.top) - measured.bottom) / 2);
+        }
+        DrawTextW(item.hDC, label.data(), length, &rect, DT_CENTER | DT_END_ELLIPSIS | DT_NOPREFIX |
+                  (multiline_ ? DT_WORDBREAK : DT_VCENTER | DT_SINGLELINE));
     }
     if (item.itemState & ODS_FOCUS) {
         auto rect = item.rcItem;

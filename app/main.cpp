@@ -1,6 +1,7 @@
 #include "core/state.hpp"
 #include "platform/windows/observation.hpp"
 #include "platform/windows/workspaces.hpp"
+#include "ui/activities_overview/overview_host.hpp"
 #include "ui/session_inspector/projection.hpp"
 
 #include <commdlg.h>
@@ -19,10 +20,11 @@ constexpr UINT_PTR shutdown_timer = 3;
 Tick now() { return std::chrono::steady_clock::now(); }
 
 struct App {
-    bool safe, spanish, fallback;
+    bool safe, spanish, fallback, open_at_start;
     windows::WorkspaceFault fault;
     Tick started{now()};
     ui::Inspector view{this, route, system_message, spanish, safe, fallback};
+    ui::OverviewHost overview{this, overview_intent, fallback};
     State state{};
     windows::EventSource events;
     windows::SessionWatch watch;
@@ -36,6 +38,11 @@ struct App {
     static void route(void* owner, UiIntent intent) { static_cast<App*>(owner)->handle(intent); }
     static void system_message(void* owner, UINT msg, WPARAM w, LPARAM l) {
         static_cast<App*>(owner)->system(msg, w, l);
+    }
+    static void overview_intent(void* owner, ui::OverviewIntent intent) {
+        auto& app = *static_cast<App*>(owner);
+        if (intent == ui::OverviewIntent::refresh) app.handle(UiIntent::refresh);
+        else app.topology_changed();
     }
     static void admit(void* owner, NativeKey key, Kind kind) {
         auto& app = *static_cast<App*>(owner);
@@ -56,11 +63,13 @@ struct App {
         state.provider_enabled(provider_started, provider_started ? S_OK : E_NOTIMPL, now());
         if (safe || !standard) enter_safe();
         else if (readable()) state.open_session(now());
-        else state.session_barrier(Session::blocked, now());
+        else barrier(Session::blocked);
         render(true);
         wake();
     }
     void enter_safe() {
+        overview.revoke();
+        if (!readable()) open_at_start = false;
         safe = true;
         events.stop();
         workspaces.stop();
@@ -78,6 +87,8 @@ struct App {
         const auto start = now();
         const auto s = state.snapshot();
         const bool es = view.spanish();
+        overview.update(*s, es);
+        view.activities_available(!stopping && overview::can_open(*s));
         auto title = ui::summary(*s, es);
         auto body = view.view() == View::diagnostics ? diagnostics() : ui::project(*s, view.view(), es);
         if (shutdown_wait) {
@@ -115,13 +126,30 @@ struct App {
             first_inventory = std::chrono::duration_cast<std::chrono::microseconds>(now() - started);
         if (scan->preserve_workspace && request && !state.snapshot()->request) workspaces.invalidate();
         schedule_workspace();
+        if (open_at_start && overview::can_open(*state.snapshot())) {
+            open_at_start = false;
+            open_overview();
+        }
         render();
         if (state.pending()) wake();
     }
     void barrier(Session why) {
+        open_at_start = false;
+        overview.revoke();
         workspaces.invalidate();
         state.session_barrier(why, now());
         render(true);
+    }
+    void topology_changed() {
+        open_at_start = false;
+        overview.revoke();
+        state.mark_topology(now());
+        render();
+        wake();
+    }
+    void open_overview() {
+        if (readable() && state.readable())
+            overview.open(view.window(), *state.snapshot(), view.spanish());
     }
     void revalidate(bool manual = false) {
         if (manual && GetForegroundWindow() == view.window() && windows::readable_session())
@@ -135,6 +163,8 @@ struct App {
     void close() {
         if (stopping) return;
         stopping = true;
+        open_at_start = false;
+        overview.revoke();
         KillTimer(view.window(), reconcile_timer);
         KillTimer(view.window(), workspace_timer);
         events.stop();
@@ -199,6 +229,20 @@ struct App {
             std::to_wstring(first_inventory.count()) + L"\r\n";
         header += (es ? L"Última proyección de interfaz (µs)  " : L"Last UI projection (µs)  ") +
             std::to_wstring(presentation_time.count()) + L"\r\n";
+        const auto& m = overview.metrics();
+        if (m.ready.count()) {
+            header += es ? L"Actividades · tiempos internos (µs)\r\n" : L"Activities · internal times (µs)\r\n";
+            header += (es ? L"  ventana  " : L"  host  ") + std::to_wstring(m.create.count()) +
+                (es ? L"  proyección  " : L"  projection  ") + std::to_wstring(m.project.count()) +
+                (es ? L"  distribución  " : L"  layout  ") + std::to_wstring(m.layout.count()) +
+                (es ? L"  navegable  " : L"  ready  ") + std::to_wstring(m.ready.count()) +
+                (es ? L"  tarjetas visibles  " : L"  visible cards  ") + std::to_wstring(m.visible) + L"\r\n";
+            if (m.painted) header += (es ? L"  primer dibujo de ventana  " : L"  first host paint  ") +
+                std::to_wstring(m.first_paint.count()) + L"\r\n";
+            if (m.drew) header += (es ? L"  primer dibujo de tarjeta  " : L"  first card draw  ") +
+                std::to_wstring(m.first_draw.count()) + (es ? L"  Renderizador de actividades  " :
+                    L"  Activities renderer  ") + (m.accelerated ? L"D2D/DirectWrite\r\n" : L"Win32\r\n");
+        }
         return header + ui::project(*state.snapshot(), View::diagnostics, es);
     }
     void save_diagnostics() {
@@ -242,6 +286,7 @@ struct App {
             if (authorize(Intent::change_language) == Decision::local) { view.switch_language(); render(true); }
             break;
         case UiIntent::view: render(true); break;
+        case UiIntent::activities: open_overview(); break;
         case UiIntent::export_diagnostics:
             if (authorize(Intent::export_diagnostics) == Decision::local) save_diagnostics();
             break;
@@ -283,9 +328,7 @@ struct App {
             if (w != SPI_SETWORKAREA && w != SPI_SETLOGICALDPIOVERRIDE) break;
             [[fallthrough]];
         case WM_DPICHANGED: case WM_DISPLAYCHANGE:
-            state.mark_topology(now());
-            render();
-            wake();
+            topology_changed();
             break;
         case WM_WTSSESSION_CHANGE:
             switch (w) {
@@ -325,19 +368,20 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     int count{};
     const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) return 1;
-    bool safe{}, fallback{}, spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
+    bool safe{}, fallback{}, open_at_start{}, spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
     windows::WorkspaceFault fault{};
     for (int i = 1; i < count; ++i) {
         const std::wstring_view arg = args[i];
         if (arg == L"--safe-mode") safe = true;
         if (arg == L"--es") spanish = true;
+        if (arg == L"--overview") open_at_start = true;
         if (arg == L"--en") spanish = false;
         if (arg == L"--simulate-renderer-failure") fallback = true;
         if (arg == L"--simulate-workspace-unavailable") fault = windows::WorkspaceFault::unavailable;
         if (arg == L"--simulate-workspace-slow") fault = windows::WorkspaceFault::slow;
     }
     LocalFree(args);
-    App app{safe, spanish, fallback, fault};
+    App app{safe, spanish, fallback, open_at_start, fault};
     if (!app.view.create(instance, show)) return 2;
     app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
     app.start();
@@ -357,7 +401,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 app.close(); // Maintain the pump while the worker owns STA resources.
                 continue;
             }
-            if (app.view.keyboard(message)) continue;
+            if (app.overview.keyboard(message) || app.view.keyboard(message)) continue;
             TranslateMessage(&message);
             DispatchMessageW(&message);
         }

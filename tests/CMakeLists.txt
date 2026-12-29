@@ -22,4 +22,10 @@ if(WIN32)
         set_tests_properties(core.windows.${case} PROPERTIES
             LABELS "core;windows" TIMEOUT 90 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
     endforeach()
+    foreach(case integration recovery metrics)
+        add_test(NAME overview.windows.${case}
+            COMMAND gwin-core-native-tests overview-${case} $<TARGET_FILE:gwinnome>)
+        set_tests_properties(overview.windows.${case} PROPERTIES
+            LABELS "overview;windows" TIMEOUT 90 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
+    endforeach()
 endif()
