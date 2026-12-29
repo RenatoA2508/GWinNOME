@@ -46,3 +46,11 @@ El 29 de diciembre HEAD, main, origin/main y refs/heads/main consultada por HTTP
 Se formaliza 05.1 como **ACCEPTED WITH LIMITATIONS** en su alcance observacional con el dictamen recomendado de la auditoría independiente y el informe y autorización de Renato. [Resultados consolidados](PHASE_05_01_RESULTS.md) · [Matriz](PHASE_05_01_VALIDATION.md).
 
 El mandato autoriza únicamente **05.2 · Dynamic Window Previews** bajo D145–D164. HEAD, main, origin/main y la referencia oficial por HTTPS coincidieron en `b92536eb30c020c40106a652bebaae58a093d7a0` al inicio, con índice y árbol limpios. Los cinco commits 05.1 constaban en el remoto. Sigue pendiente la discrepancia de visibilidad. Las operaciones 05.2 son locales en main. La Fase 05 continúa abierta y 05.3 en adelante requieren mandatos independientes. D22, D44, D25, D26, K09, K14, O12 y G12 general conservan su alcance.
+
+## Aceptación de 05.2 y mandato independiente para 05.3
+
+> podemos cerrar 05.2 y empezar 05.3
+
+Renato aprueba **05.2 · ACCEPTED WITH LIMITATIONS** sobre la revisión oficial `41a9e6b0eca590b7be12eac2bb520d2f0565a6af` y autoriza exclusivamente su cierre formal y 05.3, Multi-Monitor Activities Overview, bajo D139–D164. El cierre documental precede a producción. 05.3 reutiliza el Core y añade superficies propias coordinadas, reparto observacional, selección común, navegación física y revocación conjunta. El transporte DWM conserva un solo destino en primer plano y un presupuesto y plazo compartidos para toda la apertura.
+
+Aplican D79, D103 y D137, D22 y D44, Nivel 1, Explorer activo y usuario estándar. O12 sigue REVIEW, D25 y D26 abiertos, K09 y K14 conservan su estado y ADR 0020 sigue Proposed. Solo commits locales en main. La visibilidad queda pendiente de resolución independiente. 05.3 requiere auditoría independiente y aprobación expresa de Renato para su cierre. 05.4, 05.5 y Fase 06 requieren mandatos separados. [Cierre 05.2](PHASE_05_02_CLOSURE.md) · [Diseño](PHASE_05_DESIGN.md).

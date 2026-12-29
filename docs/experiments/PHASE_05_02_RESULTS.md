@@ -68,3 +68,18 @@ Los logs de CTest quedan localmente en `out/overview052/phase052-review-previews
 - Debug `2396092c3089e6a8c4c180efafdb1504bb4075fce40a6accd256f7467018c6a6`
 
 [Guía G16 y Fedora](PHASE_05_02_MANUAL.md) · [Handoff](GWinNOME-FASE-05-02-HANDOFF.md)
+
+## Evidencia consolidada del cierre
+
+Revisión oficial auditada `41a9e6b0eca590b7be12eac2bb520d2f0565a6af`. La tabla inicial conserva los resultados y pendientes tal como se registraron durante la implementación. Esta consolidación incorpora las evidencias posteriores según su procedencia.
+
+| Procedencia y entorno | Resultado |
+|---|---|
+| Banco Windows 11 x64, build 26300.10251, G16, Release | 26/26 CTest en dos particiones. |
+| Banco Windows Debug en el mismo equipo | 26/26 CTest en dos particiones. |
+| Ubuntu WSL2, GCC 13.3 | 16/16 portables. |
+| Auditoría independiente de ChatGPT, Debian, GCC 14.2.0, revisión oficial | 16/16 portables. |
+| Fedora 45 nativo, GNU 16.2.1, revisión oficial, comunicado por Renato | 16/16 CTest, 0 fallos, 0,05 s en total. |
+| Recorrido físico Windows comunicado por Renato | «en el recorrido fisico de windows todo ocurrió según lo esperado». Informe global. |
+
+La declaración física no individualiza configuraciones de pantallas, casos, valores, mediciones ni capturas. Persisten los pendientes físicos específicos de la matriz. [Cierre formal](PHASE_05_02_CLOSURE.md).

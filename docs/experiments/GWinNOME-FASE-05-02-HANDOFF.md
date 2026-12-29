@@ -1,6 +1,6 @@
 # GWinNOME · handoff 05.2
 
-**05.2 · Dynamic Window Previews** queda en revisión. 05.1 se consolidó como **ACCEPTED WITH LIMITATIONS** y la Fase 04 conserva su cierre. El mandato de Renato autoriza 05.2 utilizando D145–D164. La Fase 05 continúa abierta y 05.3 en adelante requieren un nuevo mandato. D22, D44, D25, D26, K09, K14, O12 y G12 general conservan su estado. ADR 0020 sigue Proposed. [Mandato](PHASE_05_OWNER_APPROVAL.md) · [Consolidación 05.1](PHASE_05_01_VALIDATION.md) · [ADR 0020](../adr/0020-activities-overview.md)
+**05.2 · Dynamic Window Previews** queda **ACCEPTED WITH LIMITATIONS**. 05.1 y Fase 04 conservan sus cierres. La Fase 05 continúa abierta con mandato exclusivo para 05.3. D22, D44, D25, D26, K09, K14, O12 y G12 general conservan su estado. ADR 0020 sigue Proposed. [Mandato](PHASE_05_OWNER_APPROVAL.md) · [Consolidación 05.1](PHASE_05_01_VALIDATION.md) · [ADR 0020](../adr/0020-activities-overview.md)
 
 Partida local y en GitHub `b92536eb30c020c40106a652bebaae58a093d7a0`, comprobada en HEAD, main, origin/main y refs/heads/main con índice y árbol inicialmente limpios. Los cinco commits 05.1 ya estaban publicados por el propietario. Los commits de 05.2 son locales en main. Sigue pendiente la discrepancia de visibilidad.
 
@@ -15,4 +15,4 @@ Partida local y en GitHub `b92536eb30c020c40106a652bebaae58a093d7a0`, comprobada
 
 `git diff --name-status b92536e..HEAD` muestra la lista exacta. Integración `6fe9af4`, revalidación `65cec25` y medición `043de1f`. Windows Release y Debug obtuvieron 26/26 casos cada uno en dos particiones. WSL2 obtuvo 16/16 casos portables. Se reutilizaron la política conservadora de afinidad, el ajuste de aspecto y el modelo de propiedad/retiro de 01A/02, así como el Core, la navegación, el layout y el renderer de 05.1. [Pruebas ejecutadas y recursos](PHASE_05_02_RESULTS.md) · [Matriz](PHASE_05_02_VALIDATION.md) · [Recorrido G16](PHASE_05_02_MANUAL.md)
 
-Para la siguiente puerta, corroborar imagen y capas con el contador sintético, retirada en transiciones físicas permitidas, DPI y aplicaciones elegibles. Añadir Fedora 45 nativo para el nuevo contrato y revisar O12 y la atribución de costes. El opt-in permanece mientras estos oráculos estén abiertos. La auditoría y la aceptación de 05.2 preceden a una eventual autorización de 05.3.
+El cierre incorpora la auditoría independiente Debian 16/16, Fedora 45 nativo 16/16 y el recorrido físico global comunicado por Renato. El opt-in, O12 REVIEW y los oráculos físicos individuales abiertos se conservan. [Cierre formal](PHASE_05_02_CLOSURE.md) · [Autorización exclusiva 05.3](PHASE_05_OWNER_APPROVAL.md#aceptación-de-052-y-mandato-independiente-para-053).

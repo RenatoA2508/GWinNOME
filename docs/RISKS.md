@@ -1,6 +1,6 @@
 # Ranked risk register
 
-## 05.2 · Dynamic Window Previews
+## 05.2 · Dynamic Window Previews · Accepted with Limitations
 
 - Source identity and affinity checks are momentary. Changes between checks, silent reuse or missing energy notifications remain possible. The foreground-only experimental lease and retirement rules bound GWinNOME's use, with no guarantee of Modern Standby coverage.
 - The compositor owns the final image. Internal state and geometry cannot establish that a useful image was visible or that all layers composed as intended. Protected, unknown, stale and failed paths use placeholders. Physical coverage and other builds need their own evidence.

@@ -19,4 +19,6 @@ Los resultados corresponden a los subcasos y a sus oráculos. El dictamen de 05.
 | O11 | PASS de retiro al bloqueo, suspensión y topología simulados, retorno sin reapertura, modo seguro en vivo e inicial y fallback. Regresión de recuperación del proceso hijo y supervivencia de Explorer. | Modern Standby, señales físicas de display y fallo persistente real de retirada siguen sin acreditar. |
 | O12 | REVIEW con caracterización de 1/5/10/20 enlaces, paginación de 27 fuentes, tiempo interno y recursos de proceso. | GPU, memoria gráfica, wakeups, primera imagen óptica, latencia física, atribución estable y duración prolongada pendientes. |
 
-El transporte conserva el opt-in hasta la revisión física. La Fase 05 sigue abierta. 05.3 requiere un mandato separado.
+## Dictamen consolidado
+
+**05.2 · ACCEPTED WITH LIMITATIONS.** Auditoría independiente 16/16 en Debian y Fedora 45 nativo 16/16 complementan los subcasos dirigidos. Renato comunicó un recorrido físico satisfactorio en términos globales. Se conservan los estados y límites de cada fila, incluido O12 REVIEW, y el opt-in experimental. [Cierre](PHASE_05_02_CLOSURE.md) · [Evidencia por entorno](PHASE_05_02_RESULTS.md#evidencia-consolidada-del-cierre).

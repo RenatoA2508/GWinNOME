@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · 05.2 formal closure
+
+- Recorded Renato’s acceptance with limitations, independent audit, native Fedora 45 results and global physical walkthrough. Preserved O12 REVIEW and Proposed ADR 0020. Registered the separate 05.3 mandate. [Closure](docs/experiments/PHASE_05_02_CLOSURE.md).
+
 ## 2026-12-29 · 05.2 Dynamic Window Previews
 
 - Added opt-in DWM thumbnails to the existing Overview. Correlated Core identity and known display affinity gate each source. The host preserves placeholders, accessible card labels and local selection.
