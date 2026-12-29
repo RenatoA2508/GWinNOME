@@ -33,7 +33,6 @@ enum class Capability { available, degraded, unknown, unavailable, restricted,
                         unsupported, owner_blocked, safety_blocked };
 enum class Provider { unknown, pending, ready, partial, unavailable, quarantined, disabled };
 enum class Eligibility { candidate, hidden, cloaked, auxiliary, owned, own, uncertain };
-enum class Power { running, suspended };
 enum class Intent { refresh, change_language, safe_mode, close, export_diagnostics,
                     activate_external, mutate_external, manage_desktops, integrate_global, capture };
 enum class Decision { local, owner_blocked, safety_blocked };
@@ -153,7 +152,7 @@ public:
     void session_barrier(Session why, Tick now);
     void open_session(Tick now);
     void safe_mode(Tick now, bool readable);
-    void subscriptions(bool events, bool session, unsigned error, Tick now);
+    void subscriptions(bool events, bool session, unsigned event_error, unsigned session_error, Tick now);
     void provider_enabled(bool available, std::int32_t error, Tick now);
     void refresh();
     bool pending() const;
@@ -163,6 +162,7 @@ public:
     std::optional<WorkspaceJob> workspace_job(Tick now);
     bool workspace_result(WorkspaceResult, Tick now);
     bool expire_workspace(Tick now);
+    void quarantine_workspace(Tick now);
     std::shared_ptr<const Snapshot> snapshot() const { return published_; }
 
 private:
@@ -180,6 +180,7 @@ private:
     std::map<std::wstring, Id> monitor_ids_;
     std::optional<NativeKey> focus_;
     std::optional<RequestStamp> request_;
+    std::map<Id, Token> requested_targets_;
     std::map<Id, workspace::Reading> membership_;
     workspace::ObservedGroups groups_;
     Tick deadline_{};

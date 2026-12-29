@@ -1,6 +1,7 @@
 #include "cards.hpp"
 
 namespace workspace {
+using Microsoft::WRL::ComPtr;
 void Cards::release() {
     rendered_ = false;
     target_.Reset();

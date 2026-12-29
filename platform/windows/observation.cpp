@@ -1,7 +1,6 @@
 #include <initguid.h>
 #include "observation.hpp"
 #include <dwmapi.h>
-#include <shellscalingapi.h>
 #include <wtsapi32.h>
 #include <string_view>
 #include <cstring>
@@ -150,10 +149,19 @@ void read_topology(Inventory& result) {
             result.monitors_complete = false;
             continue;
         }
-        UINT x{}, y{};
         std::optional<unsigned> dpi;
-        if (SUCCEEDED(GetDpiForMonitor(handle, MDT_EFFECTIVE_DPI, &x, &y))) dpi = x;
-        else result.monitors_complete = false;
+        // An invisible per-monitor-aware surface gives the effective DPI without
+        // relying on GetDpiForMonitor from a per-monitor-aware thread.
+        const std::unique_ptr<std::remove_pointer_t<HWND>, decltype(&DestroyWindow)> probe(
+            CreateWindowExW(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, L"STATIC", L"", WS_POPUP,
+                            info.rcMonitor.left, info.rcMonitor.top, 1, 1, nullptr, nullptr,
+                            GetModuleHandleW(nullptr), nullptr), DestroyWindow);
+        if (probe && MonitorFromWindow(probe.get(), MONITOR_DEFAULTTONULL) == handle &&
+            GetAwarenessFromDpiAwarenessContext(GetWindowDpiAwarenessContext(probe.get())) ==
+                DPI_AWARENESS_PER_MONITOR_AWARE) {
+            if (const auto value = GetDpiForWindow(probe.get())) dpi = value;
+        }
+        if (!dpi) result.monitors_complete = false;
         result.monitors.push_back({info.szDevice, rectangle(info.rcMonitor), rectangle(info.rcWork),
                                    dpi, (info.dwFlags & MONITORINFOF_PRIMARY) != 0});
     }
@@ -188,12 +196,20 @@ bool readable_session() {
            std::wstring_view(name) == L"Default";
 }
 
-Fingerprint fingerprint(HWND window) {
+bool workspace_target(HWND window, const Fingerprint& expected) {
     DWORD pid{};
     const auto tid = GetWindowThreadProcessId(window, &pid);
-    if (!tid) return {};
+    if (tid != expected.tid || pid != expected.pid || GetAncestor(window, GA_ROOT) != window) return false;
     const Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
-    return identify(window, pid, tid, process.get());
+    const auto token = token_for(GetCurrentProcess());
+    const auto user = token ? token_info(token.get(), TokenUser) : std::vector<std::byte>{};
+    const auto level = token ? integrity(token.get()) : std::nullopt;
+    DWORD session{}, affinity{};
+    return process && !user.empty() && level && ProcessIdToSessionId(GetCurrentProcessId(), &session) &&
+        access_allowed(process.get(), reinterpret_cast<const TOKEN_USER*>(user.data())->User.Sid,
+                       *level, session) &&
+        !(GetWindowDisplayAffinity(window, &affinity) && affinity != WDA_NONE) &&
+        identify(window, pid, tid, process.get()) == expected;
 }
 
 Inventory InventoryReader::read(const Scan& scan) const {
@@ -269,7 +285,8 @@ void EventSource::stop() {
 void CALLBACK EventSource::event(HWINEVENTHOOK, DWORD id, HWND hwnd, LONG object,
                                  LONG child, DWORD, DWORD) {
     if (!owner_ || (id != EVENT_SYSTEM_DESKTOPSWITCH && (!hwnd || object != OBJID_WINDOW || child))) return;
-    if (hwnd && id != EVENT_OBJECT_DESTROY && GetAncestor(hwnd, GA_ROOT) != hwnd) return;
+    if (hwnd && id != EVENT_OBJECT_DESTROY)
+        if (const auto root = GetAncestor(hwnd, GA_ROOT); root && root != hwnd) return;
     Kind kind{};
     switch (id) {
     case EVENT_OBJECT_CREATE: kind = Kind::create; break;
@@ -292,7 +309,7 @@ bool SessionWatch::start(HWND window) {
     else error_ = GetLastError();
     power_ = RegisterPowerSettingNotification(window, &GUID_SESSION_DISPLAY_STATUS, DEVICE_NOTIFY_WINDOW_HANDLE);
     if (!power_ && !error_) error_ = GetLastError();
-    return window_ && power_;
+    return window_ != nullptr;
 }
 
 void SessionWatch::stop() {

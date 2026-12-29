@@ -20,10 +20,11 @@ void State::admit(NativeKey key, Kind kind, Tick now) noexcept {
         queue_.push(key, kind, now.time_since_epoch().count());
 }
 
-void State::subscriptions(bool events, bool session, unsigned error, Tick now) {
+void State::subscriptions(bool events, bool session, unsigned event_error, unsigned session_error, Tick now) {
     status_.events = events ? Capability::available : Capability::degraded;
-    status_.session_watch = session ? Capability::available : Capability::restricted;
-    status_.subscription_error = error;
+    status_.session_watch = session ? (session_error ? Capability::degraded : Capability::available)
+                                  : Capability::restricted;
+    status_.subscription_error = session_error ? session_error : event_error;
     publish(now);
 }
 
@@ -38,6 +39,7 @@ void State::provider_enabled(bool available, std::int32_t error, Tick now) {
 void State::invalidate_membership(bool disable) {
     if (request_) {
         request_.reset();
+        requested_targets_.clear();
         ++status_.counters.cancelled;
     }
     if (status_.workspace_freshness != Freshness::unknown)
@@ -94,6 +96,7 @@ void State::open_session(Tick now) {
 
 void State::safe_mode(Tick now, bool readable) {
     status_.safe = true;
+    status_.events = Capability::owner_blocked;
     session_barrier(Session::safe, now);
     invalidate_membership(true);
     if (readable) open_session(now);
@@ -258,6 +261,7 @@ std::optional<WorkspaceJob> State::workspace_job(Tick now) {
             row.facts.own || row.facts.auxiliary) continue;
         if (job.targets.size() == workspace_limit) { job.partial = true; break; }
         job.targets.push_back({key, row.token, row.facts.fingerprint});
+        requested_targets_.emplace(row.token.instance, row.token);
     }
     request_ = job.stamp;
     scope_partial_ = job.partial;
@@ -277,10 +281,7 @@ bool State::workspace_result(WorkspaceResult result, Tick now) {
     request_.reset();
     std::map<Id, workspace::Reading> accepted;
     std::vector<WorkspaceRow> rows;
-    std::map<Id, Token> eligible;
-    for (const auto& [key, row] : registry_)
-        if (row.present && row.facts.access == Access::known && row.facts.fingerprint.complete() &&
-            !row.facts.own && !row.facts.auxiliary) eligible.emplace(row.token.instance, row.token);
+    const auto eligible = std::exchange(requested_targets_, {});
     bool partial = scope_partial_ || result.partial || result.rows.size() != eligible.size();
     for (const auto& value : result.rows) {
         const auto it = eligible.find(value.token.instance);
@@ -315,13 +316,18 @@ bool State::workspace_result(WorkspaceResult result, Tick now) {
 
 bool State::expire_workspace(Tick now) {
     if (!request_ || now < deadline_) return false;
+    quarantine_workspace(now);
+    return true;
+}
+
+void State::quarantine_workspace(Tick now) {
     invalidate_membership();
     status_.workspace_freshness = Freshness::stale;
     workspace_enabled_ = false;
     ++status_.provider_generation;
     status_.provider = Provider::quarantined;
+    status_.provider_error = static_cast<std::int32_t>(0x800705B4u); // HRESULT_FROM_WIN32(ERROR_TIMEOUT)
     publish(now);
-    return true;
 }
 
 void State::publish(Tick now) {

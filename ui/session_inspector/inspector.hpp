@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <array>
 #include <string>
+#include "ui/rendering/cards.hpp"
 
 namespace gwin::ui {
 
@@ -12,13 +13,15 @@ using SystemMessage = void (*)(void*, UINT, WPARAM, LPARAM);
 
 class Inspector {
 public:
-    Inspector(void* owner, Dispatch dispatch, SystemMessage system, bool spanish, bool safe)
-        : owner_(owner), dispatch_(dispatch), system_(system), spanish_(spanish), safe_(safe) {}
+    Inspector(void* owner, Dispatch dispatch, SystemMessage system, bool spanish, bool safe, bool fallback)
+        : owner_(owner), dispatch_(dispatch), system_(system), spanish_(spanish), safe_(safe), cards_(fallback) {}
+    ~Inspector();
     bool create(HINSTANCE instance, int show);
     bool keyboard(MSG& message);
     HWND window() const { return host_; }
     bool spanish() const { return spanish_; }
     View view() const { return view_; }
+    bool accelerated() const { return !safe_ && cards_.accelerated(); }
     void switch_language();
     void safe_mode();
     void display(std::wstring summary, std::wstring body, bool purge = false);
@@ -29,6 +32,7 @@ private:
     bool controls();
     void labels();
     void layout();
+    void update_font();
     void send(Intent intent) { dispatch_(owner_, intent); }
 
     void* owner_;
@@ -38,6 +42,9 @@ private:
     View view_{View::windows};
     HWND host_{}, summary_{}, text_{};
     std::array<HWND, 9> buttons_{};
+    HFONT font_{};
+    workspace::Cards cards_;
+    std::wstring status_;
     std::wstring displayed_;
 };
 

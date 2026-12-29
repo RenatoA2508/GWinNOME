@@ -11,7 +11,7 @@ using Handle = std::unique_ptr<void, CloseHandleDeleter>;
 bool standard_user();
 bool readable_session();
 std::optional<bool> display_on(LPARAM);
-Fingerprint fingerprint(HWND window);
+bool workspace_target(HWND window, const Fingerprint& expected);
 
 class InventoryReader {
 public:

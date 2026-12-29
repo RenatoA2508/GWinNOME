@@ -7,6 +7,10 @@ constexpr wchar_t window_class[] = L"GWinNOME.SessionInspector";
 constexpr int first_button = 100;
 }
 
+Inspector::~Inspector() {
+    if (font_) DeleteObject(font_);
+}
+
 bool Inspector::create(HINSTANCE instance, int show) {
     WNDCLASSW cls{};
     cls.lpfnWndProc = procedure;
@@ -40,11 +44,27 @@ bool Inspector::controls() {
                            first_button + static_cast<int>(i));
         if (!buttons_[i]) return false;
     }
-    summary_ = make(L"STATIC", SS_LEFT | SS_NOPREFIX, 120);
+    summary_ = make(L"STATIC", (safe_ ? SS_LEFT : SS_OWNERDRAW) | SS_NOPREFIX, 120);
     text_ = make(L"EDIT", WS_TABSTOP | WS_VSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL,
                  121, WS_EX_CLIENTEDGE);
     labels();
+    update_font();
     return summary_ && text_;
+}
+
+void Inspector::update_font() {
+    const auto dpi = GetDpiForWindow(host_);
+    NONCLIENTMETRICSW metrics{};
+    metrics.cbSize = sizeof(metrics);
+    if (!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi)) return;
+    const auto next = CreateFontIndirectW(&metrics.lfMessageFont);
+    if (!next) return;
+    const auto font = reinterpret_cast<WPARAM>(next);
+    for (const auto button : buttons_) SendMessageW(button, WM_SETFONT, font, TRUE);
+    SendMessageW(summary_, WM_SETFONT, font, TRUE);
+    SendMessageW(text_, WM_SETFONT, font, TRUE);
+    if (font_) DeleteObject(font_);
+    font_ = next;
 }
 
 void Inspector::labels() {
@@ -87,12 +107,20 @@ void Inspector::switch_language() {
 
 void Inspector::safe_mode() {
     safe_ = true;
+    cards_.release();
+    SetWindowLongPtrW(summary_, GWL_STYLE,
+        (GetWindowLongPtrW(summary_, GWL_STYLE) & ~SS_TYPEMASK) | SS_LEFT);
+    InvalidateRect(summary_, nullptr, TRUE);
     if (GetFocus() == buttons_[6]) SetFocus(buttons_[4]);
     labels();
 }
 
 void Inspector::display(std::wstring summary, std::wstring body, bool purge) {
-    SetWindowTextW(summary_, summary.c_str());
+    if (summary != status_) {
+        status_ = std::move(summary);
+        SetWindowTextW(summary_, status_.c_str());
+        InvalidateRect(summary_, nullptr, TRUE);
+    }
     if (body == displayed_ && !purge) return;
     DWORD start{}, end{};
     SendMessageW(text_, EM_GETSEL, reinterpret_cast<WPARAM>(&start), reinterpret_cast<LPARAM>(&end));
@@ -129,6 +157,14 @@ LRESULT CALLBACK Inspector::procedure(HWND hwnd, UINT message, WPARAM w, LPARAM 
 LRESULT Inspector::message(UINT msg, WPARAM w, LPARAM l) {
     switch (msg) {
     case WM_CREATE: return controls() ? 0 : -1;
+    case WM_DRAWITEM:
+        if (w == 120 && !safe_) {
+            auto& item = *reinterpret_cast<DRAWITEMSTRUCT*>(l);
+            SelectObject(item.hDC, font_ ? font_ : GetStockObject(DEFAULT_GUI_FONT));
+            cards_.draw(item, status_, false, GetDpiForWindow(host_));
+            return TRUE;
+        }
+        break;
     case WM_SIZE: layout(); return 0;
     case WM_GETMINMAXINFO: {
         auto& min = reinterpret_cast<MINMAXINFO*>(l)->ptMinTrackSize;
@@ -140,7 +176,9 @@ LRESULT Inspector::message(UINT msg, WPARAM w, LPARAM l) {
         const auto& rc = *reinterpret_cast<const RECT*>(l);
         SetWindowPos(host_, nullptr, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top,
                      SWP_NOZORDER | SWP_NOACTIVATE);
+        update_font();
         layout();
+        system_(owner_, msg, w, l);
         return 0;
     }
     case WM_COMMAND: {
@@ -158,7 +196,7 @@ LRESULT Inspector::message(UINT msg, WPARAM w, LPARAM l) {
         return 0;
     }
     case WM_CLOSE: send(Intent::close); return 0;
-    case WM_DESTROY: PostQuitMessage(0); return 0;
+    case WM_DESTROY: cards_.release(); PostQuitMessage(0); return 0;
     case WM_WTSSESSION_CHANGE: case WM_POWERBROADCAST: case WM_DISPLAYCHANGE:
     case WM_SETTINGCHANGE: case WM_TIMER: case WM_ACTIVATEAPP: case WM_APP:
         system_(owner_, msg, w, l);

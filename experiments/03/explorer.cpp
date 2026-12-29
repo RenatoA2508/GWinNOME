@@ -1,4 +1,5 @@
 #include "cards.hpp"
+#include "platform.hpp"
 #include "policy.hpp"
 
 #include <commctrl.h>

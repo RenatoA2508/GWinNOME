@@ -1,7 +1,9 @@
 #include "core/state.hpp"
 #include "platform/windows/observation.hpp"
+#include "platform/windows/workspaces.hpp"
 #include "ui/session_inspector/projection.hpp"
 
+#include <commdlg.h>
 #include <shellapi.h>
 #include <wtsapi32.h>
 #include <string_view>
@@ -12,17 +14,24 @@ using ui::View;
 using UiIntent = ui::Intent;
 
 constexpr UINT_PTR reconcile_timer = 1;
+constexpr UINT_PTR workspace_timer = 2;
+constexpr UINT_PTR shutdown_timer = 3;
 Tick now() { return std::chrono::steady_clock::now(); }
 
 struct App {
-    bool safe, spanish;
-    ui::Inspector view{this, route, system_message, spanish, safe};
+    bool safe, spanish, fallback;
+    windows::WorkspaceFault fault;
+    Tick started{now()};
+    ui::Inspector view{this, route, system_message, spanish, safe, fallback};
     State state{};
     windows::EventSource events;
     windows::SessionWatch watch;
     windows::InventoryReader reader;
+    windows::Workspaces workspaces;
+    Tick physical_deadline{};
+    std::chrono::microseconds view_start{}, first_inventory{}, presentation_time{};
     bool initialized{}, stopping{}, subscribed{}, standard{}, timer{}, posted{}, reconciling{},
-        locked{}, suspended{}, display_off{};
+        locked{}, suspended{}, display_off{}, shutdown_wait{}, exporting{};
 
     static void route(void* owner, UiIntent intent) { static_cast<App*>(owner)->handle(intent); }
     static void system_message(void* owner, UINT msg, WPARAM w, LPARAM l) {
@@ -42,8 +51,9 @@ struct App {
         standard = windows::standard_user();
         subscribed = watch.start(view.window());
         const bool live = standard && !safe && subscribed && events.start(this, admit);
-        state.subscriptions(live, subscribed, watch.error() ? watch.error() : events.error(), now());
-        state.provider_enabled(false, 0, now());
+        state.subscriptions(live, subscribed, events.error(), watch.error(), now());
+        const bool provider_started = !safe && standard && subscribed && workspaces.start(fault);
+        state.provider_enabled(provider_started, provider_started ? S_OK : E_NOTIMPL, now());
         if (safe || !standard) enter_safe();
         else if (readable()) state.open_session(now());
         else state.session_barrier(Session::blocked, now());
@@ -53,7 +63,8 @@ struct App {
     void enter_safe() {
         safe = true;
         events.stop();
-        state.subscriptions(false, subscribed, watch.error(), now());
+        workspaces.stop();
+        state.subscriptions(false, subscribed, 0, watch.error(), now());
         state.safe_mode(now(), readable());
         view.safe_mode();
         render(true);
@@ -64,9 +75,21 @@ struct App {
             posted = PostMessageW(view.window(), WM_APP, 0, 0) != FALSE;
     }
     void render(bool purge = false) {
+        const auto start = now();
         const auto s = state.snapshot();
         const bool es = view.spanish();
-        view.display(ui::summary(*s, es), ui::project(*s, view.view(), es), purge);
+        auto title = ui::summary(*s, es);
+        auto body = ui::project(*s, view.view(), es);
+        if (view.view() == View::diagnostics) body = diagnostics();
+        if (shutdown_wait) {
+            title = es ? L"Salida pendiente del proveedor STA" : L"Exit is waiting for the STA provider";
+            body = std::wstring(es ? L"PID de GWinNOME " : L"GWinNOME PID ") +
+                std::to_wstring(GetCurrentProcessId()) +
+                (es ? L". Si sigue bloqueado, verifica gwinnome.exe y este PID en Administrador de tareas."
+                    : L". If it stays blocked, verify gwinnome.exe and this PID in Task Manager.");
+        }
+        view.display(std::move(title), std::move(body), purge);
+        presentation_time = std::chrono::duration_cast<std::chrono::microseconds>(now() - start);
     }
     void reconcile() {
         if (reconciling || stopping || !state.pending()) return;
@@ -76,6 +99,7 @@ struct App {
         const auto start = now();
         auto scan = state.plan(start);
         if (!scan) return;
+        workspaces.invalidate();
         // Let the view reflect an already-detected loss before native readback.
         if (scan->recovery) render();
         auto gathered = reader.read(*scan);
@@ -85,16 +109,22 @@ struct App {
             return;
         }
         const auto end = now();
-        state.commit(*scan, std::move(gathered), end,
-                     std::chrono::duration_cast<std::chrono::microseconds>(end - start));
+        if (state.commit(*scan, std::move(gathered), end,
+                         std::chrono::duration_cast<std::chrono::microseconds>(end - start)) &&
+            first_inventory.count() == 0)
+            first_inventory = std::chrono::duration_cast<std::chrono::microseconds>(now() - started);
+        schedule_workspace();
         render();
         if (state.pending()) wake();
     }
     void barrier(Session why) {
+        workspaces.invalidate();
         state.session_barrier(why, now());
         render(true);
     }
-    void revalidate() {
+    void revalidate(bool manual = false) {
+        if (manual && GetForegroundWindow() == view.window() && windows::readable_session())
+            locked = suspended = display_off = false;
         if (readable()) {
             if (!state.readable()) state.open_session(now());
             else state.refresh();
@@ -105,25 +135,127 @@ struct App {
         if (stopping) return;
         stopping = true;
         KillTimer(view.window(), reconcile_timer);
+        KillTimer(view.window(), workspace_timer);
         events.stop();
         watch.stop();
+        workspaces.stop();
         state.session_barrier(Session::stopping, now());
-        DestroyWindow(view.window());
+        if (!workspaces.thread_handle()) DestroyWindow(view.window());
+        else {
+            render(true);
+            if (!SetTimer(view.window(), shutdown_timer, 800, nullptr)) {
+                shutdown_wait = true;
+                render(true);
+            }
+        }
+    }
+    void schedule_workspace() {
+        if (!workspaces.thread_handle() || workspaces.busy() || stopping) return;
+        auto job = state.workspace_job(now());
+        if (!job) return;
+        physical_deadline = job->deadline;
+        if (!workspaces.submit(std::move(*job)) || !SetTimer(view.window(), workspace_timer, 2000, nullptr))
+            timeout_workspace();
+    }
+    void timeout_workspace() {
+        KillTimer(view.window(), workspace_timer);
+        workspaces.stop();
+        if (!state.expire_workspace(now())) state.quarantine_workspace(now());
+        render();
+    }
+    void completion() {
+        auto result = workspaces.take();
+        if (!result || stopping) return;
+        KillTimer(view.window(), workspace_timer);
+        if (now() >= physical_deadline) timeout_workspace();
+        if (state.readable() && !readable()) barrier(Session::blocked);
+        state.workspace_result(std::move(*result), now());
+        schedule_workspace();
+        render();
+    }
+    void worker_exit() {
+        workspaces.reap();
+        KillTimer(view.window(), workspace_timer);
+        if (stopping) {
+            KillTimer(view.window(), shutdown_timer);
+            DestroyWindow(view.window());
+        } else {
+            const auto status = state.snapshot();
+            if (!status->safe && status->provider != Provider::quarantined)
+                state.provider_enabled(false, E_UNEXPECTED, now());
+            render();
+        }
+    }
+    std::wstring diagnostics() const {
+        const bool es = view.spanish();
+        std::wstring header = L"GWinNOME " GWIN_BUILD_REVISION L" · " GWIN_BUILD_CONFIG
+            L" · MSVC " GWIN_COMPILER_VERSION L" · SDK " GWIN_SDK_VERSION L"\r\nPID ";
+        header += std::to_wstring(GetCurrentProcessId());
+        header += view.accelerated() ? L"\r\nRenderer  D2D/DirectWrite\r\n" : L"\r\nRenderer  Win32\r\n";
+        header += (es ? L"Inicio hasta interfaz (µs)  " : L"Start to UI (µs)  ") +
+            std::to_wstring(view_start.count()) + L"\r\n";
+        header += (es ? L"Inicio hasta inventario (µs)  " : L"Start to inventory (µs)  ") +
+            std::to_wstring(first_inventory.count()) + L"\r\n";
+        header += (es ? L"Última proyección de interfaz (µs)  " : L"Last UI projection (µs)  ") +
+            std::to_wstring(presentation_time.count()) + L"\r\n";
+        return header + ui::project(*state.snapshot(), View::diagnostics, es);
+    }
+    void save_diagnostics() {
+        if (exporting) return;
+        exporting = true;
+        struct Guard { bool& active; ~Guard() { active = false; } } guard{exporting};
+        wchar_t path[MAX_PATH] = L"gwinnome-diagnostics.txt";
+        OPENFILENAMEW options{};
+        options.lStructSize = sizeof(options);
+        options.hwndOwner = view.window();
+        options.lpstrFile = path;
+        options.nMaxFile = MAX_PATH;
+        options.lpstrFilter = L"Text (*.txt)\0*.txt\0\0";
+        options.lpstrDefExt = L"txt";
+        options.Flags = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_DONTADDTORECENT;
+        const bool es = view.spanish();
+        options.lpstrTitle = es ? L"Exportar diagnóstico local" : L"Export local diagnostics";
+        if (!GetSaveFileNameW(&options) || stopping) return;
+        const wchar_t root[]{path[0], L':', L'\\', 0};
+        const auto drive = path[1] == L':' && path[2] == L'\\' ? GetDriveTypeW(root) : DRIVE_UNKNOWN;
+        const auto raw = drive == DRIVE_FIXED || drive == DRIVE_REMOVABLE ?
+            CreateFileW(path, GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr)
+            : INVALID_HANDLE_VALUE;
+        if (const windows::Handle file(raw == INVALID_HANDLE_VALUE ? nullptr : raw); file) {
+            const auto report = L"\ufeff" + diagnostics();
+            const auto bytes = static_cast<DWORD>(report.size() * sizeof(wchar_t));
+            DWORD written{};
+            if (WriteFile(file.get(), report.data(), bytes, &written, nullptr) && bytes == written) return;
+        }
+        MessageBoxW(view.window(), es ? L"No se pudo guardar. Elige un archivo nuevo y accesible."
+                                     : L"Could not save. Choose a new, writable file.",
+                    options.lpstrTitle, MB_OK | MB_ICONWARNING);
     }
     void handle(UiIntent intent) {
+        if (stopping) return;
         switch (intent) {
         case UiIntent::close: if (authorize(Intent::close) == Decision::local) close(); break;
-        case UiIntent::refresh: if (authorize(Intent::refresh) == Decision::local) revalidate(); break;
+        case UiIntent::refresh: if (authorize(Intent::refresh) == Decision::local) revalidate(true); break;
         case UiIntent::safe_mode: if (authorize(Intent::safe_mode) == Decision::local) enter_safe(); break;
         case UiIntent::language:
             if (authorize(Intent::change_language) == Decision::local) { view.switch_language(); render(true); }
             break;
         case UiIntent::view: render(true); break;
-        case UiIntent::export_diagnostics: break;
+        case UiIntent::export_diagnostics:
+            if (authorize(Intent::export_diagnostics) == Decision::local) save_diagnostics();
+            break;
         }
     }
     void system(UINT msg, WPARAM w, LPARAM l) {
-        if (!initialized || stopping) return;
+        if (!initialized) return;
+        if (stopping) {
+            if (msg == WM_TIMER && w == shutdown_timer) {
+                KillTimer(view.window(), shutdown_timer);
+                shutdown_wait = true;
+                render(true);
+            }
+            return;
+        }
         switch (msg) {
         case WM_APP:
             posted = false;
@@ -133,7 +265,8 @@ struct App {
             }
             break;
         case WM_TIMER:
-            if (w == reconcile_timer && timer) {
+            if (w == workspace_timer && workspaces.busy() && now() >= physical_deadline) timeout_workspace();
+            else if (w == reconcile_timer && timer) {
                 KillTimer(view.window(), reconcile_timer);
                 timer = false;
                 reconcile();
@@ -148,7 +281,7 @@ struct App {
         case WM_SETTINGCHANGE:
             if (w != SPI_SETWORKAREA && w != SPI_SETLOGICALDPIOVERRIDE) break;
             [[fallthrough]];
-        case WM_DISPLAYCHANGE:
+        case WM_DPICHANGED: case WM_DISPLAYCHANGE:
             state.mark_topology(now());
             render();
             wake();
@@ -191,23 +324,44 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     int count{};
     const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) return 1;
-    bool safe{}, spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
+    bool safe{}, fallback{}, spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
+    windows::WorkspaceFault fault{};
     for (int i = 1; i < count; ++i) {
         const std::wstring_view arg = args[i];
         if (arg == L"--safe-mode") safe = true;
         if (arg == L"--es") spanish = true;
         if (arg == L"--en") spanish = false;
+        if (arg == L"--simulate-renderer-failure") fallback = true;
+        if (arg == L"--simulate-workspace-unavailable") fault = windows::WorkspaceFault::unavailable;
+        if (arg == L"--simulate-workspace-slow") fault = windows::WorkspaceFault::slow;
     }
     LocalFree(args);
-    App app{safe, spanish};
+    App app{safe, spanish, fallback, fault};
     if (!app.view.create(instance, show)) return 2;
+    app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
     app.start();
-    MSG message{};
-    int status{};
-    while ((status = GetMessageW(&message, nullptr, 0, 0)) > 0) {
-        if (app.view.keyboard(message)) continue;
-        TranslateMessage(&message);
-        DispatchMessageW(&message);
+    for (;;) {
+        std::array<HANDLE, 2> watched{};
+        DWORD handles{};
+        if (const auto thread = app.workspaces.thread_handle()) {
+            watched[handles++] = thread;
+            if (!app.stopping) watched[handles++] = app.workspaces.result_event();
+        }
+        const auto signal = MsgWaitForMultipleObjectsEx(handles, watched.data(), INFINITE,
+                                                       QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+        MSG message{};
+        for (unsigned n = 0; n < 64 && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE); ++n) {
+            if (message.message == WM_QUIT) {
+                if (!app.workspaces.thread_handle()) return static_cast<int>(message.wParam);
+                app.close(); // Maintain the pump while the worker owns STA resources.
+                continue;
+            }
+            if (app.view.keyboard(message)) continue;
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
+        // Drain admitted native invalidations before considering a result.
+        if (signal == WAIT_OBJECT_0 && handles && app.workspaces.thread_handle()) app.worker_exit();
+        else if (signal == WAIT_OBJECT_0 + 1 && handles == 2 && !app.stopping) app.completion();
     }
-    return status < 0 ? 3 : static_cast<int>(message.wParam);
 }
