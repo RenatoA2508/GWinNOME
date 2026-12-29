@@ -234,8 +234,10 @@ previews::Status PreviewSource::verify(const Observation& source) {
     const auto window = reinterpret_cast<HWND>(source.key);
     if (source.fingerprint.pid == GetCurrentProcessId() || !observed_identity(window, source.fingerprint))
         return Status::stale;
-    if (!IsWindowVisible(window) ||
-        (GetWindowLongPtrW(window, GWL_EXSTYLE) & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE))) return Status::unavailable;
+    SetLastError(ERROR_SUCCESS);
+    const auto style = GetWindowLongPtrW(window, GWL_EXSTYLE);
+    if ((!style && GetLastError() != ERROR_SUCCESS) || !IsWindowVisible(window) ||
+        (style & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE))) return Status::unavailable;
     if (IsIconic(window)) return Status::minimized;
     DWORD cloaked{}, affinity{};
     if (FAILED(DwmGetWindowAttribute(window, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) || cloaked)

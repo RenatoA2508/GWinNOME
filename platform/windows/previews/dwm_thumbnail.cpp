@@ -100,7 +100,7 @@ bool DwmPreviews::admitted(const State& state, NativeKey key, Kind kind) {
     return clean;
 }
 
-bool DwmPreviews::render(Relation& relation, const PreviewSource::Observation& source,
+bool DwmPreviews::render(const State& state, Relation& relation, const PreviewSource::Observation& source,
                         const previews::Request& request) {
     if (!relation.thumbnail.handle) {
         const auto start = now();
@@ -119,7 +119,9 @@ bool DwmPreviews::render(Relation& relation, const PreviewSource::Observation& s
     if (!fitted) return false;
     if (relation.linked && relation.destination == *fitted) return true;
     // Recheck the source between creating a hidden relationship and making it visible.
-    if (PreviewSource::verify(source) != Status::eligible || !destination_valid() ||
+    const auto latest = PreviewSource::resolve(state, request.token);
+    if (!latest || latest->key != source.key || latest->fingerprint != source.fingerprint ||
+        PreviewSource::verify(*latest) != Status::eligible || !destination_valid() ||
         GetForegroundWindow() != destination_ || !readable_session()) return false;
 
     auto properties = visibility(true);
@@ -195,7 +197,7 @@ bool DwmPreviews::update(const State& state, Id generation, std::span<const prev
             relation = std::ranges::find_if(relations_, [](const auto& item) { return !item.thumbnail.handle; });
         }
         if (relation == relations_.end()) { statuses[i] = Status::limit; continue; }
-        if (!render(*relation, *sources[i], request)) {
+        if (!render(state, *relation, *sources[i], request)) {
             ++metrics_.errors;
             statuses[i] = Status::error;
             if (!retire(*relation)) { count(); return false; }

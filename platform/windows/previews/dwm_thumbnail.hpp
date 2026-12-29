@@ -47,7 +47,7 @@ private:
 
     bool destination_valid() const;
     bool retire(Relation&);
-    bool render(Relation&, const PreviewSource::Observation&, const previews::Request&);
+    bool render(const State&, Relation&, const PreviewSource::Observation&, const previews::Request&);
     void count();
 
     std::array<Relation, previews::relation_limit> relations_{};

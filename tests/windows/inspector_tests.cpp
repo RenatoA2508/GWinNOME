@@ -660,10 +660,25 @@ long long preview_counter(const Child& app, std::wstring_view field) {
 }
 
 bool preview_count(const Child& app, long long expected) {
-    return wait_for([&] {
+    const bool matched = wait_for([&] {
         app.click(103);
         return preview_counter(app, L"DWM active ") == expected;
     }, 2500ms);
+    if (!matched) {
+        const auto host = app.overview();
+        std::cout << "preview_expected=" << expected << " actual=" << preview_counter(app, L"DWM active ")
+                  << " errors=" << preview_counter(app, L" errors ")
+                  << " foreground=" << (host && GetForegroundWindow() == host) << '\n';
+    }
+    return matched;
+}
+
+HWND open_preview_test(const Child& app) {
+    const auto host = open_overview(app);
+    // The probe may activate only the Overview belonging to the child it started.
+    if (GetForegroundWindow() != host) SetForegroundWindow(host);
+    CHECK(wait_for([&] { return GetForegroundWindow() == host; }, 1500ms));
+    return host;
 }
 
 Window preview_fixture() {
@@ -678,7 +693,7 @@ void preview_lifecycle(std::wstring_view exe) {
     auto source = preview_fixture();
     Child app(exe, L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-workspace-unavailable");
     app.ready();
-    auto host = open_overview(app);
+    auto host = open_preview_test(app);
     CHECK(preview_count(app, 1));
     const auto card = overview_card(host, L"DWM thumbnail linked");
     CHECK(card && includes(text(card), L"Test window"));
@@ -727,21 +742,29 @@ void preview_lifecycle(std::wstring_view exe) {
     CHECK(PostMessageW(app.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK, 0));
     app.ready();
     CHECK(!app.overview());
-    host = open_overview(app);
+    host = open_preview_test(app);
     CHECK(preview_count(app, 1));
     CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMSUSPEND, 0));
     CHECK(wait_for([&] { return !app.overview(); }) && preview_count(app, 0));
     CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0));
     app.ready();
     CHECK(!app.overview());
-    host = open_overview(app);
+    host = open_preview_test(app);
     CHECK(preview_count(app, 1));
     CHECK(PostMessageW(app.window(), WM_DISPLAYCHANGE, 32, 0));
     CHECK(wait_for([&] { return !app.overview(); }) && preview_count(app, 0));
     app.ready();
-    host = open_overview(app);
+    host = open_preview_test(app);
     CHECK(preview_count(app, 1));
+    CHECK(PostMessageW(host, WM_SYSCOMMAND, SC_MINIMIZE, 0));
+    CHECK(wait_for([&] { return IsIconic(host); }) && preview_count(app, 0));
+    app.click(109);
+    CHECK(wait_for([&] { return !IsIconic(host); }) && preview_count(app, 1));
     overview_key(host, VK_ESCAPE);
+    CHECK(wait_for([&] { return !app.overview(); }) && preview_count(app, 0));
+    host = open_preview_test(app);
+    CHECK(preview_count(app, 1));
+    app.click(106);
     CHECK(wait_for([&] { return !app.overview(); }) && preview_count(app, 0));
     const auto final = app.body();
     CHECK(counter(final, L" uncertain ") == 0);
@@ -762,12 +785,19 @@ void preview_lifecycle(std::wstring_view exe) {
 
     Child failed(exe, L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-dwm-registration-failure");
     failed.ready();
-    host = open_overview(failed);
+    host = open_preview_test(failed);
     CHECK(wait_for([&] { return overview_card(host, L"Thumbnail error"); }));
     CHECK(preview_count(failed, 0) && preview_counter(failed, L" errors ") > 0);
     overview_key(host, VK_ESCAPE);
     CHECK(wait_for([&] { return !failed.overview(); }));
     failed.exit();
+
+    Child fallback(exe, L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-renderer-failure");
+    fallback.ready();
+    host = open_overview(fallback);
+    CHECK(wait_for([&] { return overview_card(host, L"Test window"); }));
+    CHECK(preview_count(fallback, 0) && preview_counter(fallback, L" registered ") == 0);
+    fallback.exit();
 }
 
 void preview_resources(std::wstring_view exe) {
@@ -791,7 +821,7 @@ void preview_resources(std::wstring_view exe) {
             app.click(103);
             CHECK(app.contains(L"Workspace STA  Unavailable"));
             measure(app, "closed", size);
-            auto host = open_overview(app);
+            auto host = enabled ? open_preview_test(app) : open_overview(app);
             size_t visible{};
             CHECK(wait_for([&] {
                 visible = 0;
