@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 04 · Physical walkthrough follow-up
+
+- Reconciles reorder, state and move-end notifications through incremental reads when the existing evidence permits it. Unverifiable windows carry no instance ID. The Inspector highlights the synthetic GWinNOME fixture and exposes aggregate event, read and identity reasons. [Validation and corrected build](docs/experiments/PHASE_04_EVENT_FOLLOWUP.md).
+
 ## 2026-12-28 · Phase 04 Core implementation
 
 - Added the main Windows companion and bilingual Session Inspector. A portable single writer reconciles window identities and display topology. A bounded STA supplies read-only virtual desktop observations. Includes safe mode, native fallback, explicit diagnostic export and an independent recovery route. [Decisions](docs/experiments/PHASE_04_OWNER_APPROVAL.md) · [Validation](docs/experiments/PHASE_04_VALIDATION.md) · [Owner walkthrough](docs/experiments/PHASE_04_MANUAL.md).

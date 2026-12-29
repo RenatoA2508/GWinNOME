@@ -1,5 +1,10 @@
 # Fase 04 · matriz K01–K14
 
+El recorrido inicial reveló actividad continua y dificultad para seguir una
+ventana. Véase la [validación dirigida posterior](PHASE_04_EVENT_FOLLOWUP.md)
+para el binario corregido. Esta matriz conserva la cobertura de la revisión
+original.
+
 Validación previa a la auditoría, revisión de código
 `07c28f68a705333141faa55802106e490aabfc47`. El
 [protocolo inicial](PHASE_04_TEST_PROTOCOL.md) conserva los oráculos y las

@@ -1,0 +1,315 @@
+revision=8181c3ddfd2431d3209ffc22b931771688771da9 configuration=Release Windows11-Pro-x64-26300.10251 standard-user interactive
+Internal ctest changing into directory: <checkout>/out/core04-followup/build
+UpdateCTestConfiguration  from :<checkout>/out/core04-followup/build/DartConfiguration.tcl
+Parse Config file:<checkout>/out/core04-followup/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :<checkout>/out/core04-followup/build/DartConfiguration.tcl
+Parse Config file:<checkout>/out/core04-followup/build/DartConfiguration.tcl
+Test project <checkout>/out/core04-followup/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: core.replay
+
+1: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "replay"
+1: Working Directory: <checkout>/out/core04-followup/build/tests
+1: Test timeout computed to be: 1500
+1: replay PASS
+ 1/24 Test  #1: core.replay ......................   Passed    0.66 sec
+test 2
+      Start  2: core.identity
+
+2: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "identity"
+2: Working Directory: <checkout>/out/core04-followup/build/tests
+2: Test timeout computed to be: 1500
+2: identity PASS
+ 2/24 Test  #2: core.identity ....................   Passed    0.01 sec
+test 3
+      Start  3: core.admission
+
+3: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "admission"
+3: Working Directory: <checkout>/out/core04-followup/build/tests
+3: Test timeout computed to be: 1500
+3: admission PASS
+ 3/24 Test  #3: core.admission ...................   Passed    0.01 sec
+test 4
+      Start  4: core.overflow
+
+4: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "overflow"
+4: Working Directory: <checkout>/out/core04-followup/build/tests
+4: Test timeout computed to be: 1500
+4: overflow PASS
+ 4/24 Test  #4: core.overflow ....................   Passed    0.01 sec
+test 5
+      Start  5: core.correlation
+
+5: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "correlation"
+5: Working Directory: <checkout>/out/core04-followup/build/tests
+5: Test timeout computed to be: 1500
+5: correlation PASS
+ 5/24 Test  #5: core.correlation .................   Passed    0.01 sec
+test 6
+      Start  6: core.snapshot
+
+6: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "snapshot"
+6: Working Directory: <checkout>/out/core04-followup/build/tests
+6: Test timeout computed to be: 1500
+6: snapshot PASS
+ 6/24 Test  #6: core.snapshot ....................   Passed    0.01 sec
+test 7
+      Start  7: core.providers
+
+7: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "providers"
+7: Working Directory: <checkout>/out/core04-followup/build/tests
+7: Test timeout computed to be: 1500
+7: providers PASS
+ 7/24 Test  #7: core.providers ...................   Passed    0.01 sec
+test 8
+      Start  8: core.authority
+
+8: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "authority"
+8: Working Directory: <checkout>/out/core04-followup/build/tests
+8: Test timeout computed to be: 1500
+8: authority PASS
+ 8/24 Test  #8: core.authority ...................   Passed    0.01 sec
+test 9
+      Start  9: core.session
+
+9: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "session"
+9: Working Directory: <checkout>/out/core04-followup/build/tests
+9: Test timeout computed to be: 1500
+9: session PASS
+ 9/24 Test  #9: core.session .....................   Passed    0.01 sec
+test 10
+      Start 10: core.topology
+
+10: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "topology"
+10: Working Directory: <checkout>/out/core04-followup/build/tests
+10: Test timeout computed to be: 1500
+10: topology PASS
+10/24 Test #10: core.topology ....................   Passed    0.01 sec
+test 11
+      Start 11: core.churn
+
+11: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe "churn"
+11: Working Directory: <checkout>/out/core04-followup/build/tests
+11: Test timeout computed to be: 1500
+11: churn PASS
+11/24 Test #11: core.churn .......................   Passed    0.01 sec
+test 12
+      Start 12: core.windows.integration
+
+12: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-native-tests.exe "integration" "<checkout>/out/core04-followup/build/app/Release/gwinnome.exe"
+12: Working Directory: <checkout>/out/core04-followup/build/tests
+12: Test timeout computed to be: 90
+12: launch_to_controls_ms=917
+12: launch_to_inventory_probe_ms=999
+12: real_workspace_provider=partial
+12: fixture_to_inventory_ms=64
+12: conventional_exit_ms=25 code=0
+12: PASS
+12/24 Test #12: core.windows.integration .........   Passed    1.20 sec
+test 13
+      Start 13: core.windows.startup
+
+13: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-native-tests.exe "startup" "<checkout>/out/core04-followup/build/app/Release/gwinnome.exe"
+13: Working Directory: <checkout>/out/core04-followup/build/tests
+13: Test timeout computed to be: 90
+13: launch_to_controls_ms=41
+13: launch_to_inventory_probe_ms=131
+13: conventional_exit_ms=8 code=0
+13: launch_to_controls_ms=41
+13: launch_to_inventory_probe_ms=99
+13: conventional_exit_ms=8 code=0
+13: launch_to_controls_ms=245
+13: launch_to_inventory_probe_ms=321
+13: conventional_exit_ms=2524 code=0
+13: PASS
+13/24 Test #13: core.windows.startup .............   Passed    5.26 sec
+test 14
+      Start 14: core.windows.quiet
+
+14: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-native-tests.exe "quiet" "<checkout>/out/core04-followup/build/app/Release/gwinnome.exe"
+14: Working Directory: <checkout>/out/core04-followup/build/tests
+14: Test timeout computed to be: 90
+14: launch_to_controls_ms=277
+14: launch_to_inventory_probe_ms=350
+14: before private_bytes=57843712 cpu_100ns=3437500 handles=385 gdi=13 user=36 threads=18
+14: after private_bytes=57843712 cpu_100ns=3437500 handles=385 gdi=13 user=36 threads=18
+14: idle_ms=12034 logical_cpus=32 start_ui_us=259325 start_inventory_us=319023 last_ui_projection_us=1036 reconciliation_us=14754 workspace_us=42895 received_delta=0 inventory_delta=0
+14: Revision: 7 -> 7
+14: Identity generation: 255 -> 255
+14: Authoritative reads: 1 -> 1
+14: Incremental reads: 0 -> 0
+14: Cancelled jobs: 0 -> 0
+14: Discarded results: 0 -> 0
+14:
+14: foreground: 0 -> 0
+14:
+14: state: 0 -> 0
+14:
+14: reorder: 0 -> 0
+14:
+14: location: 0 -> 0
+14:
+14: unknown key: 0 -> 0
+14:
+14: restricted: 26 -> 26
+14:
+14: unknown  : 0 -> 0
+14:
+14: unstable: 0 -> 0
+14:
+14: renewed or first verified: 0 -> 0
+14: conventional_exit_ms=37 code=0
+14: PASS
+14/24 Test #14: core.windows.quiet ...............   Passed   14.31 sec
+test 15
+      Start 15: core.windows.recovery
+
+15: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-native-tests.exe "recovery" "<checkout>/out/core04-followup/build/app/Release/gwinnome.exe"
+15: Working Directory: <checkout>/out/core04-followup/build/tests
+15: Test timeout computed to be: 90
+15: launch_to_controls_ms=286
+15: launch_to_inventory_probe_ms=352
+15: owned_process_termination_code=91
+15: launch_to_controls_ms=57
+15: launch_to_inventory_probe_ms=141
+15: conventional_exit_ms=7 code=0
+15: PASS
+15/24 Test #15: core.windows.recovery ............   Passed    1.40 sec
+test 16
+      Start 16: core.windows.churn
+
+16: Test command: <checkout>\out\core04-followup\build\tests\Release\gwin-core-native-tests.exe "churn" "<checkout>/out/core04-followup/build/app/Release/gwinnome.exe"
+16: Working Directory: <checkout>/out/core04-followup/build/tests
+16: Test timeout computed to be: 90
+16: launch_to_controls_ms=247
+16: launch_to_inventory_probe_ms=332
+16: controlled_state=8 reorder=8 move_end=8 interval_ms=1532 cpu_100ns_delta=312500 private_bytes_before=58556416 private_bytes_after=58564608
+16: Revision: 10 -> 18
+16: Inventory revision: 2 -> 10
+16: Identity generation: 258 -> 258
+16: Events received: 6 -> 30
+16: Grouped: 0 -> 0
+16: Authoritative reads: 2 -> 2
+16: Incremental reads: 0 -> 8
+16: Cancelled jobs: 1 -> 1
+16: Discarded results: 1 -> 1
+16:
+16: state: 0 -> 8
+16:
+16: reorder: 0 -> 8
+16:
+16: moveEnd: 0 -> 8
+16:
+16: foreground: 1 -> 1
+16:
+16: focus change: 0 -> 0
+16:
+16: restricted: 52 -> 52
+16:
+16: unknown  : 0 -> 0
+16:
+16: new observed key: 258 -> 258
+16:
+16: renewed or first verified: 0 -> 0
+16: fixture_label_same_id_normal_minimized_normal_and_removal=PASS
+16: conventional_exit_ms=35 code=0
+16: PASS
+16/24 Test #16: core.windows.churn ...............   Passed    3.74 sec
+test 25
+      Start 25: state.identity
+
+25: Test command: <checkout>\out\core04-followup\build\bin\window_state_tests.exe "identity"
+25: Working Directory: <checkout>/out/core04-followup/build/experiments/01b
+25: Test timeout computed to be: 1500
+17/24 Test #25: state.identity ...................   Passed    0.53 sec
+test 26
+      Start 26: state.lifecycle
+
+26: Test command: <checkout>\out\core04-followup\build\bin\window_state_tests.exe "lifecycle"
+26: Working Directory: <checkout>/out/core04-followup/build/experiments/01b
+26: Test timeout computed to be: 1500
+18/24 Test #26: state.lifecycle ..................   Passed    0.01 sec
+test 27
+      Start 27: state.overflow
+
+27: Test command: <checkout>\out\core04-followup\build\bin\window_state_tests.exe "overflow"
+27: Working Directory: <checkout>/out/core04-followup/build/experiments/01b
+27: Test timeout computed to be: 1500
+19/24 Test #27: state.overflow ...................   Passed    0.01 sec
+test 30
+      Start 30: state.incremental
+
+30: Test command: <checkout>\out\core04-followup\build\bin\window_state_tests.exe "incremental"
+30: Working Directory: <checkout>/out/core04-followup/build/experiments/01b
+30: Test timeout computed to be: 1500
+20/24 Test #30: state.incremental ................   Passed    0.01 sec
+test 31
+      Start 31: state.delayed
+
+31: Test command: <checkout>\out\core04-followup\build\bin\window_state_tests.exe "delayed"
+31: Working Directory: <checkout>/out/core04-followup/build/experiments/01b
+31: Test timeout computed to be: 1500
+21/24 Test #31: state.delayed ....................   Passed    0.01 sec
+test 33
+      Start 33: state.intake
+
+33: Test command: <checkout>\out\core04-followup\build\bin\window_state_tests.exe "intake"
+33: Working Directory: <checkout>/out/core04-followup/build/experiments/01b
+33: Test timeout computed to be: 1500
+22/24 Test #33: state.intake .....................   Passed    0.01 sec
+test 52
+      Start 52: workspace.membership
+
+52: Test command: <checkout>\out\core04-followup\build\experiments\03\Release\workspace_tests.exe "membership"
+52: Working Directory: <checkout>/out/core04-followup/build/experiments/03
+52: Test timeout computed to be: 1500
+23/24 Test #52: workspace.membership .............   Passed    0.64 sec
+test 53
+      Start 53: workspace.generations
+
+53: Test command: <checkout>\out\core04-followup\build\experiments\03\Release\workspace_tests.exe "generations"
+53: Working Directory: <checkout>/out/core04-followup/build/experiments/03
+53: Test timeout computed to be: 1500
+24/24 Test #53: workspace.generations ............   Passed    0.01 sec
+
+The following tests passed:
+	core.replay
+	core.identity
+	core.admission
+	core.overflow
+	core.correlation
+	core.snapshot
+	core.providers
+	core.authority
+	core.session
+	core.topology
+	core.churn
+	core.windows.integration
+	core.windows.startup
+	core.windows.quiet
+	core.windows.recovery
+	core.windows.churn
+	state.identity
+	state.lifecycle
+	state.overflow
+	state.incremental
+	state.delayed
+	state.intake
+	workspace.membership
+	workspace.generations
+
+100% tests passed, 0 tests failed out of 24
+
+Label Time Summary:
+core        =  26.64 sec*proc (16 tests)
+portable    =   0.74 sec*proc (11 tests)
+windows     =  25.90 sec*proc (5 tests)
+
+Total Test time (real) =  27.89 sec
+exit=0

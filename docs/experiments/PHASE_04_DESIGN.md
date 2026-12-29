@@ -1,5 +1,9 @@
 # Diseño de GWinNOME Core
 
+La [corrección posterior de eventos e identidad](PHASE_04_EVENT_FOLLOWUP.md)
+describe la clasificación nativa explícita, los casos de conservación de la
+solicitud COM y la presentación de filas sin identidad verificable.
+
 El hilo de interfaz de gwinnome.exe posee el reductor y publica por valor mediante
 un único snapshot inmutable reemplazable. La vista proyecta IDs lógicos sin HWND.
 La capa Windows traduce HWND y HMONITOR en claves opacas para el reductor y

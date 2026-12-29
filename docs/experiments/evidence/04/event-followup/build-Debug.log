@@ -1,0 +1,43 @@
+revision=8181c3ddfd2431d3209ffc22b931771688771da9 configuration=Debug SDK=10.0.26100.0 MSVC=19.44.35230
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule <checkout>/core/CMakeLists.txt
+  state.cpp
+  gwin-core.vcxproj -> <checkout>\out\core04-followup\build\core\Debug\gwin-core.lib
+  Building Custom Rule <checkout>/platform/windows/CMakeLists.txt
+  observation.cpp
+  workspaces.cpp
+  Generando código...
+  gwin-platform-windows.vcxproj -> <checkout>\out\core04-followup\build\platform\windows\Debug\gwin-platform-windows.lib
+  Building Custom Rule <checkout>/app/CMakeLists.txt
+  main.cpp
+  inspector.cpp
+  projection.cpp
+  cards.cpp
+  Generando código...
+  gwinnome.vcxproj -> <checkout>\out\core04-followup\build\app\Debug\gwinnome.exe
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  gwin-core.vcxproj -> <checkout>\out\core04-followup\build\core\Debug\gwin-core.lib
+  Building Custom Rule <checkout>/tests/CMakeLists.txt
+  state_tests.cpp
+  gwin-core-tests.vcxproj -> <checkout>\out\core04-followup\build\tests\Debug\gwin-core-tests.exe
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  gwin-core.vcxproj -> <checkout>\out\core04-followup\build\core\Debug\gwin-core.lib
+  gwin-platform-windows.vcxproj -> <checkout>\out\core04-followup\build\platform\windows\Debug\gwin-platform-windows.lib
+  Building Custom Rule <checkout>/tests/CMakeLists.txt
+  inspector_tests.cpp
+  gwin-core-native-tests.vcxproj -> <checkout>\out\core04-followup\build\tests\Debug\gwin-core-native-tests.exe
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  Building Custom Rule <checkout>/experiments/01b/CMakeLists.txt
+  tests.cpp
+  window_state_tests.vcxproj -> <checkout>\out\core04-followup\build\bin\window_state_tests.exe
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  Building Custom Rule <checkout>/experiments/03/CMakeLists.txt
+  tests.cpp
+  workspace_tests.vcxproj -> <checkout>\out\core04-followup\build\experiments\03\Debug\workspace_tests.exe
+exit=0

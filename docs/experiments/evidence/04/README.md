@@ -1,5 +1,8 @@
 # Custodia de evidencia · GWinNOME Core
 
+La validación de la corrección posterior y sus binarios constan en
+[el expediente de seguimiento](event-followup/README.md).
+
 Fecha local 28-12-2026. Revisión ensayada
 `07c28f68a705333141faa55802106e490aabfc47`. La raíz se configuró con Visual
 Studio 17 2022 x64 y SDK 10.0.26100.0 en la G16. Entorno y resultados detallados

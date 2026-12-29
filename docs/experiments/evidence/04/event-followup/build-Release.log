@@ -1,0 +1,34 @@
+revision=8181c3ddfd2431d3209ffc22b931771688771da9 configuration=Release SDK=10.0.26100.0 MSVC=19.44.35230
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  1>Checking Build System
+  gwin-core.vcxproj -> <checkout>\out\core04-followup\build\core\Release\gwin-core.lib
+  gwin-platform-windows.vcxproj -> <checkout>\out\core04-followup\build\platform\windows\Release\gwin-platform-windows.lib
+  main.cpp
+  inspector.cpp
+  projection.cpp
+  cards.cpp
+  Generando código...
+  gwinnome.vcxproj -> <checkout>\out\core04-followup\build\app\Release\gwinnome.exe
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  gwin-core.vcxproj -> <checkout>\out\core04-followup\build\core\Release\gwin-core.lib
+  state_tests.cpp
+  gwin-core-tests.vcxproj -> <checkout>\out\core04-followup\build\tests\Release\gwin-core-tests.exe
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  gwin-core.vcxproj -> <checkout>\out\core04-followup\build\core\Release\gwin-core.lib
+  gwin-platform-windows.vcxproj -> <checkout>\out\core04-followup\build\platform\windows\Release\gwin-platform-windows.lib
+  inspector_tests.cpp
+  gwin-core-native-tests.vcxproj -> <checkout>\out\core04-followup\build\tests\Release\gwin-core-native-tests.exe
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  Building Custom Rule <checkout>/experiments/01b/CMakeLists.txt
+  tests.cpp
+  window_state_tests.vcxproj -> <checkout>\out\core04-followup\build\bin\window_state_tests.exe
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  Building Custom Rule <checkout>/experiments/03/CMakeLists.txt
+  tests.cpp
+  workspace_tests.vcxproj -> <checkout>\out\core04-followup\build\experiments\03\Release\workspace_tests.exe
+exit=0

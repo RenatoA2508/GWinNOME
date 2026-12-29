@@ -1,0 +1,30 @@
+binary_revision=07c28f68a705333141faa55802106e490aabfc47 runner_revision=8181c3ddfd2431d3209ffc22b931771688771da9 configuration=Release
+launch_to_controls_ms=278
+launch_to_inventory_probe_ms=352
+controlled_state=8 reorder=8 move_end=8 interval_ms=1539 cpu_100ns_delta=3437500 private_bytes_before=57819136 private_bytes_after=57946112
+Revision: 10 -> 34
+Inventory revision: 2 -> 10
+Identity generation: 310 -> 518
+Events received: 6 -> 30
+Grouped: 0 -> 0
+Authoritative reads: 2 -> 10
+Incremental reads: 0 -> 0
+Cancelled jobs: 1 -> 1
+Discarded results: 1 -> 1
+conventional_exit_ms=29 code=0
+PASS
+baseline-churn exit=0
+launch_to_controls_ms=254
+launch_to_inventory_probe_ms=330
+before private_bytes=57462784 cpu_100ns=2968750 handles=385 gdi=13 user=36 threads=18
+after private_bytes=57462784 cpu_100ns=2968750 handles=385 gdi=13 user=36 threads=18
+idle_ms=12034 logical_cpus=32 start_ui_us=237651 start_inventory_us=297813 last_ui_projection_us=645 reconciliation_us=11286 workspace_us=41331 received_delta=0 inventory_delta=0
+Revision: 7 -> 7
+Identity generation: 281 -> 281
+Authoritative reads: 1 -> 1
+Incremental reads: 0 -> 0
+Cancelled jobs: 0 -> 0
+Discarded results: 0 -> 0
+conventional_exit_ms=34 code=0
+PASS
+quiet exit=0

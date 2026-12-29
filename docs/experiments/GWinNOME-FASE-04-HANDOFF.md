@@ -1,5 +1,9 @@
 # GWinNOME · handoff Fase 04
 
+La entrega siguiente corrige la clasificación de eventos y las identidades
+no verificadas, y permite distinguir el fixture de GWinNOME. Consultar antes
+de repetir el recorrido físico. [Hallazgo y compilación corregida](PHASE_04_EVENT_FOLLOWUP.md).
+
 **Núcleo implementado y disponible para demostración.** La Fase 04 sigue abierta
 hasta auditoría independiente y decisión de Renato. El punto de partida fue
 `c263ff38ad52c4c12075a124e845c600d0cb2e3b`; main, origin/main y main remoto

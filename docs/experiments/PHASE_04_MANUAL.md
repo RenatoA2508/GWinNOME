@@ -1,5 +1,9 @@
 # Recorrido de Renato · G16
 
+Para retomar la prueba después del hallazgo de actividad e identidad, usa el
+[recorrido dirigido y el binario corregido](PHASE_04_EVENT_FOLLOWUP.md#recorrido-dirigido-en-la-g16).
+La secuencia de esta página conserva el alcance del recorrido completo.
+
 Realizar en una sesión estándar y con trabajo guardado. Registra revisión,
 configuración, build, pasos observados y anomalías en términos de estados y
 contadores. Usa aplicaciones de prueba sin documentos personales. Instrucciones
