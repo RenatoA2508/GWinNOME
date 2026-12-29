@@ -2,6 +2,8 @@
 
 ## 2026-12-29 · 05.5-A Controlled Window Activation and Overview Consolidation
 
+- Correlated the final G16 trace with Kernel-Power and SleepStudy. The intent was revoked by a snapshot before `Off`. Recorded proposed D168 for independent review and the conditional fixture pilot plan. [Results](docs/experiments/PHASE_05_05_A_RESULTS.md#último-intento-físico-con-traza-causal) · [Decision and pilot scope](docs/experiments/PHASE_05_05_AUTHORITY_REVIEW.md).
+
 - Added a bounded causal history of experimental intent creation, rejection, revocation and context invalidation to the existing diagnostics export. The Overview footer shows whether an intent is pending. The existing native test binary supplies the synthetic fixture for the directed G16 run. [D44 trace](docs/experiments/PHASE_05_05_D44_CAUSAL_TRACE.md) · [G16 guide](docs/experiments/PHASE_05_05_D44_FINAL_RUN.md).
 
 - Rechecked the historical Windows power intervals, prepared directed D44 collection, and extended the portable test simulator with selection, foreground and result cases. The directed physical trace and operational approval remain pending. [Handoff](docs/experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).

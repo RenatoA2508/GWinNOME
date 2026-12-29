@@ -74,3 +74,18 @@ Las repeticiones Debug diagnósticas pasaron de forma aislada y junto al caso DW
 Ubuntu 24.04 WSL2 con GCC 13.3.0 pasó **22/22** por compilación e invocación directa. Los avisos de inicialización parcial en `tests/unit/state_tests.cpp` son preexistentes. El límite de caducidad se verificó en el Gate portable con reloj controlado. La entrega anticipada, los contadores y la conservación tras reanudación se comprobaron con mensajes controlados en Windows. Estas pruebas no abarcan una transición física con el binario instrumentado.
 
 SHA-256 de `out/overview055/d44/app/Release/gwinnome.exe`: `5901e7aa0b8b839679f16810fbcacfd6517cea63da362ddb3e0ad9f3bbd57203`. SHA-256 Debug: `151696b08813898c44def01879f45d54bd9dae8edc3e1988e04519e9610456b4`. Los originales de la regresión y control quedan en `out/overview055/d44/`, y `d44-portable-wsl.log` en el directorio padre. Se conserva el expediente independiente del intento anterior. D44 permanece abierta y 05.5-B sigue bloqueada.
+
+## Último intento físico con traza causal
+
+29 de diciembre de 2026, G16, Windows 11 x64 26300.10251, corriente alterna, placeholders, Release `023af04cb39f264f4718391060854092171c9c25`. Se cotejaron los cuatro originales en `out/overview055/evidence/20261229T2247511983603Z/`. `capture.json` registra HEAD `2aa70cfbf35fcbcb55f36ea676a75e20b1c381ff`, 22:47:51.2352103–22:49:40.6912174 UTC y el SHA-256 Release, coincidente con el ejecutable local. Se verificó el par 506/507 en System. La exportación se escribió a las 22:48:53.108 UTC, después de reanudar. SleepStudy distingue la fase Sleep de Screen Off. [Contrato de SleepStudy, consulta 2026-12-29](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-sleepstudy).
+
+| Oráculo | Dictamen |
+|---|---|
+| D44.1 · Contexto | **No cumple.** La intención 1 se creó a las 22:48:04.763 UTC, pero ya estaba en cero al llegar `Off`. |
+| D44.2 · Entrega | **Acreditada.** `536/32787 display=0` a las 22:48:08.979 UTC, ~53,0 ms después del 506. `display=1` a las 22:48:40.562 UTC, ~12,8 ms después del 507. |
+| D44.3 · Revocación | **No cumple para energía.** `causal_seq=4` registró revocación por snapshot a las 22:48:05.805 UTC, ~1,041 s después de crear y ~3,174 s antes de `Off` según el reloj monotónico. `pending=1→0`, Gate `2→3`. La propia señal produjo `causal_seq=5`, `power_barrier/invalidated`, `pending=0→0`, Gate `3→4` y `revoked=0`. Cinco registros causales, cero sobrescrituras. |
+| D44.4 · Superficies y DWM | **Acreditado en placeholders.** Dos superficies a cero en `Off`. DWM activo e incierto quedaron en cero. No se probó retirada con DWM activo ni retorno físico de COM. |
+| D44.5 · Autoridad y recuperación | **Acreditado en la traza.** `authority=blocked`, `simulated=0`, sin ejecución externa. Tras `On`, cero pendientes y superficies, evaluaciones sin incremento ni reapertura automática. |
+| D44.6 · Windows | **Acreditado.** 506 22:48:08.9260520 → 507 22:48:40.5491757 UTC (31,6231237 s). SleepStudy sesión 27, 17:48:09–17:48:40 UTC−5 con marcas de un segundo, duración interna Sleep de 31,515372 s y salida por teclado. Captura consigna el botón físico como método previsto. |
+
+**Dictamen físico.** Causa lógica de la revocación identificada. D44.1 y D44.3 siguen abiertos bajo D166. El intento aporta evidencia reutilizable de las demás propiedades dentro del perfil medido. El [dictamen técnico y la propuesta D168](PHASE_05_05_AUTHORITY_REVIEW.md#propuesta-d168) delimitan el punto de decisión.

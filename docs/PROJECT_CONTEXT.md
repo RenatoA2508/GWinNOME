@@ -2,7 +2,7 @@
 
 **29 de diciembre de 2026 · 05.4 cerrada con limitaciones · 05.5-A con D44 físico pendiente**
 
-- **[05.5-A · Handoff intermedio](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).** El intento físico anterior confirma Sleep y retirada propia, con la intención ya revocada al recibir `Off`. El Release instrumentado añade una traza causal y un indicador de intención pendiente para la [nueva prueba dirigida en la G16](experiments/PHASE_05_05_D44_FINAL_RUN.md). D44 sigue abierta y la autoridad de producción permanece bloqueada.
+- **[05.5-A · Punto de decisión](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).** El último intento confirma Sleep y retirada propia. El snapshot revocó la intención antes de `Off`. D44 sigue abierta bajo D166. [D168 Proposed](experiments/PHASE_05_05_AUTHORITY_REVIEW.md#propuesta-d168) plantea una excepción limitada para revisar. 05.5-B y Fase 06 requieren sus autorizaciones separadas.
 
 - **[05.4 · Activation Readiness and Interaction Gate](experiments/GWinNOME-FASE-05-04-HANDOFF.md).** Evaluación experimental integrada, concesión exclusivamente sintética en pruebas, recorrido físico satisfactorio comunicado y autoridad de producción bloqueada. [Cierre](experiments/PHASE_05_04_CLOSURE.md). La comprobación causal de D44 pasa al [mandato 05.5-A](experiments/PHASE_05_05_OWNER_MANDATE.md). 05.5-B requiere acreditar las barreras, auditoría independiente y autorización operativa específica. [Informe D22/D44/D154](experiments/PHASE_05_04_AUTHORITY.md) · [Guía](experiments/PHASE_05_04_MANUAL.md).
 
