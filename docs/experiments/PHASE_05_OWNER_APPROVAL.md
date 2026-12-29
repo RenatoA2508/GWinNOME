@@ -54,3 +54,11 @@ El mandato autoriza únicamente **05.2 · Dynamic Window Previews** bajo D145–
 Renato aprueba **05.2 · ACCEPTED WITH LIMITATIONS** sobre la revisión oficial `41a9e6b0eca590b7be12eac2bb520d2f0565a6af` y autoriza exclusivamente su cierre formal y 05.3, Multi-Monitor Activities Overview, bajo D139–D164. El cierre documental precede a producción. 05.3 reutiliza el Core y añade superficies propias coordinadas, reparto observacional, selección común, navegación física y revocación conjunta. El transporte DWM conserva un solo destino en primer plano y un presupuesto y plazo compartidos para toda la apertura.
 
 Aplican D79, D103 y D137, D22 y D44, Nivel 1, Explorer activo y usuario estándar. O12 sigue REVIEW, D25 y D26 abiertos, K09 y K14 conservan su estado y ADR 0020 sigue Proposed. Solo commits locales en main. La visibilidad queda pendiente de resolución independiente. 05.3 requiere auditoría independiente y aprobación expresa de Renato para su cierre. 05.4, 05.5 y Fase 06 requieren mandatos separados. [Cierre 05.2](PHASE_05_02_CLOSURE.md) · [Diseño](PHASE_05_DESIGN.md).
+
+## Aceptación de 05.3 y mandato independiente para 05.4
+
+Renato aprueba **ACCEPTED WITH LIMITATIONS** en la revisión oficial `949779f24048baefee7d7a81da36de92af607917`.
+
+> el recorrido fisico en windows fue correcto y no hubo anomalias, las 18 pruebas en fedora pasaron correctamente, cerremos 05.3 y genera el prompt para 05.4
+
+[Cierre y procedencia](PHASE_05_03_CLOSURE.md) · [Mandato de 05.4](PHASE_05_04_OWNER_MANDATE.md). D01–D164 conservan su alcance.

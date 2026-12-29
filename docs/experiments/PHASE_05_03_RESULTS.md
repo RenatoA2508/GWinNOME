@@ -11,8 +11,9 @@ Código verificado `cdc05b10bf83134bc202239fc3f3b298213e0c10`. Windows 11 x64, b
 | Windows Release | 29/30 en la corrida completa (59,03 s). El caso de recursos DWM pasó 1/1 al repetirlo por separado sobre el mismo binario (13,38 s). La primera ejecución se detuvo al esperar que Windows concediera primer plano al destino. |
 | Windows Debug | 30/30 CTest, 71,46 s. |
 | Ubuntu 24.04.4 WSL2, GCC 13.3.0 | 18/18 invocaciones directas, 11 Core y 7 Overview. CMake no estaba instalado en esa distribución. |
-| Fedora 45 nativo y auditoría independiente de 05.3 | Pendientes. Las ejecuciones de 05.2 tienen su propio expediente. |
-| Recorrido humano G16 de 05.3 | Pendiente. Las comprobaciones Windows de esta tabla se automatizaron con HWND reales. |
+| Auditoría independiente de ChatGPT, revisión oficial `949779f24048baefee7d7a81da36de92af607917`, Debian, GCC 14.2.0 | 18/18 portables. |
+| Fedora 45 nativo | 18/18 comunicadas por Renato. |
+| Recorrido humano G16 de 05.3 | Satisfactorio sin anomalías comunicadas por Renato. Cobertura global sin resultados individuales. |
 
 La primera ejecución dirigida obtuvo 3/4 y detectó que el salto Tab fallaba. Se corrigió el cálculo del extremo del recorrido nativo. La segunda obtuvo 4/4, y ambos casos nuevos de HWND pasaron en Release y Debug. La denegación de primer plano del caso de recursos en Release se conserva como resultado de la primera corrida, con una repetición dirigida en vez de repetir toda la batería. El requisito de primer plano se mantuvo.
 

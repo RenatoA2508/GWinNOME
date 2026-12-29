@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · 05.3 formal closure
+
+- Recorded Renato’s acceptance with limitations and the separate 05.4 mandate. Preserved Release 29/30, the directed DWM rerun, O12 REVIEW and Proposed ADR 0020. [Closure](docs/experiments/PHASE_05_03_CLOSURE.md).
+
 ## 2026-12-29 · 05.3 Multi-Monitor Activities Overview
 
 - Coordinated one Overview session across observed Windows monitors, with independent layouts and pages, shared selection, and navigation in virtual desktop coordinates.

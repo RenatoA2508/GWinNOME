@@ -1,6 +1,6 @@
 # GWinNOME · handoff 05.3
 
-**05.3 · Multi-Monitor Activities Overview** queda para auditoría independiente de ChatGPT y revisión de Renato. **05.2 · ACCEPTED WITH LIMITATIONS** se formalizó antes de modificar producción. [Cierre](PHASE_05_02_CLOSURE.md) · [Mandato](PHASE_05_OWNER_APPROVAL.md#aceptación-de-052-y-mandato-independiente-para-053) · [Guía G16 y Fedora nativo](PHASE_05_03_MANUAL.md).
+**05.3 · Multi-Monitor Activities Overview** queda [ACCEPTED WITH LIMITATIONS](PHASE_05_03_CLOSURE.md) tras auditoría independiente y aprobación expresa de Renato. **05.2 · ACCEPTED WITH LIMITATIONS** se formalizó antes de modificar producción. [Cierre](PHASE_05_02_CLOSURE.md) · [Mandato](PHASE_05_OWNER_APPROVAL.md#aceptación-de-052-y-mandato-independiente-para-053) · [Guía G16 y Fedora nativo](PHASE_05_03_MANUAL.md).
 
 El punto de partida `41a9e6b0eca590b7be12eac2bb520d2f0565a6af` coincidía en HEAD, main, origin/main y refs/heads/main en GitHub. Árbol e índice estaban limpios. `cb58b95` contiene solo el cierre 05.2 y el mandato. `cdc05b1` integra 05.3 y su validación dirigida. Los commits son locales en main. La discrepancia de visibilidad queda pendiente de resolución independiente.
 
@@ -26,4 +26,4 @@ Compilación Release en `out/overview053/app/Release/gwinnome.exe`. Usa Activida
 
 En la G16, Debug pasó 30/30. Release pasó 29/30 y 1/1 en la repetición dirigida por denegación de primer plano. Ambos perfiles probaron dos superficies Windows a 120 y 96 DPI, transferencia DWM, rollback y revocación coordinada. WSL2 con GCC 13.3 pasó 18/18 por invocación directa. Release y Debug verificaron PE x64 y manifiesto PerMonitorV2. [Resultados](PHASE_05_03_RESULTS.md).
 
-Revisar la [matriz O01–O12](PHASE_05_03_VALIDATION.md) y los [resultados por entorno](PHASE_05_03_RESULTS.md). Ejecutar el [recorrido físico](PHASE_05_03_MANUAL.md) con la pantalla interna y con un monitor conectado, incluidas transiciones y óptica cuando proceda. Repetir el portable en Fedora 45 nativo con la revisión entregada. O12, K09, K14 y G12 general siguen REVIEW. D25 y D26 siguen abiertos. D22, D44, D79, D103 y D137 conservan sus alcances. 05.4, 05.5 y Fase 06 requieren mandatos separados.
+La auditoría independiente de la revisión oficial pasó 18/18 en Debian con GCC 14.2.0. Renato comunicó 18/18 en Fedora 45 nativo y recorrido físico Windows satisfactorio. La [matriz O01–O12](PHASE_05_03_VALIDATION.md) conserva los pendientes específicos. O12, K09, K14 y G12 general siguen REVIEW. D25 y D26 siguen abiertos. El [mandato de 05.4](PHASE_05_04_OWNER_MANDATE.md) conserva D22, D44, D79, D103, D137 y D154. 05.5 y Fase 06 requieren mandatos separados.
