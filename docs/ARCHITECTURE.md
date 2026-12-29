@@ -1,5 +1,9 @@
 # Architecture proposal
 
+## Activation assessment · 05.4
+
+App records a discrete selected-window intent in the portable gate and queries a private Windows observer. Open generation and existing Core signals govern the lifetime. The observer returns a reason and uses the existing workspace publications. App holds blocked authority, while the simulation adapter belongs to the portable test target. [Design](experiments/PHASE_05_04_DESIGN.md).
+
 ## Activities Overview · 05.3
 
 The UI-thread coordinator owns one logical Overview session and one host per observed display surface. It consumes Core snapshots through the portable model and projects one observational assignment and selection across the hosts. Each host owns its controls, client geometry and renderer. The application routes existing barriers to coordinated revocation. The single experimental DWM provider can bind only the foreground host under the shared lease and aggregate budget. [Design](experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz) · [ADR 0020 Proposed](adr/0020-activities-overview.md).

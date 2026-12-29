@@ -1,0 +1,30 @@
+# 05.4 · informe de autorización futura
+
+Una solicitud de primer plano para una ventana externa existente es técnicamente viable con `SetForegroundWindow`, sujeta al contrato de Windows. 05.4 entrega evaluación observacional. D22, D44, D153, D154 y D158 conservan su alcance. El [diseño y las fuentes](PHASE_05_04_DESIGN.md) describen las comprobaciones y sus límites.
+
+| Barrera | Evidencia y decisión pendiente |
+|---|---|
+| D22 · identidad y autoridad | El token de Core conserva carácter observacional. Las generaciones, el registro, las señales de ciclo de vida y la lectura nativa reducen la carrera observación/uso. La correlación no es atómica con una eventual llamada de Windows. Reutilización indistinguible de HWND dentro de un proceso y pérdidas silenciosas permanecen abiertas. Cualquier mecanismo futuro debe justificar ese riesgo y obtener autorización. [01B](PHASE_01B_CLOSURE.md). |
+| D44 · energía y sesión | C11 recuperó el uso después de Modern Standby y careció de eventos internos sleep/wake en la traza. G12 original conserva FAIL de retirada y estado de captura incierto. G12 dirigido conserva PASS por Off con un fixture y modo opt-in, con G12 general REVIEW. K09 observó recuperación y comunicación humana, con transición interna y F5 sin detalle suficiente. 05.4 instrumenta invalidación lógica de intenciones, retirada conjunta y no reproducción. No se ha correlacionado la barrera integrada con Screen Off, entrada y salida reales de Modern Standby y fase Sleep. D44 permanece abierta. [C11](PHASE_01C_CLOSURE.md) · [G12 original](PHASE_02_FINAL_VALIDATION.md#g12--escena-y-recursos-en-modern-standby) · [G12 dirigido](PHASE_02_G12_DISPLAY_VALIDATION.md) · [K09](PHASE_04_VALIDATION.md). |
+| D154 · capacidad específica | La política de producción deniega toda autoridad exterior. El adaptador simulado se compila en pruebas portables y registra solo una ejecución sintética. La revisión independiente y la aprobación expresa de Renato son requisitos para introducir un ejecutor real. Restaurar, cerrar, mover y redimensionar exigen decisiones propias. [D153–D158](PHASE_05_OWNER_APPROVAL.md). |
+| Windows · aceptación final | Un gesto local en una superficie de primer plano es contexto, sin derecho contractual persistente. Un menú, pérdida del foreground, escritorio distinto, UIPI, sesión incompatible, modalidad real o un resultado no corroborable pueden impedir la acción. El uso futuro exige tratamiento explícito de denegación y resultado indeterminado. [Contrato de Windows](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setforegroundwindow). |
+
+**Alternativas descartadas.** `SetActiveWindow` se limita al hilo propio, `SwitchToThisWindow` no ofrece una base compatible para la función, y las APIs de restauración, cambio de Z y manipulación de ventanas exceden la capacidad. Se excluyen inyección, `AttachThreadInput` para forzar foco, entrada sintética para ganar permisos, cambios de timeout o registro, elevación, servicios y llamadas privadas a escritorios. [SetActiveWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setactivewindow) · [SwitchToThisWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-switchtothiswindow).
+
+## Evidencia exigida antes de una decisión de activación
+
+1. Correlacionar una intención pendiente en la G16 con cada señal física disponible, su revocación y el cierre de sus superficies. Distinguir hora interna de entrega, Screen Off, Sleep de bajo consumo y reanudación del sistema. Conservar señales ausentes, tardías y retiradas inciertas. No atribuir garantía de cancelación física a la revisión lógica. Si el contexto es inseguro o ambiguo, conservar aislada la capacidad.
+2. Someter a revisión la identidad y la continuidad en una campaña acotada de fixtures. Exigir mismo usuario, integridad permitida, sesión y escritorio actual acreditados, estado visible y no minimizado, modalidad y protección verificadas, host propio en foreground, observación vigente y comprobación inmediatamente anterior a la llamada. Aceptar expresamente el riesgo residual de identidad o aplazar la capacidad.
+3. Si Renato aprueba un piloto separado tras auditoría, emitir un permiso temporal de activación para una sola intención y ventana con consumo único. Revocarlo al cruzar las barreras, al perder la condición de foreground del host, al caducar o al retirar la función. Cualquier intento exige una acción expresa nueva y una revalidación completa.
+4. Ante una autorización futura, dejar a Windows aceptar o denegar una solicitud única. Corroborar foreground con `GetForegroundWindow` y nueva correlación de identidad, en una ventana temporal acotada de observación. Denegación, ventana diferente, estado transitorio, token revocado o resultado ambiguo se presentan como resultados separados. No reintentar ni redirigir a otro destino automáticamente.
+5. Ante fallo, preservar Escape, salida del Inspector, modo seguro y terminación por PID de la instancia exacta. El usuario puede elegir la aplicación con Alt+Tab o Task View. No forzar una restauración de foco que pueda afectar al siguiente destino elegido por el usuario.
+
+## Propuestas pendientes del propietario
+
+| Propuesta | Alcance |
+|---|---|
+| D165 · Proposed | Mantener la frontera de evaluación de 05.4 y exigir un permiso temporal ligado a una sola intención de activación para cualquier piloto futuro. |
+| D166 · Proposed | Condicionar toda propuesta de alcance D44 al resultado de la campaña física dirigida, con intención pendiente, registro UTC y evidencia de la fase Sleep. Separar resultado lógico, recursos DWM y retorno COM. |
+| D167 · Proposed | Si las barreras se acreditan y Renato lo autoriza después de auditoría, considerar un primer piloto limitado a `SetForegroundWindow` con confirmación observacional, sin restauración ni otro efecto externo. |
+
+Ni el dictamen de viabilidad ni las propuestas constituyen autorización. ADR 0019 conserva su aceptación observacional, ADR 0020 sigue Proposed y O12, K09, K14 y G12 general siguen REVIEW. D25 y D26 siguen abiertos.

@@ -39,4 +39,6 @@
 
 [05.2 handoff](docs/experiments/GWinNOME-FASE-05-02-HANDOFF.md) records the experimental DWM transport, remaining validation and next authorization gate.
 
+[05.4 handoff](docs/experiments/GWinNOME-FASE-05-04-HANDOFF.md) records the integrated assessment and the independent review and physical validation gates. The production activation authority remains blocked.
+
 [05.3 handoff](docs/experiments/GWinNOME-FASE-05-03-HANDOFF.md) records the coordinated multi-monitor implementation and its formal closure.

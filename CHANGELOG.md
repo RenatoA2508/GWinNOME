@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · 05.4 Activation Readiness and Interaction Gate
+
+- Added opt-in bilingual assessment, portable intent lifetime and reasons, simulation confined to tests and bounded local diagnostics of session and power revocation. [Design](docs/experiments/PHASE_05_04_DESIGN.md) · [Authority report](docs/experiments/PHASE_05_04_AUTHORITY.md).
+
 ## 2026-12-29 · 05.3 formal closure
 
 - Recorded Renato’s acceptance with limitations and the separate 05.4 mandate. Preserved Release 29/30, the directed DWM rerun, O12 REVIEW and Proposed ADR 0020. [Closure](docs/experiments/PHASE_05_03_CLOSURE.md).

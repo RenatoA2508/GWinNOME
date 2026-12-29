@@ -1,5 +1,9 @@
 # Security, recovery and ownership of side effects
 
+## Activation assessment · 05.4
+
+The assessment grants no external authority. An observed session or power barrier revokes a pending intent before resource retirement. A new context requires a fresh explicit assessment. Existing safe mode and PID recovery remain available. The ring records signal, time, generations and aggregate resource state in opt-in local diagnostics. D22, D44, D153, D154 and D158 remain in effect. [Authority report](experiments/PHASE_05_04_AUTHORITY.md).
+
 ## Activities Overview · 05.3
 
 All hosts and controls belong to the application UI thread. Local activation and focus transfer apply to those HWNDs. Core tokens carry observational selection only. Closing or revoking the session removes all hosts, cancels DWM checking and withdraws the single preview destination. A failed retirement leaves the transport quarantined. App keeps its session, power, safe-mode and independent PID recovery routes. [Design](experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz).

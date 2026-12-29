@@ -1,5 +1,9 @@
 # Ranked risk register
 
+## 05.4 · Activation assessment
+
+Foreground policy remains with Windows. A fresh fingerprint cannot make a read and later native action atomic. Modal state, protection and desktop readback can be incomplete. Physical energy-signal ordering and DWM withdrawal need their directed oracles. A controlled message validates application behavior from receipt only. [Authority report](experiments/PHASE_05_04_AUTHORITY.md).
+
 ## 05.3 · Multi-Monitor Activities Overview
 
 - A changed or unprovable topology can cause the session to close. The application uses a fresh publication and explicit reopen after a barrier. Windows monitor identities are scoped to the observed topology.

@@ -62,3 +62,5 @@ Renato aprueba **ACCEPTED WITH LIMITATIONS** en la revisión oficial `949779f240
 > el recorrido fisico en windows fue correcto y no hubo anomalias, las 18 pruebas en fedora pasaron correctamente, cerremos 05.3 y genera el prompt para 05.4
 
 [Cierre y procedencia](PHASE_05_03_CLOSURE.md) · [Mandato de 05.4](PHASE_05_04_OWNER_MANDATE.md). D01–D164 conservan su alcance.
+
+Las propuestas D165–D167 quedan para revisión en el [informe de autoridad](PHASE_05_04_AUTHORITY.md). Su estado es Proposed.

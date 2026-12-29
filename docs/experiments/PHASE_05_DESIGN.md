@@ -9,7 +9,8 @@ El primer incremento agrega Activities Overview al ejecutable de Core. El Inspec
 | 05.1 | Primera superficie funcional. Snapshots de Core, tarjetas propias, placeholders, selección y navegación locales, invalidación y recuperación. |
 | 05.2 | Miniaturas DWM, resolución observacional interna, elegibilidad, límite inicial de 20 relaciones y retirada conservadora. Requiere mandato. |
 | 05.3 | Coordinación simultánea por monitor, navegación común y ampliación de casos físicos de topología y DPI. Mandato exclusivo posterior al cierre de 05.2. |
-| 05.4–05.5 | Consolidación y validación de Fase 05. Cada capacidad de actuación sobre ventanas reales exige su propia puerta, incluida activación y, separadamente, restauración y cierre. Requieren mandatos. |
+| 05.4 | [Evaluación de activación](PHASE_05_04_DESIGN.md), separación de autoridad y barrera de energía integrada. [Mandato separado](PHASE_05_04_OWNER_MANDATE.md). |
+| 05.5 | Consolidación y validación de Fase 05. Cada capacidad de actuación sobre ventanas reales exige su propia puerta, incluida activación y, separadamente, restauración y cierre. Requieren mandatos. |
 
 ## Diseño de 05.1
 

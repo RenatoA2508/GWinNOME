@@ -1,5 +1,9 @@
 # Entorno de desarrollo Windows x64 · 01A y 01B
 
+## 05.4 · Evaluación de activación
+
+Usa el mismo objetivo `gwinnome` y `--experimental-activation-assessment`. El banco dirigido incorpora `gwin-interaction-tests` y los casos nativos de Overview. La [guía 05.4](experiments/PHASE_05_04_MANUAL.md) incluye comandos Release y Debug, correlación D44 y una ruta independiente de recuperación.
+
 ## 05.3 · Activities Overview multimonitor
 
 El objetivo `gwinnome` sigue siendo el único ejecutable integrado. Usa el Inspector o `--overview` para abrir superficies coordinadas y `--experimental-dwm-previews` para la variante de primer plano. Consulta compilación Release y Debug, verificación dirigida y recorrido físico. [Guía 05.3](experiments/PHASE_05_03_MANUAL.md).

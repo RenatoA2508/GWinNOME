@@ -47,3 +47,9 @@ environments. K09 and K14 remain REVIEW. D22, D44 and the general G12 REVIEW
 remain in effect. ADRs 0007, 0008, 0013 and 0015 remain Proposed. External
 mutation, capture, private integration, Explorer replacement and global
 hotkeys are outside the accepted boundary. [Residual risks](../experiments/PHASE_04_CLOSURE.md#limitaciones-y-condiciones-para-incrementos-autorizados).
+
+05.4 reuses the accepted observational boundary for a proposed interaction
+gate. Native readback reports a disposition to the UI writer. The linked
+application has blocked external authority, and the test executor belongs
+to the portable test target. [Design](../experiments/PHASE_05_04_DESIGN.md) ·
+[ADR 0020 Proposed](0020-activities-overview.md).
