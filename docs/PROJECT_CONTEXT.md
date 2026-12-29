@@ -1,8 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**29 de diciembre de 2026 · 05.3 cerrada · 05.4 entregada para revisión**
+**29 de diciembre de 2026 · 05.4 cerrada con limitaciones · 05.5-A autorizada**
 
-- **[05.4 · Activation Readiness and Interaction Gate](experiments/GWinNOME-FASE-05-04-HANDOFF.md).** Evaluación experimental integrada, concesión exclusivamente sintética en pruebas, D44 pendiente de campaña física y autoridad de producción bloqueada. [Informe D22/D44/D154](experiments/PHASE_05_04_AUTHORITY.md) · [Guía](experiments/PHASE_05_04_MANUAL.md).
+- **[05.4 · Activation Readiness and Interaction Gate](experiments/GWinNOME-FASE-05-04-HANDOFF.md).** Evaluación experimental integrada, concesión exclusivamente sintética en pruebas, recorrido físico satisfactorio comunicado y autoridad de producción bloqueada. [Cierre](experiments/PHASE_05_04_CLOSURE.md). La comprobación causal de D44 pasa al [mandato 05.5-A](experiments/PHASE_05_05_OWNER_MANDATE.md). 05.5-B requiere acreditar las barreras, auditoría independiente y autorización operativa específica. [Informe D22/D44/D154](experiments/PHASE_05_04_AUTHORITY.md) · [Guía](experiments/PHASE_05_04_MANUAL.md).
 
 - **[05.3 · Multi-Monitor Activities Overview](experiments/GWinNOME-FASE-05-03-HANDOFF.md).** `gwinnome.exe` abre superficies coordinadas con selección local y proyección común. DWM experimental conserva un destino propio en primer plano y presupuesto y plazo agregados. [ACCEPTED WITH LIMITATIONS](experiments/PHASE_05_03_CLOSURE.md) tras auditoría independiente y aprobación expresa de Renato. [Mandato de 05.4](experiments/PHASE_05_04_OWNER_MANDATE.md). [Validación](experiments/PHASE_05_03_VALIDATION.md) · [Guía](experiments/PHASE_05_03_MANUAL.md).
 

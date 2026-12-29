@@ -2,6 +2,8 @@
 
 ## 2026-12-29 · 05.4 Activation Readiness and Interaction Gate
 
+- Recorded Renato’s acceptance with limitations and D165–D167 within their stated conditions. Preserved both complete Windows runs at 34/35, the separate DWM reruns, the physical Sleep evidence and the missing application trace. The [05.5-A mandate](docs/experiments/PHASE_05_05_OWNER_MANDATE.md) carries forward causal D44 verification. [Closure](docs/experiments/PHASE_05_04_CLOSURE.md).
+
 - Added opt-in bilingual assessment, portable intent lifetime and reasons, simulation confined to tests and bounded local diagnostics of session and power revocation. [Design](docs/experiments/PHASE_05_04_DESIGN.md) · [Authority report](docs/experiments/PHASE_05_04_AUTHORITY.md).
 
 ## 2026-12-29 · 05.3 formal closure

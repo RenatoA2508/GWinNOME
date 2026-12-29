@@ -1,5 +1,7 @@
 # 05.4 · guía física dirigida en la G16
 
+El [cierre de 05.4](PHASE_05_04_CLOSURE.md) conserva el recorrido satisfactorio y los dos intervalos Sleep corroborados. La comprobación causal que quedó pendiente pasa al [mandato 05.5-A](PHASE_05_05_OWNER_MANDATE.md), que reutiliza la exportación de Diagnósticos de esta guía.
+
 Usa una sesión local de usuario estándar, Explorer y DWM activos y dos ventanas sintéticas con datos de prueba. Guarda tu trabajo personal antes de la campaña. Anota la revisión, la configuración, si estás en batería o corriente y si usas un monitor externo. Mantén las preferencias existentes de suspensión, bloqueo, pantalla y foreground.
 
 ```powershell

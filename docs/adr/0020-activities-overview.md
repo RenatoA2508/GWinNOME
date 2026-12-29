@@ -22,7 +22,7 @@ Portable projection, lifecycle, layout and spatial navigation depend on Core val
 
 ## Follow-up and acceptance
 
-05.1 and [05.2](../experiments/PHASE_05_02_CLOSURE.md) are accepted within their tested limits. Specific optical and physical energy evidence remains open for experimental DWM. The owner accepted [05.3 with limitations](../experiments/PHASE_05_03_CLOSURE.md) and separately authorized the observational [05.4 increment](../experiments/PHASE_05_04_OWNER_MANDATE.md). ADR 0005 retains its historical experimental scope. External activation, restoration and close require separate gates. D22, D44, D25, D26, K09, K14, O12 and the general G12 REVIEW retain their prior scope. [05.2 validation](../experiments/PHASE_05_02_VALIDATION.md)
+05.1 and [05.2](../experiments/PHASE_05_02_CLOSURE.md) are accepted within their tested limits. Specific optical and physical energy evidence remains open for experimental DWM. The owner accepted [05.3 with limitations](../experiments/PHASE_05_03_CLOSURE.md) and [05.4 with limitations](../experiments/PHASE_05_04_CLOSURE.md). D165–D167 define the conditions for [05.5](../experiments/PHASE_05_05_OWNER_MANDATE.md). ADR 0005 retains its historical experimental scope. External activation, restoration and close require separate gates. D22, D44, D25, D26, K09, K14, O12 and the general G12 REVIEW retain their prior scope. [05.2 validation](../experiments/PHASE_05_02_VALIDATION.md)
 
 ## Technical sources
 

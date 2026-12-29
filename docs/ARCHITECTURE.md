@@ -2,7 +2,7 @@
 
 ## Activation assessment · 05.4
 
-App records a discrete selected-window intent in the portable gate and queries a private Windows observer. Open generation and existing Core signals govern the lifetime. The observer returns a reason and uses the existing workspace publications. App holds blocked authority, while the simulation adapter belongs to the portable test target. [Design](experiments/PHASE_05_04_DESIGN.md).
+App records a discrete selected-window intent in the portable gate and queries a private Windows observer. Open generation and existing Core signals govern the lifetime. The observer returns a reason and uses the existing workspace publications. App holds blocked authority, while the simulation adapter belongs to the portable test target. [Design](experiments/PHASE_05_04_DESIGN.md). D165 requires a temporary, revocable, single-consumption permit bound to a distinct explicit intent if a pilot is authorized. D167 keeps any real executor behind the separate 05.5-B gate. [Authority](experiments/PHASE_05_04_AUTHORITY.md).
 
 ## Activities Overview · 05.3
 

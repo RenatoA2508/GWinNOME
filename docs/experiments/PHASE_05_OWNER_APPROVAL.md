@@ -55,6 +55,10 @@ Renato aprueba **05.2 · ACCEPTED WITH LIMITATIONS** sobre la revisión oficial 
 
 Aplican D79, D103 y D137, D22 y D44, Nivel 1, Explorer activo y usuario estándar. O12 sigue REVIEW, D25 y D26 abiertos, K09 y K14 conservan su estado y ADR 0020 sigue Proposed. Solo commits locales en main. La visibilidad queda pendiente de resolución independiente. 05.3 requiere auditoría independiente y aprobación expresa de Renato para su cierre. 05.4, 05.5 y Fase 06 requieren mandatos separados. [Cierre 05.2](PHASE_05_02_CLOSURE.md) · [Diseño](PHASE_05_DESIGN.md).
 
+## Cierre de 05.4 y mandato de 05.5-A
+
+El 29 de diciembre de 2026 Renato aprobó expresamente [05.4 como ACCEPTED WITH LIMITATIONS](PHASE_05_04_CLOSURE.md), incluida la pérdida documentada de la traza interna tras reiniciar. [D165–D167](PHASE_05_04_AUTHORITY.md#decisiones-del-propietario) se aprueban con las condiciones expresas de su alcance y D01–D164 conservan sus alcances. Renato autoriza [05.5-A](PHASE_05_05_OWNER_MANDATE.md). 05.5-B exige barreras acreditadas, revisión independiente y una autorización operativa específica.
+
 ## Aceptación de 05.3 y mandato independiente para 05.4
 
 Renato aprueba **ACCEPTED WITH LIMITATIONS** en la revisión oficial `949779f24048baefee7d7a81da36de92af607917`.

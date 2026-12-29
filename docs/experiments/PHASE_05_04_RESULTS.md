@@ -12,7 +12,7 @@ Implementación `8d6814e3d8d0fee090f4243166c79cf5ee371bd3`. ASUS ROG Strix G16 G
 | Windows Debug completa | **34/35** en 62,34 s. El mismo caso DWM falló en la espera inicial de foreground. |
 | Windows repeticiones dirigidas | El caso DWM pasó **1/1 Release** en 13,45 s y **1/1 Debug** en 13,34 s sobre los mismos binarios. El suplemento `ccad5e4db6e3` amplió el banco nativo y pasó **2/2** en cada configuración, en 5,04 s y 4,67 s respectivamente. |
 | Ubuntu WSL2 | **22/22** en las invocaciones compiladas con GCC 13.3.0. Los avisos por inicializadores de agregados proceden de `tests/unit/state_tests.cpp`. |
-| Fedora 45 nativo de 05.4, recorrido físico de 05.4 y revisión independiente | Pendientes. La evidencia de 05.3 queda en su expediente separado. |
+| Fedora 45 nativo, recorrido físico y revisión independiente | Ver el complemento del cierre al pie. La evidencia de 05.3 queda en su expediente separado. |
 
 ### Pilotos de calibración Release
 
@@ -52,3 +52,16 @@ El tramo interno estricto de revocación registró 0 ns en Release a resolución
 `dumpbin` y `mt` confirmaron PE x64, `asInvoker`, `uiAccess=false`, PerMonitorV2 y los cuatro imports DWM del transporte en ambos perfiles. No se encontraron imports `SetForegroundWindow`, `AttachThreadInput`, `SendInput`, `SetWindowPlacement`, `SwitchToThisWindow` ni `keybd_event`. La búsqueda de llamadas en fuentes de producción confirmó que `SetActiveWindow` y las mutaciones de posición, visibilidad y foco del Overview apuntan a hosts y controles propios. El adaptador de prueba está excluido de `gwinnome.exe`.
 
 SHA-256 Release `a81181fb9986fe4e212faed89072c70995dda5860fbd15baf64ddcd8308796c0`. Debug `a2733fae1f6e72638d0bfc8dcf0ee0b68472dc6da33af1c6420b33772bb84615`. Los originales de CTest, pilotos, compilación, manifiestos e imports quedan en el directorio ignorado `out/overview054`. El repositorio conserva mediciones y extractos saneados.
+
+## Complemento físico y portable del cierre
+
+El 29 de diciembre de 2026, en la ASUS ROG Strix G16 con Windows 11 x64 build 26300.10251, Renato comunicó un recorrido satisfactorio y observó la intención pendiente pasar de 1 a 0 durante bloqueo con Win+L y suspensión. Windows registró los siguientes intervalos de Kernel-Power:
+
+| Transición | 506, entrada UTC | 507, salida UTC | Intervalo | SleepStudy, hora local UTC−5 |
+|---|---|---|---|---|
+| Primera | 19:09:07.4747879 | 19:09:32.7498876 | 25,2751 s | Sesión 21, Sleep desde las 14:09:07, 25 s mostrados. |
+| Segunda | 19:12:11.6289771 | 19:12:26.0198971 | 14,39092 s | Sesión 24, Sleep desde las 14:12:11, 14 s mostrados. |
+
+El informe `gwinnome-054-sleepstudy.pdf`, revisado por ChatGPT, confirma Modern Standby habilitado. Las horas locales de Sleep y las duraciones redondeadas coinciden con los pares UTC tras aplicar UTC−5. La traza interna de GWinNOME no se conservó tras reiniciar para probar Fedora. Estos datos corroboran la transición física y preservan el resultado que comunicó Renato. El instante causal de revocación, la generación y el estado DWM para esas señales concretas quedan sin acreditar. La comprobación dirigida pasa a [05.5-A](PHASE_05_05_OWNER_MANDATE.md).
+
+La auditoría independiente de ChatGPT pasó **22/22** en Debian con GCC 14.2.0. Fedora 45 nativo con GCC 16.2.1 pasó **22/22 CTest**, cero fallos y 0,07 s en `05b42df31b254059a79287277f325f560248b929`. Las ejecuciones Windows completas y sus repeticiones conservan los resultados separados de la tabla inicial. [Cierre formal](PHASE_05_04_CLOSURE.md).

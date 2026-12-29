@@ -2,7 +2,7 @@
 
 ## Activation assessment · 05.4
 
-The assessment grants no external authority. An observed session or power barrier revokes a pending intent before resource retirement. A new context requires a fresh explicit assessment. Existing safe mode and PID recovery remain available. The ring records signal, time, generations and aggregate resource state in opt-in local diagnostics. D22, D44, D153, D154 and D158 remain in effect. [Authority report](experiments/PHASE_05_04_AUTHORITY.md).
+The assessment grants no external authority. An observed session or power barrier revokes a pending intent before resource retirement. A new context requires a fresh explicit assessment. Existing safe mode and PID recovery remain available. The ring records signal, time, generations and aggregate resource state in opt-in local diagnostics. D22, D44, D153, D154 and D158 remain in effect. [Authority report](experiments/PHASE_05_04_AUTHORITY.md). 05.5-A carries forward causal D44 verification. A real executor requires verified barriers, independent review and specific operational authorization. [Mandate](experiments/PHASE_05_05_OWNER_MANDATE.md).
 
 ## Activities Overview · 05.3
 

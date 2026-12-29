@@ -2,7 +2,7 @@
 
 ## 05.4 · Activation assessment
 
-Foreground policy remains with Windows. A fresh fingerprint cannot make a read and later native action atomic. Modal state, protection and desktop readback can be incomplete. Physical energy-signal ordering and DWM withdrawal need their directed oracles. A controlled message validates application behavior from receipt only. [Authority report](experiments/PHASE_05_04_AUTHORITY.md).
+Foreground policy remains with Windows. A fresh fingerprint cannot make a read and later native action atomic. Modal state, protection and desktop readback can be incomplete. Physical energy-signal ordering and DWM withdrawal need their directed oracles. A controlled message validates application behavior from receipt only. The two physical Sleep intervals corroborate Windows transitions. The missing application trace leaves the causal timing of revocation open under D44. [Authority report](experiments/PHASE_05_04_AUTHORITY.md).
 
 ## 05.3 · Multi-Monitor Activities Overview
 
