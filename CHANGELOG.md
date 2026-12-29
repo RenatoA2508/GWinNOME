@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 · 05.2 Dynamic Window Previews
+
+- Added opt-in DWM thumbnails to the existing Overview. Correlated Core identity and known display affinity gate each source. The host preserves placeholders, accessible card labels and local selection.
+- Retires relations on page, source, destination, session and topology changes. Paired fixture measurements and residual optical and energy checks are recorded for review. [05.2 validation](docs/experiments/PHASE_05_02_VALIDATION.md).
+- Consolidated 05.1 as **ACCEPTED WITH LIMITATIONS** with the owner walkthrough, native Fedora results and independent audit. O12 remains REVIEW. [05.1 consolidation](docs/experiments/PHASE_05_01_VALIDATION.md#dictamen-consolidado-del-incremento).
+
 ## 2026-12-29 · 05.1 Integrated Activities Overview
 
 - Added a bilingual visual consumer of Core snapshots to `gwinnome.exe`, reachable from the Inspector or `--overview`. Includes proportional placeholder cards, identity-aware selection, keyboard navigation, pagination, Direct2D/DirectWrite with Win32 fallback, and event-driven revocation.

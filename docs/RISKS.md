@@ -1,5 +1,11 @@
 # Ranked risk register
 
+## 05.2 · Dynamic Window Previews
+
+- Source identity and affinity checks are momentary. Changes between checks, silent reuse or missing energy notifications remain possible. The foreground-only experimental lease and retirement rules bound GWinNOME's use, with no guarantee of Modern Standby coverage.
+- The compositor owns the final image. Internal state and geometry cannot establish that a useful image was visible or that all layers composed as intended. Protected, unknown, stale and failed paths use placeholders. Physical coverage and other builds need their own evidence.
+- Short CPU and resource samples characterize the added route on the G16. Process commit can vary with renderer initialization, WTS and application activity. GPU, wakeups, post-close driver resources and long duration remain open. [Directed validation](experiments/PHASE_05_02_VALIDATION.md).
+
 ## 05.1 · Activities Overview
 
 - Generic labels distinguish logical windows but need human review for recognition at high density and for mixed modal and minimized layouts. Native control names and focus have directed coverage. Narrator and enlarged text still require physical checks.

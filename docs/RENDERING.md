@@ -1,6 +1,6 @@
 # Rendering and window previews
 
-05.1 shares the existing Direct2D DC target and DirectWrite card path with Win32 fallback. Native button bounds follow the portable layout and provide hit testing. The host draws on invalidation and releases rendering resources at close. Cards use original generic labels and placeholders. DWM source relationships are scoped to a later 05.2 mandate. [05.1 design](experiments/PHASE_05_DESIGN.md).
+05.1 shares the Direct2D DC target and DirectWrite card path with Win32 fallback. 05.2 adds DWM as an opt-in transport on the Overview top-level HWND. The aspect-fitted client-pixel rectangle fits within a content pane. The native footer and focus or selection border remain outside that pane. The renderer and layout remain shared with 05.1. DWM keeps ownership of composition, and the physical layer ordering and dynamic image are checked separately from API success. [Design](experiments/PHASE_05_DESIGN.md) · [Validation](experiments/PHASE_05_02_VALIDATION.md).
 
 Use a per-monitor, per-monitor-DPI-aware host for visible Overview, one shared device per compatible adapter when possible, retained DirectComposition visuals for own surfaces, Direct2D/DirectWrite for raster content and D3D11/DXGI for GPU interop as needed. A static panel should require zero application-driven presents between changes. DWM continues composing the desktop. Design selection depends on actual latency, memory and composition order. [Windows contracts](WINDOWS_APIS.md) · [stack comparison](TECH_STACK.md)
 

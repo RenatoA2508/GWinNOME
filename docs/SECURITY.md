@@ -1,5 +1,9 @@
 # Security, recovery and ownership of side effects
 
+## Dynamic Window Previews · 05.2
+
+The standard startup keeps placeholders. The opt-in route uses observations from the existing ledger, verifies source identity, session, user, integrity, eligibility and known display affinity, and keeps tokens observational. DWM receives only a native source and an owned destination. The application retains no source pixels. Loss of eligibility, known session and power barriers, invalidation, or closing retires the relations. Persistent retirement failure hides and destroys the owned destination and quarantines the transport. D44 and the general G12 REVIEW continue to require physical energy validation. [05.2 protocol](experiments/PHASE_05_02_TEST_PROTOCOL.md) · [Recovery](experiments/PHASE_05_02_MANUAL.md).
+
 ## Activities Overview · 05.1
 
 Local commands select cards, refresh Core or close an owned surface. Tokens carry observational identity and grant zero external authority. The host renders generic labels, geometry and states from Core with no external content collection. Existing session, power and topology barriers dismiss the surface, clear selection and require explicit reopening. Safe mode uses the existing manual-only inventory and Win32 graphics. Independent process recovery remains available through Inspector diagnostics and Task Manager. D22, D44 and general G12 REVIEW retain their scope. [Validation and limits](experiments/PHASE_05_01_VALIDATION.md) · [Recovery](experiments/PHASE_05_01_MANUAL.md).
