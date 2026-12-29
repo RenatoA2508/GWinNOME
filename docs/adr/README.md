@@ -47,3 +47,5 @@ históricos. D109 conserva la extensión a Core de los ADR 0002, 0011 y 0012. [M
 D22, D44, D79, D103 y REVIEW general de G12 siguen vigentes. ADR 0006
 permanece limitado por D98 a la observación pública y la política sintética
 experimental de 03. Windows conserva la autoridad sobre escritorios reales.
+
+[ADR 0020 · Activities Overview Integration](0020-activities-overview.md) · Proposed. D144 extiende el alcance de 0002, 0011 y 0012 a Fase 05. [Mandato](../experiments/PHASE_05_OWNER_APPROVAL.md).
