@@ -1,6 +1,6 @@
 # Fase 05 · Activities Overview · ACCEPTED WITH LIMITATIONS
 
-Renato aprobó expresamente el dictamen independiente de ChatGPT y el cierre consolidado de la Fase 05 dentro de los alcances acreditados en `9de0693c38ecadb5ae33b111e1fca4a6ed5037f8`. Aprobó también una preparación técnica breve de Fase 06. Su implementación requiere un mandato separado.
+Renato aprobó expresamente el dictamen independiente de ChatGPT y el cierre consolidado de la Fase 05 dentro de los alcances acreditados en `9de0693c38ecadb5ae33b111e1fca4a6ed5037f8`. Aprobó también una preparación técnica breve de Fase 06. La [propuesta 06.1](PHASE_06_PROPOSAL.md) queda para revisión y mandato separado.
 
 - **05.1–05.3.** Overview integrado con placeholders, navegación y selección locales. DWM y coordinación multimonitor aceptados en sus límites históricos. Se conservan los fallbacks, el opt-in de DWM y los límites de cobertura óptica, DPI y foco. [05.1](GWinNOME-FASE-05-01-HANDOFF.md) · [05.2](PHASE_05_02_CLOSURE.md) · [05.3](PHASE_05_03_CLOSURE.md).
 - **05.4 y 05.5-A.** Evaluación observacional, barreras, recuperación y custodia. La evidencia del Off controlado y la excepción D168 conservan oráculos separados. D44 sigue abierta bajo D166 fuera de D168. [05.4](PHASE_05_04_CLOSURE.md) · [05.5-A](PHASE_05_05_A_CLOSURE.md).
