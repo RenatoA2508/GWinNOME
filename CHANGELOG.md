@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 · Phase 04 audit dossier
+
+- Consolidated the native Fedora 45 evidence (11/11), Renato’s physical walkthrough and the normal-operation STA quarantine observation. Preserved the original K01–K14 matrix and added preliminary coverage for the corrected build. Independent audit and explicit owner approval remain pending. [Results](docs/experiments/PHASE_04_RESULTS.md) · [Evidence](docs/experiments/evidence/04/README.md).
+
 ## Phase 04 · Physical walkthrough follow-up
 
 - Reconciles reorder, state and move-end notifications through incremental reads when the existing evidence permits it. Unverifiable windows carry no instance ID. The Inspector highlights the synthetic GWinNOME fixture and exposes aggregate event, read and identity reasons. [Validation and corrected build](docs/experiments/PHASE_04_EVENT_FOLLOWUP.md).

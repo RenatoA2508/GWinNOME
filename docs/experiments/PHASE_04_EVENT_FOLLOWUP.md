@@ -93,15 +93,22 @@ resolución del contador. Memoria privada anterior 57 462 784 bytes y corregida
 57 843 712 bytes, estables en sus respectivos extremos. Esta muestra no
 reproduce el reposo aparente del recorrido original. El fixture automatizado
 mantuvo la misma etiqueta e ID al pasar de Normal a Minimizada y volver a
-Normal, y su fila desapareció tras el cierre. La ergonomía física y Narrador
-siguen pendientes. D22, D44, D79, D103 y D111–D115 mantienen su alcance.
+Normal, y su fila desapareció tras el cierre. Renato comunicó después la
+validación física con el Release corregido, incluidos teclado y Narrador.
+Las herramientas de captura de Windows añadieron actividad e impidieron
+acreditar 60 s de reposo físico controlado. Los 12,034 s automatizados
+caracterizan solo esas dos muestras. Tampoco permiten generalizar estabilidad,
+consumo o ausencia de pérdidas. La ejecución portable posterior en Fedora 45
+nativo dio 11/11 PASS sobre `ea6b814`, con el código corregido.
+D22, D44, D79, D103 y D111–D115 mantienen su alcance.
+[Registro físico y portable](PHASE_04_PHYSICAL_PORTABLE.md).
 
 Release para repetir el recorrido `out/core04-followup/build/app/Release/gwinnome.exe`.
 SHA-256 `66c7c0fb86c1324477b66a5ab84ac27bd0e04913cb174c8149bfafcaf2d3c383`.
 La auditoría independiente y la aprobación de Renato siguen pendientes.
 [Evidencia y reproducción](evidence/04/event-followup/README.md).
 
-## Recorrido dirigido en la G16
+## Protocolo del recorrido dirigido en la G16
 
 Abre el binario corregido en sesión estándar desde la raíz del repositorio.
 

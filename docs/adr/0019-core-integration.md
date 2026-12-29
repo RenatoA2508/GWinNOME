@@ -24,8 +24,15 @@ limited recovery coverage are recorded in the [design](../experiments/PHASE_04_D
 [protocol](../experiments/PHASE_04_TEST_PROTOCOL.md) and
 [validation](../experiments/PHASE_04_VALIDATION.md).
 
-**Pending validation.** Independent audit and G16 walkthrough, Fedora 45 native
-replay, sustained resources and physical transitions including Modern Standby.
+**Evidence for audit.** The corrected Windows build passed 24/24 directed tests
+in Release and Debug. Renato's native Fedora 45 run passed 11/11. His G16
+walkthrough receives a provisional PASS WITH LIMITATIONS. A spontaneous STA
+quarantine occurred in normal operation with the inventory still current.
+[Physical and portable evidence](../experiments/PHASE_04_PHYSICAL_PORTABLE.md).
+
+**Pending validation.** Independent audit, explicit owner approval, sustained
+resource use, the cause and frequency of spontaneous quarantine, an indefinite
+native COM block, and the internal Modern Standby barrier.
 The monoprocess shares fate with the STA during shutdown if COM never returns.
 Windows can terminate the identified instance independently. That is an
 emergency path. D22, D44 and REVIEW general of G12 remain in effect.

@@ -1,8 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**28 de diciembre de 2026 · Fase 04 autorizada**
+**28 de diciembre de 2026 · Fase 04 preparada para auditoría independiente**
 
-- **[04 · Core](experiments/PHASE_04_OWNER_APPROVAL.md).** D105–D129 autorizan implementación y validación local en main. `gwinnome.exe` integra el Inspector de sesión. Auditoría, recorrido físico y aprobación formal pendientes. **Fase 05 y posteriores requieren autorización separada.** [Handoff](experiments/GWinNOME-FASE-04-HANDOFF.md).
+- **[04 · Core](experiments/PHASE_04_RESULTS.md).** Windows corregido 24/24 Release y 24/24 Debug, Fedora 45 nativo 11/11 sobre `ea6b814` y recorrido de Renato **PASS WITH LIMITATIONS** preliminar. Se observó cuarentena espontánea del STA con inventario vigente. La auditoría independiente de ChatGPT y la aprobación expresa de Renato quedan pendientes. Fase 05 y posteriores requieren autorización separada. [Matriz](experiments/PHASE_04_VALIDATION.md) · [Handoff](experiments/GWinNOME-FASE-04-HANDOFF.md).
 - **[03 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_03_CLOSURE.md).** Renato aprobó el resultado de la auditoría independiente y [D97–D104](experiments/PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). ADR 0006 Accepted únicamente para la observación pública y política sintética experimentales. [Estado y continuidad](experiments/GWinNOME-FASE-03-HANDOFF.md).
 - 03 dispone del recorrido físico de Renato en la G16, incluida su observación de Narrador en el paso 7, y de **3/3 PASS en Fedora 45 nativo** con original verificado. W02 conserva la agrupación parcial por GUID. W08 conserva F5 tras suspensión. D22, D44 y D79 siguen vigentes. [Validación y matriz](experiments/PHASE_03_VALIDATION.md) · [Originales y huellas](experiments/evidence/03/README.md).
 - **[02 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_02_CLOSURE.md)**. Renato aprobó el cierre y [D75–D80](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). [Handoff histórico](experiments/GWinNOME-FASE-02-HANDOFF.md).

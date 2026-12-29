@@ -1,4 +1,4 @@
-# Fase 04 · implementación y resultados disponibles
+# Fase 04 · resultados consolidados para auditoría
 
 GWinNOME Core inicia como aplicación convencional y publica un inventario de
 ventanas, monitores, capacidades y diagnóstico en un Inspector ES/EN. El
@@ -6,7 +6,7 @@ proveedor público de escritorios dio un resultado **parcial** en Release y
 Debug. Un fallo, una demora o una revocación de ese proveedor dejan disponible
 el inventario principal. [Diseño](PHASE_04_DESIGN.md) · [Matriz K01–K14](PHASE_04_VALIDATION.md).
 
-## Revisión, entorno y resultados
+## Revisión original · entorno y resultados
 
 Base autorizada `c263ff38ad52c4c12075a124e845c600d0cb2e3b`. Código ensayado
 `07c28f68a705333141faa55802106e490aabfc47`. El commit documental posterior se
@@ -42,7 +42,7 @@ y reinició en modo seguro. Los cierres convencionales probados salieron 0.
 La simulación no prueba que Windows pueda cancelar una llamada COM nativa
 indefinida. [Procedimiento para la G16](PHASE_04_MANUAL.md).
 
-## Caracterización de recursos
+## Caracterización de recursos de la revisión original
 
 Muestras de una sola instancia visible, iniciada sin tomar el foco en una
 sesión activa. 1,8 s de estabilización y unos 12 s por muestra. Las lecturas de
@@ -81,7 +81,7 @@ gráfica atribuible, coste aislado de auditoría, estabilidad larga y fugas
 quedan sin dictamen. Los objetivos históricos de
 [rendimiento](../PERFORMANCE.md) se conservan. [Trazas](evidence/04/README.md).
 
-## Restricciones y desviaciones de detalle
+## Alcance y desviaciones documentados para la revisión original
 
 - El registro grande, la cola y el buzón usan límites explícitos. La presentación
   es un panel Win32 de texto estructurado con selección local, accesibilidad
@@ -110,8 +110,47 @@ quedan sin dictamen. Los objetivos históricos de
   exacto está en el ejecutable de pruebas. La aplicación ofrece un aviso de
   salida pendiente y la ruta independiente del sistema.
 
-Quedan para Renato y la auditoría los pasos físicos de sesión, Task View,
-Narrador, hotplug, exportación con nombre personalizado y acceso a Windows durante la
-recuperación, además de Fedora 45 nativo. El binario Release está listo para
-el recorrido. [Ejecución](../WINDOWS_DEVELOPMENT.md#fase-04--gwinnome-core) ·
-[Handoff y gate posterior](GWinNOME-FASE-04-HANDOFF.md).
+## Revisión corregida · evidencia consolidada
+
+| Revisión y procedencia | Resultado |
+|---|---|
+| `c263ff38ad52c4c12075a124e845c600d0cb2e3b` | Cierre de Fase 03 y base autorizada para Core. |
+| `07c28f68a705333141faa55802106e490aabfc47` | Primera entrega ensayada. La matriz histórica, el problema de actividad e identidad y la salida WSL se conservan con esta revisión. |
+| `8181c3ddfd2431d3209ffc22b931771688771da9` | Windows x64 Release **24/24** y Debug **24/24**, 16 casos de Core y 8 regresiones dirigidas por configuración. Release SHA-256 `66c7c0fb86c1324477b66a5ab84ac27bd0e04913cb174c8149bfafcaf2d3c383`. Recorrido físico del propietario **PASS WITH LIMITATIONS** preliminar. |
+| `ea6b8140125ef2de41cccad8a199a42efc566d7c` | Revisión documental sobre el código corregido y HEAD comunicado de Fedora 45 nativo Release. **11/11 PASS** corroborados por el log recuperado. Renato comunicó 0 fallidas y 0,04 s de tiempo total real. También fue la base limpia local y remota verificada antes de esta consolidación. |
+
+La secuencia dirigida de 24 eventos bajó de 8 a 0 lecturas completas,
+subió de 0 a 8 incrementales, pasó de +208 a 0 en la generación de
+identidad y de 24 a 8 publicaciones. Son resultados de esa secuencia.
+El exportado físico corregido con 17 lecturas completas y ninguna incremental
+refleja otra carga, sin desglose que permita atribuir sus causas. Las
+muestras automatizadas de unos 12 s y el intento físico de reposo, perturbado
+por las herramientas de captura, quedan como coberturas distintas. El
+reposo físico controlado de 60 s queda **NOT MEASURED**.
+[Ensayo dirigido](PHASE_04_EVENT_FOLLOWUP.md) · [Originales y huellas](evidence/04/README.md).
+
+El relato físico cubre ciclo de vida sin F5, ventanas modales, propiedad,
+Task View, monitores/DPI, teclado, uso ES/EN y Narrador, sesión/energía,
+degradación, exportación y recuperación. En la secuencia #350 se conservó
+la identidad y se observó el enmascaramiento con pertenencia y grupo GUID
+desconocidos. En un arranque normal se observó una cuarentena espontánea
+del STA con inventario vigente. La implementación asigna localmente el
+HRESULT de cuarentena y conserva la duración del último resultado aplicado.
+El registro distingue la continuidad del inventario de la cancelación
+física y señala las rutas que comparten el mismo diagnóstico.
+[Registro, transcripciones y revisión del código](PHASE_04_PHYSICAL_PORTABLE.md).
+
+## Límites, riesgos y resultados abiertos
+
+| Clase | Alcance para auditoría |
+|---|---|
+| Limitaciones históricas aceptadas | D22 restringe identidades e inventario a observación. D44 mantiene la barrera de Modern Standby para operar sobre ventanas reales. C04 histórico sigue FAIL. G12 conserva FAIL original, PASS dirigido y REVIEW general. D98–D102 conservan el alcance experimental de ADR 0006, la agrupación parcial W02, F5 tras suspensión en W08 y las limitaciones de Narrador, build, recursos y recuperación en 03. D46 corresponde solo a 01C. |
+| Riesgos residuales de Core | Pérdida silenciosa, vidas breves, reciclaje indistinguible, incertidumbre de GUID y lecturas concurrentes. Trabajo COM síncrono puede retener el STA e impedir salida limpia. Cuarentena con diagnóstico agregado que no identifica disparador ni trabajo físico. Nivel 1, usuario estándar, Explorer y DWM activos, Windows como autoridad de escritorios reales y recuperación independiente. |
+| NOT MEASURED | Bloqueo COM nativo indefinido y su salida limpia, frecuencia y causa de cuarentena, barrera de Modern Standby, reposo físico controlado de 60 s, recursos y estabilidad prolongados, fugas, wakeups, coste independiente del diagnóstico y actividad gráfica atribuible. Compatibilidad circunscrita a los entornos y rutas probados. |
+| Sin especificar en la evidencia física | Necesidad de F5 tras suspensión, estado del proveedor después del último reinicio, métricas de transiciones y detalle de Narrador por lengua/control. Las tres capturas y el exportado se conservan aquí como transcripción de los datos suministrados. |
+| Pendiente de decisión | Dictamen independiente por K01–K14, alcance y estado de los ADR propuestos y aprobación expresa de Renato. D79 y D103 orientan reutilización y pruebas proporcionales. |
+
+La Fase 04 queda **preparada para auditoría independiente de ChatGPT y
+aprobación expresa de Renato**. Fase 05 y posteriores permanecen sin
+autorización. [Matriz preliminar e histórica](PHASE_04_VALIDATION.md) ·
+[Handoff](GWinNOME-FASE-04-HANDOFF.md).

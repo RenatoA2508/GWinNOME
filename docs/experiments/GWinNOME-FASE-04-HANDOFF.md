@@ -1,15 +1,14 @@
 # GWinNOME · handoff Fase 04
 
-La entrega siguiente corrige la clasificación de eventos y las identidades
-no verificadas, y permite distinguir el fixture de GWinNOME. Consultar antes
-de repetir el recorrido físico. [Hallazgo y compilación corregida](PHASE_04_EVENT_FOLLOWUP.md).
-
-**Núcleo implementado y disponible para demostración.** La Fase 04 sigue abierta
-hasta auditoría independiente y decisión de Renato. El punto de partida fue
-`c263ff38ad52c4c12075a124e845c600d0cb2e3b`; main, origin/main y main remoto
-coincidían y el árbol e índice estaban limpios. La revisión de código probada
-es `07c28f68a705333141faa55802106e490aabfc47`. Obtén la revisión de entrega
-documental con `git log -1 --diff-filter=A -- docs/experiments/PHASE_04_RESULTS.md`.
+**Fase 04 preparada para auditoría independiente de ChatGPT y aprobación
+expresa de Renato.** El punto de partida fue el cierre de Fase 03
+`c263ff38ad52c4c12075a124e845c600d0cb2e3b`. La matriz original corresponde a
+`07c28f68a705333141faa55802106e490aabfc47`. Windows volvió a probar el código
+corregido `8181c3ddfd2431d3209ffc22b931771688771da9`. Renato ejecutó el portable
+sobre la base documental `ea6b8140125ef2de41cccad8a199a42efc566d7c`. Antes de
+consolidar, HEAD, main, origin/main y main en GitHub coincidían en esa última
+revisión, con árbol e índice limpios. El commit de consolidación se localiza
+con `git log -1 --diff-filter=A -- docs/experiments/PHASE_04_PHYSICAL_PORTABLE.md`.
 
 | Commit de código | Incremento |
 |---|---|
@@ -17,6 +16,7 @@ documental con `git log -1 --diff-filter=A -- docs/experiments/PHASE_04_RESULTS.
 | `10e015c` | Registro central, eventos, topología, capacidades y sesión. |
 | `2401205` | STA público de escritorios, renderer/fallback, diagnóstico y pruebas. |
 | `07c28f6` | Renovación conservadora de identidad en lecturas manuales sin continuidad de eventos. |
+| `8181c3d` | Clasificación de eventos, identidad verificable, correlación de solicitudes y fixture identificable. |
 
 ## Arquitectura entregada
 
@@ -56,19 +56,38 @@ límite integrado pendiente de revisión. [Índice](../adr/README.md).
 ## Entrega y puerta siguiente
 
 Compila y ejecuta según [Windows](../WINDOWS_DEVELOPMENT.md#fase-04--gwinnome-core).
-Binario local de demostración `out/core04/app/Release/gwinnome.exe`. La
+El binario histórico se generó en `out/core04/app/Release/gwinnome.exe`.
+Binario corregido de referencia `out/core04-followup/build/app/Release/gwinnome.exe`,
+SHA-256 `66c7c0fb86c1324477b66a5ab84ac27bd0e04913cb174c8149bfafcaf2d3c383`. La
 [guía G16](PHASE_04_MANUAL.md) incluye recuperación independiente. Si el STA
 permanece bloqueado, conserva el PID, usa el Administrador de tareas para esa
 instancia y relanza con `--safe-mode`. El bloqueo COM nativo indefinido queda
 pendiente. Si una prueba lo confirma y se requiere salida limpia en esa
 condición, el aislamiento físico necesita autorización propia.
 
-Renato tiene pendientes el recorrido físico, Narrador, validación Linux nativa
-y decisión tras auditoría independiente de ChatGPT. Una futura Fase 05 requiere
-autorizar alcance, cerrar su evaluación de identidad/revocación y recuperar
-cualquier barrera D44 aplicable antes de usar operaciones, además del diseño de
-renderer, DPI, accesibilidad y restauración correspondientes. Se preservan
-C04 histórico, REVIEW general de G12 y las limitaciones de W02/W08.
+Expediente para revisar en orden:
 
-Custodia local en main. El remoto permanece en el cierre de la Fase 03 y la
-Fase 05 permanece pendiente de autorización. [Inventario de evidencia](evidence/04/README.md).
+1. [Resultados consolidados](PHASE_04_RESULTS.md) y [matriz K01–K14](PHASE_04_VALIDATION.md)
+   con los dictámenes históricos y preliminares. Windows 24/24 Release y
+   24/24 Debug corregidos, Fedora 45 nativo 11/11.
+2. [Registro físico y portable](PHASE_04_PHYSICAL_PORTABLE.md). Recorrido de
+   Renato **PASS WITH LIMITATIONS** preliminar. Revisar la identidad #350 y
+   la cuarentena espontánea con inventario vigente.
+3. [Inventario y huellas](evidence/04/README.md). Esta consolidación verificó
+   los registros Fedora y contrastó las rutas del STA en código. Las
+   pruebas Windows y el recorrido conservan sus procedencias históricas.
+4. [Recomendaciones de ADR](../adr/README.md#revisión-para-la-auditoría-de-fase-04).
+   Contrastar alcance, riesgos y condiciones antes de decidir el dictamen.
+
+Si la auditoría necesita elevar la cobertura, pedir primero las capturas y
+el exportado originales saneados, la secuencia previa a la cuarentena y los
+datos faltantes del recorrido. En particular, confirmar si se usó F5 tras
+suspender, en qué estado quedó el proveedor en el último reinicio y qué
+controles e idiomas abarcó Narrador. Causa y frecuencia de cuarentena,
+bloqueo COM nativo indefinido, Modern Standby y recursos prolongados siguen
+abiertos. Se preservan C04 histórico, REVIEW general de G12, W02/W08, D22,
+D44, D79 y D103.
+
+Custodia en main mediante commits locales. El cierre de esta fase depende
+de la auditoría independiente de ChatGPT y de la aprobación expresa de Renato.
+Fase 05 y posteriores permanecen sin autorización.

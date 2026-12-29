@@ -1,0 +1,183 @@
+Start testing: Dec 28 21:09 -05
+----------------------------------------------------------
+1/38 Testing: core.replay
+1/38 Test: core.replay
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "replay"
+Directory: <checkout>/out/core04-fedora/tests
+"core.replay" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+replay PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.replay" end time: Dec 28 21:09 -05
+"core.replay" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/38 Testing: core.identity
+2/38 Test: core.identity
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "identity"
+Directory: <checkout>/out/core04-fedora/tests
+"core.identity" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+identity PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.identity" end time: Dec 28 21:09 -05
+"core.identity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/38 Testing: core.admission
+3/38 Test: core.admission
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "admission"
+Directory: <checkout>/out/core04-fedora/tests
+"core.admission" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+admission PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.admission" end time: Dec 28 21:09 -05
+"core.admission" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/38 Testing: core.overflow
+4/38 Test: core.overflow
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "overflow"
+Directory: <checkout>/out/core04-fedora/tests
+"core.overflow" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+overflow PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.overflow" end time: Dec 28 21:09 -05
+"core.overflow" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/38 Testing: core.correlation
+5/38 Test: core.correlation
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "correlation"
+Directory: <checkout>/out/core04-fedora/tests
+"core.correlation" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+correlation PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.correlation" end time: Dec 28 21:09 -05
+"core.correlation" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/38 Testing: core.snapshot
+6/38 Test: core.snapshot
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "snapshot"
+Directory: <checkout>/out/core04-fedora/tests
+"core.snapshot" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+snapshot PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.snapshot" end time: Dec 28 21:09 -05
+"core.snapshot" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/38 Testing: core.providers
+7/38 Test: core.providers
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "providers"
+Directory: <checkout>/out/core04-fedora/tests
+"core.providers" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+providers PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.providers" end time: Dec 28 21:09 -05
+"core.providers" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/38 Testing: core.authority
+8/38 Test: core.authority
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "authority"
+Directory: <checkout>/out/core04-fedora/tests
+"core.authority" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+authority PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.authority" end time: Dec 28 21:09 -05
+"core.authority" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/38 Testing: core.session
+9/38 Test: core.session
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "session"
+Directory: <checkout>/out/core04-fedora/tests
+"core.session" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+session PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.session" end time: Dec 28 21:09 -05
+"core.session" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/38 Testing: core.topology
+10/38 Test: core.topology
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "topology"
+Directory: <checkout>/out/core04-fedora/tests
+"core.topology" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+topology PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.topology" end time: Dec 28 21:09 -05
+"core.topology" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/38 Testing: core.churn
+11/38 Test: core.churn
+Command: "<checkout>/out/core04-fedora/tests/gwin-core-tests" "churn"
+Directory: <checkout>/out/core04-fedora/tests
+"core.churn" start time: Dec 28 21:09 -05
+Output:
+----------------------------------------------------------
+churn PASS
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core.churn" end time: Dec 28 21:09 -05
+"core.churn" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 28 21:09 -05
+
+core =   0.03 sec*proc
+
+portable =   0.03 sec*proc

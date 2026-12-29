@@ -1,0 +1,12 @@
+core.replay 1 0.00337359
+core.identity 1 0.00282558
+core.admission 1 0.00302057
+core.overflow 1 0.00314392
+core.correlation 1 0.00277602
+core.snapshot 1 0.00306591
+core.providers 1 0.00302256
+core.authority 1 0.00303798
+core.session 1 0.00305603
+core.topology 1 0.00309754
+core.churn 1 0.00313217
+---

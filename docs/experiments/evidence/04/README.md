@@ -58,12 +58,44 @@ La serie adicional de recursos usó
 En WSL se compiló mediante
 `g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic -I. core/state.cpp tests/unit/state_tests.cpp -o out/core04/evidence/linux-core-tests`,
 y se ejecutó el binario con cada caso en el orden del log. Es Ubuntu bajo WSL.
-La matriz nativa de Fedora 45 sigue abierta.
+La ejecución Fedora 45 de la revisión corregida se conserva en este mismo inventario.
 
 La verificación del binario Release usó `dumpbin /HEADERS /IMPORTS` y la
 extracción del manifiesto con `mt.exe`. Ambos salieron 0. El scan de llamadas
 excluidas en las fuentes del producto devolvió 1 (sin coincidencias).
 Para repetir la exportación, abrir Diagnóstico en una instancia propia,
 pulsar Exportar, confirmar un destino local nuevo y comprobar la revisión y los
-contadores del archivo. La exportación con nombre elegido y el recorrido físico
-continúan en la [guía G16](../../PHASE_04_MANUAL.md).
+contadores del archivo. La exportación con nombre elegido y el recorrido físico corresponden a la
+revisión corregida y constan en el informe de Renato enlazado abajo.
+
+## Fedora 45 nativo
+
+Renato ejecutó el portable Release en `ea6b8140125ef2de41cccad8a199a42efc566d7c`
+el 28-12-2026. Los originales permanecen en
+`out/core04-fedora/Testing/Temporary/`. Se verificaron **11 PASS** en
+`LastTest.log` y once entradas en `CTestCostData.txt`. En la copia
+versionada de `LastTest.log` se sustituyó la ruta absoluta del checkout por
+`<checkout>` y se retiró la línea en blanco final. El archivo de costes es idéntico al
+original. Se calcularon las huellas directamente sobre los bytes recuperados,
+sin regenerar los registros.
+
+| Registro | SHA-256 original | SHA-256 versionado |
+|---|---|---|
+| [LastTest.log](fedora45/LastTest.log) | `816ea8361a05e78f1abc9b55bb74647b9caaf54daa3018e1bf1c674642bba6c3` | `77f258d4555a72d883b1513d390481f24c7cea8b0a120d15be648b4bf3f2eb8a` |
+| [CTestCostData.txt](fedora45/CTestCostData.txt) | `e3d7c09a7739264cbdcfc81cafa22818a930855e920cb3a7cc12493514c47490` | `e3d7c09a7739264cbdcfc81cafa22818a930855e920cb3a7cc12493514c47490` |
+
+El directorio contenía esos dos archivos. No había `LastTestsFailed.log`.
+No se localizó una copia independiente de la salida de consola con el
+tiempo total real. Entorno, comandos y total comunicado constan en el
+[registro físico y portable](../../PHASE_04_PHYSICAL_PORTABLE.md).
+
+## Recorrido físico del propietario · Release corregido
+
+El [registro físico](../../PHASE_04_PHYSICAL_PORTABLE.md#windows-en-la-g16--observaciones-comunicadas-por-renato)
+conserva el relato de Renato, los campos comunicados de las tres capturas
+de #350 y los valores de un diagnóstico exportado. Las imágenes y el
+archivo exportado original no están en el checkout consultado y carecen
+de huella verificable aquí. El SHA-256 del Release corresponde a la
+[custodia Windows previa](event-followup/README.md); no se localizó el
+ejecutable Windows en este checkout Fedora. Las trazas y huellas históricas
+de Windows se conservan bajo sus revisiones respectivas.
