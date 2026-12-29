@@ -1,5 +1,7 @@
 # 05.5-A · custodia local y correlación
 
+Para el Release con historial causal y el fixture actual, empieza por la [guía física dirigida de la G16](PHASE_05_05_D44_FINAL_RUN.md). El bloque de inicio de esta página identifica el binario histórico de 05.4.
+
 Usa una subcarpeta nueva para cada intento dentro de `out/overview055/evidence/`, ignorado por Git. Abre una terminal estándar en la raíz y prepara la carpeta **antes** de abrir el Overview. Conserva esa terminal para anotar el final del intervalo después de exportar.
 
 ```powershell

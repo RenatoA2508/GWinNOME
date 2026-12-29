@@ -2,6 +2,8 @@
 
 ## 2026-12-29 · 05.5-A Controlled Window Activation and Overview Consolidation
 
+- Added a bounded causal history of experimental intent creation, rejection, revocation and context invalidation to the existing diagnostics export. The Overview footer shows whether an intent is pending. The existing native test binary supplies the synthetic fixture for the directed G16 run. [D44 trace](docs/experiments/PHASE_05_05_D44_CAUSAL_TRACE.md) · [G16 guide](docs/experiments/PHASE_05_05_D44_FINAL_RUN.md).
+
 - Rechecked the historical Windows power intervals, prepared directed D44 collection, and extended the portable test simulator with selection, foreground and result cases. The directed physical trace and operational approval remain pending. [Handoff](docs/experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).
 
 ## 2026-12-29 · 05.4 Activation Readiness and Interaction Gate

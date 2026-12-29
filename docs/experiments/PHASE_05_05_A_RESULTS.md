@@ -52,3 +52,25 @@ Los manifiestos confirman `asInvoker`, `uiAccess=false` y PerMonitorV2. `dumpbin
 ## Costes observados
 
 Un bucle de 10 000 operaciones registró medias de construcción, evaluación y revocación de **194 / 436 / 24 ns** en Windows Debug y **34 / 26 / 16 ns** en WSL2. Una muestra Debug integrada registró 8,7 µs de construcción, 5,3 µs de evaluación y 605,7 µs de lectura nativa. La barrera simulada registró 2,0 µs desde recepción hasta revocación y 14,59 ms de transición interna medida. Son costes del oráculo y no miden latencia física ni una operación externa. O12 y K14 permanecen REVIEW. D25 y D26 siguen abiertos.
+
+## Incremento diagnóstico posterior al intento físico
+
+[Inventario de rutas y formato causal](PHASE_05_05_D44_CAUSAL_TRACE.md) · [Guía del nuevo intento](PHASE_05_05_D44_FINAL_RUN.md).
+
+El Release preparado se compiló de `023af04cb39f264f4718391060854092171c9c25`. Los cambios posteriores del banco no modifican el código de `gwinnome.exe`. Win11 x64 build 26300.10251, G16, MSVC 19.44.35230.0 y SDK 10.0.26100.0. El plazo de 60 s y las condiciones de revocación conservan su comportamiento. Los manifiestos Release y Debug confirman `asInvoker`, `uiAccess=false` y PMv2. Los imports de ambos ejecutables no contienen las llamadas de activación, inyección o colocación externa inspeccionadas. El fixture manual del banco nativo abrió y cerró normalmente.
+
+| Serie | Release | Debug |
+|---|---|---|
+| Windows portables | **22/22** | **22/22** |
+| Nativas dirigidas antes del binario con revisión embebida | **3/4**, fallo de primer plano DWM | **3/4**, mismo fallo |
+| Nativas dirigidas con revisión embebida | **3/4**, fallo de primer plano DWM | **2/4**, DWM y una espera de ruta causal en `overview.windows.interaction` |
+| Repetición de los casos fallidos de esa corrida | DWM **0/1** | DWM e interacción **0/2** |
+| Control DWM con el binario y banco históricos 05.4 | **0/1**, misma espera | **0/1**, misma espera |
+| Nativas dirigidas con el banco sincronizado `297ec43` | **3/4**, fallo de primer plano DWM | **3/4**, mismo fallo |
+| Repeticiones adicionales de `overview.windows.interaction` con el banco sincronizado | **3/3** | **3/3** |
+
+Las repeticiones Debug diagnósticas pasaron de forma aislada y junto al caso DWM en una corrida, pero volvieron a fallar al comenzar una serie posterior. La traza demostró que la consulta de escritorio `3→0` revocó la intención antes de que el banco pudiera probar su sustitución. Se corrigió la sincronización del banco para esperar esa consulta. El binario `gwinnome.exe` y la política conservadora conservan el mismo código.
+
+Ubuntu 24.04 WSL2 con GCC 13.3.0 pasó **22/22** por compilación e invocación directa. Los avisos de inicialización parcial en `tests/unit/state_tests.cpp` son preexistentes. El límite de caducidad se verificó en el Gate portable con reloj controlado. La entrega anticipada, los contadores y la conservación tras reanudación se comprobaron con mensajes controlados en Windows. Estas pruebas no abarcan una transición física con el binario instrumentado.
+
+SHA-256 de `out/overview055/d44/app/Release/gwinnome.exe`: `5901e7aa0b8b839679f16810fbcacfd6517cea63da362ddb3e0ad9f3bbd57203`. SHA-256 Debug: `151696b08813898c44def01879f45d54bd9dae8edc3e1988e04519e9610456b4`. Los originales de la regresión y control quedan en `out/overview055/d44/`, y `d44-portable-wsl.log` en el directorio padre. Se conserva el expediente independiente del intento anterior. D44 permanece abierta y 05.5-B sigue bloqueada.

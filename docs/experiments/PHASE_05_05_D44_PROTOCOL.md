@@ -2,6 +2,8 @@
 
 [Mandato](PHASE_05_05_OWNER_MANDATE.md) · [Cierre 05.4](PHASE_05_04_CLOSURE.md) · [Custodia local](PHASE_05_05_EVIDENCE.md).
 
+Para ejecutar una muestra nueva con el Release instrumentado, usa la [guía breve de la G16](PHASE_05_05_D44_FINAL_RUN.md). El pie del Overview muestra el pendiente sin cambiar el foco. Los oráculos D44.1–D44.6 se aplican en el mismo alcance.
+
 ## Muestra y criterio fijados antes del ensayo
 
 Una transición física concluyente de Modern Standby en la G16 basta para proponer un dictamen limitado a esa revisión, equipo, build, método y perfil. Empezar con el binario Release ya verificado de 05.4, usuario estándar, sesión local y fuentes sintéticas. Usar placeholders en el primer intento para aislar la revocación de intención. Un ensayo ulterior DWM opt-in solo aporta evidencia de retirada activa si al llegar la señal aún existía una relación. No es requisito repetir bloqueo, pantalla apagada aislada o la campaña histórica. Si el primer intento falla por el método de suspensión, repetir solo con una vía nativa disponible que permita mantener pendiente la intención. Conservar cada intento por separado.
