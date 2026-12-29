@@ -55,13 +55,20 @@ Reason desktop(const Snapshot& snapshot, std::optional<Token> token) {
 }
 
 std::optional<Intent> Gate::record(const Snapshot& snapshot, const Context& value,
-                                   std::optional<Token> token, Tick now) {
+                                   std::optional<Token> token, Tick now, Reason* admission) {
     if (pending_) revoke();
-    if (!token || surface_context(snapshot, value) != Reason::ready ||
-        token->epoch != snapshot.epoch || !token->instance || !token->generation) return {};
+    const auto reject = [admission](Reason reason) -> std::optional<Intent> {
+        if (admission) *admission = reason;
+        return {};
+    };
+    if (!token) return reject(Reason::no_selection);
+    if (const auto status = surface_context(snapshot, value); status != Reason::ready) return reject(status);
+    if (token->epoch != snapshot.epoch) return reject(Reason::stale_identity);
+    if (!token->instance || !token->generation) return reject(Reason::unknown_identity);
     const auto row = std::ranges::find(snapshot.windows, *token, &WindowView::token);
-    if (row == snapshot.windows.end() || row->freshness != Freshness::current) return {};
+    if (row == snapshot.windows.end() || row->freshness != Freshness::current) return reject(Reason::stale_identity);
     pending_ = Intent{++next_, revocation_, *token, value.stamp, now + std::chrono::seconds(60)};
+    if (admission) *admission = Reason::ready;
     return pending_;
 }
 

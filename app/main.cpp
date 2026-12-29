@@ -15,6 +15,8 @@ using ui::View;
 using UiIntent = ui::Intent;
 using interaction::Power;
 using interaction::Reason;
+using Origin = ui::InteractionDiagnostics::Origin;
+using Action = ui::InteractionDiagnostics::Action;
 
 constexpr UINT_PTR reconcile_timer = 1;
 constexpr UINT_PTR workspace_timer = 2;
@@ -56,7 +58,7 @@ struct App {
         case ui::OverviewIntent::topology: app.topology_changed(); break;
         case ui::OverviewIntent::evaluate: app.assess_activation(); break;
         case ui::OverviewIntent::selection_changed:
-            app.revoke_interaction(Reason::context_changed);
+            app.revoke_interaction(Origin::selection, Reason::context_changed);
             if (app.interaction_log.last) {
                 app.interaction_log.last.reset();
                 app.overview.assessment({});
@@ -65,7 +67,7 @@ struct App {
             break;
         case ui::OverviewIntent::closed:
             if (app.interaction_log.gate.pending()) {
-                app.revoke_interaction(Reason::context_changed);
+                app.revoke_interaction(Origin::surface_close, Reason::context_changed);
                 app.render_diagnostics();
             }
             break;
@@ -76,7 +78,7 @@ struct App {
         app.state.admit(key, kind, now());
         if (const auto& pending = app.interaction_log.gate.pending()) {
             const auto reason = windows::ActivationObservation::admitted(app.state, pending->target, key, kind);
-            if (reason != Reason::ready) app.revoke_interaction(reason);
+            if (reason != Reason::ready) app.revoke_interaction(Origin::native_event, reason, static_cast<unsigned>(kind));
         }
         if (!app.previews.admitted(app.state, key, kind)) app.overview.revoke();
         if (app.state.pending()) app.wake();
@@ -89,29 +91,32 @@ struct App {
         return interaction::context(snapshot, overview.opening(), interaction_log.power,
                                     standard && subscribed && !locked && !suspended && !display_off);
     }
-    void revoke_interaction(Reason why) {
+    void revoke_interaction(Origin origin, Reason why, unsigned detail = 0) {
         if (!experimental_interaction) return;
+        const auto before = interaction_sample();
         const auto start = now();
         interaction_log.revoke(why);
         interaction_log.revoked_at = now();
         interaction_log.logical_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
             interaction_log.revoked_at - start).count();
         KillTimer(view.window(), interaction_timer);
+        interaction_log.record({origin, before.pending ? Action::revoked : Action::invalidated,
+                                why, start, before, interaction_sample(), detail});
     }
     void render_diagnostics() {
         if (!stopping && view.view() == View::diagnostics)
             view.display(ui::summary(*state.snapshot(), view.spanish()), diagnostics(), false);
     }
-    void validate_interaction(const Snapshot& snapshot, Tick time) {
+    void validate_interaction(const Snapshot& snapshot, Tick time, Origin origin = Origin::snapshot) {
         if (const auto& pending = interaction_log.gate.pending()) {
             const auto reason = interaction_log.gate.validity(*pending, snapshot, interaction_context(snapshot),
                                                               overview.selection(), time);
-            if (reason != Reason::ready) revoke_interaction(reason);
+            if (reason != Reason::ready) revoke_interaction(origin, reason);
         }
     }
     void assess_activation() {
         if (!experimental_interaction || stopping || !overview.visible()) return;
-        if (interaction_log.gate.pending()) revoke_interaction(Reason::context_changed);
+        if (interaction_log.gate.pending()) revoke_interaction(Origin::replacement, Reason::context_changed);
         const auto snapshot = state.snapshot();
         const auto selected = overview.selection();
         auto ctx = interaction_context(*snapshot);
@@ -119,9 +124,14 @@ struct App {
         if (selected && ctx.session_readable && ctx.power == Power::on)
             ctx.session_readable = windows::readable_session();
         interaction_log.native_ns = selected && ctx.power == Power::on ? ns(started_session) : 0;
+        ++interaction_log.evaluations;
+        const auto before_record = interaction_sample();
         const auto started_build = now();
-        const auto intent = interaction_log.gate.record(*snapshot, ctx, selected, started_build);
+        Reason admission{};
+        const auto intent = interaction_log.gate.record(*snapshot, ctx, selected, started_build, &admission);
         interaction_log.build_ns = ns(started_build);
+        interaction_log.record({Origin::evaluation, intent ? Action::created : Action::rejected,
+                                admission, started_build, before_record, interaction_sample()});
         const auto started_eval = now();
         auto candidate = interaction::candidate(*snapshot, ctx, selected, Reason::ready);
         interaction_log.desktop = interaction::desktop(*snapshot, selected);
@@ -136,19 +146,20 @@ struct App {
             if (result != Reason::ready) candidate = result;
             if (result == Reason::replaced || result == Reason::stale_identity || result == Reason::inventory ||
                 result == Reason::session || result == Reason::topology || result == Reason::desktop_unknown) {
-                revoke_interaction(result);
+                revoke_interaction(Origin::native_readback, result);
                 validity = result;
             }
             interaction_log.native_ns += ns(started_native);
         }
         if (interaction_log.gate.pending() && !SetTimer(view.window(), interaction_timer, 60000, nullptr)) {
-            revoke_interaction(Reason::context_changed);
+            revoke_interaction(Origin::timer_setup, Reason::context_changed);
             validity = Reason::context_changed;
         }
-        ++interaction_log.evaluations;
         interaction_log.evaluated_opening = ctx.stamp.opening;
         interaction_log.last = interaction::Evaluation{candidate, validity, interaction::production_authority(),
                                                        interaction::Execution::none};
+        const auto evaluated = interaction_sample();
+        interaction_log.record({Origin::evaluation, Action::evaluated, candidate, now(), evaluated, evaluated});
         overview.assessment(interaction_log.assessment(view.spanish()));
         render_diagnostics();
     }
@@ -157,14 +168,15 @@ struct App {
         const auto& dwm = previews.metrics();
         return {interaction_log.gate.generation(), s->epoch, s->identity_generation, overview.opening(),
                 s->topology, s->inventory, s->provider_generation, interaction_log.gate.pending().has_value(),
-                overview.visible() ? overview.hosts().size() : 0, dwm.active, dwm.uncertain};
+                overview.visible() ? overview.hosts().size() : 0, dwm.active, dwm.uncertain,
+                interaction_log.gate.pending() ? interaction_log.gate.pending()->serial : 0, s->request};
     }
     void session_message(WPARAM signal) {
         switch (signal) {
         case WTS_SESSION_LOCK: case WTS_SESSION_LOGOFF:
         case WTS_CONSOLE_DISCONNECT: case WTS_REMOTE_DISCONNECT: case WTS_SESSION_REMOTE_CONTROL:
             locked = true;
-            barrier(Session::blocked);
+            barrier(Session::blocked, Origin::session_barrier, static_cast<unsigned>(signal));
             break;
         case WTS_SESSION_UNLOCK: case WTS_SESSION_LOGON:
         case WTS_CONSOLE_CONNECT: case WTS_REMOTE_CONNECT:
@@ -177,9 +189,9 @@ struct App {
         if (signal == PBT_APMSUSPEND) {
             suspended = true;
             interaction_log.power = Power::blocked;
-            barrier(Session::suspended);
+            barrier(Session::suspended, Origin::power_barrier, static_cast<unsigned>(signal));
         } else if (signal == PBT_APMRESUMEAUTOMATIC || signal == PBT_APMRESUMESUSPEND) {
-            revoke_interaction(Reason::power);
+            revoke_interaction(Origin::power_resume, Reason::power, static_cast<unsigned>(signal));
             open_at_start = false;
             overview.revoke();
             // An On delivered after suspend may precede the resume notification.
@@ -192,7 +204,7 @@ struct App {
             display_off = *display != 1;
             interaction_log.power = *display == 1 ? Power::on :
                 (*display <= 2 ? Power::blocked : Power::unknown);
-            if (display_off) barrier(Session::suspended);
+            if (display_off) barrier(Session::suspended, Origin::power_barrier, static_cast<unsigned>(signal));
             else revalidate();
         }
     }
@@ -204,6 +216,7 @@ struct App {
         long long sample_ns{};
         const auto revoked_before = interaction_log.revoked;
         const auto gate_before = interaction_log.gate.generation();
+        const auto causal_before = interaction_log.causal_written;
         if (experimental_interaction) {
             const auto start = now();
             trace.message = message;
@@ -219,6 +232,10 @@ struct App {
         if (experimental_interaction) {
             const auto start = now();
             trace.after = interaction_sample();
+            if (const auto last = interaction_log.causal_written; last != causal_before) {
+                trace.causal_first = causal_before + 1;
+                trace.causal_last = last;
+            }
             trace.evaluations = interaction_log.evaluations;
             trace.revoked = interaction_log.revoked - revoked_before;
             trace.power = interaction_log.power;
@@ -249,7 +266,7 @@ struct App {
         wake();
     }
     void enter_safe() {
-        revoke_interaction(Reason::session);
+        revoke_interaction(Origin::safe_mode, Reason::session);
         overview.revoke();
         if (!readable()) open_at_start = false;
         safe = true;
@@ -320,8 +337,8 @@ struct App {
         render();
         if (state.pending()) wake();
     }
-    void barrier(Session why) {
-        revoke_interaction(why == Session::suspended ? Reason::power : Reason::session);
+    void barrier(Session why, Origin origin = Origin::session_barrier, unsigned detail = 0) {
+        revoke_interaction(origin, why == Session::suspended ? Reason::power : Reason::session, detail);
         open_at_start = false;
         overview.revoke();
         workspaces.invalidate();
@@ -329,7 +346,7 @@ struct App {
         render(true);
     }
     void topology_changed() {
-        revoke_interaction(Reason::topology);
+        revoke_interaction(Origin::topology, Reason::topology);
         open_at_start = false;
         overview.revoke();
         state.mark_topology(now());
@@ -355,7 +372,7 @@ struct App {
     void close() {
         if (stopping) return;
         stopping = true;
-        revoke_interaction(Reason::session);
+        revoke_interaction(Origin::shutdown, Reason::session);
         open_at_start = false;
         overview.revoke();
         KillTimer(view.window(), reconcile_timer);
@@ -543,8 +560,9 @@ struct App {
         case WM_TIMER:
             if (w == interaction_timer && experimental_interaction) {
                 KillTimer(view.window(), interaction_timer);
-                validate_interaction(*state.snapshot(), now());
-                if (interaction_log.gate.pending()) revoke_interaction(Reason::expired);
+                validate_interaction(*state.snapshot(), now(), Origin::expiry_timer);
+                // Preserve the existing fail-closed fallback, but distinguish it from observed expiry.
+                if (interaction_log.gate.pending()) revoke_interaction(Origin::early_timer, Reason::expired);
                 overview.assessment(interaction_log.assessment(view.spanish()));
                 render_diagnostics();
             } else if (w == workspace_timer && workspaces.busy() && now() >= physical_deadline) timeout_workspace();

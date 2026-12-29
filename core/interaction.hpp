@@ -44,7 +44,8 @@ Reason candidate(const Snapshot&, const Context&, std::optional<Token>, Reason n
 
 class Gate {
 public:
-    std::optional<Intent> record(const Snapshot&, const Context&, std::optional<Token>, Tick);
+    std::optional<Intent> record(const Snapshot&, const Context&, std::optional<Token>, Tick,
+                                 Reason* admission = nullptr);
     Reason validity(const Intent&, const Snapshot&, const Context&, std::optional<Token>, Tick) const;
     bool consume(const Intent&, const Snapshot&, const Context&, std::optional<Token>, Tick);
     bool revoke();

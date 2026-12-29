@@ -706,6 +706,120 @@ Window preview_fixture() {
     return source;
 }
 
+int manual_fixture() {
+    auto source = preview_fixture();
+    const auto hwnd = source.get();
+    CHECK(IsWindowVisible(hwnd) && !IsIconic(hwnd) && !IsZoomed(hwnd) && IsWindowEnabled(hwnd));
+    CHECK(!GetWindow(hwnd, GW_OWNER) && GetAncestor(hwnd, GA_ROOTOWNER) == hwnd && GetLastActivePopup(hwnd) == hwnd);
+    std::cout << "GWinNOME synthetic fixture ready. Close its window to exit." << std::endl;
+    MSG message{};
+    while (IsWindow(hwnd)) {
+        const auto result = GetMessageW(&message, nullptr, 0, 0);
+        if (result <= 0) return result < 0 ? 1 : 0;
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
+    }
+    source.release(); // The window closed through its standard caption button.
+    return 0;
+}
+
+std::wstring causal_record(const Child& app, std::wstring_view origin_action) {
+    const auto report = app.body();
+    const auto match = report.rfind(origin_action);
+    if (match == report.npos) return {};
+    const auto start = report.rfind(L"causal_seq=", match);
+    const auto after = report.find(L"\r\n  causal_after", match);
+    if (start == report.npos || after == report.npos) return {};
+    const auto end = report.find(L"\r\n", after + 2);
+    return report.substr(start, end == report.npos ? end : end - start);
+}
+
+void check_causal_revoke(const Child& app, std::wstring_view origin_action) {
+    CHECK(app.contains(origin_action));
+    const auto record = causal_record(app, origin_action);
+    const auto before = record.find(L"  causal_before");
+    const auto after = record.find(L"  causal_after");
+    CHECK(before != record.npos && after != record.npos);
+    const auto prior = record.substr(before, after - before);
+    const auto next = record.substr(after);
+    CHECK(includes(record, L"causal_seq=") && includes(record, L"steady_ns=") && includes(record, L"UTC=20"));
+    CHECK(includes(record, L"authority=blocked") && includes(prior, L"pending=1") && includes(next, L"pending=0"));
+    const auto intent = counter(prior, L"intent=");
+    const auto gate = counter(prior, L"gate=");
+    CHECK(intent > 0 && counter(next, L"intent=") == 0);
+    CHECK(counter(next, L"gate=") == gate + 1);
+    const auto report = app.body();
+    const auto needle = L" intent=" + std::to_wstring(intent) + L" workspace_request=";
+    const auto identity = report.find(needle, report.find(L"causal_seq="));
+    CHECK(identity != report.npos);
+    const auto creation = report.rfind(L"causal_seq=", identity);
+    const auto creation_sample = report.rfind(L"  causal_after", identity);
+    CHECK(creation != report.npos && creation_sample != report.npos && creation_sample > creation);
+    const auto entry = report.substr(creation, identity - creation);
+    CHECK(includes(entry, L"origin=evaluation action=created"));
+    CHECK(counter(entry.substr(creation_sample - creation), L"gate=") == gate);
+    CHECK(counter(entry, L"causal_seq=") < counter(record, L"causal_seq="));
+    CHECK(counter(entry, L"steady_ns=") <= counter(record, L"steady_ns="));
+}
+
+void overview_causal_paths(std::wstring_view exe) {
+    auto first = preview_fixture();
+    auto second = preview_fixture();
+    Child app(exe, L"--en --experimental-activation-assessment --overview-fixtures-only --simulate-workspace-unavailable");
+    app.ready();
+    app.click(103);
+    const auto host = open_overview(app);
+    const auto first_card = overview_card(host, L"Test window");
+    HWND second_card{};
+    for (int id = 200; id < 220; ++id) {
+        const auto control = GetDlgItem(host, id);
+        if (control != first_card && text(control).starts_with(L"Test window")) second_card = control;
+    }
+    CHECK(first_card && second_card);
+    const auto evaluate = [&](HWND card, int count) {
+        const auto prior = counter(app.body(), L"Inventory revision");
+        overview_key(card, VK_F5);
+        CHECK(wait_for([&] { return counter(app.body(), L"Inventory revision") > prior; }));
+        overview_key(card, VK_RETURN);
+        CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
+        overview_key(card, VK_F8);
+        CHECK(app.contains(L"evaluations=" + std::to_wstring(count) + L" pending=1"));
+    };
+    evaluate(first_card, 1);
+    overview_key(second_card, VK_RETURN);
+    check_causal_revoke(app, L"origin=selection action=revoked");
+
+    evaluate(second_card, 2);
+    overview_key(second_card, VK_F8);
+    CHECK(app.contains(L"evaluations=3 pending=1"));
+    check_causal_revoke(app, L"origin=replacement action=revoked");
+    const auto replacement = causal_record(app, L"origin=replacement action=revoked");
+    const auto created = causal_record(app, L"origin=evaluation action=created");
+    CHECK(counter(created, L"causal_seq=") == counter(replacement, L"causal_seq=") + 1);
+
+    auto unrelated = preview_fixture();
+    check_causal_revoke(app, L"origin=snapshot action=revoked");
+    evaluate(first_card, 4);
+    CHECK(PostMessageW(app.window(), WM_TIMER, 4, 0)); // Existing timer ID, delivered early by the test.
+    check_causal_revoke(app, L"origin=early_timer action=revoked");
+
+    CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMSUSPEND, 0));
+    CHECK(app.contains(L"origin=power_barrier action=invalidated"));
+    const auto empty = causal_record(app, L"origin=power_barrier action=invalidated");
+    CHECK(includes(empty, L"pending=0") && !includes(empty, L"pending=1"));
+    CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0));
+    app.ready();
+    const auto reopened = open_overview(app);
+    for (int i = 0; i < 34; ++i) overview_key(reopened, VK_F8);
+    CHECK(app.contains(L"evaluations=38 pending=0"));
+    const auto wrapped = app.body();
+    CHECK(includes(wrapped, L"causal_version=1 retained=64"));
+    CHECK(counter(wrapped, L"overwritten=") > 0);
+    CHECK(counter(wrapped, L"causal_seq=") == counter(wrapped, L"overwritten=") + 1);
+    std::cout << "causal_selection_replacement_snapshot_early_timer_empty_barrier_wrap=PASS\n";
+    app.exit();
+}
+
 void overview_interaction(std::wstring_view exe) {
     const GUID session_display{0x2b84c20e, 0xad23, 0x4ddf, {0x93, 0xdb, 0x05, 0xff, 0xbd, 0x7e, 0xfc, 0xa5}};
     struct DisplayMessage { GUID setting; DWORD length; DWORD data; } payload{session_display, sizeof(DWORD), 0};
@@ -744,6 +858,7 @@ void overview_interaction(std::wstring_view exe) {
     CHECK(card);
     overview_key(host, VK_F8);
     CHECK(app.contains(L"Candidate no selection") && app.contains(L"evaluations=1 pending=0"));
+    CHECK(app.contains(L"origin=evaluation action=rejected detail=0 reason=\"no selection\""));
     const auto started_selection = Clock::now();
     overview_key(card, VK_RETURN);
     CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
@@ -763,6 +878,8 @@ void overview_interaction(std::wstring_view exe) {
     CHECK(!IsIconic(fixture_window.get()));
     click_own(host, 234);
     CHECK(app.contains(L"evaluations=2 pending=1"));
+    CHECK(app.contains(L"origin=evaluation action=created"));
+    CHECK(text(GetDlgItem(host, 235)).starts_with(L"Intent pending"));
     CHECK(app.contains(L"Authority blocked · Execution none"));
     const auto evaluated = app.body();
     const auto candidate = evaluated.find(L"Candidate ");
@@ -781,6 +898,7 @@ void overview_interaction(std::wstring_view exe) {
 
     fixture_window.reset();
     CHECK(app.contains(L"evaluations=2 pending=0 revoked=1"));
+    check_causal_revoke(app, L"origin=native_event action=revoked");
     CHECK(wait_for([&] { return !overview_card(host, L"Test window"); }));
     fixture_window = preview_fixture();
     CHECK(wait_for([&] { card = overview_card(host, L"Test window"); return card; }));
@@ -821,9 +939,16 @@ void overview_interaction(std::wstring_view exe) {
     CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMSUSPEND, 0));
     CHECK(wait_for([&] { return app.overviews().empty(); }));
     CHECK(app.contains(L"evaluations=5 pending=0 revoked=4") && app.contains(L"signal=536/4"));
+    check_causal_revoke(app, L"origin=power_barrier action=revoked");
+    const auto power_record = causal_record(app, L"origin=power_barrier action=revoked");
+    const auto power_seq = std::to_wstring(counter(power_record, L"causal_seq="));
+    CHECK(app.contains(L"causal_first=" + power_seq + L" causal_last=" + power_seq));
     CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0));
     app.ready();
     CHECK(app.overviews().empty() && app.contains(L"evaluations=5 pending=0 revoked=4"));
+    CHECK(causal_record(app, L"origin=power_barrier action=revoked") == power_record);
+    CHECK(app.contains(L"origin=power_resume action=invalidated"));
+    std::cout << "causal_creation_native_removal_power_revocation_resume=PASS\n";
     CHECK(app.contains(L"Session power unknown"));
     host = open_overview(app);
     card = overview_card(host, L"Test window");
@@ -846,10 +971,12 @@ void overview_interaction(std::wstring_view exe) {
     CHECK(wait_for([&] { return includes(text(card), L"(selección)"); }));
     overview_key(card, VK_F8);
     CHECK(app.contains(L"evaluations=7 pending=0") && app.contains(L"Candidato sesión incompatible"));
+    CHECK(text(GetDlgItem(host, 235)).starts_with(L"Sin intención pendiente"));
     click_own(host, 232);
     CHECK(wait_for([&] { return !app.overview(); }));
     CHECK(GetShellWindow() == shell && IsWindow(fixture_window.get()));
     app.exit();
+    overview_causal_paths(exe);
 }
 
 void preview_lifecycle(std::wstring_view exe) {
@@ -1207,7 +1334,8 @@ bool overview_displays(std::wstring_view exe) {
 }
 
 int wmain(int argc, wchar_t** argv) {
-    if (argc != 3) return 2;
+    const bool manual = argc == 2 && std::wstring_view(argv[1]) == L"--d44-fixture";
+    if (!manual && argc != 3) return 2;
     if (!windows::standard_user() || !windows::readable_session()) {
         std::cout << "SKIP: interactive standard-user session required\n";
         return 77;
@@ -1216,6 +1344,7 @@ int wmain(int argc, wchar_t** argv) {
     if (FAILED(co)) return 1;
     struct Apartment { ~Apartment() { CoUninitialize(); } } apartment;
     try {
+        if (manual) return manual_fixture();
         const std::wstring_view test = argv[1], exe = argv[2];
         if (test == L"integration") integration(exe);
         else if (test == L"startup") startup(exe);

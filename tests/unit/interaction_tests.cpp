@@ -135,9 +135,14 @@ void eligibility() {
 void lifetime() {
     Fixture f;
     Gate gate;
-    CHECK(!gate.record(f.observed, f.ctx(), {}, f.tick));
+    Reason admission{};
+    CHECK(!gate.record(f.observed, f.ctx(), {}, f.tick, &admission));
+    CHECK(admission == Reason::no_selection);
     CHECK(!gate.record(f.observed, f.ctx(), Token{1, 2, 4}, f.tick));
-    const auto first = f.record(gate).value();
+    const auto initial = f.record(gate).value();
+    const auto first = gate.record(f.observed, f.ctx(), f.selected, f.tick, &admission).value();
+    CHECK(admission == Reason::ready && first.serial == initial.serial + 1 && first.revocation == initial.revocation + 1);
+    CHECK(f.validity(gate, initial) == Reason::context_changed);
     CHECK(f.validity(gate, first) == Reason::ready);
     auto tampered = first;
     tampered.until += 1s;
@@ -174,7 +179,9 @@ void lifetime() {
     f.selected = f.observed.windows.front().token;
     const auto second = f.record(gate).value();
     CHECK(f.validity(gate, first) == Reason::context_changed);
-    f.tick += 60s;
+    f.tick += 60s - 1ms;
+    CHECK(f.validity(gate, second) == Reason::ready);
+    f.tick += 1ms;
     CHECK(f.validity(gate, second) == Reason::expired);
 }
 

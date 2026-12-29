@@ -18,7 +18,54 @@ std::wstring sample(const InteractionDiagnostics::Sample& s) {
         L" topology=" + std::to_wstring(s.topology) + L" inventory=" + std::to_wstring(s.inventory) +
         L" provider=" + std::to_wstring(s.provider) + L" pending=" + std::to_wstring(s.pending) +
         L" hosts=" + std::to_wstring(s.hosts) + L" dwm_active=" + std::to_wstring(s.dwm_active) +
-        L" dwm_uncertain=" + std::to_wstring(s.dwm_uncertain);
+        L" dwm_uncertain=" + std::to_wstring(s.dwm_uncertain) + L" intent=" + std::to_wstring(s.intent) +
+        L" workspace_request=" + std::to_wstring(s.workspace_request);
+}
+
+std::wstring time_fields(Tick time, FILETIME stamp) {
+    SYSTEMTIME utc{};
+    wchar_t date[32]{};
+    if (FileTimeToSystemTime(&stamp, &utc))
+        swprintf_s(date, L"%04u-%02u-%02uT%02u:%02u:%02u.%03uZ", unsigned(utc.wYear), unsigned(utc.wMonth),
+            unsigned(utc.wDay), unsigned(utc.wHour), unsigned(utc.wMinute), unsigned(utc.wSecond),
+            unsigned(utc.wMilliseconds));
+    const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(time.time_since_epoch()).count();
+    return L" steady_ns=" + std::to_wstring(ns) + L" UTC=" + date;
+}
+
+const wchar_t* origin_name(InteractionDiagnostics::Origin value) {
+    using enum InteractionDiagnostics::Origin;
+    switch (value) {
+    case evaluation: return L"evaluation";
+    case replacement: return L"replacement";
+    case selection: return L"selection";
+    case surface_close: return L"surface_close";
+    case native_event: return L"native_event";
+    case native_readback: return L"native_readback";
+    case snapshot: return L"snapshot";
+    case expiry_timer: return L"expiry_timer";
+    case early_timer: return L"early_timer";
+    case timer_setup: return L"timer_setup";
+    case session_barrier: return L"session_barrier";
+    case power_barrier: return L"power_barrier";
+    case power_resume: return L"power_resume";
+    case topology: return L"topology";
+    case safe_mode: return L"safe_mode";
+    case shutdown: return L"shutdown";
+    }
+    return L"unknown";
+}
+
+const wchar_t* action_name(InteractionDiagnostics::Action value) {
+    using enum InteractionDiagnostics::Action;
+    switch (value) {
+    case created: return L"created";
+    case rejected: return L"rejected";
+    case revoked: return L"revoked";
+    case invalidated: return L"invalidated";
+    case evaluated: return L"evaluated";
+    }
+    return L"unknown";
 }
 }
 
@@ -51,7 +98,16 @@ const wchar_t* interaction_reason(Reason reason, bool es) {
 std::wstring InteractionDiagnostics::assessment(bool es) const {
     if (!last) return {};
     const auto reason = last->validity == Reason::ready ? last->candidate : last->validity;
-    return std::wstring(es ? L"Autoridad bloqueada · " : L"Authority blocked · ") + interaction_reason(reason, es);
+    const auto pending = gate.pending().has_value();
+    std::wstring result = es ? (pending ? L"Intención pendiente" : L"Sin intención pendiente") :
+        (pending ? L"Intent pending" : L"No pending intent");
+    return result + (es ? L" · Autoridad bloqueada · " : L" · Authority blocked · ") + interaction_reason(reason, es);
+}
+
+void InteractionDiagnostics::record(CausalEvent event) {
+    GetSystemTimePreciseAsFileTime(&event.utc);
+    event.evaluations = evaluations;
+    (*history)[causal_written++ % history->size()] = event;
 }
 
 std::wstring InteractionDiagnostics::report(bool es) const {
@@ -71,21 +127,27 @@ std::wstring InteractionDiagnostics::report(bool es) const {
     const auto count = std::min(written, trace->size());
     for (size_t i = written - count; i < written; ++i) {
         const auto& t = (*trace)[i % trace->size()];
-        SYSTEMTIME utc{};
-        wchar_t date[32]{};
-        if (FileTimeToSystemTime(&t.utc, &utc))
-            swprintf_s(date, L"%04u-%02u-%02uT%02u:%02u:%02u.%03uZ", unsigned(utc.wYear), unsigned(utc.wMonth),
-                unsigned(utc.wDay), unsigned(utc.wHour), unsigned(utc.wMinute), unsigned(utc.wSecond),
-                unsigned(utc.wMilliseconds));
-        const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(t.received.time_since_epoch()).count();
         result += L"signal=" + std::to_wstring(t.message) + L"/" + std::to_wstring(t.signal) +
             L" display=" + (t.display ? std::to_wstring(*t.display) : L"-") +
-            L" steady_ns=" + std::to_wstring(ns) + L" UTC=" + date +
+            time_fields(t.received, t.utc) +
             L" power=" + power_name(t.power, false) + L" authority=blocked evaluations=" +
             std::to_wstring(t.evaluations) + L" revoked=" + std::to_wstring(t.revoked) +
             L" simulated=" + std::to_wstring(t.simulated) + L" logical_ns=" + std::to_wstring(t.logical_ns) +
             L" receipt_to_revoke_ns=" + std::to_wstring(t.receipt_to_revoke_ns) + L" transition_ns=" + std::to_wstring(t.transition_ns) + L" trace_ns=" + std::to_wstring(t.trace_ns) +
+            L" causal_first=" + std::to_wstring(t.causal_first) + L" causal_last=" + std::to_wstring(t.causal_last) +
             L"\r\n  before" + sample(t.before) + L"\r\n  after" + sample(t.after) + L"\r\n";
+    }
+    const auto retained = std::min(causal_written, history->size());
+    const auto overwritten = causal_written - retained;
+    result += L"causal_version=1 retained=" + std::to_wstring(retained) +
+        L" overwritten=" + std::to_wstring(overwritten) + L"\r\n";
+    for (size_t i = overwritten; i < causal_written; ++i) {
+        const auto& event = (*history)[i % history->size()];
+        result += L"causal_seq=" + std::to_wstring(i + 1) + L" origin=" + origin_name(event.origin) +
+            L" action=" + action_name(event.action) + L" detail=" + std::to_wstring(event.detail) +
+            L" reason=\"" + interaction_reason(event.reason, false) + L"\"" + time_fields(event.time, event.utc) +
+            L" authority=blocked evaluations=" + std::to_wstring(event.evaluations) +
+            L"\r\n  causal_before" + sample(event.before) + L"\r\n  causal_after" + sample(event.after) + L"\r\n";
     }
     return result;
 }
