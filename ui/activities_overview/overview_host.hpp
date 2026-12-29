@@ -1,5 +1,6 @@
 #pragma once
 #include "overview_layout.hpp"
+#include "platform/windows/previews/dwm_thumbnail.hpp"
 #include "ui/rendering/cards.hpp"
 
 namespace gwin::ui {
@@ -15,8 +16,11 @@ struct OverviewMetrics {
 class OverviewHost {
 public:
     using Dispatch = void (*)(void*, OverviewIntent);
-    OverviewHost(void* owner, Dispatch dispatch, bool fallback)
-        : owner_(owner), dispatch_(dispatch), force_fallback_(fallback), renderer_(fallback, true) {}
+    OverviewHost(void* owner, Dispatch dispatch, bool fallback, bool experimental_previews, bool fixtures_only,
+                 const State& state, windows::DwmPreviews& previews)
+        : owner_(owner), dispatch_(dispatch), force_fallback_(fallback),
+          experimental_previews_(experimental_previews), fixtures_only_(fixtures_only), state_(state), previews_(previews),
+          renderer_(fallback, true) {}
     ~OverviewHost();
     OverviewHost(const OverviewHost&) = delete;
     OverviewHost& operator=(const OverviewHost&) = delete;
@@ -33,7 +37,9 @@ private:
         HWND window{};
         Token token;
         RECT bounds{};
+        Rect content;
         std::wstring label;
+        std::wstring accessible;
         bool enabled{};
     };
 
@@ -49,10 +55,19 @@ private:
     void destroy();
     void focus_card(size_t slot);
     void turn_page(bool next);
+    void sync_previews(bool allow_new = true);
+    void clear_previews();
+    void paint_content(HDC);
+    void announce_previews();
 
     void* owner_;
     Dispatch dispatch_;
-    bool force_fallback_{}, fallback_{}, spanish_{};
+    bool force_fallback_{}, fallback_{}, spanish_{}, experimental_previews_{}, fixtures_only_{}, preview_layout_{}, checking_{},
+         destroying_{};
+    const State& state_;
+    windows::DwmPreviews& previews_;
+    windows::DwmPreviews::Statuses preview_status_{};
+    Tick preview_deadline_{};
     HWND host_{}, status_{}, previous_{}, next_{}, exit_{};
     HFONT font_{};
     HBRUSH background_{};

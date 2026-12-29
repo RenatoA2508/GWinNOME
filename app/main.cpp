@@ -20,12 +20,13 @@ constexpr UINT_PTR shutdown_timer = 3;
 Tick now() { return std::chrono::steady_clock::now(); }
 
 struct App {
-    bool safe, spanish, fallback, open_at_start;
+    bool safe, spanish, fallback, open_at_start, experimental_previews, fixture_previews, preview_fault;
     windows::WorkspaceFault fault;
     Tick started{now()};
     ui::Inspector view{this, route, system_message, spanish, safe, fallback};
-    ui::OverviewHost overview{this, overview_intent, fallback};
     State state{};
+    windows::DwmPreviews previews{fixture_previews, preview_fault};
+    ui::OverviewHost overview{this, overview_intent, fallback, experimental_previews, fixture_previews, state, previews};
     windows::EventSource events;
     windows::SessionWatch watch;
     windows::InventoryReader reader;
@@ -47,6 +48,7 @@ struct App {
     static void admit(void* owner, NativeKey key, Kind kind) {
         auto& app = *static_cast<App*>(owner);
         app.state.admit(key, kind, now());
+        if (!app.previews.admitted(app.state, key, kind)) app.overview.revoke();
         if (app.state.pending()) app.wake();
     }
 
@@ -243,6 +245,19 @@ struct App {
                 std::to_wstring(m.first_draw.count()) + (es ? L"  Renderizador de actividades  " :
                     L"  Activities renderer  ") + (m.accelerated ? L"D2D/DirectWrite\r\n" : L"Win32\r\n");
         }
+        if (experimental_previews) {
+            const auto& p = previews.metrics();
+            header += es ? L"\r\nMiniaturas DWM experimentales\r\n" : L"\r\nExperimental DWM previews\r\n";
+            header += L"DWM active " + std::to_wstring(p.active) + L" uncertain " + std::to_wstring(p.uncertain) +
+                L" peak " + std::to_wstring(p.peak) + L" registered " + std::to_wstring(p.registrations) +
+                L" updated " + std::to_wstring(p.updates) + L" removed " + std::to_wstring(p.removals) +
+                L" invalidated " + std::to_wstring(p.invalidated) + L" errors " + std::to_wstring(p.errors) +
+                L" retries " + std::to_wstring(p.retries) + L"\r\n";
+            header += L"DWM register_us " + std::to_wstring(p.registration_time.count()) +
+                L" update_us " + std::to_wstring(p.update_time.count()) +
+                L" remove_us " + std::to_wstring(p.removal_time.count()) +
+                L" first_link_us " + std::to_wstring(p.first_link.count()) + L"\r\n";
+        }
         return header + ui::project(*state.snapshot(), View::diagnostics, es);
     }
     void save_diagnostics() {
@@ -349,6 +364,8 @@ struct App {
                 suspended = true;
                 barrier(Session::suspended);
             } else if (w == PBT_APMRESUMEAUTOMATIC || w == PBT_APMRESUMESUSPEND) {
+                open_at_start = false;
+                overview.revoke();
                 suspended = false;
                 revalidate();
             } else if (w == PBT_POWERSETTINGCHANGE) {
@@ -368,20 +385,24 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     int count{};
     const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) return 1;
-    bool safe{}, fallback{}, open_at_start{}, spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
+    bool safe{}, fallback{}, open_at_start{}, previews{}, fixture_previews{}, preview_fault{};
+    bool spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
     windows::WorkspaceFault fault{};
     for (int i = 1; i < count; ++i) {
         const std::wstring_view arg = args[i];
         if (arg == L"--safe-mode") safe = true;
         if (arg == L"--es") spanish = true;
         if (arg == L"--overview") open_at_start = true;
+        if (arg == L"--experimental-dwm-previews") previews = true;
+        if (arg == L"--overview-fixtures-only") fixture_previews = true;
+        if (arg == L"--simulate-dwm-registration-failure") preview_fault = true;
         if (arg == L"--en") spanish = false;
         if (arg == L"--simulate-renderer-failure") fallback = true;
         if (arg == L"--simulate-workspace-unavailable") fault = windows::WorkspaceFault::unavailable;
         if (arg == L"--simulate-workspace-slow") fault = windows::WorkspaceFault::slow;
     }
     LocalFree(args);
-    App app{safe, spanish, fallback, open_at_start, fault};
+    App app{safe, spanish, fallback, open_at_start, previews, fixture_previews, preview_fault, fault};
     if (!app.view.create(instance, show)) return 2;
     app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
     app.start();

@@ -1,5 +1,6 @@
 #include <initguid.h>
 #include "observation.hpp"
+#include "previews/source_resolver.hpp"
 #include <dwmapi.h>
 #include <wtsapi32.h>
 #include <string_view>
@@ -63,9 +64,17 @@ std::optional<Facts> inspect(HWND hwnd, PSID user, DWORD level, DWORD session, b
     Facts facts;
     const Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
     DWORD affinity{};
-    if (!process || !access_allowed(process.get(), user, level, session) ||
-        (GetWindowDisplayAffinity(hwnd, &affinity) && affinity != WDA_NONE)) {
+    if (!process || !access_allowed(process.get(), user, level, session)) {
         facts.access = Access::restricted;
+        return facts;
+    }
+    if (GetWindowDisplayAffinity(hwnd, &affinity) && affinity != WDA_NONE) {
+        facts.access = Access::restricted;
+        const auto style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        DWORD cloak{};
+        facts.protected_preview = pid != GetCurrentProcessId() && IsWindowVisible(hwnd) &&
+            !(style & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) &&
+            SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &cloak, sizeof(cloak))) && !cloak;
         return facts;
     }
     const auto identity = identify(hwnd, pid, tid, process.get());
@@ -197,7 +206,8 @@ bool readable_session() {
            std::wstring_view(name) == L"Default";
 }
 
-bool workspace_target(HWND window, const Fingerprint& expected) {
+namespace {
+bool observed_identity(HWND window, const Fingerprint& expected) {
     DWORD pid{};
     const auto tid = GetWindowThreadProcessId(window, &pid);
     if (tid != expected.tid || pid != expected.pid || GetAncestor(window, GA_ROOT) != window) return false;
@@ -205,12 +215,33 @@ bool workspace_target(HWND window, const Fingerprint& expected) {
     const auto token = token_for(GetCurrentProcess());
     const auto user = token ? token_info(token.get(), TokenUser) : std::vector<std::byte>{};
     const auto level = token ? integrity(token.get()) : std::nullopt;
-    DWORD session{}, affinity{};
+    DWORD session{};
     return process && !user.empty() && level && ProcessIdToSessionId(GetCurrentProcessId(), &session) &&
         access_allowed(process.get(), reinterpret_cast<const TOKEN_USER*>(user.data())->User.Sid,
                        *level, session) &&
-        !(GetWindowDisplayAffinity(window, &affinity) && affinity != WDA_NONE) &&
         identify(window, pid, tid, process.get()) == expected;
+}
+}
+
+bool workspace_target(HWND window, const Fingerprint& expected) {
+    DWORD affinity{};
+    return observed_identity(window, expected) &&
+        !(GetWindowDisplayAffinity(window, &affinity) && affinity != WDA_NONE);
+}
+
+previews::Status PreviewSource::verify(const Observation& source) {
+    using previews::Status;
+    const auto window = reinterpret_cast<HWND>(source.key);
+    if (source.fingerprint.pid == GetCurrentProcessId() || !observed_identity(window, source.fingerprint))
+        return Status::stale;
+    if (!IsWindowVisible(window) ||
+        (GetWindowLongPtrW(window, GWL_EXSTYLE) & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE))) return Status::unavailable;
+    if (IsIconic(window)) return Status::minimized;
+    DWORD cloaked{}, affinity{};
+    if (FAILED(DwmGetWindowAttribute(window, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) || cloaked)
+        return Status::unavailable;
+    const bool known = GetWindowDisplayAffinity(window, &affinity) != FALSE;
+    return previews::protection(known, affinity);
 }
 
 Inventory InventoryReader::read(const Scan& scan) const {
@@ -330,7 +361,7 @@ std::optional<bool> display_on(LPARAM param) {
         setting->DataLength != sizeof(DWORD)) return {};
     DWORD value{};
     std::memcpy(&value, setting->Data, sizeof(value));
-    return value != 0;
+    return value == 1; // Dim and unknown states also revoke presentation.
 }
 
 } // namespace gwin::windows

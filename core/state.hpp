@@ -9,6 +9,8 @@
 
 namespace gwin {
 
+namespace windows { class PreviewSource; }
+
 using NativeKey = observation::Key; // Adapter-supplied opaque key. Never published.
 using Id = std::uint64_t;
 using Tick = std::chrono::steady_clock::time_point;
@@ -54,7 +56,7 @@ struct Facts {
     std::optional<Rect> bounds;
     std::wstring monitor_key; // Platform device key, withheld from presentation.
     std::optional<unsigned> dpi;
-    bool auxiliary{}, own{}, fixture{};
+    bool auxiliary{}, own{}, fixture{}, protected_preview{};
 };
 
 struct MonitorReading {
@@ -90,7 +92,7 @@ struct WindowView {
     std::optional<Rect> bounds;
     std::optional<unsigned> dpi;
     workspace::Membership membership{};
-    bool guid_observed{}, fixture{};
+    bool guid_observed{}, fixture{}, protected_preview{};
 };
 
 struct MonitorView {
@@ -174,6 +176,7 @@ public:
     std::shared_ptr<const Snapshot> snapshot() const { return published_; }
 
 private:
+    friend class windows::PreviewSource;
     struct Record { Token token; Facts facts; bool present{}; };
     void invalidate_membership(bool disable = false);
     void break_identity();

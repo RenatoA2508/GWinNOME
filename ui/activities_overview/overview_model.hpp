@@ -4,7 +4,7 @@
 namespace gwin::overview {
 
 enum class Desktop { unknown, current, other, restricted, inconsistent, stale };
-enum class Visual { placeholder, minimized, uncertain };
+enum class Visual { placeholder, minimized, uncertain, protected_window };
 enum class Lifecycle { closed, opening, visible, revoking, closing };
 
 struct Card {
@@ -25,7 +25,7 @@ bool can_open(const Snapshot&);
 
 class Model {
 public:
-    bool open(const Snapshot&, Id monitor);
+    bool open(const Snapshot&, Id monitor, bool show_protected = false, bool fixtures_only = false);
     bool show(Id generation);
     bool update(const Snapshot&);
     bool select(Token, Id generation);
@@ -46,6 +46,7 @@ private:
     Id generation_{}, revision_{}, epoch_{}, topology_{}, provider_{}, monitor_{};
     std::vector<Card> cards_;
     std::optional<Token> selection_;
+    bool show_protected_{}, fixtures_only_{};
 };
 
 } // namespace gwin::overview

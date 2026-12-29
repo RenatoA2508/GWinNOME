@@ -1,18 +1,39 @@
 #include "overview_host.hpp"
 
 #include <cmath>
+#include <windowsx.h>
 
 namespace gwin::ui {
 namespace {
 using namespace overview;
 constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233;
+constexpr UINT_PTR preview_timer = 1;
+constexpr UINT preview_refresh = WM_APP + 1;
+constexpr auto preview_lease = std::chrono::seconds(60);
+
+const wchar_t* preview_label(previews::Status status, bool spanish) {
+    using previews::Status;
+    switch (status) {
+    case Status::minimized: return spanish ? L"Minimizada" : L"Minimized";
+    case Status::restricted: return spanish ? L"Vista restringida" : L"Preview restricted";
+    case Status::protection_unknown: return spanish ? L"Protección desconocida" : L"Protection unknown";
+    case Status::identity: return spanish ? L"Identidad insuficiente" : L"Identity unverified";
+    case Status::stale: return spanish ? L"Fuente obsoleta" : L"Source stale";
+    case Status::error: return spanish ? L"Error de miniatura" : L"Thumbnail error";
+    case Status::limit: return spanish ? L"Límite de miniaturas" : L"Preview limit";
+    case Status::disabled: return spanish ? L"Vista previa inactiva" : L"Preview inactive";
+    case Status::linked: return spanish ? L"Miniatura DWM vinculada" : L"DWM thumbnail linked";
+    default: return spanish ? L"Vista no disponible" : L"Preview unavailable";
+    }
+}
 
 std::chrono::microseconds elapsed(Tick since) {
     return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - since);
 }
 
 std::wstring label(const Card& card, bool es, bool selected) {
+    if (card.visual == Visual::protected_window) return es ? L"Ventana protegida" : L"Protected window";
     std::wstring value = card.fixture ? (es ? L"Ventana de prueba" : L"Test window") :
         (es ? L"Ventana" : L"Window");
     if (card.token.instance) value += L" #" + std::to_wstring(card.token.instance);
@@ -69,7 +90,8 @@ bool OverviewHost::open(HWND inspector, const Snapshot& snapshot, bool spanish) 
     if (display == snapshot.displays.end()) return false;
 
     started_ = std::chrono::steady_clock::now();
-    if (!model_.open(snapshot, display->identity)) return false;
+    if (!model_.open(snapshot, display->identity, experimental_previews_ && !snapshot.safe, fixtures_only_))
+        return false;
     metrics_ = {};
     metrics_.project = elapsed(started_);
     monitor_ = display->bounds;
@@ -105,6 +127,13 @@ bool OverviewHost::open(HWND inspector, const Snapshot& snapshot, bool spanish) 
     const auto first = std::ranges::find_if(buttons_, [](const Button& b) { return b.window && b.enabled; });
     SetFocus(first == buttons_.end() ? exit_ : first->window);
     metrics_.ready = elapsed(started_);
+    if (experimental_previews_ && !fallback_ && dark_background() &&
+        previews_.begin(host_, {snapshot.epoch, snapshot.topology, model_.generation()})) {
+        preview_layout_ = true;
+        preview_deadline_ = std::chrono::steady_clock::now() + preview_lease;
+        layout(page_.number);
+        if (!visible()) return false;
+    }
     UpdateWindow(window);
     return visible();
 }
@@ -132,8 +161,18 @@ void OverviewHost::close() {
 }
 
 void OverviewHost::destroy() {
-    if (host_) DestroyWindow(host_);
+    if (destroying_) return;
+    destroying_ = true;
+    if (host_) {
+        if (preview_layout_) {
+            KillTimer(host_, preview_timer);
+            ShowWindow(host_, SW_HIDE);
+            previews_.clear();
+        }
+        DestroyWindow(host_);
+    }
     model_.finish();
+    destroying_ = false;
 }
 
 HWND OverviewHost::make_control(const wchar_t* type, DWORD style, int id) {
@@ -207,7 +246,15 @@ void OverviewHost::layout(size_t number) {
         }
         if (!card) continue;
         const auto& a = slot->area;
-        const RECT bounds{pixel(a.x), pixel(a.y), pixel(a.x + a.width), pixel(a.y + a.height)};
+        RECT bounds{pixel(a.x), pixel(a.y), pixel(a.x + a.width), pixel(a.y + a.height)};
+        button.content = {};
+        if (preview_layout_ && a.width >= 105 && a.height >= 74) {
+            const auto footer = pixel(30);
+            const auto edge = pixel(5);
+            button.content = {static_cast<int>(bounds.left + edge), static_cast<int>(bounds.top + edge),
+                static_cast<int>(bounds.right - edge), static_cast<int>(bounds.bottom - footer - edge)};
+            bounds.top = bounds.bottom - footer;
+        }
         const bool selected = model_.selection() == card->token;
         auto text = label(*card, spanish_, selected);
         const bool fresh = !button.window;
@@ -224,7 +271,7 @@ void OverviewHost::layout(size_t number) {
         }
         if (button.label != text) {
             button.label = std::move(text);
-            SetWindowTextW(button.window, button.label.c_str());
+            if (!preview_layout_) SetWindowTextW(button.window, button.label.c_str());
             InvalidateRect(button.window, nullptr, FALSE);
         }
         if (!EqualRect(&button.bounds, &bounds)) {
@@ -280,7 +327,94 @@ void OverviewHost::layout(size_t number) {
         const auto it = std::ranges::find(buttons_, *focused_card, &Button::token);
         if (it != buttons_.end() && it->window && it->enabled) SetFocus(it->window);
     }
+    if (preview_layout_) {
+        InvalidateRect(host_, nullptr, TRUE);
+        sync_previews();
+    }
+}
 
+void OverviewHost::clear_previews() {
+    if (!preview_layout_ || destroying_) return;
+    KillTimer(host_, preview_timer);
+    checking_ = false;
+    if (!previews_.clear()) { revoke(); return; }
+    preview_status_.fill(previews::Status::disabled);
+    announce_previews();
+    InvalidateRect(host_, nullptr, FALSE);
+}
+
+void OverviewHost::sync_previews(bool allow_new) {
+    if (!preview_layout_ || !visible() || destroying_) return;
+    if (IsIconic(host_) || !IsWindowVisible(host_) || GetForegroundWindow() != host_ ||
+        std::chrono::steady_clock::now() >= preview_deadline_ || !dark_background()) {
+        clear_previews();
+        return;
+    }
+    std::array<previews::Request, overview::page_limit> requests{};
+    for (size_t i = 0; i < page_.slots.size(); ++i)
+        if (buttons_[i].window) requests[i] = {buttons_[i].token, buttons_[i].content};
+    windows::DwmPreviews::Statuses next{};
+    if (!previews_.update(state_, model_.generation(), std::span(requests).first(page_.slots.size()), next, allow_new)) {
+        revoke();
+        return;
+    }
+    for (size_t i = 0; i < page_.slots.size(); ++i)
+        if (model_.cards()[page_.slots[i].index].visual == Visual::protected_window)
+            next[i] = previews::Status::restricted;
+    if (next != preview_status_) {
+        preview_status_ = next;
+        InvalidateRect(host_, nullptr, FALSE);
+    }
+    announce_previews();
+    const bool active = previews_.metrics().active != 0;
+    if (active && !checking_) {
+        checking_ = SetTimer(host_, preview_timer, 350, nullptr) != 0;
+        if (!checking_) clear_previews();
+    } else if (!active && checking_) {
+        KillTimer(host_, preview_timer);
+        checking_ = false;
+    }
+}
+
+void OverviewHost::announce_previews() {
+    for (size_t i = 0; i < page_.slots.size(); ++i) {
+        auto& button = buttons_[i];
+        if (!button.window) continue;
+        auto label = button.label;
+        if (button.content.right > button.content.left) {
+            label += L'\n';
+            label += preview_label(preview_status_[i], spanish_);
+        }
+        if (label != button.accessible) {
+            button.accessible = std::move(label);
+            SetWindowTextW(button.window, button.accessible.c_str());
+        }
+    }
+}
+
+void OverviewHost::paint_content(HDC dc) {
+    if (!preview_layout_) return;
+    const auto saved = SaveDC(dc);
+    if (!saved) return;
+    SelectObject(dc, font_ ? font_ : GetStockObject(DEFAULT_GUI_FONT));
+    SetBkMode(dc, TRANSPARENT);
+    SetTextColor(dc, GetSysColor(COLOR_BTNTEXT));
+    for (size_t i = 0; i < page_.slots.size(); ++i) {
+        const auto& button = buttons_[i];
+        const auto& box = button.content;
+        if (!button.window || box.right <= box.left) continue;
+        RECT interior{box.left, box.top, box.right, box.bottom};
+        const bool selected = model_.selection() == button.token;
+        const int edge = MulDiv(5, dpi_, 96);
+        RECT frame = interior;
+        InflateRect(&frame, edge, edge);
+        FillRect(dc, &frame, GetSysColorBrush(selected ? COLOR_HIGHLIGHT : COLOR_BTNFACE));
+        FillRect(dc, &interior, GetSysColorBrush(COLOR_BTNFACE));
+        if (preview_status_[i] != previews::Status::linked)
+            DrawTextW(dc, preview_label(preview_status_[i], spanish_), -1, &interior,
+                      DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    }
+    RestoreDC(dc, saved);
 }
 
 void OverviewHost::focus_card(size_t slot) {
@@ -344,6 +478,7 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
     }
     if (message == WM_NCDESTROY && self) {
+        if (self->preview_layout_) self->previews_.destination_destroyed();
         self->renderer_.release();
         if (self->font_) DeleteObject(self->font_);
         if (self->background_) DeleteObject(self->background_);
@@ -354,6 +489,8 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
         self->page_ = {};
         self->client_ = {};
         self->status_text_.clear();
+        self->preview_status_.fill(previews::Status::disabled);
+        self->preview_layout_ = self->checking_ = false;
         self->model_.close();
         self->model_.finish();
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
@@ -368,7 +505,37 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         if (!controls()) return -1;
         layout(0);
         return 0;
-    case WM_SIZE: layout(page_.number); return 0;
+    case WM_SIZE:
+        if (w == SIZE_MINIMIZED) clear_previews();
+        else layout(page_.number);
+        return 0;
+    case WM_ACTIVATE:
+        if (LOWORD(w) == WA_INACTIVE) clear_previews();
+        else if (preview_layout_) PostMessageW(host_, preview_refresh, 0, 0);
+        return 0;
+    case preview_refresh: sync_previews(); return 0;
+    case WM_TIMER:
+        if (w == preview_timer && checking_) sync_previews(false);
+        return 0;
+    case WM_SHOWWINDOW:
+        if (!w) clear_previews();
+        return 0;
+    case WM_LBUTTONUP: {
+        const auto x = GET_X_LPARAM(l), y = GET_Y_LPARAM(l);
+        const int edge = MulDiv(5, dpi_, 96);
+        for (size_t i = 0; i < page_.slots.size(); ++i) {
+            const auto& box = buttons_[i].content;
+            if (box.right > box.left && x >= box.left - edge && x < box.right + edge &&
+                y >= box.top - edge && y < box.bottom + edge) {
+                select(i);
+                return 0;
+            }
+        }
+        break;
+    }
+    case WM_DESTROY:
+        if (preview_layout_) previews_.clear();
+        return 0;
     case WM_GETMINMAXINFO: {
         auto& minimum = reinterpret_cast<MINMAXINFO*>(l)->ptMinTrackSize;
         minimum = {MulDiv(480, dpi_, 96), MulDiv(270, dpi_, 96)};
@@ -383,7 +550,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     }
     case WM_PAINT: {
         PAINTSTRUCT paint{};
-        BeginPaint(host_, &paint);
+        paint_content(BeginPaint(host_, &paint));
         EndPaint(host_, &paint);
         if (!metrics_.painted) {
             metrics_.first_paint = elapsed(started_);
@@ -404,10 +571,15 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         const auto& button = buttons_[w - first_card];
         if (item.hwndItem != button.window || !button.window) break;
         SelectObject(item.hDC, font_ ? font_ : GetStockObject(DEFAULT_GUI_FONT));
+        auto label = std::wstring_view(button.label);
+        if (button.content.right > button.content.left) {
+            label = label.substr(0, label.find(L'\n'));
+            if (model_.selection() == button.token) label = label.substr(0, label.rfind(L" ("));
+        }
         if (fallback_) {
             workspace::Cards win32(true, true);
-            win32.draw(item, button.label, model_.selection() == button.token, dpi_);
-        } else renderer_.draw(item, button.label, model_.selection() == button.token, dpi_);
+            win32.draw(item, label, model_.selection() == button.token, dpi_);
+        } else renderer_.draw(item, label, model_.selection() == button.token, dpi_);
         if (!metrics_.drew) metrics_.first_draw = elapsed(started_);
         metrics_.drew = true;
         metrics_.accelerated = !fallback_ && renderer_.accelerated();
@@ -438,6 +610,8 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         }
         return 0;
     case WM_SYSCOLORCHANGE: case WM_THEMECHANGED:
+        if (preview_layout_ && !dark_background()) clear_previews();
+        if (!host_) return 0;
         RedrawWindow(host_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
         break;
     case WM_CLOSE: close(); return 0;

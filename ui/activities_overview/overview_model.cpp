@@ -37,13 +37,15 @@ bool can_open(const Snapshot& s) {
         (s.session == Session::active || s.session == Session::degraded || s.session == Session::safe);
 }
 
-bool Model::open(const Snapshot& s, Id monitor) {
+bool Model::open(const Snapshot& s, Id monitor, bool show_protected, bool fixtures_only) {
     if (lifecycle_ != Lifecycle::closed || !can_open(s) || !has_monitor(s, monitor)) return false;
     ++generation_;
     lifecycle_ = Lifecycle::opening;
     epoch_ = s.epoch;
     topology_ = s.topology;
     monitor_ = monitor;
+    show_protected_ = show_protected;
+    fixtures_only_ = fixtures_only;
     project(s);
     return true;
 }
@@ -74,7 +76,15 @@ void Model::project(const Snapshot& s) {
     cards_.clear();
     if (s.freshness == Freshness::current || s.freshness == Freshness::degraded) {
         for (const auto& w : s.windows) {
-            if (!eligible(w) || (w.freshness != Freshness::current && w.freshness != Freshness::degraded))
+            if (show_protected_ && w.protected_preview && w.access == Access::restricted &&
+                w.freshness == Freshness::current) {
+                Card card{};
+                card.visual = Visual::protected_window;
+                cards_.push_back(card);
+                continue;
+            }
+            if ((fixtures_only_ && !w.fixture) || !eligible(w) ||
+                (w.freshness != Freshness::current && w.freshness != Freshness::degraded))
                 continue;
             const bool current = s.freshness == Freshness::current && w.freshness == Freshness::current &&
                 !s.awaiting_resync;

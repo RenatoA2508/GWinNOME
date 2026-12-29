@@ -407,6 +407,7 @@ void State::publish(Tick now) {
             view.access = f.access;
             view.freshness = row.present ? status_.freshness : Freshness::stale;
             view.eligibility = eligibility(f);
+            view.protected_preview = row.present && f.protected_preview;
             if (f.access == Access::known) {
                 view.fixture = f.fixture && row.present && row.token.instance != 0;
                 view.show = f.show;

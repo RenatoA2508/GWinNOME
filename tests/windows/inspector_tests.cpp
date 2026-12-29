@@ -653,6 +653,190 @@ void overview_metrics(std::wstring_view exe, bool fallback) {
     capture("after_three_seconds_closed");
     app.exit();
 }
+
+long long preview_counter(const Child& app, std::wstring_view field) {
+    const auto body = app.body();
+    return includes(body, L"Experimental DWM previews") ? counter(body, field) : -1;
+}
+
+bool preview_count(const Child& app, long long expected) {
+    return wait_for([&] {
+        app.click(103);
+        return preview_counter(app, L"DWM active ") == expected;
+    }, 2500ms);
+}
+
+Window preview_fixture() {
+    auto source = fixture(nullptr, true);
+    DWORD value{};
+    CHECK(SetWindowDisplayAffinity(source.get(), WDA_NONE));
+    CHECK(GetWindowDisplayAffinity(source.get(), &value) && value == WDA_NONE);
+    return source;
+}
+
+void preview_lifecycle(std::wstring_view exe) {
+    auto source = preview_fixture();
+    Child app(exe, L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-workspace-unavailable");
+    app.ready();
+    auto host = open_overview(app);
+    CHECK(preview_count(app, 1));
+    const auto card = overview_card(host, L"DWM thumbnail linked");
+    CHECK(card && includes(text(card), L"Test window"));
+    accessible_button(card, L"Test window");
+    accessible_button(GetDlgItem(host, 232), L"Exit Activities");
+    const auto label = text(card);
+    const auto identity = label.substr(0, label.find(L'\n'));
+    const auto original_register = preview_counter(app, L" registered ");
+    const auto initial_update = preview_counter(app, L" updated ");
+    RECT window{}, footer{};
+    CHECK(GetWindowRect(host, &window) && GetWindowRect(card, &footer));
+    POINT interior{(footer.left + footer.right) / 2, footer.top - 10};
+    CHECK(ScreenToClient(host, &interior) && interior.y > 0);
+    CHECK(PostMessageW(host, WM_LBUTTONUP, 0, MAKELPARAM(interior.x, interior.y)));
+    CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
+    CHECK(GetForegroundWindow() == host && !IsIconic(source.get()));
+    CHECK(SetWindowPos(host, nullptr, 0, 0, window.right - window.left - 96, window.bottom - window.top - 64,
+                       SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE));
+    CHECK(wait_for([&] {
+        app.click(103);
+        return preview_counter(app, L" updated ") > initial_update;
+    }));
+    CHECK(preview_counter(app, L" registered ") == original_register);
+
+    CHECK(SetWindowDisplayAffinity(source.get(), WDA_EXCLUDEFROMCAPTURE));
+    CHECK(preview_count(app, 0));
+    CHECK(preview_counter(app, L" uncertain ") == 0);
+    overview_key(host, VK_F5);
+    CHECK(wait_for([&] { return overview_card(host, L"Protected window"); }));
+    CHECK(SetWindowDisplayAffinity(source.get(), WDA_NONE));
+    overview_key(host, VK_F5);
+    CHECK(preview_count(app, 1));
+    ShowWindow(source.get(), SW_SHOWMINNOACTIVE);
+    CHECK(preview_count(app, 0));
+    CHECK(wait_for([&] { return overview_card(host, L"Minimized"); }));
+    ShowWindow(source.get(), SW_SHOWNOACTIVATE);
+    CHECK(preview_count(app, 1));
+    source.reset();
+    CHECK(preview_count(app, 0));
+    source = preview_fixture();
+    CHECK(preview_count(app, 1));
+    CHECK(!overview_card(host, identity));
+
+    CHECK(PostMessageW(app.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK, 0));
+    CHECK(wait_for([&] { return !app.overview(); }) && preview_count(app, 0));
+    CHECK(PostMessageW(app.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK, 0));
+    app.ready();
+    CHECK(!app.overview());
+    host = open_overview(app);
+    CHECK(preview_count(app, 1));
+    CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMSUSPEND, 0));
+    CHECK(wait_for([&] { return !app.overview(); }) && preview_count(app, 0));
+    CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0));
+    app.ready();
+    CHECK(!app.overview());
+    host = open_overview(app);
+    CHECK(preview_count(app, 1));
+    CHECK(PostMessageW(app.window(), WM_DISPLAYCHANGE, 32, 0));
+    CHECK(wait_for([&] { return !app.overview(); }) && preview_count(app, 0));
+    app.ready();
+    host = open_overview(app);
+    CHECK(preview_count(app, 1));
+    overview_key(host, VK_ESCAPE);
+    CHECK(wait_for([&] { return !app.overview(); }) && preview_count(app, 0));
+    const auto final = app.body();
+    CHECK(counter(final, L" uncertain ") == 0);
+    CHECK(counter(final, L" registered ") ==
+          counter(final, L" removed ") + counter(final, L" invalidated "));
+    std::cout << "preview_lifecycle registered=" << counter(final, L" registered ")
+              << " removed=" << counter(final, L" removed ")
+              << " invalidated=" << counter(final, L" invalidated ")
+              << " errors=" << counter(final, L" errors ") << '\n';
+    app.exit();
+
+    Child safe(exe, L"--en --safe-mode --experimental-dwm-previews --overview-fixtures-only");
+    safe.ready();
+    host = open_overview(safe);
+    CHECK(wait_for([&] { return overview_card(host, L"Test window"); }));
+    CHECK(preview_count(safe, 0) && preview_counter(safe, L" registered ") == 0);
+    safe.exit();
+
+    Child failed(exe, L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-dwm-registration-failure");
+    failed.ready();
+    host = open_overview(failed);
+    CHECK(wait_for([&] { return overview_card(host, L"Thumbnail error"); }));
+    CHECK(preview_count(failed, 0) && preview_counter(failed, L" errors ") > 0);
+    overview_key(host, VK_ESCAPE);
+    CHECK(wait_for([&] { return !failed.overview(); }));
+    failed.exit();
+}
+
+void preview_resources(std::wstring_view exe) {
+    std::vector<Window> sources;
+    auto measure = [](const Child& app, const char* stage, size_t fixtures) {
+        const auto before = sample(app);
+        const auto start = Clock::now();
+        Sleep(400);
+        const auto after = sample(app);
+        std::cout << stage << " fixtures=" << fixtures << " duration_ms=" << ms(start)
+                  << " cpu_100ns=" << after.cpu - before.cpu << " private_bytes=" << after.bytes
+                  << " handles=" << after.handles << " USER=" << after.user << " GDI=" << after.gdi << '\n';
+    };
+    for (const size_t size : {1, 5, 10, 20}) {
+        while (sources.size() < size) sources.push_back(preview_fixture());
+        for (const bool enabled : {false, true}) {
+            Child app(exe, enabled ?
+                L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-workspace-unavailable" :
+                L"--en --overview-fixtures-only --simulate-workspace-unavailable");
+            app.ready();
+            app.click(103);
+            CHECK(app.contains(L"Workspace STA  Unavailable"));
+            measure(app, "closed", size);
+            auto host = open_overview(app);
+            size_t visible{};
+            CHECK(wait_for([&] {
+                visible = 0;
+                for (int id = 200; id < 220; ++id)
+                    visible += includes(text(GetDlgItem(host, id)), L"Test window");
+                return visible != 0;
+            }));
+            if (enabled) {
+                CHECK(preview_count(app, static_cast<long long>(visible)));
+                CHECK(preview_counter(app, L" peak ") <= 20);
+            } else CHECK(!overview_card(host, L"DWM thumbnail linked"));
+            measure(app, enabled ? "dwm" : "placeholders", size);
+            if (enabled && size == 20) {
+                for (int i = 0; i < 7; ++i) sources.push_back(preview_fixture());
+                CHECK(wait_for([&] { return IsWindowEnabled(GetDlgItem(host, 231)); }));
+                const auto removed = preview_counter(app, L" removed ");
+                click_own(host, 231);
+                CHECK(wait_for([&] {
+                    app.click(103);
+                    return preview_counter(app, L" removed ") > removed &&
+                        preview_counter(app, L"DWM active ") > 0;
+                }));
+                CHECK(preview_counter(app, L" peak ") <= 20);
+                std::cout << "after_pagination active=" << preview_counter(app, L"DWM active ")
+                          << " peak=" << preview_counter(app, L" peak ") << '\n';
+            }
+            overview_key(host, VK_ESCAPE);
+            CHECK(wait_for([&] { return !app.overview(); }));
+            if (enabled) {
+                CHECK(preview_count(app, 0) && preview_counter(app, L" uncertain ") == 0);
+                const auto end = app.body();
+                CHECK(counter(end, L" registered ") == counter(end, L" removed ") + counter(end, L" invalidated "));
+                std::cout << "preview fixtures=" << size << " linked_first_page=" << visible
+                          << " peak=" << counter(end, L" peak ") << " registered=" << counter(end, L" registered ")
+                          << " updated=" << counter(end, L" updated ") << " removed=" << counter(end, L" removed ")
+                          << " invalidated=" << counter(end, L" invalidated ") << " errors=" << counter(end, L" errors ")
+                          << " retries=" << counter(end, L" retries ") << " register_us=" << counter(end, L" register_us ")
+                          << " update_us=" << counter(end, L" update_us ") << " remove_us=" << counter(end, L" remove_us ")
+                          << " first_link_us=" << counter(end, L" first_link_us ") << '\n';
+            }
+            measure(app, "after_close", size);
+            app.exit();
+        }
+    }
+}
 }
 
 int wmain(int argc, wchar_t** argv) {
@@ -677,6 +861,8 @@ int wmain(int argc, wchar_t** argv) {
             overview_metrics(exe, false);
             overview_metrics(exe, true);
         }
+        else if (test == L"overview-preview-lifecycle") preview_lifecycle(exe);
+        else if (test == L"overview-preview-resources") preview_resources(exe);
         else return 2;
         std::cout << "PASS\n";
         return 0;

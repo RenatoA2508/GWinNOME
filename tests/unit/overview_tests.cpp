@@ -1,4 +1,5 @@
 #include "ui/activities_overview/overview_layout.hpp"
+#include "core/preview_policy.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -83,6 +84,68 @@ void projection() {
         ++s.revision;
         CHECK(m.update(s) && m.cards()[0].desktop == Desktop::unknown);
     }
+}
+
+void preview_policy() {
+    using namespace previews;
+    auto s = snapshot();
+    s.events = s.session_watch = Capability::available;
+    const Stamp stamp{s.epoch, s.topology, 1};
+    auto row = window(10);
+    CHECK(previews::eligible(s, row, stamp) == Status::eligible);
+    CHECK(previews::eligible(s, row, {s.epoch, s.topology, 0}) == Status::stale);
+    CHECK(previews::eligible(s, row, {s.epoch + 1, s.topology, 1}) == Status::stale);
+    CHECK(previews::eligible(s, row, {s.epoch, s.topology + 1, 1}) == Status::stale);
+    row.token.generation = s.identity_generation + 1;
+    CHECK(previews::eligible(s, row, stamp) == Status::stale);
+    row = window(10);
+    auto stale = s;
+    stale.awaiting_resync = true;
+    CHECK(previews::eligible(stale, row, stamp) == Status::stale);
+    stale = s;
+    stale.session_watch = Capability::degraded;
+    CHECK(previews::eligible(stale, row, stamp) == Status::stale);
+    stale = s;
+    stale.safe = true;
+    CHECK(previews::eligible(stale, row, stamp) == Status::stale);
+    row.freshness = Freshness::stale;
+    CHECK(previews::eligible(s, row, stamp) == Status::stale);
+    row = window(0);
+    CHECK(previews::eligible(s, row, stamp) == Status::identity);
+    row = window(10);
+    row.show = Show::minimized;
+    CHECK(previews::eligible(s, row, stamp) == Status::minimized);
+    row = window(10);
+    row.cloaked = true;
+    CHECK(previews::eligible(s, row, stamp) == Status::unavailable);
+    row = window(10);
+    row.eligibility = Eligibility::own;
+    CHECK(previews::eligible(s, row, stamp) == Status::unavailable);
+    row = window(10);
+    row.access = Access::restricted;
+    CHECK(previews::eligible(s, row, stamp) == Status::restricted);
+    CHECK(protection(false, 0) == Status::protection_unknown);
+    CHECK(protection(true, 0) == Status::eligible);
+    CHECK(protection(true, 0x11) == Status::restricted);
+    CHECK(invalidates_source(Kind::create) && invalidates_source(Kind::destroy));
+    CHECK(invalidates_source(Kind::minimize) && invalidates_source(Kind::cloak));
+    CHECK(!invalidates_source(Kind::location));
+    const Rect region{-16, 10, 84, 110};
+    const Rect landscape{-16, 35, 84, 85};
+    const Rect portrait{9, 10, 59, 110};
+    CHECK(previews::fit(region, 200, 100) == landscape);
+    CHECK(previews::fit(region, 150, 300) == portrait);
+    CHECK(!previews::fit(region, 0, 10));
+    CHECK(!previews::fit({9, 0, 9, 1}, 100, 100));
+    CHECK(relation_limit == 20 && page_limit == relation_limit);
+    row = window(0);
+    row.access = Access::restricted;
+    row.protected_preview = true;
+    s.windows = {row};
+    Model model;
+    CHECK(model.open(s, 7, true));
+    CHECK(model.cards().size() == 1 && model.cards()[0].visual == Visual::protected_window);
+    CHECK(!model.cards()[0].token.instance && !model.cards()[0].bounds && !model.cards()[0].selectable);
 }
 
 void geometries() {
@@ -207,6 +270,7 @@ int main(int argc, char** argv) {
         else if (test == "layout") geometries();
         else if (test == "navigation") navigation();
         else if (test == "lifecycle") lifecycle();
+        else if (test == "preview-policy") preview_policy();
         else return 2;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
