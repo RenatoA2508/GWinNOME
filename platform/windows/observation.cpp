@@ -270,6 +270,7 @@ bool EventSource::start(void* consumer, Admit admit) {
                                    WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
         if (!hooks_[i]) {
             error_ = GetLastError();
+            if (!error_) error_ = ERROR_GEN_FAILURE;
             stop();
             return false;
         }

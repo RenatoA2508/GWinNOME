@@ -107,6 +107,11 @@ void identity() {
     e.apply(data);
     CHECK(e.s()->windows.back().token != previous);
     CHECK(initial->windows.front().visible == true);
+    const auto last_live = e.s()->windows.back().token;
+    e.state.subscriptions(false, true, 0, 0, e.tick);
+    e.state.refresh();
+    e.apply(data);
+    CHECK(e.s()->windows.back().token != last_live);
 }
 
 void admission() {

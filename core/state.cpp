@@ -128,6 +128,8 @@ std::optional<Scan> State::plan(Tick now) {
         recovery_ = true;
         force_ = true;
     }
+    if (force_ && status_.events != Capability::available)
+        break_identity(); // A manual-only inventory has no lifecycle evidence between reads.
     Scan scan{queue_.received, status_.epoch, status_.topology,
               force_ || recovery_ || status_.freshness != Freshness::current, topology_dirty_,
               recovery_, {}, {}};
