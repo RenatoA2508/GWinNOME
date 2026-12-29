@@ -20,7 +20,22 @@ Los instantes al segundo de SleepStudy coinciden con ambos pares 506/507 al apli
 
 ## 05.5-A · campaña física
 
-**Pendiente de ejecución local.** No hay una muestra nueva con intención pendiente al llegar la señal energética. Se requiere pulsar el botón físico ya configurado, reanudar localmente y conservar el archivo de Diagnósticos antes del cierre. La prueba dirigida queda preparada con el Release conocido, perfil inicial de placeholders y el procedimiento de custodia. Sin elevación de la aplicación ni de herramientas de energía en esta comprobación. D44 permanece abierta y no procede declarar una revisión físicamente acreditada.
+### Intento físico del 29 de diciembre de 2026
+
+**No concluyente para D44.** En la G16, Windows corroboró una fase Sleep en corriente alterna y GWinNOME recibió `Off` y retiró dos superficies propias. Al recibir `Off` la intención ya estaba en cero. La comprobación causal sigue abierta.
+
+Se correlacionaron los cuatro originales de `out/overview055/evidence/20261229T1944324928075Z/`. `capture.json` acota la captura a 19:44:32.5466318–19:47:46.9084846 UTC con HEAD `7d13eb580a096bb6643a7101f5c78ae7e1d453e6`. `gwinnome-diagnostics.txt` identifica Release `8d6814e3d8d0`; el SHA-256 declarado del ejecutable coincide con el binario Release conservado. El par de `kernel-power.csv` coincide con una nueva consulta del registro System. `sleepstudy.html` contiene la fase Screen Off (sesión 28) seguida de Sleep (sesión 29). El informe atribuye la salida a teclado y la entrada a una solicitud de apagado de pantalla, sin identificar el control inicial que usó el operador. La exportación tiene hora de escritura 19:46:37.506 UTC, posterior a la reanudación.
+
+| Oráculo | Resultado del intento |
+|---|---|
+| D44.1 · contexto | **No cumple.** Una evaluación acumulada y dos hosts, apertura 2. En el `before` de `Off`, `pending=0`. El último candidato registró modalidad incompatible y pertenencia incierta. |
+| D44.2 · entrega | **Cumple la entrega.** `536/32787 display=0` a las 19:45:41.881 UTC, aproximadamente 57,6 ms después del 506. `536/32787 display=1` a las 19:45:58.103, aproximadamente 22,4 ms después del 507. La exportación conserva esos cambios de pantalla, sin WTS ni notificaciones `PBT_APMSUSPEND` o `PBT_APMRESUME*` en el intento. |
+| D44.3 · revocación | **No cumple.** `gate=3→4`, `pending=0→0` y `revoked=0` en `Off`. El total `revoked=1` acredita una revocación anterior de una intención, sin timestamp ni causa específica conservados. Los 1.200 ns desde recepción miden el avance de contexto con la intención ya vacía. |
+| D44.4 · superficies y DWM | **Cumple en placeholders.** `hosts=2→0`, con `dwm_active=0` y `dwm_uncertain=0` antes y después. Este perfil deja sin acreditar una retirada con vínculos DWM activos y el retorno físico de COM. |
+| D44.5 · autoridad y recuperación | **Cumple en la traza.** `authority=blocked`, `simulated=0`. En `On` y en el resumen exportado se mantienen una sola evaluación y cero pendientes. En `On` permanecen cero hosts. El binario identificado conserva la frontera de producción bloqueada verificada en la regresión. |
+| D44.6 · Windows | **Cumple.** Kernel-Power 506 a las 19:45:41.8234153 y 507 a las 19:45:58.0805892 UTC, intervalo de 16,2571739 s. SleepStudy sesión 29 confirma Sleep de 14:45:41 a 14:45:58 UTC−5, con marcas a precisión de segundos. Su duración interna de 16,144592 s corresponde a Sleep, separado de la fase Screen Off. |
+
+Para un nuevo intento dirigido, usar un fixture sintético normal y sin propietaria o dependientes modales, confirmar el contexto pendiente y preservar el mismo host y selección desde F8 hasta la suspensión. El dato decisivo sigue siendo `before pending=1` en la señal física. D44 sigue abierta, G12 general sigue REVIEW y la puerta de 05.5-B sigue bloqueada.
 
 ## Regresión y ausencia de ejecución externa
 

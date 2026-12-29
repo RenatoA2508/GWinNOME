@@ -4,7 +4,7 @@
 
 | Área | Estado y referencia |
 |---|---|
-| D44 físico | Abierto. Kernel-Power más SleepStudy corroboran dos transiciones históricas. Falta una transición dirigida con `before pending=1`, revocación en el manejador de energía y exportación conservada antes de cerrar. [Resultados](PHASE_05_05_A_RESULTS.md) · [Protocolo](PHASE_05_05_D44_PROTOCOL.md) · [Custodia](PHASE_05_05_EVIDENCE.md). |
+| D44 físico | Abierto. El intento dirigido corroboró Sleep, entrega de `Off` y retirada de dos superficies propias. La revocación fue previa a `Off`, con causa sin determinar. Falta una transición con `before pending=1` y revocación atribuible a la señal. [Resultados](PHASE_05_05_A_RESULTS.md#intento-físico-del-29-de-diciembre-de-2026) · [Protocolo](PHASE_05_05_D44_PROTOCOL.md) · [Custodia](PHASE_05_05_EVIDENCE.md). |
 | Windows | 22/22 portables y 4/4 nativas dirigidas por configuración. Binarios de producción históricos verificados por hash, imports y manifiesto. |
 | Linux | Ubuntu WSL2 22/22. El Fedora 45 nativo 22/22 corresponde a 05.4 en la revisión oficial. |
 | Autoridad | D22 conserva identidad observacional, D44 sigue abierta y D154 conserva la puerta específica. F8 evalúa y Enter selecciona localmente. [Dictamen y propuesta de piloto](PHASE_05_05_AUTHORITY_REVIEW.md). |

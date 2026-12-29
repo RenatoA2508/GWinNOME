@@ -2,7 +2,7 @@
 
 **29 de diciembre de 2026 · 05.4 cerrada con limitaciones · 05.5-A con D44 físico pendiente**
 
-- **[05.5-A · Handoff intermedio](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).** Windows 22/22 portables y 4/4 nativas dirigidas por perfil, WSL2 22/22 y fuentes históricas Windows corroboradas. La muestra física causal sigue pendiente. Autoridad bloqueada.
+- **[05.5-A · Handoff intermedio](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).** Windows 22/22 portables y 4/4 nativas dirigidas por perfil, WSL2 22/22. El intento físico dirigido confirma Sleep y retirada propia, con la intención ya revocada al recibir `Off`. D44 sigue abierta y la autoridad de producción permanece bloqueada.
 
 - **[05.4 · Activation Readiness and Interaction Gate](experiments/GWinNOME-FASE-05-04-HANDOFF.md).** Evaluación experimental integrada, concesión exclusivamente sintética en pruebas, recorrido físico satisfactorio comunicado y autoridad de producción bloqueada. [Cierre](experiments/PHASE_05_04_CLOSURE.md). La comprobación causal de D44 pasa al [mandato 05.5-A](experiments/PHASE_05_05_OWNER_MANDATE.md). 05.5-B requiere acreditar las barreras, auditoría independiente y autorización operativa específica. [Informe D22/D44/D154](experiments/PHASE_05_04_AUTHORITY.md) · [Guía](experiments/PHASE_05_04_MANUAL.md).
 
