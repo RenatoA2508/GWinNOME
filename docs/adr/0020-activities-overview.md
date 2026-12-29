@@ -12,7 +12,7 @@ Portable projection, lifecycle, layout and spatial navigation depend on Core val
 
 ## Evidence and risk
 
-[Phase 04 closure](../experiments/PHASE_04_CLOSURE.md) supports reuse of the observational boundaries, including the limitations of logical COM withdrawal. Phase 05.1 adds bounded native control and graphics lifetimes, a single-monitor host, pagination and testable revocation. Remaining risks include label ambiguity, mixed-DPI behavior, accessibility announcements, real session transitions and resource costs. Renderer selection for the general product remains open.
+[Phase 04 closure](../experiments/PHASE_04_CLOSURE.md) supports reuse of the observational boundaries, including the limitations of logical COM withdrawal. Phase 05.1 adds bounded native control and graphics lifetimes, a single-monitor host, pagination and testable revocation. Windows Release and Debug each passed 23 directed tests. Remaining risks include label ambiguity, mixed-DPI behavior, accessibility announcements, real session transitions and resource costs. Renderer selection for the general product remains open. [05.1 results](../experiments/PHASE_05_01_RESULTS.md) · [05.1 validation](../experiments/PHASE_05_01_VALIDATION.md).
 
 ## Follow-up and acceptance
 
@@ -20,4 +20,4 @@ DWM sources, previews and concurrent monitor hosts require later increment manda
 
 ## Technical sources
 
-Microsoft Learn consulted 2026-12-29 for the Windows SDK 10.0.26100 integration. [IsDialogMessageW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-isdialogmessagew) · [WM_DPICHANGED](https://learn.microsoft.com/en-us/windows/win32/hidpi/wm-dpichanged) · [Button styles](https://learn.microsoft.com/en-us/windows/win32/controls/button-styles) · [ID2D1DCRenderTarget](https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nn-d2d1-id2d1dcrendertarget). Relevant integration symbols are `OverviewHost::keyboard`, `OverviewHost::message` and `workspace::Cards::paint`.
+Microsoft Learn consulted 2026-12-29 for the Windows SDK 10.0.26100 integration. The corresponding symbols are `OverviewHost::keyboard`, `OverviewHost::message`, `OverviewHost::open` and `workspace::Cards::paint` in the 05.1 implementation revision. [IsDialogMessageW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-isdialogmessagew) · [WM_DPICHANGED](https://learn.microsoft.com/en-us/windows/win32/hidpi/wm-dpichanged) · [Button styles](https://learn.microsoft.com/en-us/windows/win32/controls/button-styles) · [SetActiveWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setactivewindow) · [ID2D1DCRenderTarget](https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nn-d2d1-id2d1dcrendertarget).

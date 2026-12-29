@@ -1,5 +1,11 @@
 # Ranked risk register
 
+## 05.1 · Activities Overview
+
+- Generic labels distinguish logical windows but need human review for recognition at high density and for mixed modal and minimized layouts. Native control names and focus have directed coverage. Narrator and enlarged text still require physical checks.
+- The single-monitor host dismisses on topology invalidation or a completed move to a different monitor. Mixed-DPI and hot-plug checks remain open for the owner walkthrough. Known barriers retire the host immediately on receipt. Missing native session or energy signals retain their Phase 04 risks.
+- Short samples characterize process cost and control churn for the tested fixture counts. GPU attribution, long-run release, wakeups and physical latency remain open. [Directed validation](experiments/PHASE_05_01_VALIDATION.md).
+
 ## 04 · Integrated Core
 
 - A silent event loss or indistinguishable HWND reuse can escape observation. Known loss revokes continuity and requires authoritative resync. A partial read retains absent rows as uncertain. D22 keeps all IDs observational.

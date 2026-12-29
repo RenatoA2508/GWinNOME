@@ -1,5 +1,7 @@
 # Technology selection for owner review
 
+D144 extends the Phase 04 toolchain to Phase 05. 05.1 uses the existing standard library and Windows SDK with shared Direct2D/DirectWrite and Win32 fallback. [Mandate](experiments/PHASE_05_OWNER_APPROVAL.md) · [ADR 0020 Proposed](adr/0020-activities-overview.md).
+
 Phase 04 extends C++20, MSVC x64, CMake, CTest, the standard library and Windows SDK to GWinNOME Core. The Inspector uses Win32 controls and a shared Direct2D/DirectWrite status renderer with GDI fallback. The virtual desktop provider uses only documented read-only COM methods. The broader technology candidates below remain under their respective decisions. [D109, D119](experiments/PHASE_04_OWNER_APPROVAL.md).
 
 **Propose C++20, MSVC x64, Windows SDK, Win32, selective COM/C++/WinRT, Direct2D, DirectWrite and DirectComposition.** Introduce D3D11/DXGI only for surfaces or capture that require them. Keep the launch path free of a browser and XAML runtime. Settings can use standard Win32 controls initially; evaluate WinUI 3 for richer forms on demand. DWM remains compositor of the desktop. No decision here authorizes implementation.

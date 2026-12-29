@@ -1,5 +1,7 @@
 # Workspace policy and backend choice
 
+05.1 consumes membership from correlated Core snapshots when ready/current or partial/degraded. Stale, withheld or unavailable readings become explicit uncertainty. Selection is local and remains independent of the workspace provider. [Overview design](experiments/PHASE_05_DESIGN.md).
+
 ## Core observation · Phase 04
 
 Core publishes public `GetWindowDesktopId` and `IsWindowOnCurrentVirtualDesktop` observations independently from inventory. A confirmed current observation can coexist with absent GUID. Contradictory observations are excluded from groups and shown as inconsistent. Logical groups represent only the currently observed GUID set. The synthetic policy remains executable in the Phase 03 demo and has no Core consumer. Prior observations can remain stale. Before reuse, consumers must check `workspace_freshness` and applicable generations. Windows retains authority over real desktops. Real desktop commands remain outside the accepted observational Core. [Phase 04 closure](experiments/PHASE_04_CLOSURE.md) · [Design](experiments/PHASE_04_DESIGN.md) · [Historical acceptance](experiments/PHASE_03_CLOSURE.md).

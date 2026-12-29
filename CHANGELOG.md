@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 · 05.1 Integrated Activities Overview
+
+- Added a bilingual visual consumer of Core snapshots to `gwinnome.exe`, reachable from the Inspector or `--overview`. Includes proportional placeholder cards, identity-aware selection, keyboard navigation, pagination, Direct2D/DirectWrite with Win32 fallback, and event-driven revocation.
+- Recorded D139–D164, Proposed ADR 0020, directed Windows and portable results, and the G16 walkthrough. The increment is ready for review under the 05.1 mandate. [Mandate](docs/experiments/PHASE_05_OWNER_APPROVAL.md) · [Validation](docs/experiments/PHASE_05_01_VALIDATION.md).
+
 ## 2026-12-28 · Phase 04 formal closure
 
 - Recorded **ACCEPTED WITH LIMITATIONS** and D130–D138 after independent ChatGPT audit and Renato’s express approval. The final K01–K14 matrix retains two REVIEW findings. ADR 0019 is accepted only for the validated observational Core. D22 and D44 remain in effect. Phase 05 and later are unauthorized. [Closure](docs/experiments/PHASE_04_CLOSURE.md) · [Handoff](docs/experiments/GWinNOME-FASE-04-HANDOFF.md).

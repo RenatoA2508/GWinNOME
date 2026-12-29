@@ -1,5 +1,9 @@
 # Security, recovery and ownership of side effects
 
+## Activities Overview · 05.1
+
+Local commands select cards, refresh Core or close an owned surface. Tokens carry observational identity and grant zero external authority. The host renders generic labels, geometry and states from Core with no external content collection. Existing session, power and topology barriers dismiss the surface, clear selection and require explicit reopening. Safe mode uses the existing manual-only inventory and Win32 graphics. Independent process recovery remains available through Inspector diagnostics and Task Manager. D22, D44 and general G12 REVIEW retain their scope. [Validation and limits](experiments/PHASE_05_01_VALIDATION.md) · [Recovery](experiments/PHASE_05_01_MANUAL.md).
+
 ## Core · Phase 04
 
 Window inventory is read-only and metadata is restricted by session, user and integrity checks. The Inspector does not read foreign window titles or content. Logical IDs are observational. Lock, disconnect and power signals revoke jobs and remove rows from the UI. COM timeout is logical. A worker that remains blocked can keep the process alive with a responsive exit notice. Use the Windows recovery procedure for that exact instance. The Phase 04 acceptance keeps D22, D44 and the general G12 REVIEW in force. Its authority is limited to Level 1 observation as a standard user alongside Explorer and DWM. Windows controls real desktops. External mutation, capture, private integration, Explorer replacement and global hotkeys remain outside the accepted Core. Independent termination by PID is an emergency route with a different outcome from conventional exit. [Closure](experiments/PHASE_04_CLOSURE.md) · [Design](experiments/PHASE_04_DESIGN.md) · [Recovery](experiments/PHASE_04_MANUAL.md#recuperación-independiente).
