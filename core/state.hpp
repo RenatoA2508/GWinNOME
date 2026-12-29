@@ -5,6 +5,7 @@
 #include <chrono>
 #include <memory>
 #include <set>
+#include <span>
 #include <string>
 
 namespace gwin {
@@ -170,7 +171,7 @@ public:
     bool readable() const { return readable_; }
     std::optional<Scan> plan(Tick now);
     bool commit(const Scan&, Inventory, Tick now, std::chrono::microseconds elapsed);
-    std::optional<WorkspaceJob> workspace_job(Tick now);
+    std::optional<WorkspaceJob> workspace_job(Tick now, std::span<const Token> priority = {});
     bool workspace_result(WorkspaceResult, Tick now);
     bool expire_workspace(Tick now);
     void quarantine_workspace(Tick now);

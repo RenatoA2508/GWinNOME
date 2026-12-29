@@ -83,7 +83,11 @@ bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spa
 void OverviewController::update(const Snapshot& snapshot, bool spanish) {
     if (!visible()) return;
     const bool changed = model_.update(snapshot);
-    if (model_.lifecycle() == Lifecycle::revoking) { destroy(); return; }
+    if (model_.lifecycle() == Lifecycle::revoking) {
+        if (pilot_) notify(OverviewIntent::closed);
+        destroy();
+        return;
+    }
     for (const auto& host : hosts_) {
         const bool language_changed = spanish != host->spanish_;
         if (language_changed) {
@@ -95,13 +99,13 @@ void OverviewController::update(const Snapshot& snapshot, bool spanish) {
 }
 
 void OverviewController::revoke() {
-    if (visible() && interaction_) dispatch_(owner_, OverviewIntent::closed);
+    if (visible() && (interaction_ || pilot_)) notify(OverviewIntent::closed);
     model_.revoke();
     destroy();
 }
 
 void OverviewController::close() {
-    if (visible() && interaction_) dispatch_(owner_, OverviewIntent::closed);
+    if (visible() && (interaction_ || pilot_)) notify(OverviewIntent::closed);
     model_.close();
     destroy();
 }
@@ -122,7 +126,7 @@ void OverviewController::surface_lost() {
 }
 
 void OverviewController::topology_changed() {
-    dispatch_(owner_, OverviewIntent::topology);
+    notify(OverviewIntent::topology);
 }
 
 bool OverviewController::keyboard(MSG& message) {
@@ -133,7 +137,7 @@ bool OverviewController::keyboard(MSG& message) {
 }
 
 void OverviewController::assessment(const std::wstring& text) {
-    if (!visible() || !interaction_) return;
+    if (!visible() || (!interaction_ && !pilot_)) return;
     for (const auto& host : hosts_) {
         if (host->assessment_text_ == text) continue;
         host->assessment_text_ = text;
@@ -144,7 +148,7 @@ void OverviewController::assessment(const std::wstring& text) {
 void OverviewController::select(OverviewHost& host, size_t slot) {
     const auto prior = model_.selection();
     if (!host.navigable(slot) || !model_.select(host.buttons_[slot].token, model_.generation())) return;
-    if (interaction_ && prior != model_.selection()) dispatch_(owner_, OverviewIntent::selection_changed);
+    if ((interaction_ || pilot_) && prior != model_.selection()) notify(OverviewIntent::selection_changed);
     if (GetActiveWindow() == host.host_) host.focus_card(slot);
     for (const auto& surface : hosts_)
         if (!surface->relayout(surface->page_.number)) return;

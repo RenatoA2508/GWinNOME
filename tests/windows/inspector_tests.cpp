@@ -2,6 +2,7 @@
 #include <ole2.h>
 #include <oleauto.h>
 #include <psapi.h>
+#include <shobjidl.h>
 #include <tlhelp32.h>
 #include <uiautomation.h>
 #include <wtsapi32.h>
@@ -1343,6 +1344,151 @@ bool overview_displays(std::wstring_view exe) {
     CHECK(IsWindow(first.get()) && IsWindow(second.get()) && GetShellWindow() == shell);
     return true;
 }
+std::vector<DWORD> fixture_children(DWORD parent) {
+    const auto raw = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    CHECK(raw != INVALID_HANDLE_VALUE);
+    const Handle processes(raw);
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    std::vector<DWORD> result;
+    for (BOOL more = Process32FirstW(processes.get(), &entry); more; more = Process32NextW(processes.get(), &entry))
+        if (entry.th32ParentProcessID == parent && std::wstring_view(entry.szExeFile) == L"gwinnome.exe")
+            result.push_back(entry.th32ProcessID);
+    return result;
+}
+
+struct PilotPair { DWORD pid{}; HWND first{}, second{}; };
+
+PilotPair pilot_pair(const Child& app) {
+    PilotPair pair;
+    CHECK(wait_for([&] {
+        const auto pids = fixture_children(app.pid());
+        if (pids.size() != 1) return false;
+        pair.pid = pids.front();
+        return true;
+    }));
+    CHECK(wait_for([&] {
+        pair.first = pair.second = nullptr;
+        EnumWindows([](HWND window, LPARAM data) -> BOOL {
+            auto& found = *reinterpret_cast<PilotPair*>(data);
+            DWORD pid{};
+            GetWindowThreadProcessId(window, &pid);
+            if (pid != found.pid || !IsWindowVisible(window)) return TRUE;
+            wchar_t label[64]{};
+            GetWindowTextW(window, label, static_cast<int>(std::size(label)));
+            if (std::wstring_view(label) == L"GWinNOME fixture A") found.first = window;
+            if (std::wstring_view(label) == L"GWinNOME fixture B") found.second = window;
+            return TRUE;
+        }, reinterpret_cast<LPARAM>(&pair));
+        return pair.first && pair.second;
+    }));
+    CHECK(!IsIconic(pair.first) && !IsZoomed(pair.first) && !IsIconic(pair.second) && IsZoomed(pair.second));
+    return pair;
+}
+
+void fixture_recovery(std::wstring_view exe) {
+    const auto shell = GetShellWindow();
+    for (const auto args : {L"--en", L"--en --safe-mode --experimental-fixture-activation"}) {
+        Child app(exe, args);
+        CHECK(wait_for([&] { return IsWindowEnabled(GetDlgItem(app.window(), 109)); }));
+        const auto host = open_overview(app);
+        CHECK(!GetDlgItem(host, 236) && fixture_children(app.pid()).empty());
+        app.exit();
+    }
+    Child app(exe, L"--en --experimental-fixture-activation");
+    const auto pair = pilot_pair(app);
+    const Handle process(OpenProcess(SYNCHRONIZE, FALSE, pair.pid));
+    CHECK(process);
+    CHECK(wait_for([&] { return IsWindowEnabled(GetDlgItem(app.window(), 109)); }));
+    const auto host = open_overview(app);
+    CHECK(text(GetDlgItem(host, 236)) == L"Activate window");
+    app.click(103);
+    CHECK(app.contains(L"gestures=0"));
+    CHECK(PostMessageW(host, WM_COMMAND, MAKEWPARAM(236, BN_CLICKED),
+                       reinterpret_cast<LPARAM>(GetDlgItem(host, 236))));
+    CHECK(SendMessageTimeoutW(host, WM_NULL, 0, 0, SMTO_ABORTIFHUNG | SMTO_BLOCK, 750, nullptr));
+    CHECK(app.contains(L"gestures=0 issued=0 consumed=0 requests=0"));
+    const auto start = Clock::now();
+    app.independent_terminate();
+    CHECK(WaitForSingleObject(process.get(), 2500) == WAIT_OBJECT_0);
+    CHECK(wait_for([&] { return !IsWindow(pair.first) && !IsWindow(pair.second) && app.overviews().empty(); }));
+    CHECK(shell && GetShellWindow() == shell);
+    std::cout << "fixture_A_normal=1 fixture_B_maximized=1 independent_recovery_ms=" << ms(start) << '\n';
+}
+
+void physical_fixture_pilot(std::wstring_view exe) {
+    Child app(exe, L"--es --experimental-fixture-activation");
+    const auto pair = pilot_pair(app);
+    const Handle process(OpenProcess(SYNCHRONIZE, FALSE, pair.pid));
+    CHECK(process);
+    ComPtr<IVirtualDesktopManager> desktops;
+    CHECK(SUCCEEDED(CoCreateInstance(CLSID_VirtualDesktopManager, nullptr, CLSCTX_INPROC_SERVER,
+                                     IID_PPV_ARGS(desktops.GetAddressOf()))));
+    const std::array windows{pair.first, pair.second};
+    struct Placement { RECT rect{}; GUID desktop{}; BOOL minimized{}, maximized{}; };
+    const auto placement = [&](HWND hwnd) {
+        Placement value;
+        BOOL current{};
+        CHECK(GetWindowRect(hwnd, &value.rect) &&
+              desktops->GetWindowDesktopId(hwnd, &value.desktop) == S_OK &&
+              !IsEqualGUID(value.desktop, GUID_NULL) &&
+              desktops->IsWindowOnCurrentVirtualDesktop(hwnd, &current) == S_OK && current);
+        value.minimized = IsIconic(hwnd);
+        value.maximized = IsZoomed(hwnd);
+        return value;
+    };
+    const auto shell = GetShellWindow();
+    const std::array initial{placement(pair.first), placement(pair.second)};
+    app.click(103);
+    CHECK(app.contains(L"requests=0"));
+    std::cout << "Inspector PID " << app.pid()
+              << ". Abre Actividades, selecciona la ventana normal A y pulsa Activar ventana una vez."
+              << std::endl;
+    for (size_t step = 0; step < windows.size(); ++step) {
+        if (step) std::cout << "Vuelve al Inspector, abre Actividades y activa una vez la ventana maximizada B."
+                            << std::endl;
+        const auto count = static_cast<long long>(step + 1);
+        const auto limit = Clock::now() + 90s;
+        std::wstring report;
+        for (;;) {
+            pump();
+            report = app.body();
+            if (counter(report, L"requests=") >= count && counter(report, L"confirmed=") == count) break;
+            if (includes(report, L"Solicitud denegada por Windows") || includes(report, L"Resultado indeterminado") ||
+                includes(report, L"Contexto revocado") || includes(report, L"Solicitud omitida") || Clock::now() >= limit) {
+                const auto start = report.find(L"05.5-B");
+                if (start != report.npos) std::wcout << report.substr(start, 450) << std::endl;
+                throw std::runtime_error("physical fixture activation not confirmed");
+            }
+            Sleep(100);
+        }
+        CHECK(counter(report, L"gestures=") == count && counter(report, L"issued=") == count &&
+              counter(report, L"consumed=") == count && counter(report, L"requests=") == count &&
+              counter(report, L"accepted=") == count && counter(report, L"fixture=") == count &&
+              counter(report, L"permit_pending=") == 0);
+        CHECK(GetForegroundWindow() == windows[step] && app.overviews().empty());
+        for (size_t i = 0; i < windows.size(); ++i) {
+            const auto observed = placement(windows[i]);
+            CHECK(EqualRect(&observed.rect, &initial[i].rect) &&
+                IsEqualGUID(observed.desktop, initial[i].desktop) &&
+                observed.minimized == initial[i].minimized && observed.maximized == initial[i].maximized);
+        }
+        Sleep(350); // Observe the full confirmation interval without another gesture.
+        CHECK(counter(app.body(), L"requests=") == count && GetForegroundWindow() == windows[step]);
+        std::cout << "fixture=" << count << " geometry_desktop_minimize_unchanged=1"
+                  << " revalidation_ns=" << counter(report, L"revalidation_ns=")
+                  << " issue_ns=" << counter(report, L"issue_ns=") << " consume_ns=" << counter(report, L"consume_ns=")
+                  << " request_ns=" << counter(report, L"request_ns=")
+                  << " confirmation_ns=" << counter(report, L"confirmation_ns=")
+                  << " close_us=" << counter(report, L"close_us=") << std::endl;
+    }
+    const auto start = Clock::now();
+    app.independent_terminate();
+    CHECK(WaitForSingleObject(process.get(), 2500) == WAIT_OBJECT_0);
+    CHECK(wait_for([&] { return !IsWindow(pair.first) && !IsWindow(pair.second) && app.overviews().empty(); }));
+    CHECK(shell && GetShellWindow() == shell);
+    std::cout << "independent_recovery_ms=" << ms(start) << std::endl;
+}
 }
 
 int wmain(int argc, wchar_t** argv) {
@@ -1370,6 +1516,8 @@ int wmain(int argc, wchar_t** argv) {
             overview_metrics(exe, true);
         }
         else if (test == L"overview-interaction") overview_interaction(exe);
+        else if (test == L"fixture-recovery") fixture_recovery(exe);
+        else if (test == L"fixture-pilot") physical_fixture_pilot(exe);
         else if (test == L"overview-preview-lifecycle") preview_lifecycle(exe);
         else if (test == L"overview-preview-resources") preview_resources(exe);
         else if (test == L"overview-rollback") overview_rollback(exe);

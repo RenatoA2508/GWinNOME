@@ -1,4 +1,5 @@
 #include "interaction_diagnostics.hpp"
+#include "platform/windows/activation_pilot.hpp"
 #include "platform/windows/observation.hpp"
 #include "platform/windows/workspaces.hpp"
 #include "ui/activities_overview/overview_controller.hpp"
@@ -15,6 +16,7 @@ using ui::View;
 using UiIntent = ui::Intent;
 using interaction::Power;
 using interaction::Reason;
+using Pilot = windows::FixtureActivation;
 using Origin = ui::InteractionDiagnostics::Origin;
 using Action = ui::InteractionDiagnostics::Action;
 
@@ -22,6 +24,7 @@ constexpr UINT_PTR reconcile_timer = 1;
 constexpr UINT_PTR workspace_timer = 2;
 constexpr UINT_PTR shutdown_timer = 3;
 constexpr UINT_PTR interaction_timer = 4;
+constexpr UINT_PTR confirmation_timer = 5;
 Tick now() { return std::chrono::steady_clock::now(); }
 long long ns(Tick start) {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(now() - start).count();
@@ -29,15 +32,16 @@ long long ns(Tick start) {
 
 struct App {
     bool safe, spanish, fallback, open_at_start, experimental_previews, fixture_previews, preview_fault,
-         overview_creation_fault, experimental_interaction;
+         overview_creation_fault, experimental_interaction, experimental_activation;
     windows::WorkspaceFault fault;
     Tick started{now()};
     ui::Inspector view{this, route, system_message, spanish, safe, fallback};
     State state{};
     ui::InteractionDiagnostics interaction_log{experimental_interaction};
+    Pilot pilot{experimental_activation};
     windows::DwmPreviews previews{fixture_previews, preview_fault};
     ui::OverviewController overview{this, overview_intent, fallback, experimental_previews, fixture_previews,
-                                    overview_creation_fault, experimental_interaction, state, previews};
+                                    overview_creation_fault, experimental_interaction, experimental_activation, state, previews};
     windows::EventSource events;
     windows::SessionWatch watch;
     windows::InventoryReader reader;
@@ -47,16 +51,21 @@ struct App {
     bool initialized{}, stopping{}, subscribed{}, standard{}, timer{}, posted{}, reconciling{},
         locked{}, suspended{}, display_off{}, shutdown_wait{}, exporting{};
 
+#ifdef GWIN_ACTIVATION_TEST
+#include "activation_checks.inl"
+#endif
+
     static void route(void* owner, UiIntent intent) { static_cast<App*>(owner)->handle(intent); }
     static void system_message(void* owner, UINT msg, WPARAM w, LPARAM l) {
         static_cast<App*>(owner)->system(msg, w, l);
     }
-    static void overview_intent(void* owner, ui::OverviewIntent intent) {
+    static void overview_intent(void* owner, ui::OverviewIntent intent, HWND host) {
         auto& app = *static_cast<App*>(owner);
         switch (intent) {
         case ui::OverviewIntent::refresh: app.handle(UiIntent::refresh); break;
         case ui::OverviewIntent::topology: app.topology_changed(); break;
         case ui::OverviewIntent::evaluate: app.assess_activation(); break;
+        case ui::OverviewIntent::activate_fixture: app.activate_fixture(host); break;
         case ui::OverviewIntent::selection_changed:
             app.revoke_interaction(Origin::selection, Reason::context_changed);
             if (app.interaction_log.last) {
@@ -66,7 +75,7 @@ struct App {
             }
             break;
         case ui::OverviewIntent::closed:
-            if (app.interaction_log.gate.pending()) {
+            if (app.interaction_log.gate.pending() || app.pilot.permit_pending() || app.pilot.pending_confirmation()) {
                 app.revoke_interaction(Origin::surface_close, Reason::context_changed);
                 app.render_diagnostics();
             }
@@ -76,6 +85,10 @@ struct App {
     static void admit(void* owner, NativeKey key, Kind kind) {
         auto& app = *static_cast<App*>(owner);
         app.state.admit(key, kind, now());
+        if (app.experimental_activation) {
+            app.pilot.admitted(app.state, key, kind);
+            if (kind == Kind::foreground && app.pilot.pending_confirmation()) app.confirm_activation(key);
+        }
         if (const auto& pending = app.interaction_log.gate.pending()) {
             const auto reason = windows::ActivationObservation::admitted(app.state, pending->target, key, kind);
             if (reason != Reason::ready) app.revoke_interaction(Origin::native_event, reason, static_cast<unsigned>(kind));
@@ -92,6 +105,10 @@ struct App {
                                     standard && subscribed && !locked && !suspended && !display_off);
     }
     void revoke_interaction(Origin origin, Reason why, unsigned detail = 0) {
+        if (experimental_activation) {
+            pilot.revoke(why);
+            KillTimer(view.window(), confirmation_timer);
+        }
         if (!experimental_interaction) return;
         const auto before = interaction_sample();
         const auto start = now();
@@ -102,6 +119,71 @@ struct App {
         KillTimer(view.window(), interaction_timer);
         interaction_log.record({origin, before.pending ? Action::revoked : Action::invalidated,
                                 why, start, before, interaction_sample(), detail});
+    }
+    static Pilot::GestureContext pilot_context(void* owner, const Snapshot& snapshot) {
+        const auto& app = *static_cast<const App*>(owner);
+        auto context = app.interaction_context(snapshot);
+        context.session_readable &= !app.safe && !app.stopping;
+        const auto& dwm = app.previews.metrics();
+        bool placeholders = app.overview.placeholders() && !dwm.active && !dwm.uncertain;
+#ifdef GWIN_ACTIVATION_TEST
+        if (app.check_case == L"scope") placeholders = false;
+#endif
+        return {context, app.overview.selection(), placeholders};
+    }
+    const wchar_t* pilot_status() const {
+        const bool es = view.spanish();
+        switch (pilot.sample().result) {
+        case Pilot::Result::idle: return L"";
+        case Pilot::Result::omitted: return es ? L"Solicitud omitida" : L"Request omitted";
+        case Pilot::Result::denied: return es ? L"Solicitud denegada por Windows" : L"Request denied by Windows";
+        case Pilot::Result::awaiting: return es ? L"Solicitud aceptada por la API" : L"Request accepted by API";
+        case Pilot::Result::confirmed: return es ? L"Activación confirmada" : L"Activation confirmed";
+        case Pilot::Result::indeterminate: return es ? L"Resultado indeterminado" : L"Indeterminate result";
+        case Pilot::Result::revoked: return es ? L"Contexto revocado" : L"Context revoked";
+        }
+        return L"";
+    }
+    void activate_fixture(HWND host) {
+        if (!experimental_activation || stopping || !overview.visible() || pilot.pending_confirmation()) return;
+        if (interaction_log.gate.pending()) revoke_interaction(Origin::replacement, Reason::context_changed);
+        interaction_log.last.reset();
+        interaction_log.evaluated_opening = 0;
+        pilot.request(state, host, this, pilot_context);
+        if (pilot.pending_confirmation() && !SetTimer(view.window(), confirmation_timer, 40, nullptr))
+            confirm_activation();
+        else finish_activation();
+    }
+    void confirm_activation(std::optional<NativeKey> event = {}) {
+        pilot.confirm(state, this, pilot_context, event);
+        if (!pilot.pending_confirmation()) {
+            KillTimer(view.window(), confirmation_timer);
+            finish_activation();
+        }
+    }
+    void finish_activation() {
+        if (pilot.sample().result == Pilot::Result::confirmed) {
+            overview.revoke(); // Retire own surfaces without requesting focus.
+        } else if (pilot.sample().result != Pilot::Result::idle) {
+            auto text = std::wstring(pilot_status());
+            if (pilot.sample().reason != Reason::ready)
+                text += L" · " + std::wstring(ui::interaction_reason(pilot.sample().reason, view.spanish()));
+            overview.assessment(text);
+        }
+        render_diagnostics();
+    }
+    std::wstring pilot_report() const {
+        const auto& p = pilot.sample();
+        return L"\r\n05.5-B · " + std::wstring(pilot_status()) +
+            L" · " + ui::interaction_reason(p.reason, view.spanish()) +
+            L"\r\ngestures=" + std::to_wstring(p.gestures) + L" issued=" + std::to_wstring(p.issued) +
+            L" consumed=" + std::to_wstring(p.consumed) + L" requests=" + std::to_wstring(p.requests) +
+            L" accepted=" + std::to_wstring(p.accepted) + L" confirmed=" + std::to_wstring(p.confirmed) +
+            L" revoked=" + std::to_wstring(p.revoked) + L" permit_pending=" + std::to_wstring(pilot.permit_pending()) +
+            L"\r\nfixture=" + std::to_wstring(p.fixture) + L" revalidation_ns=" + std::to_wstring(p.revalidation_ns) +
+            L" issue_ns=" + std::to_wstring(p.issue_ns) + L" consume_ns=" + std::to_wstring(p.consume_ns) +
+            L" request_ns=" + std::to_wstring(p.request_ns) + L" confirmation_ns=" + std::to_wstring(p.confirmation_ns) +
+            L" close_us=" + std::to_wstring(overview.metrics().close.count()) + L"\r\n";
     }
     void render_diagnostics() {
         if (!stopping && view.view() == View::diagnostics)
@@ -262,6 +344,7 @@ struct App {
         if (safe || !standard) enter_safe();
         else if (readable()) state.open_session(now());
         else barrier(Session::blocked);
+        if (!safe && !experimental_previews && readable()) pilot.start();
         render(true);
         wake();
     }
@@ -270,6 +353,7 @@ struct App {
         overview.revoke();
         if (!readable()) open_at_start = false;
         safe = true;
+        if (experimental_activation) pilot.stop();
         events.stop();
         workspaces.stop();
         state.subscriptions(false, subscribed, 0, watch.error(), now());
@@ -375,6 +459,7 @@ struct App {
         revoke_interaction(Origin::shutdown, Reason::session);
         open_at_start = false;
         overview.revoke();
+        if (experimental_activation) pilot.stop();
         KillTimer(view.window(), reconcile_timer);
         KillTimer(view.window(), workspace_timer);
         events.stop();
@@ -392,7 +477,8 @@ struct App {
     }
     void schedule_workspace() {
         if (!workspaces.thread_handle() || workspaces.busy() || stopping) return;
-        auto job = state.workspace_job(now());
+        const auto priority = pilot.workspace_priority(state);
+        auto job = state.workspace_job(now(), experimental_activation ? std::span<const Token>(priority) : std::span<const Token>{});
         if (!job) return;
         physical_deadline = job->deadline;
         if (!workspaces.submit(std::move(*job)) || !SetTimer(view.window(), workspace_timer, 2000, nullptr))
@@ -490,6 +576,7 @@ struct App {
                 L" first_link_us " + std::to_wstring(p.first_link.count()) + L"\r\n";
         }
         if (experimental_interaction) header += interaction_log.report(es);
+        if (experimental_activation) header += pilot_report();
         return header + ui::project(*state.snapshot(), View::diagnostics, es);
     }
     void save_diagnostics() {
@@ -558,7 +645,16 @@ struct App {
             }
             break;
         case WM_TIMER:
-            if (w == interaction_timer && experimental_interaction) {
+#ifdef GWIN_ACTIVATION_TEST
+            if (w == check_timer && !check_case.empty()) {
+                run_activation_check();
+                break;
+            }
+#endif
+            if (w == confirmation_timer && experimental_activation) {
+                KillTimer(view.window(), confirmation_timer);
+                confirm_activation();
+            } else if (w == interaction_timer && experimental_interaction) {
                 KillTimer(view.window(), interaction_timer);
                 validate_interaction(*state.snapshot(), now(), Origin::expiry_timer);
                 // Preserve the existing fail-closed fallback, but distinguish it from observed expiry.
@@ -596,16 +692,28 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     int count{};
     const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) return 1;
+    if (count == 2 && std::wstring_view(args[1]) == L"--private-pilot-fixtures") {
+        LocalFree(args);
+        return Pilot::fixture_process(instance);
+    }
     bool safe{}, fallback{}, open_at_start{}, previews{}, fixture_previews{}, preview_fault{}, overview_creation_fault{}, interaction{};
+    bool activation{};
+#ifdef GWIN_ACTIVATION_TEST
+    std::wstring check_case;
+#endif
     bool spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
     windows::WorkspaceFault fault{};
     for (int i = 1; i < count; ++i) {
         const std::wstring_view arg = args[i];
+#ifdef GWIN_ACTIVATION_TEST
+        if (arg == L"--activation-check" && i + 1 < count) check_case = args[++i];
+#endif
         if (arg == L"--safe-mode") safe = true;
         if (arg == L"--es") spanish = true;
         if (arg == L"--overview") open_at_start = true;
         if (arg == L"--experimental-dwm-previews") previews = true;
         if (arg == L"--experimental-activation-assessment") interaction = true;
+        if (arg == L"--experimental-fixture-activation") activation = true;
         if (arg == L"--overview-fixtures-only") fixture_previews = true;
         if (arg == L"--simulate-dwm-registration-failure") preview_fault = true;
         if (arg == L"--simulate-overview-host-failure") overview_creation_fault = true;
@@ -615,11 +723,28 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (arg == L"--simulate-workspace-slow") fault = windows::WorkspaceFault::slow;
     }
     LocalFree(args);
+#ifdef GWIN_ACTIVATION_TEST
+    if (!check_case.empty()) {
+        activation = check_case != L"opt-out";
+        spanish = false;
+        if (check_case == L"desktop") fault = windows::WorkspaceFault::unavailable;
+    }
+#endif
+    if (safe) activation = false;
+    if (activation) fixture_previews = interaction = true;
     App app{safe, spanish, fallback, open_at_start, previews, fixture_previews, preview_fault,
-            overview_creation_fault, interaction, fault};
+            overview_creation_fault, interaction, activation, fault};
     if (!app.view.create(instance, show)) return 2;
     app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
     app.start();
+#ifdef GWIN_ACTIVATION_TEST
+    if (!check_case.empty()) {
+        app.check_case = std::move(check_case);
+        app.foreign_fixtures.emplace(app.check_case == L"origin");
+        app.foreign_fixtures->start();
+        if (!SetTimer(app.view.window(), App::check_timer, 65, nullptr)) return 5;
+    }
+#endif
     for (;;) {
         std::array<HANDLE, 2> watched{};
         DWORD handles{};
@@ -632,7 +757,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         MSG message{};
         for (unsigned n = 0; n < 64 && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE); ++n) {
             if (message.message == WM_QUIT) {
-                if (!app.workspaces.thread_handle()) return static_cast<int>(message.wParam);
+                if (!app.workspaces.thread_handle()) {
+#ifdef GWIN_ACTIVATION_TEST
+                    if (!app.check_case.empty()) return app.check_result;
+#endif
+                    return static_cast<int>(message.wParam);
+                }
                 app.close(); // Maintain the pump while the worker owns STA resources.
                 continue;
             }

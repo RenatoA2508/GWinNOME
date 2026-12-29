@@ -212,6 +212,33 @@ void barriers() {
     CHECK(!gate.pending());
 }
 
+void pilot_lifetime() {
+    Fixture f;
+    Gate gate;
+    const auto make = [&] {
+        return gate.record(f.observed, f.ctx(), f.selected, f.tick, nullptr, activation_limit).value();
+    };
+    const auto first = make();
+    CHECK(first.until == f.tick + 250ms);
+    CHECK(gate.consume(first, f.observed, f.ctx(), f.selected, f.tick + 249ms));
+    CHECK(!gate.consume(first, f.observed, f.ctx(), f.selected, f.tick + 249ms));
+    const auto expired = make();
+    CHECK(!gate.consume(expired, f.observed, f.ctx(), f.selected, f.tick + 250ms));
+    const auto revoked = make();
+    CHECK(gate.revoke() && !gate.consume(revoked, f.observed, f.ctx(), f.selected, f.tick));
+    f.observed.provider = Provider::partial;
+    f.observed.workspace_freshness = Freshness::degraded;
+    CHECK(fixture_desktop(f.observed, f.selected) == Reason::ready);
+    CHECK(desktop(f.observed, f.selected) == Reason::desktop_unknown);
+    f.observed.request = 7;
+    CHECK(fixture_desktop(f.observed, f.selected) == Reason::desktop_unknown);
+    f.observed.request = 0;
+    f.observed.windows.front().membership = workspace::Membership::inconsistent;
+    CHECK(fixture_desktop(f.observed, f.selected) == Reason::desktop_unknown);
+    f.observed.windows.front().membership = workspace::Membership::other;
+    CHECK(fixture_desktop(f.observed, f.selected) == Reason::other_desktop);
+}
+
 void simulation() {
     Fixture f;
     Gate gate;
@@ -300,6 +327,7 @@ int main(int argc, char** argv) {
         if (test == "eligibility") { eligibility(); measure(); }
         else if (test == "lifetime") lifetime();
         else if (test == "barriers") barriers();
+        else if (test == "pilot-lifetime") pilot_lifetime();
         else if (test == "simulation") { simulation(); simulated_results(); }
         else return 2;
         std::cout << "PASS\n";

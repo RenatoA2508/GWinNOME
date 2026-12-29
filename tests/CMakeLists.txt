@@ -12,11 +12,20 @@ foreach(case projection layout navigation lifecycle preview-policy multi-monitor
 endforeach()
 add_executable(gwin-interaction-tests unit/interaction_tests.cpp)
 target_link_libraries(gwin-interaction-tests PRIVATE gwin-core)
-foreach(case eligibility lifetime barriers simulation)
+foreach(case eligibility lifetime barriers simulation pilot-lifetime)
     add_test(NAME interaction.${case} COMMAND gwin-interaction-tests ${case})
     set_tests_properties(interaction.${case} PROPERTIES LABELS "interaction;portable")
 endforeach()
 if(WIN32)
+    foreach(case opt-out scope energy origin foreground desktop lock safe off expiry identity destroy minimized modal
+                 protected unknown-protection f8 deny indeterminate)
+        add_test(NAME activation.windows.${case} COMMAND gwinnome-activation-check --activation-check ${case})
+        set_tests_properties(activation.windows.${case} PROPERTIES LABELS "activation;windows" TIMEOUT 25 RUN_SERIAL TRUE)
+    endforeach()
+    add_test(NAME activation.windows.fixture-recovery
+        COMMAND gwin-core-native-tests fixture-recovery $<TARGET_FILE:gwinnome>)
+    set_tests_properties(activation.windows.fixture-recovery PROPERTIES
+        LABELS "activation;windows" TIMEOUT 35 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
     add_executable(gwin-core-native-tests windows/inspector_tests.cpp)
     target_link_libraries(gwin-core-native-tests PRIVATE gwin-platform-windows oleaut32 uiautomationcore psapi)
     if(MSVC)

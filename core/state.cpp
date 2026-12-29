@@ -294,18 +294,30 @@ bool State::commit(const Scan& scan, Inventory inventory, Tick now, std::chrono:
     return true;
 }
 
-std::optional<WorkspaceJob> State::workspace_job(Tick now) {
+std::optional<WorkspaceJob> State::workspace_job(Tick now, std::span<const Token> priority) {
     if (!workspace_enabled_ || !readable_ || pending() || scanning_ || recovery_ || request_ ||
         status_.freshness != Freshness::current || attempted_inventory_ == status_.inventory) return {};
     attempted_inventory_ = status_.inventory;
     WorkspaceJob job{{++next_request_, status_.inventory, status_.epoch, status_.topology,
                       status_.provider_generation}, {}, now + std::chrono::seconds(2)};
-    for (const auto& [key, row] : registry_) {
-        if (!row.present || row.facts.access != Access::known || !row.facts.fingerprint.complete() ||
-            row.facts.own || row.facts.auxiliary) continue;
-        if (job.targets.size() == workspace_limit) { job.partial = true; break; }
+    const auto eligible = [](const Record& row) {
+        return row.present && row.facts.access == Access::known && row.facts.fingerprint.complete() &&
+            !row.facts.own && !row.facts.auxiliary;
+    };
+    const auto append = [&](NativeKey key, const Record& row) {
         job.targets.push_back({key, row.token, row.facts.fingerprint});
         requested_targets_.emplace(row.token.instance, row.token);
+    };
+    for (const auto token : priority) {
+        if (job.targets.size() == workspace_limit) break;
+        const auto row = std::ranges::find_if(registry_, [&](const auto& entry) { return entry.second.token == token; });
+        if (row != registry_.end() && eligible(row->second) && !requested_targets_.contains(token.instance))
+            append(row->first, row->second);
+    }
+    for (const auto& [key, row] : registry_) {
+        if (!eligible(row) || requested_targets_.contains(row.token.instance)) continue;
+        if (job.targets.size() == workspace_limit) { job.partial = true; break; }
+        append(key, row);
     }
     request_ = job.stamp;
     scope_partial_ = job.partial;

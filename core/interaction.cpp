@@ -22,6 +22,12 @@ Reason surface_context(const Snapshot& snapshot, const Context& value) {
 }
 
 Reason candidate(const Snapshot& snapshot, const Context& value, std::optional<Token> token, Reason native) {
+    const auto observed = observed_candidate(snapshot, value, token);
+    if (observed != Reason::ready) return observed;
+    return native == Reason::ready ? desktop(snapshot, token) : native;
+}
+
+Reason observed_candidate(const Snapshot& snapshot, const Context& value, std::optional<Token> token) {
     if (!token) return Reason::no_selection;
     if (!token->instance || !token->generation || !token->epoch) return Reason::unknown_identity;
     if (token->epoch != snapshot.epoch) return Reason::stale_identity;
@@ -39,7 +45,7 @@ Reason candidate(const Snapshot& snapshot, const Context& value, std::optional<T
     if ((row->show != Show::normal && row->show != Show::maximized) ||
         row->eligibility != Eligibility::candidate || row->visible != true || row->cloaked != false)
         return Reason::unavailable;
-    return native == Reason::ready ? desktop(snapshot, token) : native;
+    return Reason::ready;
 }
 
 Reason desktop(const Snapshot& snapshot, std::optional<Token> token) {
@@ -54,8 +60,23 @@ Reason desktop(const Snapshot& snapshot, std::optional<Token> token) {
     return Reason::ready;
 }
 
+Reason fixture_desktop(const Snapshot& snapshot, std::optional<Token> token) {
+    // A completed partial publication can contain a coherent reading for this
+    // exact row. Preserve the aggregate degraded status and reject pending work.
+    if (snapshot.provider != Provider::partial) return desktop(snapshot, token);
+    if (!token) return Reason::no_selection;
+    const auto row = std::ranges::find(snapshot.windows, *token, &WindowView::token);
+    if (row == snapshot.windows.end()) return Reason::stale_identity;
+    if (snapshot.request || snapshot.freshness != Freshness::current ||
+        snapshot.workspace_freshness != Freshness::degraded || row->freshness != Freshness::current ||
+        !row->guid_observed || !row->workspace) return Reason::desktop_unknown;
+    if (row->membership == workspace::Membership::other) return Reason::other_desktop;
+    return row->membership == workspace::Membership::current ? Reason::ready : Reason::desktop_unknown;
+}
+
 std::optional<Intent> Gate::record(const Snapshot& snapshot, const Context& value,
-                                   std::optional<Token> token, Tick now, Reason* admission) {
+                                   std::optional<Token> token, Tick now, Reason* admission,
+                                   std::chrono::milliseconds lifetime) {
     if (pending_) revoke();
     const auto reject = [admission](Reason reason) -> std::optional<Intent> {
         if (admission) *admission = reason;
@@ -67,7 +88,7 @@ std::optional<Intent> Gate::record(const Snapshot& snapshot, const Context& valu
     if (!token->instance || !token->generation) return reject(Reason::unknown_identity);
     const auto row = std::ranges::find(snapshot.windows, *token, &WindowView::token);
     if (row == snapshot.windows.end() || row->freshness != Freshness::current) return reject(Reason::stale_identity);
-    pending_ = Intent{++next_, revocation_, *token, value.stamp, now + std::chrono::seconds(60)};
+    pending_ = Intent{++next_, revocation_, *token, value.stamp, now + lifetime};
     if (admission) *admission = Reason::ready;
     return pending_;
 }

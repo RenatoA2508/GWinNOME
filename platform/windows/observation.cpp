@@ -277,6 +277,13 @@ interaction::Reason ActivationObservation::continuity(const State& state, Token 
     return row->second.facts.fingerprint.complete() ? Reason::ready : Reason::unknown_identity;
 }
 
+HWND ActivationObservation::resolve(const State& state, Token token) {
+    const auto row = std::ranges::find_if(state.registry_, [token](const auto& entry) {
+        return entry.second.present && entry.second.token == token;
+    });
+    return row == state.registry_.end() ? nullptr : reinterpret_cast<HWND>(row->first);
+}
+
 interaction::Reason ActivationObservation::read(const State& state, Token token, Id monitor) {
     using interaction::Reason;
     if (const auto status = continuity(state, token); status != Reason::ready) return status;

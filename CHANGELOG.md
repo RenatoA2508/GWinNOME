@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · 05.5-B controlled activation
+
+- Integrated an opt-in bilingual action limited to fixtures launched by the qualified G16 instance. The short-lived private permit is revalidated and consumed before a single request. Windows foreground and identity confirmation govern withdrawal of Overview. Added directed checks and a physical observation route in the existing native bank. [Mandate](docs/experiments/PHASE_05_05_B_OWNER_MANDATE.md) · [Demonstration](docs/experiments/PHASE_05_05_B_MANUAL.md).
+
 ## 2026-12-29 · D168 and the 05.5-B mandate
 
 - Recorded the independent review accepted by Renato, closure of 05.5-A with limitations, the scoped D168 exception and the separate operating mandate. [Closure](docs/experiments/PHASE_05_05_A_CLOSURE.md) · [Mandate](docs/experiments/PHASE_05_05_B_OWNER_MANDATE.md).

@@ -209,6 +209,18 @@ void providers() {
     CHECK(!e.state.workspace_job(e.tick));
     CHECK(!e.state.workspace_result({job.stamp, {}, 0, {}, true}, e.tick));
     CHECK(e.s()->counters.discarded == 1);
+
+    Replay crowded;
+    crowded.state.provider_enabled(true, 0, crowded.tick);
+    auto windows = inventory();
+    for (NativeKey i = 30; i < workspace_limit + 40; ++i) windows.rows.emplace(i, window());
+    crowded.apply(std::move(windows));
+    const auto last = crowded.s()->windows.back().token;
+    const std::array priority{Token{}, last, last};
+    const auto bounded = crowded.state.workspace_job(crowded.tick, priority).value();
+    CHECK(bounded.partial && bounded.targets.size() == workspace_limit);
+    CHECK(bounded.targets.front().token == last);
+    CHECK(std::ranges::count(bounded.targets, last, &Target::token) == 1);
 }
 
 void churn() {

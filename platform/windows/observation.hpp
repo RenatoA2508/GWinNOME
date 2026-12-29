@@ -19,6 +19,9 @@ public:
     static interaction::Reason admitted(const State&, Token, NativeKey, Kind);
     static interaction::Reason continuity(const State&, Token);
     static interaction::Reason read(const State&, Token, Id monitor);
+private:
+    friend class FixtureActivation;
+    static HWND resolve(const State&, Token);
 };
 bool workspace_target(HWND window, const Fingerprint& expected);
 

@@ -90,6 +90,10 @@ const wchar_t* interaction_reason(Reason reason, bool es) {
     case Reason::unavailable: return es ? L"ventana no disponible" : L"window unavailable";
     case Reason::context_changed: return es ? L"contexto revocado" : L"context revoked";
     case Reason::expired: return es ? L"intención vencida" : L"intent expired";
+    case Reason::pilot_disabled: return es ? L"piloto desactivado" : L"pilot disabled";
+    case Reason::pilot_scope: return es ? L"fuera del ámbito del piloto" : L"outside pilot scope";
+    case Reason::fixture_origin: return es ? L"procedencia sin acreditar" : L"fixture origin unverified";
+    case Reason::foreground: return es ? L"primer plano incompatible" : L"incompatible foreground";
     case Reason::consumed: return es ? L"intención consumida" : L"intent consumed";
     }
     return L"?";
