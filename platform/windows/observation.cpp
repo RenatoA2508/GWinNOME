@@ -246,6 +246,83 @@ previews::Status PreviewSource::verify(const Observation& source) {
     return previews::protection(known, affinity);
 }
 
+interaction::Reason ActivationObservation::admitted(const State& state, Token token, NativeKey key, Kind kind) {
+    using interaction::Reason;
+    if (state.queue_.overflow) return Reason::inventory;
+    if (kind == Kind::desktop) return Reason::desktop_unknown;
+    if (kind == Kind::foreground || kind == Kind::app_activation) return Reason::ready;
+    const auto row = state.registry_.find(key);
+    if (row == state.registry_.end() || row->second.token != token) return Reason::ready;
+    return kind == Kind::create || kind == Kind::destroy ? Reason::replaced : Reason::inventory;
+}
+
+interaction::Reason ActivationObservation::continuity(const State& state, Token token) {
+    using interaction::Reason;
+    if (!state.readable_) return Reason::session;
+    if (token.epoch != state.status_.epoch) return Reason::stale_identity;
+    if (state.scanning_ || state.queue_.overflow || state.force_) return Reason::inventory;
+    const auto row = std::ranges::find_if(state.registry_, [token](const auto& entry) {
+        return entry.second.present && entry.second.token == token;
+    });
+    if (row == state.registry_.end()) return Reason::stale_identity;
+    for (const auto& event : state.queue_.events) {
+        if (event.kind == Kind::desktop) return Reason::desktop_unknown;
+        if (event.key != row->first) continue;
+        switch (event.kind) {
+        case Kind::create: case Kind::destroy: return Reason::replaced;
+        case Kind::foreground: case Kind::app_activation: break;
+        default: return Reason::inventory;
+        }
+    }
+    return row->second.facts.fingerprint.complete() ? Reason::ready : Reason::unknown_identity;
+}
+
+interaction::Reason ActivationObservation::read(const State& state, Token token, Id monitor) {
+    using interaction::Reason;
+    if (const auto status = continuity(state, token); status != Reason::ready) return status;
+    const auto row = std::ranges::find_if(state.registry_, [token](const auto& entry) {
+        return entry.second.present && entry.second.token == token;
+    });
+    const auto hwnd = reinterpret_cast<HWND>(row->first);
+    const auto expected = row->second.facts.fingerprint;
+    if (!IsWindow(hwnd)) return Reason::replaced;
+    DWORD pid{};
+    const auto tid = GetWindowThreadProcessId(hwnd, &pid);
+    if (pid != expected.pid || tid != expected.tid || GetClassLongPtrW(hwnd, GCW_ATOM) != expected.atom)
+        return Reason::replaced;
+    if (!observed_identity(hwnd, expected)) return Reason::restricted;
+    if (pid == GetCurrentProcessId() || GetAncestor(hwnd, GA_ROOTOWNER) != hwnd) return Reason::modality;
+
+    const Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
+    PROCESS_PROTECTION_LEVEL_INFORMATION protection{};
+    if (!process || !GetProcessInformation(process.get(), ProcessProtectionLevelInfo, &protection,
+                                            sizeof(protection))) return Reason::protection_unknown;
+    if (protection.ProtectionLevel != PROTECTION_LEVEL_NONE) return Reason::protected_window;
+    if (IsIconic(hwnd)) return Reason::minimized;
+    SetLastError(ERROR_SUCCESS);
+    const auto style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    if ((!style && GetLastError()) || (style & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) ||
+        !IsWindowVisible(hwnd)) return Reason::unavailable;
+    DWORD cloak{};
+    if (FAILED(DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &cloak, sizeof(cloak))) || cloak)
+        return Reason::unavailable;
+    const auto popup = GetLastActivePopup(hwnd);
+    if (!IsWindowEnabled(hwnd) || !popup || (popup != hwnd && IsWindowVisible(popup))) return Reason::modality;
+    if (std::ranges::any_of(state.registry_, [&](const auto& entry) {
+        const auto& dependent = entry.second;
+        return dependent.present && dependent.facts.owner == row->first && dependent.facts.visible == true;
+    })) return Reason::modality;
+    const auto display = state.monitor_ids_.find(monitor_key(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL)));
+    if (display == state.monitor_ids_.end() || display->second != monitor) return Reason::topology;
+    DWORD affinity{};
+    if (!GetWindowDisplayAffinity(hwnd, &affinity)) return Reason::protection_unknown;
+    if (affinity != WDA_NONE) return Reason::protected_window;
+    DWORD after_pid{};
+    const auto after_tid = GetWindowThreadProcessId(hwnd, &after_pid);
+    return pid == after_pid && tid == after_tid && identify(hwnd, pid, tid, process.get()) == expected
+        ? Reason::ready : Reason::replaced;
+}
+
 Inventory InventoryReader::read(const Scan& scan) const {
     Inventory result;
     const auto token = token_for(GetCurrentProcess());
@@ -357,13 +434,13 @@ void SessionWatch::stop() {
     if (window_) WTSUnRegisterSessionNotification(std::exchange(window_, nullptr));
 }
 
-std::optional<bool> display_on(LPARAM param) {
+std::optional<DWORD> session_display_status(LPARAM param) {
     const auto* setting = reinterpret_cast<const POWERBROADCAST_SETTING*>(param);
-    if (!setting || !IsEqualGUID(setting->PowerSetting, GUID_SESSION_DISPLAY_STATUS) ||
-        setting->DataLength != sizeof(DWORD)) return {};
+    if (!setting || !IsEqualGUID(setting->PowerSetting, GUID_SESSION_DISPLAY_STATUS)) return {};
+    if (setting->DataLength != sizeof(DWORD)) return MAXDWORD;
     DWORD value{};
     std::memcpy(&value, setting->Data, sizeof(value));
-    return value == 1; // Dim and unknown states also revoke presentation.
+    return value;
 }
 
 } // namespace gwin::windows

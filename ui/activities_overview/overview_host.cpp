@@ -7,7 +7,7 @@ namespace gwin::ui {
 namespace {
 using namespace overview;
 constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
-constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233;
+constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233, evaluate_id = 234, assessment_id = 235;
 constexpr UINT_PTR preview_timer = 1;
 constexpr UINT preview_refresh = WM_APP + 1;
 
@@ -131,6 +131,11 @@ bool OverviewHost::controls() {
     previous_ = make_control(L"BUTTON", WS_TABSTOP, previous_id);
     next_ = make_control(L"BUTTON", WS_TABSTOP, next_id);
     exit_ = make_control(L"BUTTON", WS_VISIBLE | WS_TABSTOP, exit_id);
+    if (owner_.interaction_) {
+        evaluate_ = make_control(L"BUTTON", WS_VISIBLE | WS_TABSTOP, evaluate_id);
+        assessment_ = make_control(L"STATIC", WS_VISIBLE | SS_NOPREFIX, assessment_id);
+        if (!evaluate_ || !assessment_) return false;
+    }
     if (!status_ || !previous_ || !next_ || !exit_) return false;
     dpi_ = GetDpiForWindow(host_);
     if (!dpi_) dpi_ = 96;
@@ -145,14 +150,15 @@ void OverviewHost::font() {
     if (!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi_)) return;
     font_ = CreateFontIndirectW(&metrics.lfMessageFont);
     if (!font_) return;
-    for (const auto control : {status_, previous_, next_, exit_})
-        SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font_), FALSE);
+    for (const auto control : {status_, previous_, next_, evaluate_, assessment_, exit_})
+        if (control) SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font_), FALSE);
 }
 
 void OverviewHost::labels() {
     SetWindowTextW(host_, spanish_ ? L"Vista de actividades" : L"Activities Overview");
     SetWindowTextW(previous_, spanish_ ? L"Página anterior" : L"Previous page");
     SetWindowTextW(next_, spanish_ ? L"Página siguiente" : L"Next page");
+    if (evaluate_) SetWindowTextW(evaluate_, spanish_ ? L"Evaluar activación (F8)" : L"Assess activation (F8)");
     SetWindowTextW(exit_, spanish_ ? L"Salir de actividades" : L"Exit Activities");
 }
 
@@ -233,13 +239,18 @@ bool OverviewHost::layout(size_t number) {
         MoveWindow(previous_, pixel(12), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(next_, pixel(152), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(exit_, right, bottom, pixel(153), pixel(30), TRUE);
+        if (evaluate_) {
+            const int row = std::max(0L, client.bottom - pixel(77));
+            MoveWindow(evaluate_, pixel(12), row, pixel(178), pixel(29), TRUE);
+            MoveWindow(assessment_, pixel(200), row, std::max(1L, client.right - pixel(212)), pixel(33), TRUE);
+        }
     }
     if (reorder) {
         // Stable native tab order even when an incompatible token replaces one control.
         for (const auto& button : buttons_) if (button.window)
             SetWindowPos(button.window, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        for (auto control : {previous_, next_, exit_})
-            SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        for (auto control : {previous_, next_, evaluate_, exit_})
+            if (control) SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
     const bool paged = page_.count > 1;
     if ((prior_focus == previous_ && (!paged || page_.number == 0)) ||
@@ -425,11 +436,19 @@ bool OverviewHost::keyboard(MSG& message) {
         case VK_F5:
             if (!(message.lParam & (1LL << 30))) owner_.dispatch_(owner_.owner_, OverviewIntent::refresh);
             return true;
+        case VK_F8:
+            if (!evaluate_) break;
+            if (!(message.lParam & (1LL << 30))) owner_.dispatch_(owner_.owner_, OverviewIntent::evaluate);
+            return true;
         case VK_TAB:
             if (owner_.tab(*this, message.hwnd, GetKeyState(VK_SHIFT) < 0)) return true;
             break;
         case VK_RETURN:
             if (it != buttons_.end()) { owner_.select(*this, slot); return true; }
+            if (evaluate_ && message.hwnd == evaluate_) {
+                if (!(message.lParam & (1LL << 30))) owner_.dispatch_(owner_.owner_, OverviewIntent::evaluate);
+                return true;
+            }
             if (message.hwnd == exit_) { owner_.close(); return true; }
             if (message.hwnd == previous_ || message.hwnd == next_) {
                 turn_page(message.hwnd == next_);
@@ -462,10 +481,12 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
         self->font_ = nullptr;
         self->background_ = nullptr;
         self->host_ = self->status_ = self->previous_ = self->next_ = self->exit_ = nullptr;
+        self->evaluate_ = self->assessment_ = nullptr;
         self->buttons_ = {};
         self->page_ = {};
         self->client_ = {};
         self->status_text_.clear();
+        self->assessment_text_.clear();
         self->preview_status_.fill(previews::Status::disabled);
         self->preview_layout_ = self->checking_ = false;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
@@ -562,6 +583,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
         if (id == exit_id && button == exit_) owner_.close();
+        else if (id == evaluate_id && button == evaluate_) owner_.dispatch_(owner_.owner_, OverviewIntent::evaluate);
         else if (id == previous_id && button == previous_) turn_page(false);
         else if (id == next_id && button == next_) turn_page(true);
         else if (id >= first_card && id < first_card + buttons_.size() &&

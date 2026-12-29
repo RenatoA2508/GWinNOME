@@ -1,0 +1,15 @@
+# 05.4 · protocolo previo
+
+Oráculos y cantidades definidos antes de ejecutar el banco. Cero solicitudes externas y cero ejecuciones simuladas en producción son requisitos de cada caso. Una observación no concluyente se informa por separado.
+
+| Caso | Banco y oráculo |
+|---|---|
+| O01, O03–O04, O06–O08 | Regresar las 7 pruebas portables de Overview y los 7 casos Windows existentes. Abrir y salir con Escape y el control visible. Comprobar dos superficies si se enumeran, paginación, navegación, UIA, fallback, PMv2 y rollback. La ruta optativa presenta control nativo bilingüe. Enter conserva solo selección. |
+| O02 | Portable `interaction.eligibility` y `interaction.lifetime`: ausencia, identidad desconocida, obsoleta y reemplazada, época, inventario, topología, apertura, proveedor, selección, sesión, energía, vencimiento y continuidad. Windows `overview.windows.interaction`: un fixture principal, cierre nativo, rechazo de reutilización de su evaluación y nuevo gesto explícito. |
+| O05 | Regresar DWM por ciclo y perfil denso bajo las cuotas de 05.3. Evaluar durante un vínculo cuando estén disponibles los fixtures y primer plano. La evaluación no renueva el plazo ni registra miniaturas. Conservar el primer resultado si falla el oráculo de foreground. |
+| O09 | Proveedor no disponible y STA ocupado en los casos integrados. El diagnóstico distingue pertenencia incierta y la retirada lógica permite cerrar sin retorno del proveedor. Revisar las correlaciones tardías con 11 casos Core. |
+| O10 | Portable `interaction.simulation`: concesión limitada solo en el adaptador sintético, consumo único y denegación por validez, candidato, caducidad y revocación. En Windows, comparar foreground, rectángulo, visibilidad y estado del fixture antes y después de una evaluación. Revisar llamadas e imports de PE Release y Debug. |
+| O11 | Portable `interaction.barriers`: bloqueo, energía desconocida, recuperación, intento anterior y nueva acción. En Windows, un bloqueo/desbloqueo y una suspensión/reanudación mediante mensajes controlados, una barrera de topología y modo seguro. Verificar cero pendientes tras cada barrera, retirada conjunta, ninguna evaluación automática y diagnóstico de generaciones. Regresar recuperación independiente. |
+| O12 | Una serie portable de 10000 iteraciones de construcción, evaluación y revocación con reloj monotónico y muestras internas Windows de evaluación, revalidación, trazado y retirada. Registrar tiempos de navegación y cierre dirigidos. Conservar REVIEW y declarar límites según tamaño de muestra y entorno. |
+
+Total previsto de pruebas dirigidas por perfil Windows: 35 (22 portables, 13 nativas). Linux: 22 portables. El banco físico separado requiere un bloqueo, un apagado de pantalla y un intento de Modern Standby corroborado como Sleep en Windows. S3 se intenta solo si el equipo lo anuncia. La campaña acepta el oráculo lógico desde la recepción de la señal, preserva resultados originales y documenta entregas tardías, ausentes o ambiguas. La decisión sobre D44 requiere revisión del resultado y de su alcance.

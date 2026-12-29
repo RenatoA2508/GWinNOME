@@ -10,6 +10,12 @@ foreach(case projection layout navigation lifecycle preview-policy multi-monitor
     add_test(NAME overview.${case} COMMAND gwin-overview-tests ${case})
     set_tests_properties(overview.${case} PROPERTIES LABELS "overview;portable")
 endforeach()
+add_executable(gwin-interaction-tests unit/interaction_tests.cpp)
+target_link_libraries(gwin-interaction-tests PRIVATE gwin-core)
+foreach(case eligibility lifetime barriers simulation)
+    add_test(NAME interaction.${case} COMMAND gwin-interaction-tests ${case})
+    set_tests_properties(interaction.${case} PROPERTIES LABELS "interaction;portable")
+endforeach()
 if(WIN32)
     add_executable(gwin-core-native-tests windows/inspector_tests.cpp)
     target_link_libraries(gwin-core-native-tests PRIVATE gwin-platform-windows oleaut32 uiautomationcore psapi)
@@ -22,7 +28,7 @@ if(WIN32)
         set_tests_properties(core.windows.${case} PROPERTIES
             LABELS "core;windows" TIMEOUT 90 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
     endforeach()
-    foreach(case integration recovery metrics preview-lifecycle preview-resources rollback displays)
+    foreach(case integration recovery metrics preview-lifecycle preview-resources rollback displays interaction)
         add_test(NAME overview.windows.${case}
             COMMAND gwin-core-native-tests overview-${case} $<TARGET_FILE:gwinnome>)
         set_tests_properties(overview.windows.${case} PROPERTIES

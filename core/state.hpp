@@ -9,7 +9,7 @@
 
 namespace gwin {
 
-namespace windows { class PreviewSource; }
+namespace windows { class PreviewSource; class ActivationObservation; }
 
 using NativeKey = observation::Key; // Adapter-supplied opaque key. Never published.
 using Id = std::uint64_t;
@@ -178,6 +178,7 @@ public:
 
 private:
     friend class windows::PreviewSource;
+    friend class windows::ActivationObservation;
     struct Record { Token token; Facts facts; bool present{}; };
     void invalidate_membership(bool disable = false);
     void break_identity();

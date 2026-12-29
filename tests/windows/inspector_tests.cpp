@@ -566,11 +566,18 @@ void overview_recovery(std::wstring_view exe) {
     CHECK(!safe.overview());
     safe.exit();
 
-    Child slow(exe, L"--overview --en --simulate-workspace-slow --simulate-renderer-failure");
+    Child slow(exe, L"--overview --en --simulate-workspace-slow --simulate-renderer-failure "
+                    L"--experimental-activation-assessment");
     slow.ready();
     slow.click(103);
     CHECK(slow.contains(L"Workspace STA  Pending"));
     CHECK(wait_for([&] { return overview_card(slow.overview(), L"Test window"); }));
+    const auto target = overview_card(slow.overview(), L"Test window");
+    overview_key(target, VK_RETURN);
+    CHECK(wait_for([&] { return includes(text(target), L"(selected)"); }));
+    overview_key(target, VK_F8);
+    CHECK(slow.contains(L"evaluations=1") && slow.contains(L"Authority blocked · Execution none"));
+    CHECK(slow.contains(L"Workspace STA  Pending"));
     const auto started = Clock::now();
     overview_key(slow.overview(), VK_ESCAPE);
     CHECK(wait_for([&] { return !slow.overview(); }, 1000ms) && IsWindow(slow.window()));
@@ -697,6 +704,152 @@ Window preview_fixture() {
     CHECK(SetWindowDisplayAffinity(source.get(), WDA_NONE));
     CHECK(GetWindowDisplayAffinity(source.get(), &value) && value == WDA_NONE);
     return source;
+}
+
+void overview_interaction(std::wstring_view exe) {
+    const GUID session_display{0x2b84c20e, 0xad23, 0x4ddf, {0x93, 0xdb, 0x05, 0xff, 0xbd, 0x7e, 0xfc, 0xa5}};
+    struct DisplayMessage { GUID setting; DWORD length; DWORD data; } payload{session_display, sizeof(DWORD), 0};
+    const auto data = reinterpret_cast<LPARAM>(&payload);
+    CHECK(windows::session_display_status(data) == 0);
+    payload.data = 1;
+    CHECK(windows::session_display_status(data) == 1);
+    payload.data = 2;
+    CHECK(windows::session_display_status(data) == 2);
+    payload.length = 0;
+    CHECK(windows::session_display_status(data) == MAXDWORD);
+    const auto shell = GetShellWindow();
+    auto fixture_window = preview_fixture();
+    Child app(exe, L"--en --experimental-activation-assessment --overview-fixtures-only --simulate-workspace-unavailable");
+    app.ready();
+    app.click(103);
+    CHECK(app.contains(L"Session power on"));
+    const auto select_current = [&](HWND card) {
+        // Require a completed reconciliation after any fixture or host lifecycle work.
+        const auto prior = counter(app.body(), L"Inventory revision");
+        overview_key(card, VK_F5);
+        CHECK(wait_for([&] { return counter(app.body(), L"Inventory revision") > prior; }));
+        overview_key(card, VK_RETURN);
+        CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
+    };
+    const auto expect_pending = [&](int count) {
+        if (app.contains(L"evaluations=" + std::to_wstring(count) + L" pending=1")) return;
+        const auto diagnostic = app.body();
+        const auto start = diagnostic.find(L"Experimental activation assessment");
+        if (start != std::wstring::npos) std::wcout << diagnostic.substr(start, 500) << L'\n';
+        throw std::runtime_error("intent pending at assessment " + std::to_string(count));
+    };
+    auto host = open_overview(app);
+    accessible_button(GetDlgItem(host, 234), L"Assess activation (F8)");
+    auto card = overview_card(host, L"Test window");
+    CHECK(card);
+    overview_key(host, VK_F8);
+    CHECK(app.contains(L"Candidate no selection") && app.contains(L"evaluations=1 pending=0"));
+    const auto started_selection = Clock::now();
+    overview_key(card, VK_RETURN);
+    CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
+    std::cout << "selection_probe_ms=" << ms(started_selection) << '\n';
+    CHECK(app.contains(L"evaluations=1 pending=0"));
+    RECT before{}, after{};
+    CHECK(GetWindowRect(fixture_window.get(), &before));
+    const auto foreground = GetForegroundWindow();
+    const auto enabled = IsWindowEnabled(fixture_window.get());
+    const auto native = fixture_window.get();
+    std::cout << "fixture_enabled=" << enabled << " root_owner_self=" << (GetAncestor(native, GA_ROOTOWNER) == native)
+              << " last_popup_self=" << (GetLastActivePopup(native) == native)
+              << " enabled_popup_self=" << (GetWindow(native, GW_ENABLEDPOPUP) == native)
+              << " enabled_popup_absent=" << (!GetWindow(native, GW_ENABLEDPOPUP)) << '\n';
+    const auto visible = IsWindowVisible(fixture_window.get());
+    const auto zoomed = IsZoomed(fixture_window.get());
+    CHECK(!IsIconic(fixture_window.get()));
+    click_own(host, 234);
+    CHECK(app.contains(L"evaluations=2 pending=1"));
+    CHECK(app.contains(L"Authority blocked · Execution none"));
+    const auto evaluated = app.body();
+    const auto candidate = evaluated.find(L"Candidate ");
+    CHECK(candidate != std::wstring::npos);
+    std::wcout << evaluated.substr(candidate, evaluated.find(L'\r', candidate) - candidate) << L'\n';
+    CHECK(includes(evaluated, L"Intent valid") && includes(evaluated, L"Membership desktop membership uncertain"));
+    CHECK(includes(evaluated, L"Candidate desktop membership uncertain") ||
+          includes(evaluated, L"Candidate unconfirmed protection"));
+    CHECK(GetForegroundWindow() == foreground && GetWindowRect(fixture_window.get(), &after) &&
+          EqualRect(&before, &after) && IsWindowEnabled(fixture_window.get()) == enabled &&
+          IsWindowVisible(fixture_window.get()) == visible && !IsIconic(fixture_window.get()) &&
+          IsZoomed(fixture_window.get()) == zoomed);
+    const auto report = app.body();
+    std::cout << "build_ns=" << counter(report, L"build_ns=") << " evaluate_ns=" << counter(report, L"evaluate_ns=")
+              << " revalidate_ns=" << counter(report, L"revalidate_ns=") << '\n';
+
+    fixture_window.reset();
+    CHECK(app.contains(L"evaluations=2 pending=0 revoked=1"));
+    CHECK(wait_for([&] { return !overview_card(host, L"Test window"); }));
+    fixture_window = preview_fixture();
+    CHECK(wait_for([&] { card = overview_card(host, L"Test window"); return card; }));
+    select_current(card);
+    overview_key(card, VK_F8);
+    expect_pending(3);
+    const auto surfaces = app.overviews().size();
+    CHECK(PostMessageW(app.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK, 0));
+    CHECK(wait_for([&] { return app.overviews().empty(); }));
+    CHECK(app.contains(L"evaluations=3 pending=0 revoked=2"));
+    CHECK(app.contains(L"signal=689/7"));
+    const auto locked = app.body();
+    const auto transition = locked.substr(locked.find(L"signal=689/7"));
+    CHECK(includes(transition, L"pending=1 hosts=" + std::to_wstring(surfaces)) &&
+          includes(transition, L"pending=0 hosts=0 dwm_active=0"));
+    std::cout << "surfaces=" << surfaces << " logical_ns=" << counter(transition, L"logical_ns=")
+              << " receipt_to_revoke_ns=" << counter(transition, L"receipt_to_revoke_ns=")
+              << " transition_ns=" << counter(transition, L"transition_ns=")
+              << " trace_ns=" << counter(transition, L"trace_ns=") << '\n';
+    CHECK(PostMessageW(app.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK, 0));
+    app.ready();
+    CHECK(app.overviews().empty() && app.contains(L"evaluations=3 pending=0 revoked=2"));
+    host = open_overview(app);
+    card = overview_card(host, L"Test window");
+    select_current(card);
+    overview_key(card, VK_F8);
+    expect_pending(4);
+    CHECK(PostMessageW(app.window(), WM_DISPLAYCHANGE, 0, 0));
+    CHECK(wait_for([&] { return app.overviews().empty(); }));
+    CHECK(app.contains(L"evaluations=4 pending=0 revoked=3"));
+    app.ready();
+    host = open_overview(app);
+    card = overview_card(host, L"Test window");
+    select_current(card);
+    overview_key(card, VK_F8);
+    expect_pending(5);
+
+    CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMSUSPEND, 0));
+    CHECK(wait_for([&] { return app.overviews().empty(); }));
+    CHECK(app.contains(L"evaluations=5 pending=0 revoked=4") && app.contains(L"signal=536/4"));
+    CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0));
+    app.ready();
+    CHECK(app.overviews().empty() && app.contains(L"evaluations=5 pending=0 revoked=4"));
+    CHECK(app.contains(L"Session power unknown"));
+    host = open_overview(app);
+    card = overview_card(host, L"Test window");
+    overview_key(card, VK_RETURN);
+    CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
+    overview_key(card, VK_F8);
+    CHECK(app.contains(L"evaluations=6 pending=0") && app.contains(L"Candidate power barrier"));
+    const auto started_escape = Clock::now();
+    overview_key(host, VK_ESCAPE);
+    CHECK(wait_for([&] { return !app.overview(); }));
+    std::cout << "escape_probe_ms=" << ms(started_escape) << '\n';
+    app.click(105);
+    app.click(106);
+    CHECK(app.contains(L"Autoridad bloqueada"));
+    CHECK(wait_for([&] { return includes(app.status(), L"Inventario Vigente"); }));
+    host = open_overview(app);
+    accessible_button(GetDlgItem(host, 234), L"Evaluar activación (F8)");
+    card = overview_card(host, L"Ventana de prueba");
+    overview_key(card, VK_RETURN);
+    CHECK(wait_for([&] { return includes(text(card), L"(selección)"); }));
+    overview_key(card, VK_F8);
+    CHECK(app.contains(L"evaluations=7 pending=0") && app.contains(L"Candidato sesión incompatible"));
+    click_own(host, 232);
+    CHECK(wait_for([&] { return !app.overview(); }));
+    CHECK(GetShellWindow() == shell && IsWindow(fixture_window.get()));
+    app.exit();
 }
 
 void preview_lifecycle(std::wstring_view exe) {
@@ -1069,6 +1222,7 @@ int wmain(int argc, wchar_t** argv) {
             overview_metrics(exe, false);
             overview_metrics(exe, true);
         }
+        else if (test == L"overview-interaction") overview_interaction(exe);
         else if (test == L"overview-preview-lifecycle") preview_lifecycle(exe);
         else if (test == L"overview-preview-resources") preview_resources(exe);
         else if (test == L"overview-rollback") overview_rollback(exe);

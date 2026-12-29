@@ -66,12 +66,12 @@ private:
     MonitorView display_;
     bool fallback_{}, spanish_{}, preview_layout_{}, creation_fault_{}, checking_{}, destroying_{};
     windows::DwmPreviews::Statuses preview_status_{};
-    HWND host_{}, status_{}, previous_{}, next_{}, exit_{};
+    HWND host_{}, status_{}, previous_{}, next_{}, exit_{}, evaluate_{}, assessment_{};
     HFONT font_{};
     HBRUSH background_{};
     UINT dpi_{96};
     RECT client_{};
-    std::wstring status_text_;
+    std::wstring status_text_, assessment_text_;
     overview::Page page_;
     std::array<Button, overview::page_limit> buttons_{};
     workspace::Cards renderer_;

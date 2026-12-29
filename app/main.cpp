@@ -1,4 +1,4 @@
-#include "core/state.hpp"
+#include "interaction_diagnostics.hpp"
 #include "platform/windows/observation.hpp"
 #include "platform/windows/workspaces.hpp"
 #include "ui/activities_overview/overview_controller.hpp"
@@ -13,22 +13,29 @@ namespace {
 using namespace gwin;
 using ui::View;
 using UiIntent = ui::Intent;
+using interaction::Power;
+using interaction::Reason;
 
 constexpr UINT_PTR reconcile_timer = 1;
 constexpr UINT_PTR workspace_timer = 2;
 constexpr UINT_PTR shutdown_timer = 3;
+constexpr UINT_PTR interaction_timer = 4;
 Tick now() { return std::chrono::steady_clock::now(); }
+long long ns(Tick start) {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(now() - start).count();
+}
 
 struct App {
     bool safe, spanish, fallback, open_at_start, experimental_previews, fixture_previews, preview_fault,
-         overview_creation_fault;
+         overview_creation_fault, experimental_interaction;
     windows::WorkspaceFault fault;
     Tick started{now()};
     ui::Inspector view{this, route, system_message, spanish, safe, fallback};
     State state{};
+    ui::InteractionDiagnostics interaction_log{experimental_interaction};
     windows::DwmPreviews previews{fixture_previews, preview_fault};
     ui::OverviewController overview{this, overview_intent, fallback, experimental_previews, fixture_previews,
-                                    overview_creation_fault, state, previews};
+                                    overview_creation_fault, experimental_interaction, state, previews};
     windows::EventSource events;
     windows::SessionWatch watch;
     windows::InventoryReader reader;
@@ -44,18 +51,188 @@ struct App {
     }
     static void overview_intent(void* owner, ui::OverviewIntent intent) {
         auto& app = *static_cast<App*>(owner);
-        if (intent == ui::OverviewIntent::refresh) app.handle(UiIntent::refresh);
-        else app.topology_changed();
+        switch (intent) {
+        case ui::OverviewIntent::refresh: app.handle(UiIntent::refresh); break;
+        case ui::OverviewIntent::topology: app.topology_changed(); break;
+        case ui::OverviewIntent::evaluate: app.assess_activation(); break;
+        case ui::OverviewIntent::selection_changed:
+            app.revoke_interaction(Reason::context_changed);
+            if (app.interaction_log.last) {
+                app.interaction_log.last.reset();
+                app.overview.assessment({});
+                app.render_diagnostics();
+            }
+            break;
+        case ui::OverviewIntent::closed:
+            if (app.interaction_log.gate.pending()) {
+                app.revoke_interaction(Reason::context_changed);
+                app.render_diagnostics();
+            }
+            break;
+        }
     }
     static void admit(void* owner, NativeKey key, Kind kind) {
         auto& app = *static_cast<App*>(owner);
         app.state.admit(key, kind, now());
+        if (const auto& pending = app.interaction_log.gate.pending()) {
+            const auto reason = windows::ActivationObservation::admitted(app.state, pending->target, key, kind);
+            if (reason != Reason::ready) app.revoke_interaction(reason);
+        }
         if (!app.previews.admitted(app.state, key, kind)) app.overview.revoke();
         if (app.state.pending()) app.wake();
     }
 
     bool readable() const {
         return standard && subscribed && !locked && !suspended && !display_off && windows::readable_session();
+    }
+    interaction::Context interaction_context(const Snapshot& snapshot) const {
+        return interaction::context(snapshot, overview.opening(), interaction_log.power,
+                                    standard && subscribed && !locked && !suspended && !display_off);
+    }
+    void revoke_interaction(Reason why) {
+        if (!experimental_interaction) return;
+        const auto start = now();
+        interaction_log.revoke(why);
+        interaction_log.revoked_at = now();
+        interaction_log.logical_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+            interaction_log.revoked_at - start).count();
+        KillTimer(view.window(), interaction_timer);
+    }
+    void render_diagnostics() {
+        if (!stopping && view.view() == View::diagnostics)
+            view.display(ui::summary(*state.snapshot(), view.spanish()), diagnostics(), false);
+    }
+    void validate_interaction(const Snapshot& snapshot, Tick time) {
+        if (const auto& pending = interaction_log.gate.pending()) {
+            const auto reason = interaction_log.gate.validity(*pending, snapshot, interaction_context(snapshot),
+                                                              overview.selection(), time);
+            if (reason != Reason::ready) revoke_interaction(reason);
+        }
+    }
+    void assess_activation() {
+        if (!experimental_interaction || stopping || !overview.visible()) return;
+        if (interaction_log.gate.pending()) revoke_interaction(Reason::context_changed);
+        const auto snapshot = state.snapshot();
+        const auto selected = overview.selection();
+        auto ctx = interaction_context(*snapshot);
+        const auto started_session = now();
+        if (selected && ctx.session_readable && ctx.power == Power::on)
+            ctx.session_readable = windows::readable_session();
+        interaction_log.native_ns = selected && ctx.power == Power::on ? ns(started_session) : 0;
+        const auto started_build = now();
+        const auto intent = interaction_log.gate.record(*snapshot, ctx, selected, started_build);
+        interaction_log.build_ns = ns(started_build);
+        const auto started_eval = now();
+        auto candidate = interaction::candidate(*snapshot, ctx, selected, Reason::ready);
+        interaction_log.desktop = interaction::desktop(*snapshot, selected);
+        auto validity = intent ? Reason::ready : candidate;
+        interaction_log.eval_ns = ns(started_eval);
+        // Desktop availability remains a separate diagnostic. The native probe is
+        // read-only and may run even with an unavailable workspace provider.
+        if (candidate == Reason::ready || candidate == Reason::desktop_unknown || candidate == Reason::other_desktop) {
+            const auto started_native = now();
+            const auto row = std::ranges::find(snapshot->windows, *selected, &WindowView::token);
+            const auto result = windows::ActivationObservation::read(state, *selected, *row->monitor);
+            if (result != Reason::ready) candidate = result;
+            if (result == Reason::replaced || result == Reason::stale_identity || result == Reason::inventory ||
+                result == Reason::session || result == Reason::topology || result == Reason::desktop_unknown) {
+                revoke_interaction(result);
+                validity = result;
+            }
+            interaction_log.native_ns += ns(started_native);
+        }
+        if (interaction_log.gate.pending() && !SetTimer(view.window(), interaction_timer, 60000, nullptr)) {
+            revoke_interaction(Reason::context_changed);
+            validity = Reason::context_changed;
+        }
+        ++interaction_log.evaluations;
+        interaction_log.evaluated_opening = ctx.stamp.opening;
+        interaction_log.last = interaction::Evaluation{candidate, validity, interaction::production_authority(),
+                                                       interaction::Execution::none};
+        overview.assessment(interaction_log.assessment(view.spanish()));
+        render_diagnostics();
+    }
+    ui::InteractionDiagnostics::Sample interaction_sample() const {
+        const auto s = state.snapshot();
+        const auto& dwm = previews.metrics();
+        return {interaction_log.gate.generation(), s->epoch, s->identity_generation, overview.opening(),
+                s->topology, s->inventory, s->provider_generation, interaction_log.gate.pending().has_value(),
+                overview.visible() ? overview.hosts().size() : 0, dwm.active, dwm.uncertain};
+    }
+    void session_message(WPARAM signal) {
+        switch (signal) {
+        case WTS_SESSION_LOCK: case WTS_SESSION_LOGOFF:
+        case WTS_CONSOLE_DISCONNECT: case WTS_REMOTE_DISCONNECT: case WTS_SESSION_REMOTE_CONTROL:
+            locked = true;
+            barrier(Session::blocked);
+            break;
+        case WTS_SESSION_UNLOCK: case WTS_SESSION_LOGON:
+        case WTS_CONSOLE_CONNECT: case WTS_REMOTE_CONNECT:
+            locked = false;
+            revalidate();
+            break;
+        }
+    }
+    void power_message(WPARAM signal, std::optional<DWORD> display) {
+        if (signal == PBT_APMSUSPEND) {
+            suspended = true;
+            interaction_log.power = Power::blocked;
+            barrier(Session::suspended);
+        } else if (signal == PBT_APMRESUMEAUTOMATIC || signal == PBT_APMRESUMESUSPEND) {
+            revoke_interaction(Reason::power);
+            open_at_start = false;
+            overview.revoke();
+            // An On delivered after suspend may precede the resume notification.
+            // Resume alone is not evidence that the display is on.
+            if (!display_off && (!suspended || interaction_log.power != Power::on))
+                interaction_log.power = Power::unknown;
+            suspended = false;
+            revalidate();
+        } else if (display) {
+            display_off = *display != 1;
+            interaction_log.power = *display == 1 ? Power::on :
+                (*display <= 2 ? Power::blocked : Power::unknown);
+            if (display_off) barrier(Session::suspended);
+            else revalidate();
+        }
+    }
+    void transition(UINT message, WPARAM signal, LPARAM data) {
+        const auto received = now();
+        const auto display = message == WM_POWERBROADCAST && signal == PBT_POWERSETTINGCHANGE ?
+            windows::session_display_status(data) : std::nullopt;
+        ui::InteractionDiagnostics::Transition trace;
+        long long sample_ns{};
+        const auto revoked_before = interaction_log.revoked;
+        const auto gate_before = interaction_log.gate.generation();
+        if (experimental_interaction) {
+            const auto start = now();
+            trace.message = message;
+            trace.signal = signal;
+            trace.display = display;
+            trace.received = received;
+            GetSystemTimePreciseAsFileTime(&trace.utc);
+            trace.before = interaction_sample();
+            sample_ns = ns(start);
+        }
+        if (message == WM_WTSSESSION_CHANGE) session_message(signal);
+        else power_message(signal, display);
+        if (experimental_interaction) {
+            const auto start = now();
+            trace.after = interaction_sample();
+            trace.evaluations = interaction_log.evaluations;
+            trace.revoked = interaction_log.revoked - revoked_before;
+            trace.power = interaction_log.power;
+            if (gate_before != interaction_log.gate.generation()) {
+                trace.logical_ns = interaction_log.logical_ns;
+                trace.receipt_to_revoke_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    interaction_log.revoked_at - received).count();
+            }
+            trace.transition_ns = ns(received);
+            trace.trace_ns = sample_ns + ns(start);
+            auto& ring = *interaction_log.trace;
+            ring[interaction_log.written++ % ring.size()] = trace;
+            render_diagnostics();
+        }
     }
     void start() {
         initialized = true;
@@ -72,6 +249,7 @@ struct App {
         wake();
     }
     void enter_safe() {
+        revoke_interaction(Reason::session);
         overview.revoke();
         if (!readable()) open_at_start = false;
         safe = true;
@@ -92,6 +270,11 @@ struct App {
         const auto s = state.snapshot();
         const bool es = view.spanish();
         overview.update(*s, es);
+        if (experimental_interaction) {
+            validate_interaction(*s, start);
+            if (interaction_log.evaluated_opening == overview.opening())
+                overview.assessment(interaction_log.assessment(es));
+        }
         view.activities_available(!stopping && overview::can_open(*s));
         auto title = ui::summary(*s, es);
         auto body = view.view() == View::diagnostics ? diagnostics() : ui::project(*s, view.view(), es);
@@ -138,6 +321,7 @@ struct App {
         if (state.pending()) wake();
     }
     void barrier(Session why) {
+        revoke_interaction(why == Session::suspended ? Reason::power : Reason::session);
         open_at_start = false;
         overview.revoke();
         workspaces.invalidate();
@@ -145,6 +329,7 @@ struct App {
         render(true);
     }
     void topology_changed() {
+        revoke_interaction(Reason::topology);
         open_at_start = false;
         overview.revoke();
         state.mark_topology(now());
@@ -152,8 +337,11 @@ struct App {
         wake();
     }
     void open_overview() {
-        if (readable() && state.readable())
-            overview.open(view.window(), *state.snapshot(), view.spanish());
+        if (readable() && state.readable()) {
+            const bool already_visible = overview.visible();
+            if (overview.open(view.window(), *state.snapshot(), view.spanish()) && !already_visible)
+                overview.assessment({});
+        }
     }
     void revalidate(bool manual = false) {
         if (manual && GetForegroundWindow() == view.window() && windows::readable_session())
@@ -167,6 +355,7 @@ struct App {
     void close() {
         if (stopping) return;
         stopping = true;
+        revoke_interaction(Reason::session);
         open_at_start = false;
         overview.revoke();
         KillTimer(view.window(), reconcile_timer);
@@ -283,6 +472,7 @@ struct App {
                 L" remove_us " + std::to_wstring(p.removal_time.count()) +
                 L" first_link_us " + std::to_wstring(p.first_link.count()) + L"\r\n";
         }
+        if (experimental_interaction) header += interaction_log.report(es);
         return header + ui::project(*state.snapshot(), View::diagnostics, es);
     }
     void save_diagnostics() {
@@ -351,7 +541,13 @@ struct App {
             }
             break;
         case WM_TIMER:
-            if (w == workspace_timer && workspaces.busy() && now() >= physical_deadline) timeout_workspace();
+            if (w == interaction_timer && experimental_interaction) {
+                KillTimer(view.window(), interaction_timer);
+                validate_interaction(*state.snapshot(), now());
+                if (interaction_log.gate.pending()) revoke_interaction(Reason::expired);
+                overview.assessment(interaction_log.assessment(view.spanish()));
+                render_diagnostics();
+            } else if (w == workspace_timer && workspaces.busy() && now() >= physical_deadline) timeout_workspace();
             else if (w == reconcile_timer && timer) {
                 KillTimer(view.window(), reconcile_timer);
                 timer = false;
@@ -370,36 +566,8 @@ struct App {
         case WM_DPICHANGED: case WM_DISPLAYCHANGE:
             topology_changed();
             break;
-        case WM_WTSSESSION_CHANGE:
-            switch (w) {
-            case WTS_SESSION_LOCK: case WTS_SESSION_LOGOFF:
-            case WTS_CONSOLE_DISCONNECT: case WTS_REMOTE_DISCONNECT: case WTS_SESSION_REMOTE_CONTROL:
-                locked = true;
-                barrier(Session::blocked);
-                break;
-            case WTS_SESSION_UNLOCK: case WTS_SESSION_LOGON:
-            case WTS_CONSOLE_CONNECT: case WTS_REMOTE_CONNECT:
-                locked = false;
-                revalidate();
-                break;
-            }
-            break;
-        case WM_POWERBROADCAST:
-            if (w == PBT_APMSUSPEND) {
-                suspended = true;
-                barrier(Session::suspended);
-            } else if (w == PBT_APMRESUMEAUTOMATIC || w == PBT_APMRESUMESUSPEND) {
-                open_at_start = false;
-                overview.revoke();
-                suspended = false;
-                revalidate();
-            } else if (w == PBT_POWERSETTINGCHANGE) {
-                if (auto on = windows::display_on(l)) {
-                    display_off = !*on;
-                    if (display_off) barrier(Session::suspended);
-                    else revalidate();
-                }
-            }
+        case WM_WTSSESSION_CHANGE: case WM_POWERBROADCAST:
+            transition(msg, w, l);
             break;
         }
     }
@@ -410,7 +578,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     int count{};
     const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) return 1;
-    bool safe{}, fallback{}, open_at_start{}, previews{}, fixture_previews{}, preview_fault{}, overview_creation_fault{};
+    bool safe{}, fallback{}, open_at_start{}, previews{}, fixture_previews{}, preview_fault{}, overview_creation_fault{}, interaction{};
     bool spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
     windows::WorkspaceFault fault{};
     for (int i = 1; i < count; ++i) {
@@ -419,6 +587,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (arg == L"--es") spanish = true;
         if (arg == L"--overview") open_at_start = true;
         if (arg == L"--experimental-dwm-previews") previews = true;
+        if (arg == L"--experimental-activation-assessment") interaction = true;
         if (arg == L"--overview-fixtures-only") fixture_previews = true;
         if (arg == L"--simulate-dwm-registration-failure") preview_fault = true;
         if (arg == L"--simulate-overview-host-failure") overview_creation_fault = true;
@@ -429,7 +598,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
     LocalFree(args);
     App app{safe, spanish, fallback, open_at_start, previews, fixture_previews, preview_fault,
-            overview_creation_fault, fault};
+            overview_creation_fault, interaction, fault};
     if (!app.view.create(instance, show)) return 2;
     app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
     app.start();

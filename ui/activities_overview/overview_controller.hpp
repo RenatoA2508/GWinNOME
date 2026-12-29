@@ -3,7 +3,7 @@
 
 namespace gwin::ui {
 
-enum class OverviewIntent { refresh, topology };
+enum class OverviewIntent { refresh, topology, evaluate, selection_changed, closed };
 
 struct OverviewMetrics {
     std::chrono::microseconds project{}, ready{}, close{}, transfer{};
@@ -15,9 +15,9 @@ class OverviewController {
 public:
     using Dispatch = void (*)(void*, OverviewIntent);
     OverviewController(void* owner, Dispatch dispatch, bool fallback, bool experimental_previews,
-                       bool fixtures_only, bool creation_fault, const State& state, windows::DwmPreviews& previews)
+                       bool fixtures_only, bool creation_fault, bool interaction, const State& state, windows::DwmPreviews& previews)
         : owner_(owner), dispatch_(dispatch), force_fallback_(fallback), experimental_previews_(experimental_previews),
-          fixtures_only_(fixtures_only), creation_fault_(creation_fault), state_(state), previews_(previews) {}
+          fixtures_only_(fixtures_only), creation_fault_(creation_fault), interaction_(interaction), state_(state), previews_(previews) {}
     ~OverviewController();
     OverviewController(const OverviewController&) = delete;
     OverviewController& operator=(const OverviewController&) = delete;
@@ -27,6 +27,9 @@ public:
     void revoke();
     bool keyboard(MSG&);
     bool visible() const { return model_.lifecycle() == overview::Lifecycle::visible; }
+    Id opening() const { return visible() ? model_.generation() : 0; }
+    std::optional<Token> selection() const { return visible() ? model_.selection() : std::nullopt; }
+    void assessment(const std::wstring& text);
     const OverviewMetrics& metrics() const { return metrics_; }
     std::span<const std::unique_ptr<OverviewHost>> hosts() const { return hosts_; }
 
@@ -47,7 +50,7 @@ private:
 
     void* owner_;
     Dispatch dispatch_;
-    bool force_fallback_{}, experimental_previews_{}, fixtures_only_{}, creation_fault_{}, retiring_{};
+    bool force_fallback_{}, experimental_previews_{}, fixtures_only_{}, creation_fault_{}, interaction_{}, retiring_{};
     const State& state_;
     windows::DwmPreviews& previews_;
     overview::Model model_;

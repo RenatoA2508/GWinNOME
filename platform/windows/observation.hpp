@@ -1,5 +1,5 @@
 #pragma once
-#include "core/state.hpp"
+#include "core/interaction.hpp"
 #include <windows.h>
 #include <memory>
 
@@ -12,7 +12,14 @@ using Handle = std::unique_ptr<void, CloseHandleDeleter>;
 
 bool standard_user();
 bool readable_session();
-std::optional<bool> display_on(LPARAM);
+std::optional<DWORD> session_display_status(LPARAM);
+
+class ActivationObservation {
+public:
+    static interaction::Reason admitted(const State&, Token, NativeKey, Kind);
+    static interaction::Reason continuity(const State&, Token);
+    static interaction::Reason read(const State&, Token, Id monitor);
+};
 bool workspace_target(HWND window, const Fingerprint& expected);
 
 class InventoryReader {

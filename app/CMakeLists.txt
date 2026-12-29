@@ -1,5 +1,5 @@
 if(WIN32)
-    add_executable(gwinnome WIN32 main.cpp ../ui/session_inspector/inspector.cpp
+    add_executable(gwinnome WIN32 main.cpp interaction_diagnostics.cpp ../ui/session_inspector/inspector.cpp
         ../ui/session_inspector/projection.cpp ../ui/rendering/cards.cpp
         ../ui/activities_overview/overview_host.cpp ../ui/activities_overview/overview_controller.cpp)
     target_include_directories(gwinnome PRIVATE ${PROJECT_SOURCE_DIR})
