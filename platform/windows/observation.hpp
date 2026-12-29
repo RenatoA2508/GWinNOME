@@ -5,6 +5,8 @@
 
 namespace gwin::windows {
 
+inline constexpr auto workspace_fixture_class = L"GWinNOME.WorkspaceFixture";
+
 struct CloseHandleDeleter { void operator()(void* h) const { CloseHandle(h); } };
 using Handle = std::unique_ptr<void, CloseHandleDeleter>;
 

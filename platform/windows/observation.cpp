@@ -91,6 +91,7 @@ std::optional<Facts> inspect(HWND hwnd, PSID user, DWORD level, DWORD session, b
     if (GetClassNameW(hwnd, cls, static_cast<int>(std::size(cls)))) {
         facts.dialog_role = std::wstring_view(cls) == L"#32770";
         const std::wstring_view name(cls);
+        facts.fixture = name == workspace_fixture_class;
         facts.auxiliary = name == L"Shell_TrayWnd" || name == L"Shell_SecondaryTrayWnd" ||
             name == L"WorkerW" || name == L"Progman";
     }
@@ -286,7 +287,7 @@ void EventSource::stop() {
 void CALLBACK EventSource::event(HWINEVENTHOOK, DWORD id, HWND hwnd, LONG object,
                                  LONG child, DWORD, DWORD) {
     if (!owner_ || (id != EVENT_SYSTEM_DESKTOPSWITCH && (!hwnd || object != OBJID_WINDOW || child))) return;
-    if (hwnd && id != EVENT_OBJECT_DESTROY)
+    if (hwnd && id != EVENT_OBJECT_DESTROY && id != EVENT_SYSTEM_DESKTOPSWITCH)
         if (const auto root = GetAncestor(hwnd, GA_ROOT); root && root != hwnd) return;
     Kind kind{};
     switch (id) {
@@ -299,8 +300,13 @@ void CALLBACK EventSource::event(HWINEVENTHOOK, DWORD id, HWND hwnd, LONG object
     case EVENT_OBJECT_UNCLOAKED: kind = Kind::uncloak; break;
     case EVENT_SYSTEM_MINIMIZESTART: kind = Kind::minimize; break;
     case EVENT_SYSTEM_MINIMIZEEND: kind = Kind::restore; break;
-    case EVENT_OBJECT_PARENTCHANGE: kind = Kind::moveEnd; break;
-    default: kind = Kind::foreground; break;
+    case EVENT_OBJECT_PARENTCHANGE: kind = Kind::parent; break;
+    case EVENT_OBJECT_STATECHANGE: kind = Kind::state; break;
+    case EVENT_OBJECT_REORDER: kind = Kind::reorder; break;
+    case EVENT_SYSTEM_MOVESIZEEND: kind = Kind::moveEnd; break;
+    case EVENT_SYSTEM_FOREGROUND: kind = Kind::foreground; break;
+    case EVENT_SYSTEM_DESKTOPSWITCH: kind = Kind::desktop; break;
+    default: return;
     }
     owner_->admit_(owner_->consumer_, reinterpret_cast<NativeKey>(hwnd), kind);
 }

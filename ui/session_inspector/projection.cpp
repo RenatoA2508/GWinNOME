@@ -58,7 +58,11 @@ std::wstring project(const Snapshot& s, View view, bool es) {
             const wchar_t* eligible_es[]{L"Candidata", L"Oculta", L"Enmascarada", L"Auxiliar", L"Con propietaria", L"Propia", L"Incierta"};
             const wchar_t* membership_en[]{L"Unknown", L"Current desktop", L"Other desktop", L"Denied", L"Inconsistent"};
             const wchar_t* membership_es[]{L"Desconocida", L"Escritorio actual", L"Otro escritorio", L"Denegada", L"Inconsistente"};
-            out << L"\r\n" << t(L"Window", L"Ventana") << L" #" << w.token.instance << L"  ·  "
+            out << L"\r\n" << (w.fixture ? t(L"GWinNOME test window", L"Ventana de prueba GWinNOME") :
+                t(L"Window", L"Ventana"));
+            if (w.token.instance) out << L" #" << w.token.instance;
+            else out << t(L" · No verified identity", L" · Sin identidad verificada");
+            out << L"  ·  "
                 << freshness(w.freshness, es) << L"  ·  "
                 << (es ? access_es : access_en)[static_cast<size_t>(w.access)] << L"\r\n";
             if (w.access != Access::known) continue;
@@ -130,6 +134,24 @@ std::wstring project(const Snapshot& s, View view, bool es) {
         line(L"Abandoned reads", L"Lecturas abandonadas", s.counters.abandoned);
         line(L"Cancelled jobs", L"Trabajos cancelados", s.counters.cancelled);
         line(L"Discarded results", L"Resultados descartados", s.counters.discarded);
+        const auto counts = [&](const auto& values, const auto& names) {
+            static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(values)>> ==
+                          std::tuple_size_v<std::remove_cvref_t<decltype(names)>>);
+            for (size_t i = 0; i < values.size(); ++i)
+                out << names[i] << L"  " << values[i] << L"\r\n";
+        };
+        out << t(L"Event categories", L"Categorías de eventos") << L"\r\n";
+        counts(s.counters.admissions, std::array{L"create", L"destroy", L"show", L"hide", L"location",
+            L"cloak", L"uncloak", L"foreground", L"minimize", L"restore", L"moveStart", L"moveEnd",
+            L"parent", L"state", L"desktop", L"reorder", L"app activation"});
+        out << t(L"Primary full-read reasons", L"Motivos principales de lectura completa") << L"\r\n";
+        counts(s.counters.full_reasons, std::array{L"requested", L"recovery", L"stale",
+            L"lifecycle", L"focus change", L"placement", L"desktop switch", L"unknown key", L"group limit"});
+        out << t(L"Identity changes", L"Cambios de identidad") << L"\r\n";
+        counts(s.counters.identities, std::array{L"new observed key", L"renewed or first verified",
+            L"changed fingerprint", L"identity revoked", L"global barrier"});
+        out << t(L"Access observations", L"Observaciones de acceso") << L"\r\n";
+        counts(s.counters.access_reads, std::array{L"known", L"restricted", L"unknown", L"unstable"});
         line(L"Workspace STA", L"STA de escritorios", (es ? provider_es : provider_en)[static_cast<size_t>(s.provider)]);
         line(L"Pending request", L"Solicitud pendiente", s.request);
         line(L"Reconciliation (µs)", L"Reconciliación (µs)", s.reconcile_time.count());

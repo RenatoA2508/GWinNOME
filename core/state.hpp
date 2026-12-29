@@ -54,7 +54,7 @@ struct Facts {
     std::optional<Rect> bounds;
     std::wstring monitor_key; // Platform device key, withheld from presentation.
     std::optional<unsigned> dpi;
-    bool auxiliary{}, own{};
+    bool auxiliary{}, own{}, fixture{};
 };
 
 struct MonitorReading {
@@ -90,7 +90,7 @@ struct WindowView {
     std::optional<Rect> bounds;
     std::optional<unsigned> dpi;
     workspace::Membership membership{};
-    bool guid_observed{};
+    bool guid_observed{}, fixture{};
 };
 
 struct MonitorView {
@@ -100,9 +100,16 @@ struct MonitorView {
     bool primary{};
 };
 
+enum class FullReason { requested, recovery, stale, lifecycle, foreground, placement, desktop,
+                        unknown_key, group_limit, count };
+enum class IdentityChange { new_key, renewed, fingerprint, revoked, global_barrier, count };
 struct Counters {
     Id received{}, grouped{}, lost{}, overflows{}, full{}, incremental{}, resyncs{},
        abandoned{}, cancelled{}, discarded{};
+    std::array<Id, static_cast<size_t>(Kind::count)> admissions{};
+    std::array<Id, static_cast<size_t>(FullReason::count)> full_reasons{};
+    std::array<Id, static_cast<size_t>(IdentityChange::count)> identities{};
+    std::array<Id, 4> access_reads{};
 };
 
 struct Snapshot {
@@ -127,6 +134,7 @@ struct Scan {
     Id admission{}, epoch{}, topology{};
     bool full{}, topology_read{}, recovery{};
     std::set<NativeKey> keys, barriers;
+    bool preserve_workspace{};
 };
 
 struct RequestStamp {

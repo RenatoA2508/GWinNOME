@@ -10,7 +10,8 @@ using Key = std::uintptr_t;
 using Id = std::uint64_t;
 using Tick = std::int64_t;
 enum class Kind { create, destroy, show, hide, location, cloak, uncloak,
-                  foreground, minimize, restore, moveStart, moveEnd };
+                  foreground, minimize, restore, moveStart, moveEnd, parent, state, desktop, reorder,
+                  app_activation, count };
 struct Event {
     Key key;
     Kind kind;

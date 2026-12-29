@@ -211,6 +211,55 @@ void providers() {
     CHECK(e.s()->counters.discarded == 1);
 }
 
+void churn() {
+    Replay e;
+    e.state.provider_enabled(true, 0, e.tick);
+    auto data = inventory();
+    data.rows.emplace(30, Facts{.access = Access::restricted});
+    data.rows.emplace(40, Facts{});
+    e.apply(data);
+    const auto initial = e.s()->identity_generation;
+    auto job = e.state.workspace_job(e.tick).value();
+    e.event(10, Kind::reorder);
+    auto delta = data;
+    delta.rows.erase(30);
+    delta.rows.erase(40);
+    e.apply(delta);
+    CHECK(e.s()->counters.incremental == 1);
+    CHECK(e.s()->request == job.stamp.request);
+    CHECK(e.s()->counters.cancelled == 0);
+    CHECK(e.state.workspace_result({job.stamp, {{job.targets.front().token, reading(1, true)}},
+                                    0, {}, true}, e.tick));
+    e.event(10, Kind::foreground);
+    e.apply(data);
+    CHECK(e.s()->identity_generation == initial);
+    const auto restricted = std::ranges::count_if(e.s()->windows, [](const auto& w) {
+        return w.access != Access::known && w.token.instance == 0;
+    });
+    CHECK(restricted == 2);
+    e.event(30, Kind::state);
+    delta = data;
+    delta.rows.erase(10);
+    delta.rows.erase(20);
+    delta.rows.erase(40);
+    e.apply(delta);
+    CHECK(e.s()->counters.incremental == 2);
+    auto recent = e.state.workspace_job(e.tick).value();
+    e.event(10, Kind::desktop);
+    CHECK(!e.state.workspace_result({recent.stamp, {}, 0, {}, true}, e.tick));
+    CHECK(e.s()->request == 0);
+    e.apply(data);
+    recent = e.state.workspace_job(e.tick).value();
+    e.event(10, Kind::location);
+    delta = data;
+    delta.rows.erase(30);
+    delta.rows.erase(40);
+    delta.rows.at(10).visible = false;
+    e.apply(delta);
+    CHECK(e.s()->request == 0);
+    CHECK(!e.state.workspace_result({recent.stamp, {}, 0, {}, true}, e.tick));
+}
+
 void authority() {
     for (auto intent : {Intent::refresh, Intent::safe_mode, Intent::change_language,
                         Intent::close, Intent::export_diagnostics})
@@ -264,7 +313,7 @@ int main(int argc, char** argv) {
     const std::map<std::string_view, void (*)()> cases{
         {"replay", replay}, {"identity", identity}, {"admission", admission}, {"overflow", overflow},
         {"correlation", correlation}, {"snapshot", snapshot}, {"providers", providers},
-        {"authority", authority}, {"session", session}, {"topology", topology}
+        {"authority", authority}, {"session", session}, {"topology", topology}, {"churn", churn}
     };
     try {
         if (argc != 2) return 2;

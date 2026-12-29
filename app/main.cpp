@@ -79,8 +79,7 @@ struct App {
         const auto s = state.snapshot();
         const bool es = view.spanish();
         auto title = ui::summary(*s, es);
-        auto body = ui::project(*s, view.view(), es);
-        if (view.view() == View::diagnostics) body = diagnostics();
+        auto body = view.view() == View::diagnostics ? diagnostics() : ui::project(*s, view.view(), es);
         if (shutdown_wait) {
             title = es ? L"Salida pendiente del proveedor STA" : L"Exit is waiting for the STA provider";
             body = std::wstring(es ? L"PID de GWinNOME " : L"GWinNOME PID ") +
@@ -99,7 +98,7 @@ struct App {
         const auto start = now();
         auto scan = state.plan(start);
         if (!scan) return;
-        workspaces.invalidate();
+        if (!scan->preserve_workspace) workspaces.invalidate();
         // Let the view reflect an already-detected loss before native readback.
         if (scan->recovery) render();
         auto gathered = reader.read(*scan);
@@ -109,10 +108,12 @@ struct App {
             return;
         }
         const auto end = now();
+        const auto request = state.snapshot()->request;
         if (state.commit(*scan, std::move(gathered), end,
                          std::chrono::duration_cast<std::chrono::microseconds>(end - start)) &&
             first_inventory.count() == 0)
             first_inventory = std::chrono::duration_cast<std::chrono::microseconds>(now() - started);
+        if (scan->preserve_workspace && request && !state.snapshot()->request) workspaces.invalidate();
         schedule_workspace();
         render();
         if (state.pending()) wake();
@@ -275,7 +276,7 @@ struct App {
         case WM_ACTIVATEAPP:
             if (w && !safe) {
                 if (!state.readable()) revalidate();
-                else admit(this, 0, Kind::foreground);
+                else admit(this, 0, Kind::app_activation);
             }
             break;
         case WM_SETTINGCHANGE:

@@ -2,6 +2,10 @@
 
 namespace gwin {
 namespace {
+bool same_workspace_inputs(const Facts& a, const Facts& b) {
+    return a.visible == b.visible && a.cloaked == b.cloaked && a.show == b.show &&
+        a.own == b.own && a.auxiliary == b.auxiliary;
+}
 Eligibility eligibility(const Facts& f) {
     if (f.access != Access::known) return Eligibility::uncertain;
     if (f.own) return Eligibility::own;
@@ -16,8 +20,10 @@ Eligibility eligibility(const Facts& f) {
 State::State(size_t capacity) : queue_(capacity) { publish({}); }
 
 void State::admit(NativeKey key, Kind kind, Tick now) noexcept {
-    if (readable_ && status_.session != Session::stopping)
+    if (readable_ && status_.session != Session::stopping && kind != Kind::count) {
+        ++status_.counters.admissions[static_cast<size_t>(kind)];
         queue_.push(key, kind, now.time_since_epoch().count());
+    }
 }
 
 void State::subscriptions(bool events, bool session, unsigned event_error, unsigned session_error, Tick now) {
@@ -56,6 +62,7 @@ void State::invalidate_membership(bool disable) {
 void State::break_identity() {
     focus_.reset();
     ++status_.identity_generation;
+    ++status_.counters.identities[static_cast<size_t>(IdentityChange::global_barrier)];
     for (auto& [key, row] : registry_) {
         row.present = false;
         row.token = {};
@@ -133,11 +140,21 @@ std::optional<Scan> State::plan(Tick now) {
     Scan scan{queue_.received, status_.epoch, status_.topology,
               force_ || recovery_ || status_.freshness != Freshness::current, topology_dirty_,
               recovery_, {}, {}};
+    auto reason = recovery_ ? FullReason::recovery : force_ ? FullReason::requested :
+        scan.full ? FullReason::stale : FullReason::count;
+    scan.preserve_workspace = !scan.full;
     for (const auto& e : queue_.events) {
         if (e.kind == Kind::create || e.kind == Kind::destroy) scan.barriers.insert(e.key);
-        if (!registry_.contains(e.key) || e.kind == Kind::create || e.kind == Kind::destroy ||
-            e.kind == Kind::foreground || e.kind == Kind::minimize || e.kind == Kind::restore)
-            scan.full = true;
+        scan.preserve_workspace &= e.kind == Kind::location || e.kind == Kind::moveEnd ||
+            e.kind == Kind::reorder || e.kind == Kind::state;
+        if (!scan.full) {
+            if (e.kind == Kind::create || e.kind == Kind::destroy) reason = FullReason::lifecycle;
+            else if (e.kind == Kind::foreground || e.kind == Kind::app_activation) reason = FullReason::foreground;
+            else if (e.kind == Kind::desktop) reason = FullReason::desktop;
+            else if (e.kind == Kind::minimize || e.kind == Kind::restore) reason = FullReason::placement;
+            else if (!registry_.contains(e.key)) reason = FullReason::unknown_key;
+            scan.full = reason != FullReason::count;
+        }
         if (!scan.full) scan.keys.insert(e.key);
     }
     if (!scan.full) {
@@ -151,12 +168,17 @@ std::optional<Scan> State::plan(Tick now) {
             }
         } while (scan.keys.size() <= 64 && scan.keys.size() != previous);
         scan.full = scan.keys.size() > 64;
+        if (scan.full) reason = FullReason::group_limit;
     }
     queue_.events.clear();
     queue_.overflow = false;
     queue_.barrier = true;
     force_ = false;
-    if (scan.full) ++status_.counters.full;
+    if (scan.full) {
+        ++status_.counters.full;
+        ++status_.counters.full_reasons[static_cast<size_t>(reason)];
+        scan.preserve_workspace = false;
+    }
     else ++status_.counters.incremental;
     if (scan.recovery) ++status_.counters.resyncs;
     for (auto key : scan.barriers) if (auto it = registry_.find(key); it != registry_.end()) {
@@ -164,7 +186,7 @@ std::optional<Scan> State::plan(Tick now) {
         it->second.present = false;
         it->second.facts = {};
     }
-    invalidate_membership();
+    if (!scan.preserve_workspace) invalidate_membership();
     if (scan.recovery) publish(now);
     return scan;
 }
@@ -174,9 +196,10 @@ bool State::increment_valid(const Scan& scan, const Inventory& inventory) const 
         return false;
     for (const auto& [key, facts] : inventory.rows) {
         const auto it = registry_.find(key);
-        if (!scan.keys.contains(key) || it == registry_.end() || facts.access != Access::known ||
-            !facts.fingerprint.complete() || it->second.facts.access != Access::known ||
-            it->second.facts.fingerprint != facts.fingerprint || it->second.facts.owner != facts.owner)
+        if (!scan.keys.contains(key) || it == registry_.end() || !it->second.present ||
+            facts.access != it->second.facts.access || facts.access == Access::unstable ||
+            (facts.access == Access::known && (!facts.fingerprint.complete() ||
+                it->second.facts.fingerprint != facts.fingerprint || it->second.facts.owner != facts.owner)))
             return false;
     }
     return true;
@@ -197,6 +220,7 @@ bool State::commit(const Scan& scan, Inventory inventory, Tick now, std::chrono:
                 old->second = {};
             }
         }
+        invalidate_membership();
         force_ = true;
         ++status_.counters.abandoned;
         status_.freshness = Freshness::stale;
@@ -225,17 +249,35 @@ bool State::commit(const Scan& scan, Inventory inventory, Tick now, std::chrono:
             else { it->second.present = false; ++it; }
         }
     }
+    const bool preserve = scan.preserve_workspace && std::ranges::all_of(inventory.rows, [&](const auto& entry) {
+        return same_workspace_inputs(entry.second, registry_.at(entry.first).facts);
+    });
+    if (scan.preserve_workspace && !preserve) invalidate_membership();
+    if (preserve && attempted_inventory_ == status_.inventory) ++attempted_inventory_;
     for (auto& [key, facts] : inventory.rows) {
         if (!registry_.contains(key) && registry_.size() >= inventory_limit) {
             inventory.complete = false;
             continue;
         }
+        const bool existed = registry_.contains(key);
         auto& row = registry_[key];
-        // Unknown also gets a display ID. It cannot be used in a provider job.
+        ++status_.counters.access_reads[static_cast<size_t>(facts.access)];
         const bool same = row.present && row.token.instance && facts.access == Access::known &&
             facts.fingerprint.complete() && row.facts.access == Access::known &&
             row.facts.fingerprint == facts.fingerprint;
-        if (!same) row.token = {status_.epoch, ++status_.identity_generation, ++serial_};
+        if (facts.access != Access::known || !facts.fingerprint.complete()) {
+            if (row.token.instance) {
+                ++status_.identity_generation;
+                ++status_.counters.identities[static_cast<size_t>(IdentityChange::revoked)];
+            }
+            row.token = {};
+        } else if (!same) {
+            const auto reason = !existed ? IdentityChange::new_key :
+                row.token.instance && row.facts.fingerprint != facts.fingerprint ?
+                    IdentityChange::fingerprint : IdentityChange::renewed;
+            ++status_.counters.identities[static_cast<size_t>(reason)];
+            row.token = {status_.epoch, ++status_.identity_generation, ++serial_};
+        }
         row.present = facts.access != Access::unstable;
         row.facts = std::move(facts);
     }
@@ -276,6 +318,10 @@ std::optional<WorkspaceJob> State::workspace_job(Tick now) {
 bool State::workspace_result(WorkspaceResult result, Tick now) {
     expire_workspace(now);
     if (!request_ || *request_ != result.stamp || pending() || scanning_ || !readable_) {
+        if (request_ && *request_ == result.stamp) {
+            invalidate_membership();
+            attempted_inventory_ = 0;
+        }
         ++status_.counters.discarded;
         publish(now);
         return false;
@@ -362,6 +408,7 @@ void State::publish(Tick now) {
             view.freshness = row.present ? status_.freshness : Freshness::stale;
             view.eligibility = eligibility(f);
             if (f.access == Access::known) {
+                view.fixture = f.fixture && row.present && row.token.instance != 0;
                 view.show = f.show;
                 view.bounds = f.bounds;
                 view.visible = f.visible;
@@ -392,7 +439,9 @@ void State::publish(Tick now) {
         }
         for (const auto& m : topology_)
             next->displays.push_back({monitor_ids_.at(m.key), m.bounds, m.work, m.dpi, m.primary});
-        std::ranges::sort(next->windows, {}, [](const WindowView& w) { return w.token.instance; });
+        std::ranges::stable_sort(next->windows, {}, [](const WindowView& w) {
+            return std::pair{!w.fixture, w.token.instance == 0 ? ~Id{} : w.token.instance};
+        });
     }
     published_ = std::move(next);
 }

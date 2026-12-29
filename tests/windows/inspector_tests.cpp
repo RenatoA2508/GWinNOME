@@ -155,7 +155,12 @@ long long counter(const std::wstring& body, std::wstring_view name) {
 }
 
 Window fixture(HWND owner = nullptr) {
-    Window window(CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"GWinNOME synthetic fixture",
+    WNDCLASSW cls{};
+    cls.hInstance = GetModuleHandleW(nullptr);
+    cls.lpfnWndProc = DefWindowProcW;
+    cls.lpszClassName = windows::workspace_fixture_class;
+    CHECK(RegisterClassW(&cls) || GetLastError() == ERROR_CLASS_ALREADY_EXISTS);
+    Window window(CreateWindowExW(WS_EX_NOACTIVATE, cls.lpszClassName, L"GWinNOME synthetic fixture",
         WS_OVERLAPPEDWINDOW | WS_VISIBLE, 82, 94, 343, 219, owner, nullptr, GetModuleHandleW(nullptr), nullptr));
     CHECK(window);
     pump();
@@ -307,6 +312,74 @@ void quiet(std::wstring_view exe) {
               << " received_delta=" << counter(after, L"Events received") - counter(before, L"Events received")
               << " inventory_delta=" << counter(after, L"Inventory revision") - counter(before, L"Inventory revision")
               << '\n';
+    for (auto label : {L"Revision", L"Identity generation", L"Authoritative reads", L"Incremental reads",
+                       L"Cancelled jobs", L"Discarded results", L"\r\nforeground", L"\r\nstate",
+                       L"\r\nreorder", L"\r\nlocation", L"\r\nunknown key", L"\r\nrestricted",
+                       L"\r\nunknown  ", L"\r\nunstable", L"\r\nrenewed or first verified"}) {
+        if (includes(before, label) && includes(after, label))
+            std::wcout << label << L": " << counter(before, label) << L" -> " << counter(after, label) << L'\n';
+    }
+    app.exit();
+}
+
+void churn(std::wstring_view exe, bool baseline) {
+    Child app(exe, L"--en");
+    app.ready();
+    auto window = fixture();
+    app.click(103);
+    CHECK(app.contains(L"Reconciliation ("));
+    Sleep(1500);
+    const auto before = app.body();
+    const bool classified = includes(before, L"Primary full-read reasons");
+    CHECK(classified != baseline);
+    const auto first = sample(app);
+    const auto start = Clock::now();
+    for (unsigned n = 0; n < 8; ++n) {
+        NotifyWinEvent(EVENT_OBJECT_STATECHANGE, window.get(), OBJID_WINDOW, CHILDID_SELF);
+        NotifyWinEvent(EVENT_OBJECT_REORDER, window.get(), OBJID_WINDOW, CHILDID_SELF);
+        NotifyWinEvent(EVENT_SYSTEM_MOVESIZEEND, window.get(), OBJID_WINDOW, CHILDID_SELF);
+        Sleep(180);
+    }
+    const auto second = sample(app);
+    const auto after = app.body();
+    std::cout << "controlled_state=8 reorder=8 move_end=8 interval_ms=" << ms(start)
+              << " cpu_100ns_delta=" << second.cpu - first.cpu << " private_bytes_before=" << first.bytes
+              << " private_bytes_after=" << second.bytes << '\n';
+    for (auto label : {L"Revision", L"Inventory revision", L"Identity generation", L"Events received", L"Grouped",
+                       L"Authoritative reads", L"Incremental reads", L"Cancelled jobs", L"Discarded results",
+                       L"\r\nstate", L"\r\nreorder", L"\r\nmoveEnd", L"\r\nforeground", L"\r\nfocus change",
+                       L"\r\nrestricted", L"\r\nunknown  ", L"\r\nnew observed key", L"\r\nrenewed or first verified"}) {
+        if (includes(before, label) && includes(after, label))
+            std::wcout << label << L": " << counter(before, label) << L" -> " << counter(after, label) << L'\n';
+    }
+    if (classified) {
+        for (auto label : {L"\r\nstate", L"\r\nreorder", L"\r\nmoveEnd"})
+            CHECK(counter(after, label) >= counter(before, label) + 8);
+        CHECK(counter(after, L"Incremental reads") > counter(before, L"Incremental reads"));
+        app.click(100);
+        const std::wstring prefix = L"GWinNOME test window #";
+        CHECK(app.contains(prefix));
+        const auto body = app.body();
+        const auto at = body.find(prefix);
+        const auto end = body.find(L"  ", at);
+        CHECK(end != body.npos);
+        const auto tracked = body.substr(at, end - at);
+        auto displays = [&](std::wstring_view state) {
+            const auto current = app.body();
+            const auto position = current.find(tracked + L"  ");
+            if (position == current.npos) return false;
+            const auto line = current.find(L"\r\n", position);
+            return line != current.npos && current.compare(line + 2, state.size(), state) == 0;
+        };
+        CHECK(displays(L"Normal"));
+        ShowWindow(window.get(), SW_SHOWMINNOACTIVE);
+        CHECK(wait_for([&] { return displays(L"Minimized"); }));
+        ShowWindow(window.get(), SW_SHOWNOACTIVATE);
+        CHECK(wait_for([&] { return displays(L"Normal"); }));
+        window.reset();
+        CHECK(wait_for([&] { return !includes(app.body(), tracked + L"  "); }));
+        std::cout << "fixture_label_same_id_normal_minimized_normal_and_removal=PASS\n";
+    }
     app.exit();
 }
 
@@ -343,6 +416,7 @@ int wmain(int argc, wchar_t** argv) {
         if (test == L"integration") integration(exe);
         else if (test == L"startup") startup(exe);
         else if (test == L"quiet") quiet(exe);
+        else if (test == L"churn" || test == L"baseline-churn") churn(exe, test == L"baseline-churn");
         else if (test == L"recovery") recovery(exe);
         else return 2;
         std::cout << "PASS\n";
