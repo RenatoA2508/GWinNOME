@@ -575,9 +575,11 @@ void overview_recovery(std::wstring_view exe) {
     slow.exit();
 }
 
-void overview_metrics(std::wstring_view exe) {
+void overview_metrics(std::wstring_view exe, bool fallback) {
     auto first = fixture(nullptr, true);
-    Child app(exe, L"--en --simulate-workspace-unavailable");
+    std::cout << "render_profile=" << (fallback ? "forced_win32" : "normal") << '\n';
+    Child app(exe, fallback ? L"--en --simulate-workspace-unavailable --simulate-renderer-failure" :
+                              L"--en --simulate-workspace-unavailable");
     app.ready();
     app.click(103);
     CHECK(app.contains(L"Workspace STA  Unavailable"));
@@ -594,10 +596,12 @@ void overview_metrics(std::wstring_view exe) {
                   << " logical_cpus=" << GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) << '\n';
     };
     auto timing = [&](long long cards) {
+        const std::wstring_view renderer = fallback ? L"Activities renderer  Win32" :
+                                                      L"Activities renderer  D2D/DirectWrite";
         CHECK(wait_for([&] {
             const auto report = app.body();
             return includes(report, L"first card draw") && includes(report, L"first host paint") &&
-                counter(report, L"visible cards") == cards;
+                includes(report, renderer) && counter(report, L"visible cards") == cards;
         }));
         const auto data = app.body();
         std::cout << "host_us=" << counter(data, L"  host  ") << " projection_us=" << counter(data, L"  projection  ")
@@ -617,6 +621,19 @@ void overview_metrics(std::wstring_view exe) {
     CHECK(wait_for([&] { return !app.overview(); }));
     std::array<Window, 4> more;
     for (auto& window : more) window = fixture(nullptr, true);
+    app.click(100);
+    CHECK(wait_for([&] {
+        const auto report = app.body();
+        constexpr std::wstring_view fixture_label = L"GWinNOME test window #";
+        size_t count{};
+        auto at = report.find(fixture_label);
+        while (at != report.npos) {
+            ++count;
+            at = report.find(fixture_label, at + fixture_label.size());
+        }
+        return count >= more.size() + 1;
+    }));
+    app.click(103);
     host = open_overview(app);
     CHECK(wait_for([&] { return std::stoll(text(GetDlgItem(host, 233))) == one + 4; }));
     capture("open_five_fixtures");
@@ -632,6 +649,8 @@ void overview_metrics(std::wstring_view exe) {
     }
     std::cout << "cycles=12 combined_elapsed_ms=" << ms(start) << '\n';
     capture("after_cycles");
+    Sleep(1700);
+    capture("after_three_seconds_closed");
     app.exit();
 }
 }
@@ -654,7 +673,10 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"recovery") recovery(exe);
         else if (test == L"overview-integration") overview_integration(exe);
         else if (test == L"overview-recovery") overview_recovery(exe);
-        else if (test == L"overview-metrics") overview_metrics(exe);
+        else if (test == L"overview-metrics") {
+            overview_metrics(exe, false);
+            overview_metrics(exe, true);
+        }
         else return 2;
         std::cout << "PASS\n";
         return 0;
