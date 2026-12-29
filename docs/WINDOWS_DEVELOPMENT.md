@@ -1,5 +1,39 @@
 # Entorno de desarrollo Windows x64 · 01A y 01B
 
+## Fase 04 · GWinNOME Core
+
+Desde PowerShell estándar, con MSVC x64, SDK y CMake ya instalados:
+
+```powershell
+cmake -S . -B out/core04 -G 'Visual Studio 17 2022' -A x64
+cmake --build out/core04 --config Release
+ctest --test-dir out/core04 -C Release -L core --output-on-failure
+cmake --build out/core04 --config Debug
+ctest --test-dir out/core04 -C Debug -L core --output-on-failure
+./out/core04/app/Release/gwinnome.exe --es
+./out/core04/app/Release/gwinnome.exe --safe-mode --es
+```
+
+Si CMake está presente solo en Build Tools, localiza `cmake.exe` con
+`vswhere.exe -products '*' -find '**\cmake.exe'` y usa `ctest.exe` del mismo directorio.
+Reconfigura tras cambiar la revisión para actualizar el identificador en Diagnóstico.
+El ejecutable usa arquitectura x64 en el build acreditado, manifiesto asInvoker
+y PerMonitorV2. Los tests Windows requieren sesión estándar desbloqueada y crean
+solo ventanas de prueba. [Recorrido, fallos simulados y recuperación](experiments/PHASE_04_MANUAL.md).
+
+En **Fedora 45 nativo** desde el checkout de la revisión auditada:
+
+```sh
+cat /etc/os-release
+g++ --version
+cmake -S . -B out/core04-fedora -DCMAKE_BUILD_TYPE=Release
+cmake --build out/core04-fedora --target gwin-core-tests window_state_tests workspace_tests
+ctest --test-dir out/core04-fedora -R '^(core\.|state\.|workspace\.)' --output-on-failure
+```
+
+Guarda stdout original, código de salida, revisión y SHA-256. La validación
+Fedora de fases cerradas conserva su alcance histórico.
+
 ## Fase 03 · Workspace Explorer
 
 En PowerShell de usuario estándar, desde la raíz, con MSVC x64 y CMake disponibles:

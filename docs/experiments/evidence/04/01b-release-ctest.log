@@ -1,0 +1,102 @@
+revision=07c28f68a705333141faa55802106e490aabfc47 configuration=Release isolated_binary_directory=out/core04-reg-release
+Internal ctest changing into directory: <checkout>/out/core04-reg-release
+UpdateCTestConfiguration  from :<checkout>/out/core04-reg-release/DartConfiguration.tcl
+Parse Config file:<checkout>/out/core04-reg-release/DartConfiguration.tcl
+UpdateCTestConfiguration  from :<checkout>/out/core04-reg-release/DartConfiguration.tcl
+Parse Config file:<checkout>/out/core04-reg-release/DartConfiguration.tcl
+Test project <checkout>/out/core04-reg-release
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 23
+      Start 23: state.identity
+
+23: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "identity"
+23: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+23: Test timeout computed to be: 1500
+ 1/10 Test #23: state.identity ...................   Passed    0.89 sec
+test 24
+      Start 24: state.lifecycle
+
+24: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "lifecycle"
+24: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+24: Test timeout computed to be: 1500
+ 2/10 Test #24: state.lifecycle ..................   Passed    0.01 sec
+test 25
+      Start 25: state.overflow
+
+25: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "overflow"
+25: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+25: Test timeout computed to be: 1500
+ 3/10 Test #25: state.overflow ...................   Passed    0.01 sec
+test 26
+      Start 26: state.recovery
+
+26: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "recovery"
+26: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+26: Test timeout computed to be: 1500
+ 4/10 Test #26: state.recovery ...................   Passed    0.01 sec
+test 27
+      Start 27: state.silent
+
+27: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "silent"
+27: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+27: Test timeout computed to be: 1500
+27: Silent loss: 1 before health, 0 after. Identical unseen reuse undetectable.
+ 5/10 Test #27: state.silent .....................   Passed    0.01 sec
+test 28
+      Start 28: state.incremental
+
+28: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "incremental"
+28: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+28: Test timeout computed to be: 1500
+ 6/10 Test #28: state.incremental ................   Passed    0.01 sec
+test 29
+      Start 29: state.delayed
+
+29: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "delayed"
+29: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+29: Test timeout computed to be: 1500
+ 7/10 Test #29: state.delayed ....................   Passed    0.01 sec
+test 30
+      Start 30: state.interleaved
+
+30: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "interleaved"
+30: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+30: Test timeout computed to be: 1500
+ 8/10 Test #30: state.interleaved ................   Passed    0.01 sec
+test 31
+      Start 31: state.intake
+
+31: Test command: <checkout>\out\core04-reg-release\bin\window_state_tests.exe "intake"
+31: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+31: Test timeout computed to be: 1500
+ 9/10 Test #31: state.intake .....................   Passed    0.01 sec
+test 32
+      Start 32: state.windows
+
+32: Test command: C:\Windows\Sysnative\WindowsPowerShell\v1.0\powershell.exe "-NoProfile" "-File" "<checkout>/scripts/Test-GWinNOME01B.ps1" "-Bin" "<checkout>/out/core04-reg-release/bin" "-OutputRoot" "<checkout>/out/core04-reg-release/state-tests"
+32: Working Directory: <checkout>/out/core04-reg-release/experiments/01b
+32: Test timeout computed to be: 90
+32: Window tests <checkout>\out\core04-reg-release\state-tests\5e6eb99c653d479aa6e7f3a4bd9f9a83
+10/10 Test #32: state.windows ....................   Passed   20.57 sec
+
+The following tests passed:
+	state.identity
+	state.lifecycle
+	state.overflow
+	state.recovery
+	state.silent
+	state.incremental
+	state.delayed
+	state.interleaved
+	state.intake
+	state.windows
+
+100% tests passed, 0 tests failed out of 10
+
+Total Test time (real) =  21.59 sec
+exit=0

@@ -1,5 +1,7 @@
 # ADR 0003 · Presentation framework
 
+D119 authorizes Win32 and Direct2D/DirectWrite with native fallback for the Session Inspector. A final Overview renderer remains an open proposal. [Phase 04](../experiments/PHASE_04_OWNER_APPROVAL.md).
+
 **Status:** Proposed
 
 ## Context and alternatives

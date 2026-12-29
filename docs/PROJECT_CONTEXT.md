@@ -1,8 +1,9 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**28 de diciembre de 2026 · Fase 03 cerrada**
+**28 de diciembre de 2026 · Fase 04 autorizada**
 
-- **[03 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_03_CLOSURE.md).** Renato aprobó el resultado de la auditoría independiente y [D97–D104](experiments/PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). ADR 0006 Accepted únicamente para la observación pública y política sintética experimentales. **Fase 04 y posteriores: no autorizadas.** [Estado y continuidad](experiments/GWinNOME-FASE-03-HANDOFF.md).
+- **[04 · Core](experiments/PHASE_04_OWNER_APPROVAL.md).** D105–D129 autorizan implementación y validación local en main. `gwinnome.exe` integra el Inspector de sesión. Auditoría, recorrido físico y aprobación formal pendientes. **Fase 05 y posteriores requieren autorización separada.** [Handoff](experiments/GWinNOME-FASE-04-HANDOFF.md).
+- **[03 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_03_CLOSURE.md).** Renato aprobó el resultado de la auditoría independiente y [D97–D104](experiments/PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). ADR 0006 Accepted únicamente para la observación pública y política sintética experimentales. [Estado y continuidad](experiments/GWinNOME-FASE-03-HANDOFF.md).
 - 03 dispone del recorrido físico de Renato en la G16, incluida su observación de Narrador en el paso 7, y de **3/3 PASS en Fedora 45 nativo** con original verificado. W02 conserva la agrupación parcial por GUID. W08 conserva F5 tras suspensión. D22, D44 y D79 siguen vigentes. [Validación y matriz](experiments/PHASE_03_VALIDATION.md) · [Originales y huellas](experiments/evidence/03/README.md).
 - **[02 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_02_CLOSURE.md)**. Renato aprobó el cierre y [D75–D80](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026). [Handoff histórico](experiments/GWinNOME-FASE-02-HANDOFF.md).
 - [Validación final](experiments/PHASE_02_FINAL_VALIDATION.md) y [custodia de evidencias](experiments/evidence/02/README.md#custodia-y-verificación-de-cierre). Campaña multimonitor 14/18, piloto separado 2/2, cuatro bloques físicos y Fedora 45 nativo 3/3. Fedora 44 GNOME sigue como referencia original, la ASUS ROG Strix G16 como equipo principal y Windows 11 x86-64 como objetivo.
@@ -17,10 +18,10 @@ Comenzar por [AGENTS](../AGENTS.md), [README](../README.md), [roadmap](ROADMAP.m
 
 [Alcance del propietario](PROJECT_SCOPE.md) y [requisitos](REQUIREMENTS.md) definen un entorno para aplicaciones reales de Windows 11 x86-64 inspirado en GNOME Shell de Fedora 44. Se priorizan fidelidad, bajo consumo, respuesta, recuperación, inglés y español. Desarrollo independiente en C++ modular orientado a eventos. Nivel 1 reversible junto a Explorer y DWM, usuario estándar y API documentadas preferentes. Nivel 2 exige evaluación y autorización posteriores.
 
-[Arquitectura](ARCHITECTURE.md) distingue inventario, identidad, estado y ciclo de vida, elegibilidad, eventos, proveedores de vista previa y presentación/composición. Cada relación del PoC tiene dueño RAII. El diseño completo de procesos e hilos sigue abierto. Consultar [seguridad](SECURITY.md), [riesgos](RISKS.md), [presupuestos](PERFORMANCE.md), [pruebas](TESTING.md) y [entorno Windows](WINDOWS_DEVELOPMENT.md) antes de actuar.
+[Arquitectura](ARCHITECTURE.md) distingue inventario, identidad, estado y ciclo de vida, elegibilidad, eventos, proveedores de vista previa y presentación/composición. Core implementa un escritor principal y un STA opcional. Los contratos de fases posteriores siguen abiertos. Consultar [seguridad](SECURITY.md), [riesgos](RISKS.md), [presupuestos](PERFORMANCE.md), [pruebas](TESTING.md) y [entorno Windows](WINDOWS_DEVELOPMENT.md) antes de actuar.
 
 - Aceptados 0001, 0009 y 0010. Ningún adaptador privado concreto aprobado.
-- Los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y dependencias del ensayo) cubren los experimentos 01A–01D y 02. D87 extiende ese stack al experimento 03.
+- Los ADR 0002, 0011 y 0012 (C++20, CMake/MSVC x64 y política de dependencias) cubren 01A–03 y se extienden a Core bajo D109.
 - [0005](adr/0005-previews.md) acepta DWM prioritario en el alcance probado. WGC complementaria en el laboratorio y DirectComposition candidata prioritaria para superficies propias según el cierre de 02. Sin renderer de producción seleccionado. Permanecen propuestos 0003–0004, 0007–0008 y 0013–0015. [0016](adr/0016-incremental-observation.md) está aceptado únicamente para la observación experimental de solo lectura de 01B. Los tokens no habilitan operaciones sobre ventanas reales. El índice mantiene los estados oficiales.
 
 ## Antecedentes de 00 y 01A

@@ -2,6 +2,9 @@
 
 **Status:** Proposed
 
+Phase 04 implements internal typed contracts under D123. ABI and runtime decisions
+remain part of the future proposal. [Core design](../experiments/PHASE_04_DESIGN.md).
+
 ## Context and alternatives
 
 Owner wants future extensibility; early phases need no executable plugin runtime. Alternatives considered: Native DLL, declarative extension, isolated native process, scripting or Wasm.

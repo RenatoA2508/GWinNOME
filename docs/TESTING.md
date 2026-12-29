@@ -1,5 +1,7 @@
 # Verification strategy
 
+Phase 04 validation uses K01–K14. The portable suite replays logical events with explicit time, lifecycle and topology, stale correlation and provider faults. Windows tests exercise the same executable using fixtures, actual controls and bounded simulated faults. Run CTest with `-L core`; physical findings and acceptance are tracked separately. [Prior protocol](experiments/PHASE_04_TEST_PROTOCOL.md) · [Validation](experiments/PHASE_04_VALIDATION.md).
+
 Phase 00 was document-only. See the [01A review](experiments/PHASE_01A_CLOSURE.md) for the eight executable suites, physical observations and unresolved coverage. Later reports must identify OS edition/build/revision, project commit, profile, hardware, input/monitor setup, package identity, observed result and reproduction fixture. An API call returning success does not establish that the requested visible change occurred.
 
 | Test family | Fixture and oracle | Where and how |

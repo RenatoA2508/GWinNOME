@@ -1,5 +1,12 @@
 # Ranked risk register
 
+## 04 · Integrated Core
+
+- A silent event loss or indistinguishable HWND reuse can escape observation. Known loss revokes continuity and requires authoritative resync. A partial read retains absent rows as uncertain. D22 keeps all IDs observational.
+- The STA may remain inside system COM after logical timeout. Quarantine prevents replacement and keeps the interface and inventory running. Conventional exit needs the worker to return. Independent termination is scoped to the exact application instance.
+- Active virtual desktop and monitor views are partial and time-dependent. Physical topology changes, session privacy and Modern Standby need the directed G16 checks. The G12 general REVIEW and D44 carry forward.
+- The first resource samples characterize Core in the tested session. D25 and D26, long-run handles, attribution and compatibility remain open. [Evidence](experiments/PHASE_04_RESULTS.md) · [Owner walkthrough](experiments/PHASE_04_MANUAL.md).
+
 Initial priority reflects severity × uncertainty for the companion, with safety failures acting as release blockers. H/M/L indicate qualitative impact in order **performance / fidelity / stability / security / compatibility / maintenance**. Ratings are hypotheses. Each gate produces evidence before the risk is closed.
 
 | Rank | Failure | Impacts | Detection and mitigation | Gate / stop condition |

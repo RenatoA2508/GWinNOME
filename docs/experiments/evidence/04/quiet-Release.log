@@ -1,0 +1,65 @@
+revision=07c28f68a705333141faa55802106e490aabfc47 configuration=Release standard-user sample=repeat-until-fail-3
+Internal ctest changing into directory: <checkout>/out/core04
+UpdateCTestConfiguration  from :<checkout>/out/core04/DartConfiguration.tcl
+Parse Config file:<checkout>/out/core04/DartConfiguration.tcl
+UpdateCTestConfiguration  from :<checkout>/out/core04/DartConfiguration.tcl
+Parse Config file:<checkout>/out/core04/DartConfiguration.tcl
+Test project <checkout>/out/core04
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 13
+    Start 13: core.windows.quiet
+
+13: Test command: <checkout>\out\core04\tests\Release\gwin-core-native-tests.exe "quiet" "<checkout>/out/core04/app/Release/gwinnome.exe"
+13: Working Directory: <checkout>/out/core04/tests
+13: Test timeout computed to be: 90
+13: launch_to_controls_ms=265
+13: launch_to_inventory_probe_ms=344
+13: before private_bytes=57212928 cpu_100ns=3125000 handles=385 gdi=13 user=36 threads=18
+13: after private_bytes=57438208 cpu_100ns=5000000 handles=385 gdi=13 user=36 threads=18
+13: idle_ms=12023 logical_cpus=32 start_ui_us=248630 start_inventory_us=313071 last_ui_projection_us=9806 reconciliation_us=10299 workspace_us=34725 received_delta=5 inventory_delta=4
+13: conventional_exit_ms=42 code=0
+13: PASS
+    Test #13: core.windows.quiet ...............   Passed   14.27 sec
+    Start 13: core.windows.quiet
+
+13: Test command: <checkout>\out\core04\tests\Release\gwin-core-native-tests.exe "quiet" "<checkout>/out/core04/app/Release/gwinnome.exe"
+13: Working Directory: <checkout>/out/core04/tests
+13: Test timeout computed to be: 90
+13: launch_to_controls_ms=287
+13: launch_to_inventory_probe_ms=365
+13: before private_bytes=57950208 cpu_100ns=3281250 handles=385 gdi=13 user=36 threads=18
+13: after private_bytes=57950208 cpu_100ns=3281250 handles=385 gdi=13 user=36 threads=18
+13: idle_ms=12029 logical_cpus=32 start_ui_us=271056 start_inventory_us=331815 last_ui_projection_us=893 reconciliation_us=12527 workspace_us=49088 received_delta=0 inventory_delta=0
+13: conventional_exit_ms=36 code=0
+13: PASS
+    Test #13: core.windows.quiet ...............   Passed   14.31 sec
+    Start 13: core.windows.quiet
+
+13: Test command: <checkout>\out\core04\tests\Release\gwin-core-native-tests.exe "quiet" "<checkout>/out/core04/app/Release/gwinnome.exe"
+13: Working Directory: <checkout>/out/core04/tests
+13: Test timeout computed to be: 90
+13: launch_to_controls_ms=276
+13: launch_to_inventory_probe_ms=349
+13: before private_bytes=58257408 cpu_100ns=2968750 handles=385 gdi=13 user=36 threads=18
+13: after private_bytes=58257408 cpu_100ns=2968750 handles=385 gdi=13 user=36 threads=18
+13: idle_ms=12027 logical_cpus=32 start_ui_us=255778 start_inventory_us=317645 last_ui_projection_us=776 reconciliation_us=9711 workspace_us=33519 received_delta=0 inventory_delta=0
+13: conventional_exit_ms=35 code=0
+13: PASS
+1/1 Test #13: core.windows.quiet ...............   Passed   14.28 sec
+
+The following tests passed:
+	core.windows.quiet
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+core       =  14.28 sec*proc (1 test)
+windows    =  14.28 sec*proc (1 test)
+
+Total Test time (real) =  42.88 sec
+exit=0

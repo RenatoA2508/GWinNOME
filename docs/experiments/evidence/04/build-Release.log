@@ -1,0 +1,41 @@
+Versión de MSBuild 17.14.60+43b635718 para .NET Framework
+
+  explorer_tests.vcxproj -> <checkout>\out\core04\experiments\01d\Release\explorer_tests.exe
+  explorer_storage_tests.vcxproj -> <checkout>\out\core04\experiments\01d\Release\explorer_storage_tests.exe
+  explorer_native.vcxproj -> <checkout>\out\core04\experiments\01d\Release\explorer_native.lib
+  gwin-counter.vcxproj -> <checkout>\out\core04\bin\gwin-counter.exe
+  state.cpp
+  gwin-dwm-timing.vcxproj -> <checkout>\out\core04\experiments\02\Release\gwin-dwm-timing.exe
+  gwin-explorer-lab.vcxproj -> <checkout>\out\core04\experiments\01d\Release\gwin-explorer-lab.exe
+  gwin-explorer-observer.vcxproj -> <checkout>\out\core04\experiments\01d\Release\gwin-explorer-observer.exe
+  gwin-explorer-fixture.vcxproj -> <checkout>\out\core04\experiments\01d\Release\gwin-explorer-fixture.exe
+  preview_policy.vcxproj -> <checkout>\out\core04\experiments\01a\Release\preview_policy.lib
+  gwin-render-lab.vcxproj -> <checkout>\out\core04\experiments\02\Release\gwin-render-lab.exe
+  gwin-grid.vcxproj -> <checkout>\out\core04\bin\gwin-grid.exe
+  input_policy.vcxproj -> <checkout>\out\core04\experiments\01c\Release\input_policy.lib
+  gwin-preview.vcxproj -> <checkout>\out\core04\bin\gwin-preview.exe
+  gwin-window-fixture.vcxproj -> <checkout>\out\core04\bin\gwin-window-fixture.exe
+  gwin-window-observer.vcxproj -> <checkout>\out\core04\bin\gwin-window-observer.exe
+  workspace_observer.vcxproj -> <checkout>\out\core04\experiments\03\Release\workspace_observer.lib
+  preview_tests.vcxproj -> <checkout>\out\core04\experiments\01a\Release\preview_tests.exe
+  render_policy_tests.vcxproj -> <checkout>\out\core04\experiments\02\Release\render_policy_tests.exe
+  preview_native_tests.vcxproj -> <checkout>\out\core04\bin\preview_native_tests.exe
+  gwin-workspace-explorer.vcxproj -> <checkout>\out\core04\experiments\03\Release\gwin-workspace-explorer.exe
+  workspace_native_tests.vcxproj -> <checkout>\out\core04\experiments\03\Release\workspace_native_tests.exe
+  window_state_tests.vcxproj -> <checkout>\out\core04\bin\window_state_tests.exe
+  workspace_tests.vcxproj -> <checkout>\out\core04\experiments\03\Release\workspace_tests.exe
+  input_windows.vcxproj -> <checkout>\out\core04\experiments\01c\Release\input_windows.lib
+  input_tests.vcxproj -> <checkout>\out\core04\experiments\01c\Release\input_tests.exe
+  gwin-input-lab.vcxproj -> <checkout>\out\core04\experiments\01c\Release\gwin-input-lab.exe
+  gwin-core.vcxproj -> <checkout>\out\core04\core\Release\gwin-core.lib
+  state_tests.cpp
+  observation.cpp
+  gwin-platform-windows.vcxproj -> <checkout>\out\core04\platform\windows\Release\gwin-platform-windows.lib
+  gwin-core-tests.vcxproj -> <checkout>\out\core04\tests\Release\gwin-core-tests.exe
+  main.cpp
+  gwin-core-native-tests.vcxproj -> <checkout>\out\core04\tests\Release\gwin-core-native-tests.exe
+  inspector.cpp
+  projection.cpp
+  cards.cpp
+  Generando código...
+  gwinnome.vcxproj -> <checkout>\out\core04\app\Release\gwinnome.exe

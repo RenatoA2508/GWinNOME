@@ -22,11 +22,28 @@ consultar. En apagado se revocan trabajos y el hilo principal mantiene el pump.
 Si el STA no termina, se informa y se ofrece el procedimiento de Windows por PID.
 Esta ruta evita detach, terminación de hilos y esperas síncronas de la interfaz.
 
+El catálogo de monitores usa claves de dispositivo de sesión, no ordinales.
+Cada cambio relevante invalida la topología. La lectura de DPI de monitor usa
+un pequeño HWND invisible, propio y temporal por monitor para
+`GetDpiForWindow` en el contexto PerMonitorV2. El DPI de una ventana observada
+depende de la conciencia DPI de esa ventana. Esta adaptación evita llamar a
+`GetDpiForMonitor` desde el hilo per-monitor-aware (guías SDK de Microsoft,
+consultadas el 28-12-2026).
+[GetDpiForWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdpiforwindow) ·
+[GetDpiForMonitor](https://learn.microsoft.com/en-us/windows/win32/api/shellscalingapi/nf-shellscalingapi-getdpiformonitor).
+
 La vista usa controles nativos para lectura y navegación y D2D/DirectWrite para
 el encabezado de estado con fallback GDI. Modo seguro prescinde de WinEvent,
 COM y renderer avanzado, con inventario manual si la sesión puede verificarse.
 Diagnóstico en memoria sin títulos, contenidos, HWND, nombres de procesos ni
 telemetría. Exportación explícita del resumen saneado.
+
+Límites de este incremento: 512 eventos en la cola, 1024 filas nativas, 64
+monitores y 128 destinos por trabajo COM. Agrupación de ráfagas de 45 ms de una
+sola activación y un plazo lógico por trabajo de 2 s. Son límites iniciales del
+Inspector, no presupuestos de producto. La proyección lee en el mismo hilo y
+no retiene un historial de snapshots. La política sintética de 03 se conserva
+en el experimento hasta que exista un consumidor pertinente de Core.
 
 Fuentes consultadas el 28-12-2026 sobre la base c263ff3. Repositorio,
 `experiments/01b/state.hpp` (Queue, Registry, Selection), `experiments/03/model.hpp`

@@ -2,6 +2,9 @@
 
 **Status:** Proposed
 
+Phase 04 implements the single writer and the bounded worker under D110–D114.
+[Integrated validation](../experiments/PHASE_04_VALIDATION.md).
+
 [D06](../experiments/PHASE_01B_OWNER_APPROVAL.md) authorizes the single writer, message loop and justified bounded workers for experimental 01B only. Production topology remains open.
 
 ## Context and alternatives

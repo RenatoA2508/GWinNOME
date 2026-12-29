@@ -1,0 +1,6 @@
+revision=07c28f68a705333141faa55802106e490aabfc47 configuration=Release interactive standard-user export probe
+renderer=D2D/DirectWrite (direct status observation)
+Probe opened its own Save dialog and confirmed the default filename. The attempted automation of a custom name did not take effect.
+Verified the new default report by revision, synthetic diagnostic fields, byte length and SHA-256. Moved it under the ignored evidence directory.
+explicit_export_default=PASS bytes=1542 no_window_rows=PASS sha256=e9671d28c99e8e8c63b0d6bad5112209262cc3314ec5d3ed16d02f26d56444a8
+app_exit=0 verification_exit=0

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 · Phase 04 Core implementation
+
+- Added the main Windows companion and bilingual Session Inspector. A portable single writer reconciles window identities and display topology. A bounded STA supplies read-only virtual desktop observations. Includes safe mode, native fallback, explicit diagnostic export and an independent recovery route. [Decisions](docs/experiments/PHASE_04_OWNER_APPROVAL.md) · [Validation](docs/experiments/PHASE_04_VALIDATION.md) · [Owner walkthrough](docs/experiments/PHASE_04_MANUAL.md).
+
 ## 2026-12-28 · Phase 03 formal closure
 
 - Recorded Renato's acceptance with limitations and D97–D104 following the independent audit. Accepted ADR 0006 within the experimental observation and synthetic-policy scope, preserved the evidence and limitations, and recorded that Phase 04 and later phases are not authorized. [Closure](docs/experiments/PHASE_03_CLOSURE.md) · [Handoff](docs/experiments/GWinNOME-FASE-03-HANDOFF.md).

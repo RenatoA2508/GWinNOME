@@ -1,0 +1,5 @@
+revision=07c28f68a705333141faa55802106e490aabfc47 configuration=Release standard-user scoped Win32 UI probe
+renderer=D2D/DirectWrite
+Export file not produced
+app_exit=0
+exit=1

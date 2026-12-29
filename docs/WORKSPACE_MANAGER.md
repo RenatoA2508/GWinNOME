@@ -1,5 +1,9 @@
 # Workspace policy and backend choice
 
+## Core observation · Phase 04
+
+Core publishes public `GetWindowDesktopId` and `IsWindowOnCurrentVirtualDesktop` observations independently from inventory. A confirmed current observation can coexist with absent GUID. Contradictory observations are excluded from groups and shown as inconsistent. Logical groups represent only the currently observed GUID set. The synthetic policy remains executable in the Phase 03 demo and has no Core consumer. Real desktop commands remain outside Phase 04. [Design](experiments/PHASE_04_DESIGN.md) · [Historical acceptance](experiments/PHASE_03_CLOSURE.md).
+
 Native Windows virtual desktops group windows within the same interactive desktop. Secure desktops and Win32 desktop objects are separate concepts. `IVirtualDesktopManager` offers IsWindowOnCurrentVirtualDesktop, GetWindowDesktopId and MoveWindowToDesktop. It provides no public methods to enumerate desktops, create or remove one, subscribe to complete topology, or switch. Treat ownership and destination ID as preconditions for moving one's own windows. Do not offer arbitrary-app native movement based solely on the presence of that method. Private COM implementations have changed vtables after servicing. [Microsoft contract](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ivirtualdesktopmanager) · [OS design guidance](https://devblogs.microsoft.com/oldnewthing/20171002-00/?p=97116) · [observed ABI changes](https://github.com/Ciantic/VirtualDesktopAccessor/releases)
 
 | Dimension | A · Native desktops | B · Own workspaces | C · Native membership plus shell policy |

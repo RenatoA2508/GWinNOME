@@ -2,6 +2,9 @@
 
 **Status:** Accepted · Phase 03 experimental scope only
 
+D114 and D117 authorize an independent read-only adaptation in Core. See the
+[Core design](../experiments/PHASE_04_DESIGN.md) and [approval](../experiments/PHASE_04_OWNER_APPROVAL.md).
+
 ## Context and alternatives
 
 GNOME dynamic desktops depend on compositor authority absent from public Windows APIs. Alternatives considered: A native, B own minimize/restore, C native observation and shell policy.

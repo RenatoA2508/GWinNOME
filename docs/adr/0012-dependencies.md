@@ -1,6 +1,8 @@
 # ADR 0012 · Dependency sourcing
 
-**Status:** Accepted (01A–01D and 02 experiments)
+**Status:** Accepted (01A–03 and Core)
+
+D87 extended the stack to 03. D109 extends the standard-library and Windows SDK policy to GWinNOME Core. [Phase 03](../experiments/PHASE_03_OWNER_APPROVAL.md) · [Phase 04](../experiments/PHASE_04_OWNER_APPROVAL.md).
 
 [D60–D64](../experiments/PHASE_02_OWNER_APPROVAL.md) authorize the C++ standard library and Windows SDK graphics APIs, including the SDK WinRT projection for WGC, in 02.
 

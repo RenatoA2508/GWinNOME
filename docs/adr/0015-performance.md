@@ -2,6 +2,9 @@
 
 **Status:** Proposed
 
+D126 preserves the existing targets and requires measurements before introducing
+significant complexity. [Phase 04 results](../experiments/PHASE_04_RESULTS.md).
+
 ## Context and alternatives
 
 Owner supplied aspirational targets for hardware with limited Windows performance. Alternatives considered: Single absolute target, relative baseline alone or both plus scenario-specific graphics counters.

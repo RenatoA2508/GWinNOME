@@ -2,6 +2,9 @@
 
 **Status:** Proposed
 
+Phase 04 implements the monoprocess under D107 with a pumped STA for read-only
+desktop membership. The review of the process boundary is tracked in [ADR 0019](0019-core-integration.md).
+
 ## Context and alternatives
 
 An always-on shell has tight RAM and startup budgets; recovery must survive UI failure. Alternatives considered: Single process, per-module processes or companion with bounded helper roles.

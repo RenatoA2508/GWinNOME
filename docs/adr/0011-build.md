@@ -1,6 +1,8 @@
 # ADR 0011 · Build system
 
-**Status:** Accepted (01A–01D and 02 experiments)
+**Status:** Accepted (01A–03 and Core)
+
+D87 extended the build system to 03. D109 extends MSVC x64, CMake and CTest to GWinNOME Core. [Phase 03](../experiments/PHASE_03_OWNER_APPROVAL.md) · [Phase 04](../experiments/PHASE_04_OWNER_APPROVAL.md).
 
 [D60](../experiments/PHASE_02_OWNER_APPROVAL.md) extends MSVC x64, CMake and CTest to the isolated render lab.
 

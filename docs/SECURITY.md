@@ -1,5 +1,9 @@
 # Security, recovery and ownership of side effects
 
+## Core · Phase 04
+
+Window inventory is read-only and metadata is restricted by session, user and integrity checks. The Inspector does not read foreign window titles or content. Logical IDs are observational. Lock, disconnect and power signals revoke jobs and remove rows from the UI. COM timeout is logical. A worker that remains blocked can keep the process alive with a responsive exit notice. Use the Windows recovery procedure for that exact instance. D22, D44 and historical REVIEW general of G12 remain in force. [Design](experiments/PHASE_04_DESIGN.md) · [Recovery](experiments/PHASE_04_MANUAL.md#recuperación-independiente).
+
 Level 1 runs as the current standard user. Keep Explorer, DWM, UAC, Defender, access controls, protected desktops, system files and kernel intact. No drivers, DLL injection, permanent elevation or private calls to bypass denial. Prefer registered hotkeys, WinEvents and public desktop APIs to global hooks. Lock, UAC and protected/excluded content are owned by Windows. Stop capture and transient overlays on session change, and omit unavailable pixels. [Windows UI security](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-securityoverview) · [capture limits](WINDOWS_APIS.md)
 
 Basic functions work offline. No mandatory telemetry, remote requests or file-content crawler. Use bounded local diagnostic codes, timings, feature IDs and HRESULTs. Exclude key streams, raw titles, paths, SSIDs, notification text, pixels, tokens and personal identifiers from logs and exports. Consent is per capability, revocable. Notification or calendar denial leaves their native UI accessible. Protect per-user config/journal with user-scoped access, restrict extension capabilities, validate size/schema of imports, and treat upstream text and extension data as untrusted.

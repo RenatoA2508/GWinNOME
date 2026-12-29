@@ -2,6 +2,10 @@
 
 **Status:** Accepted (2026-12-13, validated read-only Phase 01B experiment only)
 
+D111–D113 authorize adaptation for Core under D22. The shared queue implementation
+and the Core reducer keep observation and authority separate.
+[Core design](../experiments/PHASE_04_DESIGN.md).
+
 The owner approved [D22–D24](../experiments/PHASE_01B_OWNER_APPROVAL.md) at [formal closure](../experiments/PHASE_01B_CLOSURE.md). Acceptance covers incremental reconciliation of affected groups, authoritative recovery reads, the experimental single writer, global publication version and conservative identity barriers. Invalidate stale references and reject uncertain identities. Experimental tokens grant no authority to act on real windows.
 
 Both A and B remain experimental. Production architecture, process and thread topology, reconciliation policy, A/B selection, health interval and integration with production consumers remain open.
