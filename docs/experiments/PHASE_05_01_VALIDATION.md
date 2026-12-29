@@ -20,3 +20,7 @@ Cada resultado se limita al subcaso y a su oráculo. Las pruebas de Windows fuer
 | O12 · Rendimiento | Caracterización dirigida de tiempos internos y recursos de proceso con uno y cinco fixtures, 12 ciclos y control Win32. | REVIEW para coste retenido y atribución a componentes. NOT MEASURED para GPU, wakeups, latencia física y estabilidad prolongada. |
 
 05.1 queda preparada para auditoría independiente y revisión del propietario. La aprobación del diseño y la ejecución de CTest no constituyen aceptación del incremento ni cierre de Fase 05.
+
+## Dictamen consolidado del incremento
+
+**05.1 · ACCEPTED WITH LIMITATIONS.** Renato comunicó un recorrido físico satisfactorio y 15/15 portables en Fedora 45 nativo. La auditoría independiente de ChatGPT recomendó aceptar el alcance observacional y comunicó 15/15 en Linux. El informe global del propietario complementa la matriz dirigida, cuyos subcasos históricos se conservan. O12 continúa REVIEW. [Resultados consolidados](PHASE_05_01_RESULTS.md#consolidación-de-051-para-la-puerta-052) · [Autorización de 05.2](PHASE_05_OWNER_APPROVAL.md#aceptación-de-051-y-mandato-independiente-para-052).

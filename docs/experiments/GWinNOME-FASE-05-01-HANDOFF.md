@@ -20,3 +20,7 @@ Completar el recorrido del propietario y la auditoría independiente. Cualquier 
 | Expediente | Nuevo ADR 0020, mandato, diseño, protocolo, resultados, matriz, guía y este handoff. Actualizados AGENTS, README, CHANGELOG y los índices y documentos técnicos referenciados. |
 
 `git diff --name-status 4d00262..HEAD` reproduce la lista completa. Los documentos históricos de cierre y los originales de evidencia conservan sus revisiones.
+
+## Puerta posterior
+
+05.1 queda **ACCEPTED WITH LIMITATIONS** tras el informe físico satisfactorio de Renato, su Fedora 45 nativo 15/15 y la auditoría independiente 15/15 en Linux. Los cinco commits ya están en la referencia oficial. Se mantiene O12 en REVIEW. El [mandato del propietario](PHASE_05_OWNER_APPROVAL.md#aceptación-de-051-y-mandato-independiente-para-052) autoriza avanzar exclusivamente a 05.2.

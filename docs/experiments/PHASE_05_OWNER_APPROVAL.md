@@ -38,3 +38,11 @@ El mandato de implementación satisface D164 exclusivamente para 05.1, Integrate
 ## Revisión y visibilidad
 
 El 29 de diciembre HEAD, main, origin/main y refs/heads/main consultada por HTTPS coincidieron en `4d00262e50a5ef8b85cac3f4029d68c9b4b0f897`. Índice y árbol limpios. La página pública de GitHub muestra «Public», coherente con D12 y el README de partida. La intención reciente del propietario de desarrollar en privado queda pendiente de resolución independiente. La discrepancia permite el trabajo local. Operaciones remotas de escritura, publicación de evidencias, cambios de visibilidad y cambios de licencia requieren autorización específica. [Repositorio oficial](https://github.com/RenatoA2508/GWinNOME) · [D12](PHASE_01B_OWNER_APPROVAL.md)
+
+## Aceptación de 05.1 y mandato independiente para 05.2
+
+> ya hice todo el recorrido fisico en windows y todo fue satisfactorio, sigamos con 5.2 si ya corresponde
+
+Se formaliza 05.1 como **ACCEPTED WITH LIMITATIONS** en su alcance observacional con el dictamen recomendado de la auditoría independiente y el informe y autorización de Renato. [Resultados consolidados](PHASE_05_01_RESULTS.md) · [Matriz](PHASE_05_01_VALIDATION.md).
+
+El mandato autoriza únicamente **05.2 · Dynamic Window Previews** bajo D145–D164. HEAD, main, origin/main y la referencia oficial por HTTPS coincidieron en `b92536eb30c020c40106a652bebaae58a093d7a0` al inicio, con índice y árbol limpios. Los cinco commits 05.1 constaban en el remoto. Sigue pendiente la discrepancia de visibilidad. Las operaciones 05.2 son locales en main. La Fase 05 continúa abierta y 05.3 en adelante requieren mandatos independientes. D22, D44, D25, D26, K09, K14, O12 y G12 general conservan su alcance.

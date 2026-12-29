@@ -1,6 +1,6 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**29 de diciembre de 2026 · 05.1 entregada para revisión**
+**29 de diciembre de 2026 · 05.1 aceptada con limitaciones · 05.2 autorizada**
 
 - **[05.1 · Integrated Activities Overview](experiments/GWinNOME-FASE-05-01-HANDOFF.md).** Renato aprobó D139–D164 y autorizó implementar exclusivamente 05.1. Activities Overview ejecuta en `gwinnome.exe` y muestra tarjetas de ventanas reales a partir del registro de Core. ADR 0020 Proposed. Quedan pendientes recorrido del propietario, auditoría independiente y aceptación expresa. 05.2–05.5 y Fase 06 en adelante requieren mandatos separados. Sigue pendiente la discrepancia entre visibilidad pública e intención reciente de desarrollo privado. [Mandato](experiments/PHASE_05_OWNER_APPROVAL.md) · [Resultados](experiments/PHASE_05_01_RESULTS.md) · [Guía](experiments/PHASE_05_01_MANUAL.md).
 

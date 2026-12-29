@@ -63,3 +63,11 @@ Los extractos anteriores contienen agregados y ningún título ni contenido exte
 - Debug `005bf2e0588e7b8c27155d09b692fa52f216714ee5866b6c2b123aae1814dccc`
 
 [Reproducción y evidencias humanas solicitadas](PHASE_05_01_MANUAL.md) · [Handoff](GWinNOME-FASE-05-01-HANDOFF.md)
+
+## Consolidación de 05.1 para la puerta 05.2
+
+Las ejecuciones efectuadas por Codex se conservan arriba con sus revisiones y entornos. La auditoría independiente de ChatGPT inspeccionó la implementación, el diff, los ADR y el expediente publicado. Según el informe de auditoría, ejecutó Linux con GCC 14.2 y obtuvo **15/15 PASS** portables. No se dispone aquí del log original de esa ejecución.
+
+Renato comunicó **15/15 PASS** en Fedora 45 nativo, GCC 16.2.1, para `b92536eb30c020c40106a652bebaae58a093d7a0`. CTest reportó Core 11/11 y Overview 4/4, 0 fallos y 0,05 s totales. El propietario también comunicó que completó el recorrido físico en Windows sobre la G16 y que fue satisfactorio. Su informe global carece de desglose por control, paso o transición. No se incorpora un artefacto original ni una huella para estos resultados comunicados.
+
+O12 sigue REVIEW. Después de la espera adicional de la serie de 12 ciclos quedaron aproximadamente 24,13 MB privados adicionales en Release y 22,2 MB en Debug con Direct2D/DirectWrite, frente a diferencias pequeñas en el perfil Win32. El control varió los renderizadores del Inspector y Overview conjuntamente. La atribución sigue incompleta y la evidencia no establece una fuga. GPU, wakeups, latencia física y estabilidad prolongada siguen pendientes.
