@@ -18,6 +18,7 @@ struct Fixture {
     Id opening{5};
     Power power{Power::on};
     bool readable{true};
+    bool host_foreground{true};
     Tick tick{1s};
 
     Fixture() {
@@ -54,21 +55,27 @@ struct Fixture {
 
 // Compiled into the portable test target only. Grants are confined to one
 // activation intent, a shorter interval, and a separately revocable generation.
+enum class SimulatedOutcome { not_requested, denied, confirmed, indeterminate };
+
 class Simulation {
 public:
     void grant(ActivationIntent intent, Tick until) { permit_ = {intent, until, generation_}; }
     void revoke() { ++generation_; permit_.reset(); }
 
-    Evaluation submit(Gate& gate, const ActivationIntent& intent, const Fixture& fixture) {
+    Evaluation submit(Gate& gate, const ActivationIntent& intent, const Fixture& fixture,
+                      SimulatedOutcome response = SimulatedOutcome::confirmed) {
         Evaluation result{fixture.candidate(), fixture.validity(gate, intent)};
+        outcome = SimulatedOutcome::not_requested;
         ++attempts;
         if (result.candidate == Reason::ready && result.validity == Reason::ready &&
+            fixture.host_foreground && !fixture.observed.safe &&
             permit_ && permit_->intent == intent && permit_->generation == generation_ &&
             fixture.tick < permit_->until &&
             gate.consume(intent, fixture.observed, fixture.ctx(), fixture.selected, fixture.tick)) {
             result.authority = Authority::simulation_only;
             result.execution = Execution::simulated;
-            accepted = intent;
+            submitted = intent;
+            outcome = response;
             ++simulated;
             permit_.reset();
         }
@@ -76,7 +83,8 @@ public:
     }
 
     Id attempts{}, simulated{};
-    std::optional<ActivationIntent> accepted;
+    std::optional<ActivationIntent> submitted;
+    SimulatedOutcome outcome{SimulatedOutcome::not_requested};
 private:
     struct Permit { ActivationIntent intent; Tick until; Id generation; };
     Id generation_{};
@@ -152,6 +160,14 @@ void lifetime() {
     ++f.observed.provider_generation;
     CHECK(f.validity(gate, first) == Reason::context_changed);
     --f.observed.provider_generation;
+    auto other_window = f.observed.windows.front();
+    other_window.token.instance++;
+    f.observed.windows.push_back(other_window);
+    const auto original_selection = f.selected;
+    f.selected = other_window.token;
+    CHECK(f.candidate() == Reason::ready);
+    CHECK(f.validity(gate, first) == Reason::context_changed);
+    f.selected = original_selection;
     f.observed.windows.front().token.generation++; // Same displayed instance, different identity.
     CHECK(f.validity(gate, first) == Reason::stale_identity);
     CHECK(!f.record(gate));
@@ -204,7 +220,8 @@ void simulation() {
     const auto revision = f.observed.revision;
     const auto result = simulator.submit(gate, old, f);
     CHECK(result.authority == Authority::simulation_only && result.execution == Execution::simulated);
-    CHECK(simulator.accepted == old && f.observed.revision == revision && f.candidate() == Reason::ready);
+    CHECK(simulator.submitted == old && simulator.outcome == SimulatedOutcome::confirmed);
+    CHECK(f.observed.revision == revision && f.candidate() == Reason::ready);
     CHECK(!gate.pending() && simulator.submit(gate, old, f).validity == Reason::consumed);
     const auto after = f.record(gate).value();
     simulator.grant(after, f.tick + 5s);
@@ -215,6 +232,34 @@ void simulation() {
     f.power = Power::on;
     CHECK(simulator.submit(gate, after, f).execution == Execution::none);
     CHECK(simulator.attempts == 7 && simulator.simulated == 1);
+}
+
+void simulated_results() {
+    Fixture f;
+    Gate gate;
+    Simulation simulator;
+    const auto foreground_intent = f.record(gate).value();
+    simulator.grant(foreground_intent, f.tick + 5s);
+    f.host_foreground = false;
+    CHECK(simulator.submit(gate, foreground_intent, f).execution == Execution::none);
+    CHECK(simulator.outcome == SimulatedOutcome::not_requested && !simulator.submitted);
+    simulator.revoke();
+    CHECK(gate.revoke());
+    f.host_foreground = true;
+    CHECK(!gate.pending());
+    CHECK(simulator.submit(gate, foreground_intent, f).execution == Execution::none);
+    CHECK(simulator.simulated == 0);
+
+    for (const auto response : {SimulatedOutcome::denied, SimulatedOutcome::indeterminate}) {
+        const auto intent = f.record(gate).value();
+        simulator.grant(intent, f.tick + 5s);
+        const auto before = simulator.simulated;
+        CHECK(simulator.submit(gate, intent, f, response).execution == Execution::simulated);
+        CHECK(simulator.outcome == response && simulator.submitted == intent);
+        CHECK(!gate.pending() && simulator.simulated == before + 1);
+        CHECK(simulator.submit(gate, intent, f).validity == Reason::consumed);
+        CHECK(simulator.outcome == SimulatedOutcome::not_requested && simulator.simulated == before + 1);
+    }
 }
 
 void measure() {
@@ -248,7 +293,7 @@ int main(int argc, char** argv) {
         if (test == "eligibility") { eligibility(); measure(); }
         else if (test == "lifetime") lifetime();
         else if (test == "barriers") barriers();
-        else if (test == "simulation") simulation();
+        else if (test == "simulation") { simulation(); simulated_results(); }
         else return 2;
         std::cout << "PASS\n";
         return 0;
