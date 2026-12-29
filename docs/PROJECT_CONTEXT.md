@@ -1,8 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**29 de diciembre de 2026 · 05.4 cerrada con limitaciones · 05.5-A con D44 físico pendiente**
+**29 de diciembre de 2026 · 05.5-A cerrada con limitaciones · 05.5-B autorizada para fixtures**
 
-- **[05.5-A · Punto de decisión](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).** El último intento confirma Sleep y retirada propia. El snapshot revocó la intención antes de `Off`. D44 sigue abierta bajo D166. [D168 Proposed](experiments/PHASE_05_05_AUTHORITY_REVIEW.md#propuesta-d168) plantea una excepción limitada para revisar. 05.5-B y Fase 06 requieren sus autorizaciones separadas.
+- **[05.5-A · Punto de decisión](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).** El último intento confirma Sleep y retirada propia. El snapshot revocó la intención antes de `Off`. D44 sigue abierta bajo D166. Renato aprobó [D168 y el cierre de 05.5-A](experiments/PHASE_05_05_A_CLOSURE.md) y dio [mandato específico para 05.5-B](experiments/PHASE_05_05_B_OWNER_MANDATE.md). La primera llamada exige pruebas dirigidas. Fase 06 conserva su puerta separada.
 
 - **[05.4 · Activation Readiness and Interaction Gate](experiments/GWinNOME-FASE-05-04-HANDOFF.md).** Evaluación experimental integrada, concesión exclusivamente sintética en pruebas, recorrido físico satisfactorio comunicado y autoridad de producción bloqueada. [Cierre](experiments/PHASE_05_04_CLOSURE.md). La comprobación causal de D44 pasa al [mandato 05.5-A](experiments/PHASE_05_05_OWNER_MANDATE.md). 05.5-B requiere acreditar las barreras, auditoría independiente y autorización operativa específica. [Informe D22/D44/D154](experiments/PHASE_05_04_AUTHORITY.md) · [Guía](experiments/PHASE_05_04_MANUAL.md).
 

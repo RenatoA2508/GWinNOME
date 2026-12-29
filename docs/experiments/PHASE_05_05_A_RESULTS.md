@@ -2,6 +2,8 @@
 
 [Protocolo dirigido](PHASE_05_05_D44_PROTOCOL.md) · [Custodia local](PHASE_05_05_EVIDENCE.md) · [Dictamen y propuesta](PHASE_05_05_AUTHORITY_REVIEW.md).
 
+[Cierre ACCEPTED WITH LIMITATIONS y D168](PHASE_05_05_A_CLOSURE.md).
+
 ## Entorno y revisión
 
 29 de diciembre de 2026. ASUS ROG Strix G16 G614PM, Windows 11 x64 build 26300.10251, sesión local, Explorer y DWM activos. `powercfg /a` anunció S0 Low Power Idle con red desconectada y sin S3. `powercfg /qh SCHEME_CURRENT SUB_BUTTONS PBUTTONACTION` confirmó **Suspender** para el botón físico tanto en corriente alterna como en batería. Ambas consultas fueron de solo lectura. El código de producción coincide con la revisión oficial auditada `05b42df31b254059a79287277f325f560248b929`. Los PE x64 ensayados son los binarios históricos de 05.4, con revisión de compilación `8d6814e3d8d0fee090f4243166c79cf5ee371bd3`. Sus SHA-256 coincidieron con los publicados en [05.4 Results](PHASE_05_04_RESULTS.md#binarios-y-custodia). El banco nativo de 05.4 incluye el suplemento `ccad5e4db6e3`. Solo se recompilaron los portables en 05.5-A, con la ampliación del simulador de pruebas registrada en `7e1bf83`.

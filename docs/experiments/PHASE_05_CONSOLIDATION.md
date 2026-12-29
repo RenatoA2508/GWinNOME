@@ -1,6 +1,6 @@
 # Activities Overview · matriz de integración para 05.5-A
 
-Los dictámenes de cada incremento se conservan en su expediente. El alcance operativo de la fila 05.5-B es condicional. ADR 0019 permanece Accepted en su alcance observacional y ADR 0020 Proposed. El cierre de la Fase 05 exige auditoría independiente y aprobación expresa.
+Los dictámenes de cada incremento se conservan en su expediente. [05.5-A quedó aceptada con limitaciones y D168 vigente](PHASE_05_05_A_CLOSURE.md). El [mandato operativo](PHASE_05_05_B_OWNER_MANDATE.md) limita 05.5-B a fixtures y exige pruebas dirigidas previas. ADR 0019 permanece Accepted en su alcance observacional y ADR 0020 Proposed. El cierre de la Fase 05 exige auditoría independiente y aprobación expresa.
 
 | Incremento | Función y evidencia reutilizable | Límite y siguiente comprobación |
 |---|---|---|
@@ -9,7 +9,7 @@ Los dictámenes de cada incremento se conservan en su expediente. El alcance ope
 | 05.3 · Accepted with Limitations | Hosts coordinados, selección compartida, Win32/Direct2D y PMv2. Un destino DWM propio y elegible, 20 relaciones agregadas, 60 s por apertura, retirada previa a transferencia. [Cierre](PHASE_05_03_CLOSURE.md) | Mantener fallbacks y excepciones de topología, DPI físico y foco. O12 sigue REVIEW. |
 | 05.4 · Accepted with Limitations | F8 evalúa, Enter selecciona, barreras revocan y Diagnósticos conserva una traza acotada. La simulación queda en pruebas. [Cierre](PHASE_05_04_CLOSURE.md) | Windows 34/35 completo por perfil y repeticiones separadas. Recorrido físico satisfactorio comunicado. La revocación causal en Modern Standby sigue abierta por falta de traza. |
 | 05.5-A · Verificación y preparación | Protocolo dirigido, custodia y revisión D22/D44/D154. Regresión de las fronteras integradas y ampliación de la simulación portable. [Resultados](PHASE_05_05_A_RESULTS.md) | Autoridad bloqueada. Cualquier dictamen físico se delimita al binario y alcance acreditados. |
-| 05.5-B · Puerta operativa | Diseño condicionado de solicitud única seguida de confirmación observacional con identidad. [Propuesta](PHASE_05_05_AUTHORITY_REVIEW.md) | Requiere acreditación de barreras, revisión independiente y autorización operativa de Renato. |
+| 05.5-B · Puerta operativa | Diseño condicionado de solicitud única seguida de confirmación observacional con identidad. [Propuesta](PHASE_05_05_AUTHORITY_REVIEW.md) | Revisión independiente y autorización de Renato acreditadas para D168. Pruebas previas y piloto pendientes. |
 
 | Oráculo integrado | Reutilización y verificación de 05.5-A | Pendiente para 05.5-B si se autoriza |
 |---|---|---|

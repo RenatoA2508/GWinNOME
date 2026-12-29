@@ -1,0 +1,13 @@
+# 05.5-B · mandato operativo específico de Renato
+
+El 29 de diciembre de 2026 Renato autorizó expresamente el piloto integrado exclusivamente con fixtures sintéticos en el ámbito de [D168](PHASE_05_05_A_CLOSURE.md#d168--excepción-de-entrada-al-piloto). El cierre documental de 05.5-A precede al cambio de código. Trabajo en `main` con commits locales.
+
+- Opt-in experimental apagado por defecto. Modo seguro y arranque ordinario carecen de autoridad. La frontera comprueba sitio, entorno, procedencia y continuidad de un fixture propio controlado y deniega lo desconocido.
+- Acción bilingüe propia «Activar ventana / Activate window». Enter selecciona y F8 evalúa. Un gesto nuevo crea su intención. Emisión, revalidación y consumo ocurren en el mismo manejo del gesto, con tope monotónico de 250 ms, sin cola, transferencia, persistencia ni espera de COM.
+- El ejecutor privado solicita `SetForegroundWindow` una vez. Registra el retorno separado de la confirmación por foreground e identidad. Verifica de inmediato y admite como máximo una lectura adicional dentro del límite provisional de 250 ms, cancelable por barrera. Retira Overview al confirmar y deja el foco en manos de Windows. Escape e intervención independiente siguen disponibles.
+- Antes de toda llamada real, los oráculos dirigidos en Release y Debug acreditan consumo único, revalidación, revocación, replay, caducidad, sustitución y destrucción, procedencia, foreground, sesión, escritorio, modalidad, minimización, protección, opt-in, modo seguro, energía y ámbito, con cero solicitudes en las rutas negativas. Off durante un permiso vigente debe recorrer la barrera de producción, revocar y retirar, con cero solicitudes y sin reproducción tras recuperarse.
+- El piloto contrasta dos fixtures identificables, normal y maximizado, verifica identidad, efectos colaterales y recuperación independiente, y mide las etapas relevantes. Detener ante un bypass, destino ajeno, efecto colateral o fallo de recuperación.
+
+Se excluyen restauración, cierre del destino, movimiento, redimensionamiento, cambio de escritorio, inyección, `AttachThreadInput`, forzado de foreground, APIs privadas de escritorio, elevación, nuevos hooks globales y cambios de preferencias del sistema.
+
+Aplican D79, D103 y D137. Reutilizar la evidencia previa y entregar ejecutables, matriz, resultados, guía y handoff. Aplicaciones cotidianas, DWM como transporte de previews, otros ámbitos y Fase 06 requieren mandatos separados. El piloto termina en la puerta de auditoría independiente de ChatGPT y aprobación de Renato. ADR 0020 conserva Proposed y Fase 05 sigue abierta. La publicación y los cambios de visibilidad requieren autorización expresa.

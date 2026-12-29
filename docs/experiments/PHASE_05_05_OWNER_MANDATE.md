@@ -8,7 +8,9 @@ Buscar evidencia original local accesible y, si falta, realizar una comprobació
 
 F8 sigue siendo exclusivamente evaluación. Enter conserva la selección local. La autoridad de producción sigue bloqueada. El cierre causal de D44 exige intención pendiente al recibir una señal energética física, revocación registrada, no reproducción, correlación UTC con entrada, salida y fase Sleep de Windows, y separación del resultado lógico, retirada DWM y operaciones COM.
 
-## 05.5-B · Alcance condicionado
+## 05.5-B · Condiciones del mandato inicial
+
+El [mandato operativo específico posterior](PHASE_05_05_B_OWNER_MANDATE.md) aplica la excepción de [D168](PHASE_05_05_A_CLOSURE.md).
 
 La acreditación de barreras abre revisión independiente de ChatGPT y una decisión operativa expresa de Renato. No concede por sí sola acceso al piloto. La propuesta se limita a una solicitud explícita de `SetForegroundWindow` para una ventana existente, visible, normal o maximizada, elegible y en el escritorio actual, con permiso de consumo único, revalidación inmediata y confirmación observacional acotada. Windows decide. Restauración, cierre, movimiento, redimensionamiento, cambio de escritorio, técnicas de forzado, APIs privadas e inyección de entrada quedan excluidos.
 

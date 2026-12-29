@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · D168 and the 05.5-B mandate
+
+- Recorded the independent review accepted by Renato, closure of 05.5-A with limitations, the scoped D168 exception and the separate operating mandate. [Closure](docs/experiments/PHASE_05_05_A_CLOSURE.md) · [Mandate](docs/experiments/PHASE_05_05_B_OWNER_MANDATE.md).
+
 ## 2026-12-29 · 05.5-A Controlled Window Activation and Overview Consolidation
 
 - Correlated the final G16 trace with Kernel-Power and SleepStudy. The intent was revoked by a snapshot before `Off`. Recorded proposed D168 for independent review and the conditional fixture pilot plan. [Results](docs/experiments/PHASE_05_05_A_RESULTS.md#último-intento-físico-con-traza-causal) · [Decision and pilot scope](docs/experiments/PHASE_05_05_AUTHORITY_REVIEW.md).
