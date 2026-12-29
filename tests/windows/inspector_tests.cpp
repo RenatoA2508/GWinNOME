@@ -785,7 +785,10 @@ void overview_causal_paths(std::wstring_view exe) {
     const auto evaluate = [&](HWND card, int count) {
         const auto prior = counter(app.body(), L"Inventory revision");
         overview_key(card, VK_F5);
-        CHECK(wait_for([&] { return counter(app.body(), L"Inventory revision") > prior; }));
+        CHECK(wait_for([&] {
+            const auto report = app.body();
+            return counter(report, L"Inventory revision") > prior && counter(report, L"Pending request") == 0;
+        }));
         overview_key(card, VK_RETURN);
         CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
         overview_key(card, VK_F8);
@@ -844,10 +847,13 @@ void overview_interaction(std::wstring_view exe) {
     app.click(103);
     CHECK(app.contains(L"Session power on"));
     const auto select_current = [&](HWND card) {
-        // Require a completed reconciliation after any fixture or host lifecycle work.
+        // Settle reconciliation and the desktop request before isolating the next cause.
         const auto prior = counter(app.body(), L"Inventory revision");
         overview_key(card, VK_F5);
-        CHECK(wait_for([&] { return counter(app.body(), L"Inventory revision") > prior; }));
+        CHECK(wait_for([&] {
+            const auto report = app.body();
+            return counter(report, L"Inventory revision") > prior && counter(report, L"Pending request") == 0;
+        }));
         overview_key(card, VK_RETURN);
         CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
     };
