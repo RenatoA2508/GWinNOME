@@ -1,0 +1,51 @@
+#pragma once
+#include "core/state.hpp"
+
+namespace gwin::overview {
+
+enum class Desktop { unknown, current, other, restricted, inconsistent, stale };
+enum class Visual { placeholder, minimized, uncertain };
+enum class Lifecycle { closed, opening, visible, revoking, closing };
+
+struct Card {
+    Token token;
+    Freshness freshness{};
+    Eligibility eligibility{};
+    Show show{};
+    std::optional<Rect> bounds;
+    std::optional<Id> monitor, owner;
+    bool has_owner{}, dialog{}, owner_disabled{}, disabled{}, fixture{};
+    Desktop desktop{};
+    Visual visual{};
+    bool selectable{};
+    bool operator==(const Card&) const = default;
+};
+
+bool can_open(const Snapshot&);
+
+class Model {
+public:
+    bool open(const Snapshot&, Id monitor);
+    bool show(Id generation);
+    bool update(const Snapshot&);
+    bool select(Token, Id generation);
+    void revoke();
+    void close();
+    void finish();
+
+    Lifecycle lifecycle() const { return lifecycle_; }
+    Id generation() const { return generation_; }
+    const std::vector<Card>& cards() const { return cards_; }
+    const std::optional<Token>& selection() const { return selection_; }
+
+private:
+    void project(const Snapshot&);
+    void retire(Lifecycle);
+
+    Lifecycle lifecycle_{};
+    Id generation_{}, revision_{}, epoch_{}, topology_{}, provider_{}, monitor_{};
+    std::vector<Card> cards_;
+    std::optional<Token> selection_;
+};
+
+} // namespace gwin::overview

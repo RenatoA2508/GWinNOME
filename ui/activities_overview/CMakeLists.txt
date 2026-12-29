@@ -1,0 +1,5 @@
+add_library(gwin-overview STATIC overview_model.cpp overview_layout.cpp)
+target_link_libraries(gwin-overview PUBLIC gwin-core)
+if(MSVC)
+    target_compile_options(gwin-overview PRIVATE /W4 /permissive- /utf-8)
+endif()
