@@ -3,9 +3,9 @@
 ## 04 · Integrated Core
 
 - A silent event loss or indistinguishable HWND reuse can escape observation. Known loss revokes continuity and requires authoritative resync. A partial read retains absent rows as uncertain. D22 keeps all IDs observational.
-- The STA may remain inside system COM after logical timeout. Quarantine prevents replacement and keeps the interface and inventory running. Conventional exit needs the worker to return. Independent termination is scoped to the exact application instance.
-- Active virtual desktop and monitor views are partial and time-dependent. Physical topology changes, session privacy and Modern Standby need the directed G16 checks. The G12 general REVIEW and D44 carry forward.
-- The first resource samples characterize Core in the tested session. D25 and D26, long-run handles, attribution and compatibility remain open. [Evidence](experiments/PHASE_04_RESULTS.md) · [Owner walkthrough](experiments/PHASE_04_MANUAL.md).
+- Spontaneous STA quarantine was observed with inventory current. Cause and frequency are unknown. A native COM call can outlast the logical deadline. A timer and late completion may repeat quarantine, publication and generation increments. That route was identified in source review without physical reproduction. An indefinite native block remains NOT MEASURED. Conventional exit needs the worker to return. Independent termination by PID applies to the exact instance.
+- Desktop observations may remain stale and monitor views are time-dependent. Future consumers must check `workspace_freshness` and applicable generations. The G16 walkthrough covered display and session transitions with limited detail. K09 and general G12 remain REVIEW, and D44 carries forward.
+- K14 remains REVIEW. Controlled physical idle, wakeups, attributable GPU activity, long-run stability and leaks remain open, along with D25 and D26. Compatibility is limited to the tested environments. [Closure and conditions](experiments/PHASE_04_CLOSURE.md#limitaciones-y-condiciones-para-incrementos-autorizados) · [Physical evidence](experiments/PHASE_04_PHYSICAL_PORTABLE.md).
 
 Initial priority reflects severity × uncertainty for the companion, with safety failures acting as release blockers. H/M/L indicate qualitative impact in order **performance / fidelity / stability / security / compatibility / maintenance**. Ratings are hypotheses. Each gate produces evidence before the risk is closed.
 

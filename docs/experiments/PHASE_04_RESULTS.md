@@ -1,4 +1,4 @@
-# Fase 04 · resultados consolidados para auditoría
+# Fase 04 · resultados consolidados y auditados
 
 GWinNOME Core inicia como aplicación convencional y publica un inventario de
 ventanas, monitores, capacidades y diagnóstico en un Inspector ES/EN. El
@@ -116,7 +116,7 @@ quedan sin dictamen. Los objetivos históricos de
 |---|---|
 | `c263ff38ad52c4c12075a124e845c600d0cb2e3b` | Cierre de Fase 03 y base autorizada para Core. |
 | `07c28f68a705333141faa55802106e490aabfc47` | Primera entrega ensayada. La matriz histórica, el problema de actividad e identidad y la salida WSL se conservan con esta revisión. |
-| `8181c3ddfd2431d3209ffc22b931771688771da9` | Windows x64 Release **24/24** y Debug **24/24**, 16 casos de Core y 8 regresiones dirigidas por configuración. Release SHA-256 `66c7c0fb86c1324477b66a5ab84ac27bd0e04913cb174c8149bfafcaf2d3c383`. Recorrido físico del propietario **PASS WITH LIMITATIONS** preliminar. |
+| `8181c3ddfd2431d3209ffc22b931771688771da9` | Windows x64 Release **24/24** y Debug **24/24**, 16 casos de Core y 8 regresiones dirigidas por configuración. Release SHA-256 `66c7c0fb86c1324477b66a5ab84ac27bd0e04913cb174c8149bfafcaf2d3c383`. Recorrido físico del propietario **PASS WITH LIMITATIONS**. |
 | `ea6b8140125ef2de41cccad8a199a42efc566d7c` | Revisión documental sobre el código corregido y HEAD comunicado de Fedora 45 nativo Release. **11/11 PASS** corroborados por el log recuperado. Renato comunicó 0 fallidas y 0,04 s de tiempo total real. También fue la base limpia local y remota verificada antes de esta consolidación. |
 
 La secuencia dirigida de 24 eventos bajó de 8 a 0 lecturas completas,
@@ -148,9 +148,15 @@ física y señala las rutas que comparten el mismo diagnóstico.
 | Riesgos residuales de Core | Pérdida silenciosa, vidas breves, reciclaje indistinguible, incertidumbre de GUID y lecturas concurrentes. Trabajo COM síncrono puede retener el STA e impedir salida limpia. Cuarentena con diagnóstico agregado que no identifica disparador ni trabajo físico. Nivel 1, usuario estándar, Explorer y DWM activos, Windows como autoridad de escritorios reales y recuperación independiente. |
 | NOT MEASURED | Bloqueo COM nativo indefinido y su salida limpia, frecuencia y causa de cuarentena, barrera de Modern Standby, reposo físico controlado de 60 s, recursos y estabilidad prolongados, fugas, wakeups, coste independiente del diagnóstico y actividad gráfica atribuible. Compatibilidad circunscrita a los entornos y rutas probados. |
 | Sin especificar en la evidencia física | Necesidad de F5 tras suspensión, estado del proveedor después del último reinicio, métricas de transiciones y detalle de Narrador por lengua/control. Las tres capturas y el exportado se conservan aquí como transcripción de los datos suministrados. |
-| Pendiente de decisión | Dictamen independiente por K01–K14, alcance y estado de los ADR propuestos y aprobación expresa de Renato. D79 y D103 orientan reutilización y pruebas proporcionales. |
+| Dictamen independiente | 5 PASS, 7 PASS WITH LIMITATIONS, 2 REVIEW y 0 FAIL. K09 y K14 conservan REVIEW y sus barreras. D79 y D103 orientan reutilización y pruebas proporcionales. |
 
-La Fase 04 queda **preparada para auditoría independiente de ChatGPT y
-aprobación expresa de Renato**. Fase 05 y posteriores permanecen sin
-autorización. [Matriz preliminar e histórica](PHASE_04_VALIDATION.md) ·
+ChatGPT verificó los resultados de los CTest publicados y las siete
+huellas de las trazas versionadas en el expediente auditado. La custodia
+de los originales locales y el SHA-256 de referencia del ejecutable Windows
+conservan la procedencia registrada antes de la auditoría.
+[Verificación y custodia](PHASE_04_CLOSURE.md#revisiones-y-verificación).
+
+**PHASE 04 — ACCEPTED WITH LIMITATIONS.** D22 y D44 permanecen vigentes.
+Fase 05 y posteriores permanecen sin autorización.
+[Cierre formal](PHASE_04_CLOSURE.md) · [Matriz definitiva e histórica](PHASE_04_VALIDATION.md) ·
 [Handoff](GWinNOME-FASE-04-HANDOFF.md).

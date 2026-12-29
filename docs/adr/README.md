@@ -22,26 +22,26 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0016 | [Incremental window observation](0016-incremental-observation.md) | Accepted · validated read-only [01B experiment](../experiments/PHASE_01B_CLOSURE.md) only |
 | 0017 | [Keyboard and gestures](0017-keyboard-gestures.md) | Accepted · validated [01C experimental architecture](../experiments/PHASE_01C_CLOSURE.md) only |
 | 0018 | [Reversible Explorer Integration](0018-reversible-explorer-integration.md) | Accepted · validated [01D experimental architecture](../experiments/PHASE_01D_CLOSURE.md) only |
-| 0019 | [Core integration boundaries](0019-core-integration.md) | Proposed · implementation authorized for Phase 04 |
+| 0019 | [Core integration boundaries](0019-core-integration.md) | Accepted · integrated observational architecture validated in [Phase 04](../experiments/PHASE_04_CLOSURE.md) |
 
 [Phase 02 formal closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental graphics priorities and maintains the status and scope in this index.
 
 [01B final review](../experiments/PHASE_01B_FINAL_VALIDATION.md) · [Owner decisions](../experiments/PHASE_01B_OWNER_APPROVAL.md). On 2026-12-13 D23 accepted 0016 within 01B only. Records 0007, 0008 and 0015 remain Proposed. The scope of 0005 is unchanged.
 
-## Revisión para la auditoría de Fase 04
+## Dictamen de Fase 04
 
-Las recomendaciones se limitan al Core ensayado. D127 mantiene Proposed
-los ADR generales 0007, 0008, 0013 y 0015. ADR 0019 sigue Proposed a la espera
-de auditoría y decisión expresa. [Matriz K01–K14](../experiments/PHASE_04_VALIDATION.md#cobertura-consolidada-de-la-revisión-corregida) ·
+D132 acepta ADR 0019 en el alcance observacional acreditado. D133 mantiene
+Proposed los ADR generales 0007, 0008, 0013 y 0015 y respeta los alcances
+históricos. D109 conserva la extensión a Core de los ADR 0002, 0011 y 0012. [Matriz K01–K14](../experiments/PHASE_04_VALIDATION.md#cobertura-consolidada-de-la-revisión-corregida) ·
 [Resultados y riesgos](../experiments/PHASE_04_RESULTS.md#límites-riesgos-y-resultados-abiertos).
 
-| ADR y estado | Evidencia favorable | Límite y recomendación para el dictamen |
+| ADR y estado | Evidencia favorable | Límite y condición de reutilización |
 |---|---|---|
-| 0007 · Proposed | Monoproceso modular de Nivel 1. K07 muestra aislamiento funcional y K12 respalda una ruta de terminación externa. | El proceso comparte el destino del STA al salir si la llamada no retorna. Mantener Proposed para producción. Evaluar si la recuperación acreditada basta para el Core observacional y pedir evidencia específica antes de considerar el coste de un proceso auxiliar según D107. |
-| 0008 · Proposed | Escritura única, replay, coalescencia acotada, revocación, descarte y mejora dirigida de 24 eventos en K01–K07. | Plazos lógicos, posible cuarentena repetida y recursos bajo carga prolongada abiertos. Mantener Proposed y limitar el dictamen a la concurrencia ensayada. Solicitar trazas dirigidas si afectan el dictamen sobre el STA. |
+| 0007 · Proposed | Monoproceso modular de Nivel 1. K07 muestra aislamiento funcional y K12 respalda una ruta de terminación externa. | El proceso comparte el destino del STA al salir si la llamada no retorna. La recuperación acreditada basta para el alcance observacional. Cualquier propuesta de proceso auxiliar requiere evidencia específica según D107. |
+| 0008 · Proposed | Escritura única, replay, coalescencia acotada, revocación, descarte y mejora dirigida de 24 eventos en K01–K07. | Plazos lógicos, posible cuarentena repetida y recursos bajo carga prolongada abiertos. La aceptación se circunscribe a la concurrencia ensayada. Las rutas que dependan del STA necesitan evidencia dirigida proporcional a su riesgo. |
 | 0013 · Proposed | Contratos internos tipados, snapshots y separación observación/autoridad. | D123 difiere ABI y runtime. Mantener Proposed hasta que exista un consumidor y se evalúen permisos, versiones y cuotas. |
 | 0015 · Proposed | Mediciones de arranque, costes de reconciliación y muestras cortas de CPU, memoria y objetos. | K14 sigue REVIEW. Mantener los presupuestos de D126. Validar mediciones prolongadas y costes atribuibles antes de convertirlas en un dictamen de producto. |
-| 0019 · Proposed | Límites Core portable, adaptadores, aplicación e Inspector probados por replay, integración nativa y recorrido con recuperación. | Evaluar aceptación exclusivamente experimental de Core, si la auditoría considera suficientes el aislamiento funcional, la recuperación y los límites K01–K14. Dejar expresas las brechas COM, energía, compatibilidad y duración. |
+| 0019 · Accepted en Fase 04 | Límites Core portable, adaptadores, aplicación e Inspector probados por replay, integración nativa y recorrido con recuperación. | Aceptación exclusivamente de la arquitectura integrada y observacional acreditada. Persisten las brechas COM, energía, compatibilidad y duración del cierre. |
 | 0002, 0011 y 0012 · Accepted en su alcance | D109 extiende C++20, MSVC x64, SDK Windows, CMake/CTest y la política de dependencias a Core. Windows Release/Debug y GCC nativo Fedora respaldan el alcance ensayado. Los CMake de Core enlazan bibliotecas internas, estándar y del SDK. | Conservar la extensión aprobada y delimitar el dictamen a los entornos probados. Fedora acredita el objetivo portable; la interfaz y los adaptadores Windows tienen sus propias pruebas. |
 
 D22, D44, D79, D103 y REVIEW general de G12 siguen vigentes. ADR 0006

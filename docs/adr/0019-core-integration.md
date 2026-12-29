@@ -1,13 +1,18 @@
 # ADR 0019 · Core integration boundaries
 
-**Status** Proposed for acceptance after Phase 04 validation. Renato authorized
-implementation in [D105–D129](../experiments/PHASE_04_OWNER_APPROVAL.md).
+**Status** Accepted exclusively for the integrated observational architecture
+validated in Phase 04 under D132. [Formal closure](../experiments/PHASE_04_CLOSURE.md) ·
+[Owner authorization](../experiments/PHASE_04_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026).
 
-**Decision under test.** One standard-user companion with a main-thread state
-writer and optional pumped STA for public workspace observation. The portable
-domain is a static library, the Windows adapters are a static library, and the
-application and Inspector form the Windows executable. Snapshots carry projected
-logical IDs. Observation identifiers convey zero authority over foreign windows.
+**Accepted architecture.** One modular standard-user companion with a
+main-thread logical state writer, a bounded event queue, incremental
+reconciliation and authoritative readback. The portable domain and Windows
+adapters are separate static libraries. The application and bilingual Session
+Inspector form the Windows executable with typed internal contracts,
+Direct2D/DirectWrite and native Win32 fallback, safe mode and independent
+recovery. Immutable snapshots carry observational IDs. An optional pumped STA
+supplies generation-correlated results for public workspace observation.
+Explorer and DWM remain active. Windows retains authority over real desktops.
 
 **Alternatives.** A thread for all observation would add asynchronous ordering
 to the main inventory and couple its freshness to Windows calls with different
@@ -24,16 +29,21 @@ limited recovery coverage are recorded in the [design](../experiments/PHASE_04_D
 [protocol](../experiments/PHASE_04_TEST_PROTOCOL.md) and
 [validation](../experiments/PHASE_04_VALIDATION.md).
 
-**Evidence for audit.** The corrected Windows build passed 24/24 directed tests
+**Audited evidence.** The corrected Windows build passed 24/24 directed tests
 in Release and Debug. Renato's native Fedora 45 run passed 11/11. His G16
-walkthrough receives a provisional PASS WITH LIMITATIONS. A spontaneous STA
+walkthrough received PASS WITH LIMITATIONS. A spontaneous STA
 quarantine occurred in normal operation with the inventory still current.
 [Physical and portable evidence](../experiments/PHASE_04_PHYSICAL_PORTABLE.md).
 
-**Pending validation.** Independent audit, explicit owner approval, sustained
-resource use, the cause and frequency of spontaneous quarantine, an indefinite
-native COM block, and the internal Modern Standby barrier.
-The monoprocess shares fate with the STA during shutdown if COM never returns.
-Windows can terminate the identified instance independently. That is an
-emergency path. D22, D44 and REVIEW general of G12 remain in effect.
-ADRs 0007, 0008, 0013 and 0015 remain Proposed.
+**Remaining limits.** Sustained resource use, the cause and frequency of
+spontaneous quarantine, an indefinite native COM block, and the internal
+Modern Standby barrier remain open. A logical deadline can revoke a request
+while the physical call continues. If COM never returns, the process can
+remain alive during shutdown. Windows can terminate the identified instance
+as an independent emergency route. Consumers of desktop membership must
+check `workspace_freshness` and the applicable generations since prior
+observations can be stale. Compatibility is limited to the tested
+environments. K09 and K14 remain REVIEW. D22, D44 and the general G12 REVIEW
+remain in effect. ADRs 0007, 0008, 0013 and 0015 remain Proposed. External
+mutation, capture, private integration, Explorer replacement and global
+hotkeys are outside the accepted boundary. [Residual risks](../experiments/PHASE_04_CLOSURE.md#limitaciones-y-condiciones-para-incrementos-autorizados).

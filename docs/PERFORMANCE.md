@@ -1,6 +1,6 @@
 # Performance budgets and measurement protocol
 
-Phase 04 keeps the existing budgets below. The integrated measurements sample startup, inventory, provider, projection, bounded idle resources and exit. The test's wall-clock probes include launch and sampling overhead. Wakeups, GPU activity, cold startup and long-run stability require additional characterization when relevant. D25 and D26 remain tracked. [Core data and limits](experiments/PHASE_04_RESULTS.md).
+Phase 04 keeps the existing budgets below. The integrated measurements sample startup, inventory, provider, projection, bounded idle resources and exit. The test's wall-clock probes include launch and sampling overhead. K14 remains REVIEW after formal acceptance. The roughly 12-second samples characterize those runs. Windows capture activity prevented a controlled physical 60-second sample. Wakeups, attributable GPU activity, cold startup, long-run stability and leaks require separate characterization when authorized and relevant. D25 and D26 remain open. [Core data and limits](experiments/PHASE_04_RESULTS.md).
 
 The opening table lists product design targets. The [01A trials](experiments/PHASE_01A_CLOSURE.md) characterize a synthetic preview PoC only. Product budgets remain proposed. The decision metric is incremental impact over a matched Windows baseline. Also report absolute consumption so a shifting baseline cannot conceal a regression.
 

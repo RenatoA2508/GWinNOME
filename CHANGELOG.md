@@ -1,8 +1,12 @@
 # Changelog
 
+## 2026-12-28 · Phase 04 formal closure
+
+- Recorded **ACCEPTED WITH LIMITATIONS** and D130–D138 after independent ChatGPT audit and Renato’s express approval. The final K01–K14 matrix retains two REVIEW findings. ADR 0019 is accepted only for the validated observational Core. D22 and D44 remain in effect. Phase 05 and later are unauthorized. [Closure](docs/experiments/PHASE_04_CLOSURE.md) · [Handoff](docs/experiments/GWinNOME-FASE-04-HANDOFF.md).
+
 ## 2026-12-28 · Phase 04 audit dossier
 
-- Consolidated the native Fedora 45 evidence (11/11), Renato’s physical walkthrough and the normal-operation STA quarantine observation. Preserved the original K01–K14 matrix and added preliminary coverage for the corrected build. Independent audit and explicit owner approval remain pending. [Results](docs/experiments/PHASE_04_RESULTS.md) · [Evidence](docs/experiments/evidence/04/README.md).
+- Consolidated the native Fedora 45 evidence (11/11), Renato’s physical walkthrough and the normal-operation STA quarantine observation. Preserved the original K01–K14 matrix and added preliminary coverage for the corrected build. The dossier was delivered for independent audit and explicit owner approval. [Results](docs/experiments/PHASE_04_RESULTS.md) · [Evidence](docs/experiments/evidence/04/README.md).
 
 ## Phase 04 · Physical walkthrough follow-up
 
@@ -14,7 +18,7 @@
 
 ## 2026-12-28 · Phase 03 formal closure
 
-- Recorded Renato's acceptance with limitations and D97–D104 following the independent audit. Accepted ADR 0006 within the experimental observation and synthetic-policy scope, preserved the evidence and limitations, and recorded that Phase 04 and later phases are not authorized. [Closure](docs/experiments/PHASE_03_CLOSURE.md) · [Handoff](docs/experiments/GWinNOME-FASE-03-HANDOFF.md).
+- Recorded Renato's acceptance with limitations and D97–D104 following the independent audit. Accepted ADR 0006 within the experimental observation and synthetic-policy scope, preserved the evidence and limitations, and recorded that Phase 04 and later lacked authorization at the Phase 03 closure. [Closure](docs/experiments/PHASE_03_CLOSURE.md) · [Handoff](docs/experiments/GWinNOME-FASE-03-HANDOFF.md).
 
 ## 2026-12-28 · Phase 03 Workspace Explorer experiment
 

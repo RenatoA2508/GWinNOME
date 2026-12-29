@@ -105,7 +105,7 @@ D22, D44, D79, D103 y D111–D115 mantienen su alcance.
 
 Release para repetir el recorrido `out/core04-followup/build/app/Release/gwinnome.exe`.
 SHA-256 `66c7c0fb86c1324477b66a5ab84ac27bd0e04913cb174c8149bfafcaf2d3c383`.
-La auditoría independiente y la aprobación de Renato siguen pendientes.
+La auditoría independiente y la aprobación de Renato constan en el [cierre formal](PHASE_04_CLOSURE.md).
 [Evidencia y reproducción](evidence/04/event-followup/README.md).
 
 ## Protocolo del recorrido dirigido en la G16

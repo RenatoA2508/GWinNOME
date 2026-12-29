@@ -1,8 +1,8 @@
 # Architecture proposal
 
-## Phase 04 implementation
+## Accepted Phase 04 observational Core
 
-`gwinnome.exe` runs as one process. The main UI thread owns the central registry and reduces observations into immutable snapshots. The optional STA contributes only correlated results by value. Dependencies run from app to portable core, Windows adapters and Inspector. The Inspector reads projected IDs and issues local typed intents. The sections below preserve the broader architecture proposal and historical experiment designs. [Phase 04 design](experiments/PHASE_04_DESIGN.md) · [ADR 0019](adr/0019-core-integration.md).
+`gwinnome.exe` runs as one process. The main UI thread owns the central registry and reduces observations into immutable snapshots. The optional STA contributes only correlated results by value. Dependencies run from app to portable core, Windows adapters and Inspector. The Inspector reads projected IDs and issues local typed intents. D132 accepts this integrated observational boundary under ADR 0019. Consumers of desktop membership must check `workspace_freshness` and applicable generations before using retained observations. The sections below preserve the broader architecture proposal and historical experiment designs. [Phase 04 closure](experiments/PHASE_04_CLOSURE.md) · [Phase 04 design](experiments/PHASE_04_DESIGN.md) · [ADR 0019](adr/0019-core-integration.md).
 
 The owner approved modular, event-driven C++ and companion-first integration. Process count, thread allocation, graphics technology and workspace backend remain proposals. Keep policy deterministic and platform side effects observable. Start with one interactive standard-user process. Separate recovery invocation is available from outside it; only persistent external mutations justify a short-lived independent guardian. DWM and Explorer remain OS-owned. [Decision records](adr/README.md)
 

@@ -1,7 +1,7 @@
 # Fase 04 · validación física y portable
 
 Consolidación del 28 de diciembre de 2026 para la auditoría independiente.
-La calificación física preliminar es **PASS WITH LIMITATIONS**. Renato
+La calificación física confirmada por la auditoría es **PASS WITH LIMITATIONS**. Renato
 realizó el recorrido y la ejecución portable en la ASUS ROG Strix G16.
 Codex cotejó los registros Fedora y revisó el código. La campaña y el
 recorrido se conservan como ejecuciones del propietario.
@@ -160,4 +160,4 @@ los símbolos que sustentan la lectura.
   [platform/windows/workspaces.cpp](https://github.com/RenatoA2508/GWinNOME/blob/8181c3ddfd2431d3209ffc22b931771688771da9/platform/windows/workspaces.cpp) ·
   [app/main.cpp](https://github.com/RenatoA2508/GWinNOME/blob/8181c3ddfd2431d3209ffc22b931771688771da9/app/main.cpp)
 
-[Resultados consolidados](PHASE_04_RESULTS.md) · [Matriz preliminar](PHASE_04_VALIDATION.md#cobertura-consolidada-de-la-revisión-corregida).
+[Resultados consolidados](PHASE_04_RESULTS.md) · [Matriz definitiva](PHASE_04_VALIDATION.md#cobertura-consolidada-de-la-revisión-corregida).

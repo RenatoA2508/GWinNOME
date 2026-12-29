@@ -4,7 +4,9 @@ Renato, propietario de GWinNOME, aprobó expresamente el cierre de **03 · Works
 
 **D22, D44 Y D79 PERMANECEN VIGENTES.**
 
-**PHASE 04 AND SUBSEQUENT PHASES — NOT AUTHORIZED.**
+**Estado al cierre de 03. PHASE 04 AND SUBSEQUENT PHASES — NOT AUTHORIZED.**
+
+El estado posterior de Core consta en el [cierre de Fase 04](PHASE_04_CLOSURE.md).
 
 ## Auditoría independiente y verificación de cierre
 
@@ -52,4 +54,4 @@ D98 acepta ADR 0006 exclusivamente para la alternativa C experimental. Incluye l
 
 El backend de producción, las mutaciones en escritorios reales o ventanas externas, la integración COM privada, la captura WGC y las operaciones afectadas por D22/D44 quedan fuera de esta aceptación. El [handoff](GWinNOME-FASE-03-HANDOFF.md#componentes-reutilizables) identifica el ejecutable, los componentes acreditados y sus condiciones de reutilización. Una integración en GWinNOME Core o Activities Overview requiere su propia autorización. D79 sigue rigiendo el desarrollo incremental y D103 limita cualquier repetición a necesidades técnicas demostradas dentro de incrementos autorizados.
 
-D104 autorizó exclusivamente este cierre documental y sus commits locales en `main`. La Fase 04 y todas las posteriores requieren autorización expresa e independiente de Renato. [Contexto](../PROJECT_CONTEXT.md) · [Roadmap](../ROADMAP.md).
+D104 autorizó exclusivamente este cierre documental y sus commits locales en `main`. Al cerrar 03, las fases posteriores quedaron sujetas a autorización expresa e independiente de Renato. [Contexto](../PROJECT_CONTEXT.md) · [Roadmap](../ROADMAP.md).
