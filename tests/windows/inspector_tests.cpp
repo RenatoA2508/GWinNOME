@@ -735,7 +735,13 @@ std::wstring causal_record(const Child& app, std::wstring_view origin_action) {
 }
 
 void check_causal_revoke(const Child& app, std::wstring_view origin_action) {
-    CHECK(app.contains(origin_action));
+    if (!app.contains(origin_action)) {
+        const auto report = app.body();
+        const auto history = report.find(L"causal_version=");
+        std::wcerr << L"Missing revocation " << origin_action << L'\n';
+        if (history != report.npos) std::wcerr << report.substr(history, 6000);
+        throw std::runtime_error("missing causal revocation");
+    }
     const auto record = causal_record(app, origin_action);
     const auto before = record.find(L"  causal_before");
     const auto after = record.find(L"  causal_after");
