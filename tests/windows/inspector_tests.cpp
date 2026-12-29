@@ -801,7 +801,6 @@ void preview_lifecycle(std::wstring_view exe) {
 }
 
 void preview_resources(std::wstring_view exe) {
-    std::vector<Window> sources;
     auto measure = [](const Child& app, const char* stage, size_t fixtures) {
         const auto before = sample(app);
         const auto start = Clock::now();
@@ -811,16 +810,29 @@ void preview_resources(std::wstring_view exe) {
                   << " cpu_100ns=" << after.cpu - before.cpu << " private_bytes=" << after.bytes
                   << " handles=" << after.handles << " USER=" << after.user << " GDI=" << after.gdi << '\n';
     };
-    for (const size_t size : {1, 5, 10, 20}) {
-        while (sources.size() < size) sources.push_back(preview_fixture());
-        for (const bool enabled : {false, true}) {
-            Child app(exe, enabled ?
-                L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-workspace-unavailable" :
-                L"--en --overview-fixtures-only --simulate-workspace-unavailable");
-            app.ready();
+    for (const bool enabled : {true, false}) {
+        std::vector<Window> sources;
+        sources.push_back(preview_fixture());
+        Child app(exe, enabled ?
+            L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-workspace-unavailable" :
+            L"--en --overview-fixtures-only --simulate-workspace-unavailable");
+        app.ready();
+        std::cout << "preview_profile=" << (enabled ? "dwm" : "placeholders") << '\n';
+        for (const size_t size : {1, 5, 10, 20}) {
+            while (sources.size() < size) sources.push_back(preview_fixture());
+            app.click(100);
+            CHECK(wait_for([&] {
+                const auto report = app.body();
+                constexpr std::wstring_view marker = L"GWinNOME test window #";
+                size_t count{};
+                for (auto at = report.find(marker); at != report.npos; at = report.find(marker, at + marker.size()))
+                    ++count;
+                return count == size;
+            }));
             app.click(103);
             CHECK(app.contains(L"Workspace STA  Unavailable"));
             measure(app, "closed", size);
+            const auto baseline = enabled ? app.body() : std::wstring{};
             auto host = enabled ? open_preview_test(app) : open_overview(app);
             size_t visible{};
             CHECK(wait_for([&] {
@@ -854,17 +866,20 @@ void preview_resources(std::wstring_view exe) {
                 CHECK(preview_count(app, 0) && preview_counter(app, L" uncertain ") == 0);
                 const auto end = app.body();
                 CHECK(counter(end, L" registered ") == counter(end, L" removed ") + counter(end, L" invalidated "));
+                const auto delta = [&](std::wstring_view field) {
+                    return counter(end, field) - counter(baseline, field);
+                };
                 std::cout << "preview fixtures=" << size << " linked_first_page=" << visible
-                          << " peak=" << counter(end, L" peak ") << " registered=" << counter(end, L" registered ")
-                          << " updated=" << counter(end, L" updated ") << " removed=" << counter(end, L" removed ")
-                          << " invalidated=" << counter(end, L" invalidated ") << " errors=" << counter(end, L" errors ")
-                          << " retries=" << counter(end, L" retries ") << " register_us=" << counter(end, L" register_us ")
-                          << " update_us=" << counter(end, L" update_us ") << " remove_us=" << counter(end, L" remove_us ")
+                          << " peak=" << counter(end, L" peak ") << " registered=" << delta(L" registered ")
+                          << " updated=" << delta(L" updated ") << " removed=" << delta(L" removed ")
+                          << " invalidated=" << delta(L" invalidated ") << " errors=" << delta(L" errors ")
+                          << " retries=" << delta(L" retries ") << " register_us=" << delta(L" register_us ")
+                          << " update_us=" << delta(L" update_us ") << " remove_us=" << delta(L" remove_us ")
                           << " first_link_us=" << counter(end, L" first_link_us ") << '\n';
             }
             measure(app, "after_close", size);
-            app.exit();
         }
+        app.exit();
     }
 }
 }

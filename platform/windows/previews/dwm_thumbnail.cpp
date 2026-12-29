@@ -30,6 +30,7 @@ bool DwmPreviews::begin(HWND destination, previews::Stamp stamp) {
         return false;
     }
     stamp_ = stamp;
+    metrics_.first_link = {};
     started_ = now();
     return true;
 }

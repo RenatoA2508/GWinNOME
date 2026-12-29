@@ -20,3 +20,7 @@ Ejecutar casos portables y Windows Release/Debug sobre la revisión registrada. 
 | O12 | Medir 1, 5, 10 y 20 fuentes controladas. Tomar base cerrada, abierta en 05.1 y abierta con DWM; incluir Win32 si aplica. Registrar registros, updates, retiradas, inválidos, errores y reintentos, tiempo acumulado de llamadas, primer enlace interno, CPU, bytes privados, handles, USER y GDI. Probar >20 fuentes y cambio de página. GPU, memoria gráfica y primera imagen visible requieren oráculo propio. |
 
 Las pruebas automatizadas pueden alterar solamente ventanas fixture propias del banco. Clasificar las pruebas físicas y ópticas desde la guía. Conservar excepciones, estados NOT MEASURED y el REVIEW de O12 de 05.1. No extrapolar la afinidad ni la escala de fixtures a aplicaciones sin observación.
+
+### Control de foco del banco
+
+Tras una denegación de primer plano en la campaña preliminar, repetir O12 con un proceso por perfil y conservar su Inspector entre densidades. Abrir y cerrar el Overview en el mismo proceso para cada una. En ambas series, los fixtures aumentan de 1 a 5, 10 y 20 y se comprueba el inventario antes de medir. El modo DWM se mide primero. Las muestras mayores pueden incluir calentamiento de aperturas previas. El oráculo exige primer plano del host hijo para el perfil DWM y mantiene la restricción de Windows si no se concede.
