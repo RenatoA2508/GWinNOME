@@ -45,12 +45,27 @@ Raíz local ignorada `out/overview055/windows-b/`. Los logs de comparación se l
 | `Release-gate-85fbbaa.log` | `B219D7371F70BE3FB619CDDD7B2BE7D248DD2C9D7322CE0B59B73E481C887B0D` |
 | `Debug-gate-85fbbaa.log` | `EDAFB1F84930C11A273F33F2013137F7F9FFB2750FA2EA8F8B7B6A428BB52D59` |
 | `piloto-85fbbaa.txt` | `8CB9EF9D095FFDF1A16538BFB87985E7F4BE598D041B8187217FF4CE2D731B71` |
+| `piloto-20261229T233731Z.txt` | `7E3A9CBC05B08B626476BB7A81DFB8AC4645C88BDCE93DB313577E75374C4397` |
+| `tests/Release/gwin-core-native-tests.exe` (ejemplar local cotejado) | `563914FCA1043D8419778C7269B64F4B895E45BC5989F3CCDC7733FB2921E458` |
 
 ## Piloto físico y decisión
 
 El banco físico Release abrió el Inspector y los dos fixtures, acreditó A normal y B maximizada, y leyó su geometría y escritorio iniciales. Agotó los 90 s esperando el primer gesto reconocido. El registro final muestra `gestures=0 issued=0 consumed=0 requests=0 accepted=0 confirmed=0`. El banco terminó su propia instancia y la comprobación de procesos posterior encontró sólo las instancias históricas. El intento queda **NOT MEASURED** para activación, con cero solicitudes reales. La espera agotada es la causa del código de salida del banco.
 
-El recorrido con gestos físicos queda pendiente para acreditar la llamada real, su retorno, foreground por identidad, retirada, geometría, escritorio, minimización y ausencia de replay en A y B. La [guía](PHASE_05_05_B_MANUAL.md) permite repetir únicamente el recorrido interactivo sobre el Release acreditado. La decisión sobre aceptación de 05.5-B corresponde a la auditoría independiente y a Renato.
+Renato completó después el recorrido físico Release con **2/2 PASS**. El TXT original de 1.198 bytes se localizó en la ruta prescrita por la guía. Su nombre indica inicio el 29 de diciembre de 2026 a las 23:37:31 UTC y sus metadatos locales registran última escritura a las 23:38:07 UTC. Coinciden las líneas de resultados con la salida comunicada por Renato. La huella del Release local coincide con la publicada. El TXT carece de hashes incrustados de los ejecutables, por lo que la procedencia se respalda con el cotejo del original, el procedimiento, el binario conservado y la revisión auditada. Se preservó el original y se verificó una copia byte a byte por SHA-256 junto con `SHA256SUMS` en `evidence-physical-20261229T233731Z/` dentro de la raíz ignorada.
+
+`physical_fixture_pilot` y `pilot_pair` en `tests/windows/inspector_tests.cpp`, revisión oficial `9de0693c38ecadb5ae33b111e1fca4a6ed5037f8`, verifican contra los handles de los dos fixtures. Cada paso exige contadores exactos de gestos, permisos emitidos y consumidos, solicitudes y aceptaciones, cero permisos pendientes y confirmación para el destino esperado. Verifica foreground y retirada de Overview, compara geometría, pertenencia de escritorio, minimización y maximización de ambos fixtures y comprueba de nuevo foreground y contador tras 350 ms. La recuperación exige código 91 del PID exacto, salida del hijo, retirada de superficies y continuidad de Explorer.
+
+| Medida física Release | A normal | B maximizada |
+|---|---:|---:|
+| Revalidación | 1,836 ms | 1,9947 ms |
+| Emisión | 300 ns | 400 ns |
+| Consumo | 100 ns | 100 ns |
+| Solicitud | 3,5076 ms | 2,8164 ms |
+| Confirmación | 3,7134 ms | 3,1032 ms |
+| Retirada de Overview | 18,166 ms | 13,514 ms |
+
+Arranque hasta controles 280 ms y recuperación independiente 19 ms. La confirmación y la solicitud se miden desde el mismo inicio de solicitud. Son muestras individuales y la salida carece de identificación del método de entrada por gesto. [Cierre aceptado con limitaciones](PHASE_05_05_B_CLOSURE.md).
 
 ## Referencias técnicas consultadas el 29 de diciembre de 2026
 

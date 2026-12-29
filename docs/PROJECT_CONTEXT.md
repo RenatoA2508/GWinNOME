@@ -1,8 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**29 de diciembre de 2026 · 05.5-A cerrada con limitaciones · 05.5-B integrada y verificada en banco**
+**29 de diciembre de 2026 · Fase 05 — ACCEPTED WITH LIMITATIONS · preparación técnica de Fase 06**
 
-- **[05.5-B · Controlled Window Activation](experiments/GWinNOME-FASE-05-05-B-HANDOFF.md).** `gwinnome.exe` incorpora la acción exclusiva para fixtures de la G16 vinculada al build local. Pruebas dirigidas Release y Debug, Off con permiso vigente y recuperación por PID verificados. [Resultados](experiments/PHASE_05_05_B_RESULTS.md) · [Guía física](experiments/PHASE_05_05_B_MANUAL.md) · [Matriz](experiments/PHASE_05_CONSOLIDATION.md). Los dos gestos físicos y la auditoría independiente de 05.5-B siguen pendientes.
+- **[05.5-B · Controlled Window Activation](experiments/GWinNOME-FASE-05-05-B-HANDOFF.md).** `gwinnome.exe` incorpora la acción exclusiva para fixtures de la G16 vinculada al build local. Pruebas dirigidas Release y Debug, Off con permiso vigente y recuperación por PID verificados. [Resultados](experiments/PHASE_05_05_B_RESULTS.md) · [Guía física](experiments/PHASE_05_05_B_MANUAL.md) · [Matriz](experiments/PHASE_05_CONSOLIDATION.md). Renato completó el piloto físico Release 2/2 y aprobó la auditoría independiente. [Cierre 05.5-B](experiments/PHASE_05_05_B_CLOSURE.md) · [Cierre consolidado de Fase 05](experiments/PHASE_05_CLOSURE.md). La implementación de 06.1 requiere autorización expresa.
 
 - **[05.5-A · Punto de decisión](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).** El último intento confirma Sleep y retirada propia. El snapshot revocó la intención antes de `Off`. D44 sigue abierta bajo D166. Renato aprobó [D168 y el cierre de 05.5-A](experiments/PHASE_05_05_A_CLOSURE.md) y dio [mandato específico para 05.5-B](experiments/PHASE_05_05_B_OWNER_MANDATE.md). La primera llamada exige pruebas dirigidas. Fase 06 conserva su puerta separada.
 

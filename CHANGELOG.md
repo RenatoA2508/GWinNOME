@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · Phase 05 closure
+
+- Recorded acceptance with limitations of 05.5-B and Phase 05, the owner's two-fixture physical Release pilot, evidence custody, and the separate acceptance recommendation for ADR 0020. [Consolidated closure](docs/experiments/PHASE_05_CLOSURE.md).
+
 ## 2026-12-29 · 05.5-B controlled activation
 
 - Integrated an opt-in bilingual action limited to fixtures launched by the qualified G16 instance. The short-lived private permit is revalidated and consumed before a single request. Windows foreground and identity confirmation govern withdrawal of Overview. Added directed checks and a physical observation route in the existing native bank. [Mandate](docs/experiments/PHASE_05_05_B_OWNER_MANDATE.md) · [Demonstration](docs/experiments/PHASE_05_05_B_MANUAL.md).

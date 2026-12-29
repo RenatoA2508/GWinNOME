@@ -30,6 +30,8 @@ The latest trace identifies a snapshot revocation before physical `Off`. Renato 
 
 ## Follow-up and acceptance
 
+Renato accepted 05.5-B and Phase 05 with limitations. The G16 Release pilot confirmed both fixtures. ADR 0020 remains Proposed pending a separate owner decision on the accredited architecture and the exact D168 fixture exception. [Closure and recommendation](../experiments/PHASE_05_CLOSURE.md).
+
 05.1 and [05.2](../experiments/PHASE_05_02_CLOSURE.md) are accepted within their tested limits. Specific optical and physical energy evidence remains open for experimental DWM. The owner accepted [05.3 with limitations](../experiments/PHASE_05_03_CLOSURE.md) and [05.4 with limitations](../experiments/PHASE_05_04_CLOSURE.md). D165–D167 define the conditions for [05.5](../experiments/PHASE_05_05_OWNER_MANDATE.md). ADR 0005 retains its historical experimental scope. External activation, restoration and close require separate gates. D22, D44, D25, D26, K09, K14, O12 and the general G12 REVIEW retain their prior scope. [05.2 validation](../experiments/PHASE_05_02_VALIDATION.md)
 
 ## Technical sources
