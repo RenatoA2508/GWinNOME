@@ -710,11 +710,11 @@ void overview_interaction(std::wstring_view exe) {
     const GUID session_display{0x2b84c20e, 0xad23, 0x4ddf, {0x93, 0xdb, 0x05, 0xff, 0xbd, 0x7e, 0xfc, 0xa5}};
     struct DisplayMessage { GUID setting; DWORD length; DWORD data; } payload{session_display, sizeof(DWORD), 0};
     const auto data = reinterpret_cast<LPARAM>(&payload);
-    CHECK(windows::session_display_status(data) == 0);
+    CHECK(windows::session_display_status(data) == DWORD{0});
     payload.data = 1;
-    CHECK(windows::session_display_status(data) == 1);
+    CHECK(windows::session_display_status(data) == DWORD{1});
     payload.data = 2;
-    CHECK(windows::session_display_status(data) == 2);
+    CHECK(windows::session_display_status(data) == DWORD{2});
     payload.length = 0;
     CHECK(windows::session_display_status(data) == MAXDWORD);
     const auto shell = GetShellWindow();
@@ -854,7 +854,8 @@ void overview_interaction(std::wstring_view exe) {
 
 void preview_lifecycle(std::wstring_view exe) {
     auto source = preview_fixture();
-    Child app(exe, L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-workspace-unavailable");
+    Child app(exe, L"--en --experimental-dwm-previews --overview-fixtures-only --simulate-workspace-unavailable "
+                   L"--experimental-activation-assessment");
     app.ready();
     auto host = open_preview_test(app);
     CHECK(preview_count(app, 1));
@@ -873,6 +874,11 @@ void preview_lifecycle(std::wstring_view exe) {
     CHECK(PostMessageW(host, WM_LBUTTONUP, 0, MAKELPARAM(interior.x, interior.y)));
     CHECK(wait_for([&] { return includes(text(card), L"(selected)"); }));
     CHECK(GetForegroundWindow() == host && !IsIconic(source.get()));
+    overview_key(card, VK_F8);
+    CHECK(app.contains(L"evaluations=1") && app.contains(L"Authority blocked · Execution none"));
+    CHECK(preview_counter(app, L"DWM active ") == 1 &&
+          preview_counter(app, L" registered ") == original_register && GetForegroundWindow() == host);
+    std::cout << "assessment_with_dwm_active=1 registered_unchanged=1 foreground_unchanged=1\n";
     CHECK(SetWindowPos(host, nullptr, 0, 0, window.right - window.left - 96, window.bottom - window.top - 64,
                        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE));
     CHECK(wait_for([&] {
