@@ -39,6 +39,8 @@
 
 [05.2 handoff](docs/experiments/GWinNOME-FASE-05-02-HANDOFF.md) records the experimental DWM transport, remaining validation and next authorization gate.
 
+[05.5-A handoff](docs/experiments/GWinNOME-FASE-05-05-A-HANDOFF.md) records the directed verification, evidence custody and pending causal D44 test. The 05.5-B gate remains closed.
+
 [05.4 handoff](docs/experiments/GWinNOME-FASE-05-04-HANDOFF.md) records the integrated assessment, closure and remaining causal D44 validation. The production activation authority remains blocked.
 
 [05.3 handoff](docs/experiments/GWinNOME-FASE-05-03-HANDOFF.md) records the coordinated multi-monitor implementation and its formal closure.

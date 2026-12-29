@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · 05.5-A Controlled Window Activation and Overview Consolidation
+
+- Rechecked the historical Windows power intervals, prepared directed D44 collection, and extended the portable test simulator with selection, foreground and result cases. The directed physical trace and operational approval remain pending. [Handoff](docs/experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).
+
 ## 2026-12-29 · 05.4 Activation Readiness and Interaction Gate
 
 - Recorded Renato’s acceptance with limitations and D165–D167 within their stated conditions. Preserved both complete Windows runs at 34/35, the separate DWM reruns, the physical Sleep evidence and the missing application trace. The [05.5-A mandate](docs/experiments/PHASE_05_05_OWNER_MANDATE.md) carries forward causal D44 verification. [Closure](docs/experiments/PHASE_05_04_CLOSURE.md).

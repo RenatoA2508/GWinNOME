@@ -41,4 +41,4 @@ As of 2026-12-13, Phase 00 is complete and [01A is accepted with exceptions](exp
 - **[02 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_02_CLOSURE.md)**, 2026-12-28. [Handoff](experiments/GWinNOME-FASE-02-HANDOFF.md).
 - **[03 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_03_CLOSURE.md)**, 2026-12-28. [Handoff](experiments/GWinNOME-FASE-03-HANDOFF.md).
 - **[04 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_04_CLOSURE.md)**, 2026-12-28. D22 and D44 remain in force. [Handoff](experiments/GWinNOME-FASE-04-HANDOFF.md).
-- **05.5-A · Authorized.** 05.1–05.4 are accepted with limitations. D44 remains open. 05.5-B awaits independent review and specific operational authorization. [Closure](experiments/PHASE_05_04_CLOSURE.md) · [Mandate](experiments/PHASE_05_05_OWNER_MANDATE.md).
+- **05.5-A · Authorized.** 05.1–05.4 are accepted with limitations. D44 remains open. 05.5-B awaits independent review and specific operational authorization. [Closure](experiments/PHASE_05_04_CLOSURE.md) · [Mandate](experiments/PHASE_05_05_OWNER_MANDATE.md) · [05.5-A handoff](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).
