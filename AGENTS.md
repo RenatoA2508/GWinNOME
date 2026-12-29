@@ -41,6 +41,8 @@
 
 [05.5-A handoff](docs/experiments/GWinNOME-FASE-05-05-A-HANDOFF.md) records the directed verification, evidence custody and pending causal D44 test. D44 stays open outside the D168 exception.
 
+[05.5-B handoff](docs/experiments/GWinNOME-FASE-05-05-B-HANDOFF.md) records the integrated fixture-only authority, directed Release and Debug verification, and the pending physical pilot and independent audit.
+
 [05.4 handoff](docs/experiments/GWinNOME-FASE-05-04-HANDOFF.md) records the integrated assessment, closure and remaining causal D44 validation. The production activation authority remains blocked.
 
 [05.3 handoff](docs/experiments/GWinNOME-FASE-05-03-HANDOFF.md) records the coordinated multi-monitor implementation and its formal closure.

@@ -1,5 +1,24 @@
 # Entorno de desarrollo Windows x64 · 01A y 01B
 
+## Compilación local del piloto 05.5-B
+
+En la única G16 autorizada, con PowerShell 7 y CMake del entorno MSVC x64, configurar el build local con el UUID de sistema en orden de bytes SMBIOS. El digest permanece en la caché ignorada de CMake y en los ejecutables locales. Una configuración ordinaria sin ese valor deja el piloto fuera de ámbito.
+
+```powershell
+$root = 'out/overview055/windows-b'
+$systemId = [Guid]::Parse((Get-CimInstance Win32_ComputerSystemProduct -ErrorAction Stop).UUID)
+$digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($systemId.ToByteArray()))
+cmake -S . -B $root -G 'Visual Studio 17 2022' -A x64 "-DGWIN_PILOT_DEVICE_DIGEST=$digest"
+foreach ($profile in @('Release', 'Debug')) {
+    cmake --build $root --config $profile --target gwinnome gwinnome-activation-check gwin-core-native-tests gwin-core-tests gwin-overview-tests gwin-interaction-tests
+    if ($LASTEXITCODE) { break }
+    ctest --test-dir $root -C $profile --output-on-failure -R '^(activation\.windows\.|(core|interaction|overview)\.[^.]+$|overview\.windows\.(integration|recovery)$|core\.windows\.(startup|recovery)$)'
+    if ($LASTEXITCODE) { break }
+}
+```
+
+[Mandato y condiciones](experiments/PHASE_05_05_B_OWNER_MANDATE.md) · [Resultados](experiments/PHASE_05_05_B_RESULTS.md) · [Demostración física](experiments/PHASE_05_05_B_MANUAL.md).
+
 ## 05.4 · Evaluación de activación
 
 Usa el mismo objetivo `gwinnome` y `--experimental-activation-assessment`. El banco dirigido incorpora `gwin-interaction-tests` y los casos nativos de Overview. La [guía 05.4](experiments/PHASE_05_04_MANUAL.md) incluye comandos Release y Debug, correlación D44 y una ruta independiente de recuperación.

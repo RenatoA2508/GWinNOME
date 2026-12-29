@@ -1,4 +1,4 @@
-# Activities Overview · matriz de integración para 05.5-A
+# Activities Overview · matriz de integración hasta 05.5-B
 
 Los dictámenes de cada incremento se conservan en su expediente. [05.5-A quedó aceptada con limitaciones y D168 vigente](PHASE_05_05_A_CLOSURE.md). El [mandato operativo](PHASE_05_05_B_OWNER_MANDATE.md) limita 05.5-B a fixtures y exige pruebas dirigidas previas. ADR 0019 permanece Accepted en su alcance observacional y ADR 0020 Proposed. El cierre de la Fase 05 exige auditoría independiente y aprobación expresa.
 
@@ -8,20 +8,20 @@ Los dictámenes de cada incremento se conservan en su expediente. [05.5-A quedó
 | 05.2 · Accepted with Limitations | DWM opt-in, fuente correlacionada, destino propio elegible, presupuesto, retirada y cuarentena. [Cierre](PHASE_05_02_CLOSURE.md) | Relaciones inciertas, protección y resultados ópticos conservan sus oráculos. G12 general sigue REVIEW. |
 | 05.3 · Accepted with Limitations | Hosts coordinados, selección compartida, Win32/Direct2D y PMv2. Un destino DWM propio y elegible, 20 relaciones agregadas, 60 s por apertura, retirada previa a transferencia. [Cierre](PHASE_05_03_CLOSURE.md) | Mantener fallbacks y excepciones de topología, DPI físico y foco. O12 sigue REVIEW. |
 | 05.4 · Accepted with Limitations | F8 evalúa, Enter selecciona, barreras revocan y Diagnósticos conserva una traza acotada. La simulación queda en pruebas. [Cierre](PHASE_05_04_CLOSURE.md) | Windows 34/35 completo por perfil y repeticiones separadas. Recorrido físico satisfactorio comunicado. La revocación causal en Modern Standby sigue abierta por falta de traza. |
-| 05.5-A · Verificación y preparación | Protocolo dirigido, custodia y revisión D22/D44/D154. Regresión de las fronteras integradas y ampliación de la simulación portable. [Resultados](PHASE_05_05_A_RESULTS.md) | Autoridad bloqueada. Cualquier dictamen físico se delimita al binario y alcance acreditados. |
-| 05.5-B · Puerta operativa | Diseño condicionado de solicitud única seguida de confirmación observacional con identidad. [Propuesta](PHASE_05_05_AUTHORITY_REVIEW.md) | Revisión independiente y autorización de Renato acreditadas para D168. Pruebas previas y piloto pendientes. |
+| 05.5-A · Accepted with Limitations | Protocolo dirigido, custodia y revisión D22/D44/D154. Regresión de las fronteras integradas y ampliación de la simulación portable. [Resultados](PHASE_05_05_A_RESULTS.md) | [D168](PHASE_05_05_A_CLOSURE.md) aprueba la excepción de entrada. D44 fuera del alcance excepcional conserva D166. |
+| 05.5-B · Piloto autorizado | Acción en `gwinnome.exe`, permiso de uso único y comprobaciones de admisión, revocación, resultado controlado y recuperación. [Validación](PHASE_05_05_B_RESULTS.md) | Recorrido físico de activación con A y B y revisión independiente pendientes. |
 
-| Oráculo integrado | Reutilización y verificación de 05.5-A | Pendiente para 05.5-B si se autoriza |
+| Oráculo integrado | Evidencia reutilizada de 05.5-A | 05.5-B |
 |---|---|---|
-| O01 · Integración | Overview e Inspector en `gwinnome.exe`, opt-in de evaluación y salida local. | Acción experimental propia, inequívoca y deshabilitada por defecto. |
-| O02 · Identidad | Token y generaciones observacionales, selección distinta, cierre y reemplazo observable. | Fixture sustituido y revalidación inmediata, con aceptación del riesgo residual. |
-| O03 · Presentación | Placeholders, fallback y paginación de 05.1–05.3. | Estado bilingüe de solicitud y resultado para la tarjeta seleccionada. |
-| O04 · Ciclo de vida | Intención, caducidad y consumo en simulación. | Permiso único y acotado. Retirada coordinada al confirmar. |
-| O05 · DWM | Opt-in, único destino, retiro, cuarentena y presupuesto global. | El permiso no prolonga el plazo. Validación combinada con sus propios oráculos. |
-| O06 · Topología | Sello vigente y revocación coordinada. | Denegación bajo cambios de monitor, topología o generación. |
-| O07 · Entrada | F8 evalúa. Enter, clic y navegación conservan selección local. | Acción nueva, separada, sin entrada artificial ni reintento. |
-| O08 · Accesibilidad | Controles nativos y cobertura histórica ES/EN. | Nombre accesible y comprobación dirigida de teclado y Narrador. |
-| O09 · Escritorio | Pertenencia incierta deniega y la recuperación sigue disponible con STA ocupado. | Proveedor ausente, lectura incompleta y cambio de escritorio deniegan antes de la solicitud. |
-| O10 · Autoridad | Producción bloqueada. Resultados y consumo se simulan. | Revalidación, una solicitud, decisión Windows, confirmación y ausencia de efectos colaterales. |
-| O11 · Barreras | Revocación y salida simuladas, D44 físico dirigido y recuperación por PID exacto. | Invalidación sin reproducción tras barreras. Perfil físico limitado a la evidencia aprobada. |
-| O12 · Rendimiento | Mantener REVIEW, K14 REVIEW, D25 y D26 abiertos. | Medidas pertinentes de coste, confirmación, cierre y recuperación. |
+| O01 · Integración | Overview e Inspector en `gwinnome.exe`, opt-in de evaluación y salida local. | Acción experimental integrada. Arranques ordinario y seguro verificados. |
+| O02 · Identidad | Token y generaciones observacionales, selección distinta, cierre y reemplazo observable. | Admitida la revocación por cambio, destrucción y origen ajeno, con cero solicitudes. Carrera residual aceptada en D168. |
+| O03 · Presentación | Placeholders, fallback y paginación de 05.1–05.3. | Estados de la acción implementados en ES/EN. Banco verifica la etiqueta EN y las dos apariencias de fixture. |
+| O04 · Ciclo de vida | Intención, caducidad y consumo en simulación. | Límite y consumo dirigido aprobados. Retirada por confirmación real pendiente de recorrido físico. |
+| O05 · DWM | Opt-in, único destino, retiro, cuarentena y presupuesto global. | Frontera operativa exige placeholders y ausencia de relaciones. DWM como preview conserva su expediente. |
+| O06 · Topología | Sello vigente y revocación coordinada. | Topología incluida en sello y relectura nativa. Se reutiliza la verificación anterior de barreras de topología. |
+| O07 · Entrada | F8 evalúa. Enter, clic y navegación conservan selección local. | F8 conserva cero autoridad. Comando artificial rechazado en producción. Clic y Espacio físicos pendientes de recorrido. |
+| O08 · Accesibilidad | Controles nativos y cobertura histórica ES/EN. | Botón nativo bilingüe integrado. Lectura de tecnología de asistencia de la acción nueva pendiente. |
+| O09 · Escritorio | Pertenencia incierta deniega y la recuperación sigue disponible con STA ocupado. | Proveedor ausente deniega. Prioridad y correlación de las filas del fixture se prueban bajo resultado agregado parcial. |
+| O10 · Autoridad | Producción bloqueada. Resultados y consumo se simulan. | Consumo único, revalidación y fallos dirigidos aprobados. Retorno real, confirmación y ausencia de efectos colaterales pendientes. |
+| O11 · Barreras | Revocación y salida simuladas, D44 físico dirigido y recuperación por PID exacto. | Off con permiso vigente revoca y retira con cero solicitudes y sin replay. PID exacto recupera ambos fixtures. D44 físico sigue delimitado por D168. |
+| O12 · Rendimiento | Mantener REVIEW, K14 REVIEW, D25 y D26 abiertos. | Se midieron revalidación, emisión, consumo, confirmación simulada, retirada y recuperación. Medidas de la solicitud y confirmación reales pendientes. |
