@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · 06.2-C Controlled Packaged Application Launch
+
+- Integrated current-user packaged application validation and activation with the existing Win32 launch permit, gestures and recovery. Corrected Win32 denial text in Spanish and English. [Handoff](docs/experiments/GWinNOME-FASE-06-02-C-HANDOFF.md) · [Results](docs/experiments/PHASE_06_02_C_RESULTS.md).
+
 - Recorded the 06.2-B physical pilot, limited acceptance of ADR 0023 and D198–D207. [Closure](docs/experiments/PHASE_06_02_B_CLOSURE.md) · [06.2-C mandate](docs/experiments/PHASE_06_02_C_OWNER_MANDATE.md).
 
 ## 2026-12-30 · 06.2-B Controlled Win32 Application Launch

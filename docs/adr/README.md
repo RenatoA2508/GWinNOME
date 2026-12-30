@@ -57,3 +57,5 @@ experimental de 03. Windows conserva la autoridad sobre escritorios reales.
 [ADR 0022 · Controlled fixture launch](0022-controlled-fixture-launch.md) · Accepted for 06.2-A only under [D196](../experiments/PHASE_06_02_A_CLOSURE.md). [D182–D187](../experiments/PHASE_06_02_A_OWNER_MANDATE.md) authorize the experiment. [Results](../experiments/PHASE_06_02_A_RESULTS.md).
 
 [ADR 0023 · Controlled direct Win32 launch](0023-controlled-win32-launch.md) · Accepted in the accredited scope under [D199](../experiments/PHASE_06_02_B_CLOSURE.md).
+
+[ADR 0024 · Controlled packaged application launch](0024-controlled-packaged-launch.md) · Proposed under the [06.2-C mandate](../experiments/PHASE_06_02_C_OWNER_MANDATE.md).

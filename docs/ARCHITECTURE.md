@@ -1,5 +1,9 @@
 # Architecture proposal
 
+## Integrated packaged and Win32 launch · 06.2-C
+
+Application Grid shares selection, visibility, gestures and a one-shot permit across two typed backends. The bounded STA resolves registered packaged AUMIDs and revalidates full package identity before Windows.Launch. The direct Win32 adapter retains its separate target policy. [Design](experiments/PHASE_06_02_C_DESIGN.md) · [ADR 0024](adr/0024-controlled-packaged-launch.md).
+
 ## Controlled direct Win32 launch · 06.2-B
 
 The launch worker resolves two exact catalog identities against a common local executable policy. The UI binds its existing single-use permit to the current descriptor and generation. A separate opt-in preserves fixture and ordinary startup modes. [Design](experiments/PHASE_06_02_B_DESIGN.md) · [ADR 0023](adr/0023-controlled-win32-launch.md).

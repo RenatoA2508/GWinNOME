@@ -1,5 +1,7 @@
 # Performance budgets and measurement protocol
 
+06.2-C measures combined descriptor discovery, packaged revalidation, dispatch, HRESULT return, correlated effects and retreat while the launch worker is busy. The worker is demand-started and reuses the existing single in-flight slot. [Results](experiments/PHASE_06_02_C_RESULTS.md).
+
 06.2-B adds targeted descriptor resolution, Authenticode validation, a short idle sample and UI response while the launch worker is blocked. Resolution runs on catalog publication and refresh. [Results](experiments/PHASE_06_02_B_RESULTS.md).
 
 06.2-A measures file validation, permit issue and consumption, dispatch, API return, the fixture’s visible signal and the grid’s response during a substituted slow call. Process-level resource samples include Shell and catalog activity and do not isolate per-library allocation. The experiment runs a temporary launch worker on demand. [Measurements](experiments/PHASE_06_02_A_RESULTS.md).

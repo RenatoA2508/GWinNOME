@@ -1,5 +1,7 @@
 # Security, recovery and ownership of side effects
 
+06.2-C binds the exact registered package and application to the launch permit. Package updates and withdrawals require a fresh descriptor generation. COM activation remains bounded by current-user registration and the opt-in G16 scope. D22 and D168 retain their policies for external windows. [Design](experiments/PHASE_06_02_C_DESIGN.md).
+
 06.2-B limits the experimental Win32 route to admitted local profiles with verified installation, final path, publisher, ACL and standard-user manifest. Search and installed shortcuts stay observational. Windows policy and the residual Shell resolution interval still apply. [Policy](experiments/PHASE_06_02_B_DESIGN.md).
 
 ## Controlled launch · 06.2-A

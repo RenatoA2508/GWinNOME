@@ -1,6 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B ACCEPTED WITH LIMITATIONS · 06.2-C autorizada · Fase 05 — ACCEPTED WITH LIMITATIONS**
+**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B ACCEPTED WITH LIMITATIONS · 06.2-C para revisión · Fase 05 — ACCEPTED WITH LIMITATIONS**
+
+- **[06.2-C · Controlled Packaged Application Launch](experiments/GWinNOME-FASE-06-02-C-HANDOFF.md).** Ruta integrada de lanzamiento Win32 y empaquetada. [Resultados y evidencia](experiments/PHASE_06_02_C_RESULTS.md) · [Guía física](experiments/PHASE_06_02_C_MANUAL.md) · [ADR 0024 Proposed](adr/0024-controlled-packaged-launch.md) · [06.2-D documental](experiments/PHASE_06_02_D_PROPOSAL.md).
 
 - **[06.2-B · Controlled Win32 Application Launch](experiments/GWinNOME-FASE-06-02-B-HANDOFF.md).** Edge admitido en la G16. VS Code permanece observacional en la instalación por usuario evaluada. [Mandato](experiments/PHASE_06_02_B_OWNER_MANDATE.md) · [Resultados](experiments/PHASE_06_02_B_RESULTS.md) · [Guía física](experiments/PHASE_06_02_B_MANUAL.md) · [Cierre 06.2-B](experiments/PHASE_06_02_B_CLOSURE.md) · [Mandato 06.2-C](experiments/PHASE_06_02_C_OWNER_MANDATE.md).
 

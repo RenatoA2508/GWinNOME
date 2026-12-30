@@ -1,5 +1,7 @@
 # Verification strategy
 
+06.2-C checks the common permit, backend isolation, a stale registered-package descriptor, unsupported rows, the three native gestures and slow substituted activation. Real pilots follow the directed Release and Debug checks. [Results](experiments/PHASE_06_02_C_RESULTS.md).
+
 06.2-B checks the complete Win32 admission path with a substituted Shell return before real requests. The harness tests the three gestures, a stale descriptor, unsupported identities, replay, a slow call and independent recovery. [Results](experiments/PHASE_06_02_B_RESULTS.md).
 
 06.2-A adds portable permit and result cases and integrates Windows gesture, revocation, file-change and latency tests in the existing native harness. Release and Debug directed checks precede the real fixed-fixture pilot. The native harness separates substituted backends, automated real launch and physical owner operation. [Results](experiments/PHASE_06_02_A_RESULTS.md) · [G16 demonstration](experiments/PHASE_06_02_A_MANUAL.md).

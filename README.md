@@ -8,6 +8,8 @@ GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experi
 
 **[06.1-B · Enhanced Application Search](docs/experiments/GWinNOME-FASE-06-01-B-HANDOFF.md)** is [Accepted with Limitations](docs/experiments/PHASE_06_01_B_CLOSURE.md). The grid ranks names, identity-bound aliases, acronyms and ordered word prefixes. [G16 demonstration](docs/experiments/PHASE_06_01_B_MANUAL.md).
 
+**[06.2-C · Controlled Packaged Application Launch](docs/experiments/GWinNOME-FASE-06-02-C-HANDOFF.md)** integrates packaged candidates and the accredited Edge route in one experimental Application Grid mode. [Results](docs/experiments/PHASE_06_02_C_RESULTS.md) · [G16 walkthrough](docs/experiments/PHASE_06_02_C_MANUAL.md).
+
 **[06.2-B · Controlled Win32 Application Launch](docs/experiments/GWinNOME-FASE-06-02-B-HANDOFF.md)** adds experimental direct opening for Microsoft Edge on the qualified G16. The observed VS Code user installation remains searchable and launch-disabled. [Accepted with Limitations](docs/experiments/PHASE_06_02_B_CLOSURE.md) · [G16 walkthrough](docs/experiments/PHASE_06_02_B_MANUAL.md).
 
 **[06.2-A · Controlled Launch Foundation](docs/experiments/GWinNOME-FASE-06-02-A-HANDOFF.md)** adds an experimental **Open** button for the G16-bound Win32 fixture. Release recorded one real automated launch and observed its fixture window. Ordinary startup keeps launch disabled. [G16 demonstration](docs/experiments/PHASE_06_02_A_MANUAL.md) · [Accepted with Limitations](docs/experiments/PHASE_06_02_A_CLOSURE.md) · [06.2-B mandate](docs/experiments/PHASE_06_02_B_OWNER_MANDATE.md).
