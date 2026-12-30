@@ -1,6 +1,6 @@
 # ADR 0025 · Declarative launch registry and bounded providers
 
-**Status** Proposed under D210–D218. [Mandate](../experiments/PHASE_06_02_D_OWNER_MANDATE.md).
+**Status** Accepted under D220 for the accredited declarative architecture, destinations and providers. [Closure](../experiments/PHASE_06_02_D_CLOSURE.md).
 
 The binary embeds a versioned registry. Rows bind exact observational identities to reviewed backend constraints and an approval mode. The parser accepts only bounded schema fields. The portable permit receives a typed slot and backend. Discovery turns a row into an immutable generation-bound descriptor. Search text and editable runtime files confer no authority.
 

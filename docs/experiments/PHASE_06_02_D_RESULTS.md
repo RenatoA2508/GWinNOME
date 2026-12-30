@@ -1,6 +1,6 @@
 # 06.2-D · Resultados y cobertura
 
-**Estado** pendiente de auditoría independiente y del recorrido físico de Renato. Revisión de implementación compilada `a6e49c1471cfb7f0be5f343fee9b8ebcb3868f80`. G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, usuario estándar, Explorer en la misma sesión, MSVC 19.44.35230, SDK 10.0.26100.0 y C++20. [Mandato](PHASE_06_02_D_OWNER_MANDATE.md) · [Diseño](PHASE_06_02_D_DESIGN.md) · [ADR 0025 Proposed](../adr/0025-declarative-launch-registry.md).
+**Estado** [ACCEPTED WITH LIMITATIONS](PHASE_06_02_D_CLOSURE.md). Revisión de implementación compilada `a6e49c1471cfb7f0be5f343fee9b8ebcb3868f80`. G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, usuario estándar, Explorer en la misma sesión, MSVC 19.44.35230, SDK 10.0.26100.0 y C++20. [Mandato](PHASE_06_02_D_OWNER_MANDATE.md) · [Diseño](PHASE_06_02_D_DESIGN.md) · [ADR 0025 Proposed](../adr/0025-declarative-launch-registry.md).
 
 ## Cobertura observada en la G16
 
