@@ -12,6 +12,10 @@ One demand-started STA pumps messages and owns AppsFolder enumeration and icon r
 
 The source consults only AppsFolder for the current account. It passes owned strings, slots and icon pixels. PIDLs and Shell objects stay on the worker. Only visible cells request icons with `SIIGBF_ICONONLY`. The UI retains up to 64 outcomes at a single pixel size and maintains a native image list for the page. Missing images use a shared system icon. Search uses invariant case and removes combining marks after Latin ASCII base letters following canonical decomposition. Spanish `ñ` therefore matches `n` in search. The policy applies only to matching, with the original label retained for display. The UI coalesces edits and filters the bounded snapshot without crossing into COM.
 
+## 06.1-B follow-up
+
+D177–D181 authorize ranking and bounded preprocessing in the existing portable publication path. Review of 06.1-B remains separate from D176 acceptance of the 06.1 architecture. [Mandate](../experiments/PHASE_06_01_B_OWNER_MANDATE.md) · [Algorithm](../experiments/PHASE_06_01_B_RESULTS.md).
+
 ## Alternatives and evidence
 
 Inline enumeration or icon loading would couple Escape, paint and recovery to the Shell. Reusing the desktop STA would couple two unrelated providers and their recovery. A helper process could contain indefinite COM failure at the cost of IPC, another process and a separate authorization. Per-host catalogs would duplicate Shell work and fragment favorites. A custom canvas would require separate accessibility infrastructure. The native icon view supplies keyboard spatial navigation, focus, selection, scrolling and system palette on the existing UI thread.

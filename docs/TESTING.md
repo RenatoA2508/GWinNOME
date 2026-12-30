@@ -1,5 +1,7 @@
 # Verification strategy
 
+06.1-B extends the catalog suite with deterministic ranking, overlap, homonyms, normalized queries and refresh. The existing Windows harness exercises search in the integrated grid and measures local preparation, matching, ordering and the control update probe. [Results](experiments/PHASE_06_01_B_RESULTS.md).
+
 06.1 adds portable catalog cases and three Windows cases in the existing native harness. It checks real AppsFolder data and icon payloads, integrated keyboard and pointer paths, and a slow/unavailable provider with scoped independent recovery. Results distinguish catalog refresh from actual installation changes and test-only barriers from physical events. [Results](experiments/PHASE_06_01_RESULTS.md) · [G16 demonstration](experiments/PHASE_06_01_MANUAL.md).
 
 05.4 extends O01–O12 with directed portable intent and simulation cases, a native assessment fixture, and the separate physical G16 energy campaign. [Protocol](experiments/PHASE_05_04_TEST_PROTOCOL.md) · [Windows and Fedora guide](experiments/PHASE_05_04_MANUAL.md). The [05.5-A mandate](experiments/PHASE_05_05_OWNER_MANDATE.md) targets one conclusive physical transition with the retained internal trace. Preserve complete Windows results and separate directed reruns. [05.5-A protocol](experiments/PHASE_05_05_D44_PROTOCOL.md) · [Results](experiments/PHASE_05_05_A_RESULTS.md).

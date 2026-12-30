@@ -1,5 +1,9 @@
 # Changelog
 
+## 06.1-B Enhanced Application Search
+
+- Integrated ranked name search, checked bilingual aliases, automatic acronyms and ordered word prefixes into Application Grid. Active search ranks by relevance and an empty query retains favorite ordering. [Handoff](docs/experiments/GWinNOME-FASE-06-01-B-HANDOFF.md) · [Results](docs/experiments/PHASE_06_01_B_RESULTS.md).
+
 ## 06.1 acceptance
 
 - Recorded the independent audit, physical walkthrough reported by Renato and D175–D181. [Closure](docs/experiments/PHASE_06_01_CLOSURE.md) · [06.1-B mandate](docs/experiments/PHASE_06_01_B_OWNER_MANDATE.md).

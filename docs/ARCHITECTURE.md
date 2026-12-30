@@ -1,5 +1,9 @@
 # Architecture proposal
 
+## Application search · 06.1-B
+
+The published catalog owns its search terms and identity-bound alias references. The existing portable filter ranks name, acronym, alias and word-prefix matches against that generation. The grid consumes ranked indices and keeps selection by identity. [Algorithm and verification](experiments/PHASE_06_01_B_RESULTS.md).
+
 ## Application Grid · 06.1
 
 The coordinated Overview opens one owned native grid and withdraws it through the existing barriers. A separate portable catalog uses immutable snapshots, independent identities and generation checks. The main UI thread admits values and handles a bounded local filter. An independent demand-started Shell STA queries AppsFolder and icon-only images. Its event-driven completions share the UI wait loop with the desktop STA. Grid dismissal withdraws work and retires the Shell STA asynchronously. [ADR 0021](adr/0021-application-catalog.md) · [06.1 handoff](experiments/GWinNOME-FASE-06-01-HANDOFF.md).
