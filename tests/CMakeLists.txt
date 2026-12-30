@@ -56,7 +56,7 @@ if(WIN32)
         set_tests_properties(overview.windows.${case} PROPERTIES
             LABELS "overview;windows" TIMEOUT 90 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
     endforeach()
-    foreach(case source ui recovery)
+    foreach(case source ui recovery text organization)
         add_test(NAME catalog.windows.${case} COMMAND gwin-core-native-tests catalog-${case} $<TARGET_FILE:gwinnome>)
         set_tests_properties(catalog.windows.${case} PROPERTIES
             LABELS "catalog;windows" TIMEOUT 50 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)

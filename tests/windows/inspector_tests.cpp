@@ -8,6 +8,7 @@
 #include <oleauto.h>
 #include <psapi.h>
 #include <shobjidl.h>
+#include <shlobj.h>
 #include <tlhelp32.h>
 #include <uiautomation.h>
 #include <wtsapi32.h>
@@ -16,6 +17,7 @@
 
 #include <iostream>
 #include <filesystem>
+#include <fstream>
 #include <stdexcept>
 #include <string_view>
 
@@ -1513,6 +1515,10 @@ int wmain(int argc, wchar_t** argv) {
     try {
         if (manual) return manual_fixture();
         const std::wstring_view test = argv[1], exe = argv[2];
+        if (!test.ends_with(L"physical")) {
+            const auto key = std::to_wstring(GetCurrentProcessId()) + std::to_wstring(GetTickCount64());
+            CHECK(SetEnvironmentVariableW(L"GWIN_ORGANIZATION_TEST", key.c_str()));
+        }
         if (test == L"integration") integration(exe);
         else if (test == L"startup") startup(exe);
         else if (test == L"quiet") quiet(exe);
@@ -1522,6 +1528,8 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"overview-recovery") overview_recovery(exe);
         else if (test == L"catalog-source") catalog_source();
         else if (test == L"catalog-ui") catalog_ui(exe);
+        else if (test == L"catalog-text") catalog_text(exe);
+        else if (test == L"catalog-organization") catalog_organization(exe);
         else if (test == L"catalog-recovery") catalog_recovery(exe);
         else if (test == L"launch-gesture") launch_gesture(exe);
         else if (test == L"launch-revocation") launch_revocation(exe);

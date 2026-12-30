@@ -2,6 +2,7 @@
 
 #include "platform/windows/application_source.hpp"
 #include "platform/windows/controlled_launch.hpp"
+#include "platform/windows/organization_store.hpp"
 
 #include <commctrl.h>
 #include <deque>
@@ -25,6 +26,9 @@ public:
     HANDLE launch_event(std::size_t slot) const { return launcher_.event(slot); }
     void launch_update(std::size_t slot, bool messages_drained);
     std::wstring launch_diagnostics(bool spanish) const;
+    HANDLE organization_event() const { return store_.event(); }
+    void organization_update();
+    std::wstring organization_diagnostics() const;
 
     HWND window() const { return window_; }
     windows::ApplicationSource& source() { return source_; }
@@ -51,16 +55,28 @@ private:
     void update_icons();
     int add_image(const windows::AppIcon&);
     std::optional<std::size_t> row_index(int item) const;
+    bool visible_selection() const;
     launch::Context launch_context() const;
     void launch_status();
     bool launch_input(const MSG&);
     void launch_request();
     void revoke_launch();
+    bool create_organization_controls();
+    void layout_organization(int width, int height);
+    void organization_language();
+    void organization_lists();
+    void organization_actions(bool selectable);
+    bool organization_command(HWND, unsigned);
+    void organization_changed(bool folders = false);
+    INT_PTR choice(HWND) const;
 
     void* owner_;
     Back back_;
     HWND window_{}, back_button_{}, refresh_button_{}, search_label_{}, search_{}, list_{}, status_{},
         favorite_{}, previous_{}, next_{}, open_button_{}, launch_status_{};
+    HWND view_label_{}, view_{}, organize_{}, folder_label_{}, folder_name_{}, folder_add_{},
+        folder_rename_{}, folder_delete_{}, destination_label_{}, destination_{}, move_app_{},
+        move_up_{}, move_down_{}, folder_up_{}, folder_down_{}, forget_{}, reset_{};
     HFONT font_{};
     HIMAGELIST images_{};
     UINT dpi_{96};
@@ -72,6 +88,13 @@ private:
     Tick deadline_{};
     bool active_icons_{};
     catalog::Model model_;
+    catalog::Organization organization_;
+    windows::OrganizationStore store_;
+    catalog::FolderId open_folder_{};
+    bool favorites_view_{}, organization_open_{}, organization_loading_{true}, organization_saving_{}, searching_{};
+    std::optional<windows::OrganizationStore::Status> organization_status_;
+    bool organization_invalid_{}, fixture_favorite_{};
+    long long organization_load_us_{}, organization_save_us_{}, projection_us_{};
     std::vector<std::size_t> matches_;
     std::deque<windows::AppIcon> cache_;
     windows::ApplicationSource source_;

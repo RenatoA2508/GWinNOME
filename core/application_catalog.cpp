@@ -187,8 +187,6 @@ bool Model::publish(std::shared_ptr<const Snapshot> snapshot) {
         return std::ranges::find(snapshot->entries, id, &Entry::identity) != snapshot->entries.end();
     };
     if (selection_ && !contains(*selection_)) selection_.reset();
-    if (snapshot->coverage == Coverage::complete)
-        std::erase_if(favorites_, [&](const auto& id) { return !contains(id); });
     snapshot_ = std::move(snapshot);
     return true;
 }
@@ -204,15 +202,6 @@ void Model::close() {
 bool Model::select(Generation generation, std::size_t row) {
     if (!snapshot_ || snapshot_->generation != generation || row >= snapshot_->entries.size()) return false;
     selection_ = snapshot_->entries[row].identity;
-    return true;
-}
-
-bool Model::toggle_favorite() {
-    if (!snapshot_ || !selection_ ||
-        std::ranges::find(snapshot_->entries, *selection_, &Entry::identity) == snapshot_->entries.end()) return false;
-    if (favorites_.erase(*selection_)) return true;
-    if (favorites_.size() == entry_limit) return false;
-    favorites_.insert(*selection_);
     return true;
 }
 

@@ -1,4 +1,5 @@
 #include "core/application_catalog.hpp"
+#include "core/application_organization.hpp"
 #include "core/launch.hpp"
 #include "core/launch_registry.hpp"
 
@@ -58,31 +59,54 @@ void generations() {
 
 void organization() {
     Model model;
+    Organization preferences;
     const auto load = model.request();
     CHECK(model.publish(prepare(load, Coverage::complete, {
         row(L"one", L"Álbum", L"album", 0), row(L"two", L"Álbum", L"album", 1),
         row(L"three", L"東京", L"東京", 2), row(L"four", L"Paint", L"paint", 3)
     })));
-    CHECK((filter(*model.snapshot(), L"lbu", model.favorites()) == std::vector<std::size_t>{0, 1}));
+    CHECK((filter(*model.snapshot(), L"lbu", preferences.favorite_set()) == std::vector<std::size_t>{0, 1}));
     CHECK(filter(*model.snapshot(), L"京", {}).size() == 1 && filter(*model.snapshot(), L"?", {}).empty());
-    CHECK(model.select(load, 1) && model.toggle_favorite());
-    CHECK((filter(*model.snapshot(), L"", model.favorites()) == std::vector<std::size_t>{1, 0, 2, 3}));
-    CHECK(model.select(load, 0) && !model.favorites().contains(*model.selection()));
+    CHECK(model.select(load, 1) && preferences.toggle(*model.selection()));
+    const auto favorite = *model.selection();
+    const auto other = model.snapshot()->entries[0].identity;
+    CHECK((filter(*model.snapshot(), L"", preferences.favorite_set()) == std::vector<std::size_t>{1, 0, 2, 3}));
+    CHECK(model.select(load, 0) && !preferences.favorite_set().contains(*model.selection()));
     CHECK(model.select(load, 1));
     model.close();
     const auto reopen = model.request();
     CHECK(model.publish(prepare(reopen, Coverage::partial, {})));
-    CHECK(model.favorites().size() == 1 && !model.selection());
+    CHECK(preferences.favorites().size() == 1 && !model.selection());
+    CHECK(!preferences.forget_absent(*model.snapshot()));
     const auto refresh = model.request();
     CHECK(model.publish(prepare(refresh, Coverage::complete, {
         row(L"two", L"Álbum Nuevo", L"album nuevo", 0), row(L"five", L"Álbum", L"album", 1)
     })));
-    CHECK((filter(*model.snapshot(), L"album", model.favorites()) == std::vector<std::size_t>{0, 1}));
-    CHECK(model.select(refresh, 1) && model.toggle_favorite() && model.favorites().empty());
-    CHECK(model.toggle_favorite());
+    CHECK((filter(*model.snapshot(), L"album", preferences.favorite_set()) == std::vector<std::size_t>{0, 1}));
+    CHECK(model.select(refresh, 1) && *model.selection() == favorite);
     const auto removed = model.request();
     CHECK(model.publish(prepare(removed, Coverage::complete, {row(L"five", L"Álbum", L"album", 0)})));
-    CHECK(!model.selection() && model.favorites().empty());
+    CHECK(!model.selection() && preferences.favorite_set().contains(favorite));
+    CHECK(preferences.name_folder(0, L"  Acción  "));
+    CHECK(!preferences.name_folder(0, L"Acción") && !preferences.name_folder(0, L"\t"));
+    CHECK(preferences.name_folder(0, L"東京") && preferences.name_folder(1, L"Niñez"));
+    CHECK(preferences.move_to(favorite, 1) && preferences.move_to(favorite, 2));
+    CHECK(preferences.membership(favorite) == 2 && preferences.folder(1)->members.empty());
+    CHECK(preferences.move_folder(2, -1) && preferences.folders().front().id == 2);
+    CHECK(preferences.toggle(other) && preferences.order(true, {favorite, other}, 1, -1));
+    CHECK(preferences.favorites().front() == other);
+    CHECK(preferences.order(false, {favorite, other}, 0, 1));
+    CHECK(!preferences.toggle({IdentityKind::launch_fixture, L"fixture"}));
+    Organization restored;
+    CHECK(Organization::parse(preferences.serialize(), restored) == Organization::Decode::valid && restored == preferences);
+    CHECK(Organization::parse(L"gwin-organization-9\n", restored) == Organization::Decode::unsupported);
+    CHECK(Organization::parse(L"gwin-organization-1\nF\tA\tx\nF\tA\tx\n", restored) == Organization::Decode::invalid);
+    CHECK(Organization::parse(L"gwin-organization-1\nD\t1\tx\nD\t2\ty\nM\t1\tA\tk\nM\t2\tA\tk\n", restored) ==
+        Organization::Decode::invalid);
+    CHECK(Organization::parse(L"gwin-organization-1\nF\tA\t" + std::wstring(identity_limit + 1, L'x'), restored) ==
+        Organization::Decode::invalid);
+    CHECK(restored == preferences && restored.remove_folder(2) && restored.membership(favorite) == 0);
+    CHECK(restored.forget_absent(*model.snapshot()) && restored.favorites().empty());
 }
 void ranking() {
     const auto snapshot = prepare(1, Coverage::complete, {

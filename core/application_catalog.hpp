@@ -71,18 +71,15 @@ public:
     void cancel();
     void close();
     bool select(Generation, std::size_t);
-    bool toggle_favorite();
 
     bool pending() const { return pending_ != 0; }
     const auto& snapshot() const { return snapshot_; }
-    const auto& favorites() const { return favorites_; }
     const auto& selection() const { return selection_; }
 
 private:
     Generation generation_{}, pending_{};
     std::shared_ptr<const Snapshot> snapshot_;
     std::optional<Identity> selection_;
-    std::set<Identity> favorites_;
 };
 
 } // namespace gwin::catalog

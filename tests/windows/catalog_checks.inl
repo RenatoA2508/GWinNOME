@@ -131,6 +131,216 @@ std::wstring catalog_status(HWND grid) {
     return text(GetDlgItem(grid, 317));
 }
 
+void edit_chord(HWND grid, HWND field, WORD key, bool shift = false, bool control = true) {
+    GUITHREADINFO focus{sizeof(focus)};
+    CHECK(GetForegroundWindow() == grid &&
+        GetGUIThreadInfo(GetWindowThreadProcessId(grid, nullptr), &focus) && focus.hwndFocus == field);
+    std::vector<INPUT> input;
+    auto add = [&](WORD value, DWORD flags) {
+        INPUT event{};
+        event.type = INPUT_KEYBOARD;
+        event.ki.wVk = value;
+        event.ki.dwFlags = flags;
+        input.push_back(event);
+    };
+    if (control) add(VK_CONTROL, 0);
+    if (shift) add(VK_SHIFT, 0);
+    add(key, 0);
+    add(key, KEYEVENTF_KEYUP);
+    if (shift) add(VK_SHIFT, KEYEVENTF_KEYUP);
+    if (control) add(VK_CONTROL, KEYEVENTF_KEYUP);
+    CHECK(SendInput(static_cast<UINT>(input.size()), input.data(), sizeof(INPUT)) == input.size());
+}
+
+void catalog_text(std::wstring_view exe) {
+    Child app(exe, L"--en");
+    app.ready();
+    const auto grid = open_catalog(app, open_overview(app));
+    const auto field = GetDlgItem(grid, 312);
+    RECT bounds{};
+    CHECK(GetWindowRect(field, &bounds));
+    const POINT point{(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2};
+    POINT previous{};
+    CHECK(WindowFromPoint(point) == field && GetCursorPos(&previous));
+    CHECK(SetCursorPos(point.x, point.y));
+    INPUT click[2]{};
+    click[0].type = click[1].type = INPUT_MOUSE;
+    click[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+    click[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+    CHECK(SendInput(2, click, sizeof(INPUT)) == 2);
+    CHECK(wait_for([&] { return GetForegroundWindow() == grid; }));
+    SetCursorPos(previous.x, previous.y);
+    SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"niño acción"));
+    SendMessageW(field, EM_SETSEL, 11, 11);
+    edit_chord(grid, field, VK_BACK);
+    const auto removed = wait_for([&] { return text(field) == L"niño "; }, 500ms);
+    std::cout << "ctrl_backspace_chars=";
+    for (const auto c : text(field)) std::cout << static_cast<unsigned>(c) << ' ';
+    std::cout << '\n';
+    CHECK(removed);
+    auto set = [&](const wchar_t* value, DWORD position) {
+        SendMessageW(field, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(value));
+        SendMessageW(field, EM_SETSEL, position, position);
+    };
+    set(L"niño acción", 0);
+    edit_chord(grid, field, VK_DELETE);
+    CHECK(wait_for([&] { const auto value = text(field); return value == L"acción" || value == L" acción"; }));
+    const auto after_delete = text(field);
+    edit_chord(grid, field, 'Z');
+    CHECK(wait_for([&] { return text(field) == L"niño acción"; }));
+    edit_chord(grid, field, 'Y');
+    CHECK(wait_for([&] { return text(field) == after_delete; }));
+    set(L"niño acción", 11);
+    edit_chord(grid, field, VK_LEFT);
+    CHECK(wait_for([&] { return SendMessageW(field, EM_GETSEL, 0, 0) == MAKELONG(5, 5); }));
+    edit_chord(grid, field, VK_RIGHT, true);
+    CHECK(wait_for([&] { return SendMessageW(field, EM_GETSEL, 0, 0) == MAKELONG(5, 11); }));
+    edit_chord(grid, field, VK_HOME, false, false);
+    edit_chord(grid, field, VK_END, true, false);
+    CHECK(wait_for([&] { return SendMessageW(field, EM_GETSEL, 0, 0) == MAKELONG(0, 11); }));
+    edit_chord(grid, field, 'A');
+    edit_chord(grid, field, VK_BACK, false, false);
+    CHECK(wait_for([&] { return text(field).empty(); }));
+    set(L"acción", 0);
+    edit_chord(grid, field, VK_DELETE, false, false);
+    CHECK(wait_for([&] { return text(field) == L"cción"; }));
+    app.exit();
+}
+
+void catalog_organization(std::wstring_view exe) {
+    auto click = [](HWND grid, int id) {
+        const auto button = GetDlgItem(grid, id);
+        CHECK(IsWindowVisible(button) && IsWindowEnabled(button));
+        SendMessageW(grid, WM_COMMAND, MAKEWPARAM(id, BN_CLICKED), reinterpret_cast<LPARAM>(button));
+    };
+    auto view = [](HWND grid, int control, INT_PTR data) {
+        const auto combo = GetDlgItem(grid, control);
+        const auto count = SendMessageW(combo, CB_GETCOUNT, 0, 0);
+        for (LRESULT i = 0; i < count; ++i) {
+            if (SendMessageW(combo, CB_GETITEMDATA, i, 0) != data) continue;
+            CHECK(SendMessageW(combo, CB_SETCURSEL, i, 0) != CB_ERR);
+            SendMessageW(grid, WM_COMMAND, MAKEWPARAM(control, CBN_SELCHANGE), reinterpret_cast<LPARAM>(combo));
+            return;
+        }
+        CHECK(false);
+    };
+    auto set = [](HWND grid, int field, const wchar_t* value) {
+        CHECK(SendMessageW(GetDlgItem(grid, field), WM_SETTEXT, 0, reinterpret_cast<LPARAM>(value)));
+    };
+    auto items = [](HWND grid) { return SendMessageW(GetDlgItem(grid, 313), LVM_GETITEMCOUNT, 0, 0); };
+    auto edit = [&](HWND grid, const wchar_t* value) { set(grid, 312, value); };
+    auto select = [&](HWND grid, const wchar_t* value) {
+        edit(grid, value);
+        CHECK(wait_for([&] { return items(grid) == 1; }));
+        overview_key(GetDlgItem(grid, 312), VK_RETURN);
+        CHECK(wait_for([&] { return IsWindowEnabled(GetDlgItem(grid, 314)); }));
+    };
+    auto saved = [&](HWND grid) {
+        CHECK(wait_for([&] { return !includes(catalog_status(grid), L"Saving organization"); }));
+        CHECK(!includes(catalog_status(grid), L"not saved"));
+    };
+    auto connect = [](Child& app) {
+        app.ready();
+        app.click(103);
+        const auto grid = open_catalog(app, open_overview(app));
+        CHECK(wait_for([&] { return !includes(catalog_status(grid), L"Loading organization"); }));
+        return grid;
+    };
+    {
+        Child app(exe, L"--en");
+        const auto grid = connect(app);
+        select(grid, L"calculator");
+        click(grid, 314);
+        saved(grid);
+        edit(grid, L"");
+        CHECK(wait_for([&] { return items(grid) > 1; }));
+        select(grid, L"notepad");
+        click(grid, 314);
+        saved(grid);
+        click(grid, 321);
+        set(grid, 322, L"Acción");
+        click(grid, 323);
+        CHECK(wait_for([&] { return items(grid) == 1 && IsWindowEnabled(GetDlgItem(grid, 324)); }));
+        set(grid, 322, L"Niñez");
+        click(grid, 324);
+        saved(grid);
+        view(grid, 326, 1);
+        click(grid, 327);
+        saved(grid);
+        CHECK(!IsWindowEnabled(GetDlgItem(grid, 318)));
+        edit(grid, L"");
+        CHECK(wait_for([&] { return items(grid) == 1; }));
+        view(grid, 320, -2);
+        CHECK(wait_for([&] { return items(grid) == 2; }));
+        overview_key(GetDlgItem(grid, 313), VK_RETURN);
+        CHECK(wait_for([&] { return IsWindowEnabled(GetDlgItem(grid, 328)) || IsWindowEnabled(GetDlgItem(grid, 329)); }));
+        click(grid, IsWindowEnabled(GetDlgItem(grid, 328)) ? 328 : 329);
+        saved(grid);
+        CHECK(app.contains(L"organization_save_us="));
+        const auto report = app.body();
+        std::cout << "organization_load_us=" << counter(report, L"organization_load_us=")
+                  << " organization_save_us=" << counter(report, L"organization_save_us=")
+                  << " organization_projection_us=" << counter(report, L"organization_projection_us=") << '\n';
+        app.exit();
+    }
+    PWSTR known{};
+    CHECK(SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_DEFAULT, nullptr, &known)));
+    std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> local(known, CoTaskMemFree);
+    std::array<wchar_t, 32> key{};
+    CHECK(GetEnvironmentVariableW(L"GWIN_ORGANIZATION_TEST", key.data(), static_cast<DWORD>(key.size())));
+    const auto path = std::filesystem::path(local.get()) / L"GWinNOME" /
+        (L"organization-test-" + std::wstring(key.data())) / L"organization.v1";
+    {
+        std::ifstream persisted(path, std::ios::binary);
+        std::string header, first, second;
+        CHECK(std::getline(persisted, header) && std::getline(persisted, first) && std::getline(persisted, second));
+        CHECK(first.starts_with("F\tA\tMicrosoft.WindowsNotepad") &&
+            second.starts_with("F\tA\tMicrosoft.WindowsCalculator"));
+    }
+    {
+        Child app(exe, L"--en");
+        const auto grid = connect(app);
+        view(grid, 320, -2);
+        CHECK(wait_for([&] { return items(grid) == 2; }));
+        view(grid, 320, 1);
+        CHECK(wait_for([&] { return items(grid) == 1; }));
+        click(grid, 321);
+        CHECK(text(GetDlgItem(grid, 322)) == L"Niñez");
+        const auto before = Clock::now();
+        click(grid, 325);
+        saved(grid);
+        CHECK(wait_for([&] { return items(grid) > 1; }));
+        select(grid, L"notepad");
+        CHECK(!IsWindowEnabled(GetDlgItem(grid, 318)));
+        std::cout << "folder_delete_and_save_ms=" << ms(before) << '\n';
+        app.exit();
+    }
+    const auto recover = Clock::now();
+    { std::ofstream broken(path, std::ios::binary | std::ios::trunc); broken << "invalid preferences\n"; }
+    {
+        Child app(exe, L"--en");
+        const auto grid = connect(app);
+        CHECK(includes(catalog_status(grid), L"loaded backup"));
+        view(grid, 320, 1);
+        CHECK(wait_for([&] { return items(grid) == 1; }));
+        std::cout << "backup_recovery_ms_including_start=" << ms(recover) << '\n';
+        app.exit();
+    }
+    { std::ofstream newer(path, std::ios::binary | std::ios::trunc); newer << "gwin-organization-999\n"; }
+    {
+        Child app(exe, L"--en");
+        const auto grid = connect(app);
+        CHECK(includes(catalog_status(grid), L"not saved"));
+        select(grid, L"notepad");
+        click(grid, 314);
+        CHECK(wait_for([&] { return includes(catalog_status(grid), L"not saved"); }));
+        app.exit();
+    }
+    std::ifstream newer(path, std::ios::binary);
+    std::string version;
+    CHECK(static_cast<bool>(std::getline(newer, version)) && version == "gwin-organization-999");
+}
+
 void catalog_ui(std::wstring_view exe) {
     const auto shell = GetShellWindow();
     auto survivor = fixture();

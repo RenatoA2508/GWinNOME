@@ -593,7 +593,7 @@ struct App {
         }
         if (experimental_interaction) header += interaction_log.report(es);
         if (experimental_activation) header += pilot_report();
-        return header + overview.applications().launch_diagnostics(es) +
+        return header + overview.applications().launch_diagnostics(es) + overview.applications().organization_diagnostics() +
             ui::project(*state.snapshot(), View::diagnostics, es);
     }
     void save_diagnostics() {
@@ -789,7 +789,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
 #endif
     for (;;) {
-        std::array<HANDLE, 4 + windows::ControlledLaunch::worker_slots> watched{};
+        std::array<HANDLE, 5 + windows::ControlledLaunch::worker_slots> watched{};
         DWORD handles{};
         DWORD workspace_exit = MAXDWORD, workspace_ready = MAXDWORD, catalog_exit = MAXDWORD, catalog_ready = MAXDWORD;
         if (const auto thread = app.workspaces.thread_handle()) {
@@ -816,6 +816,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 watched[handles++] = event;
             }
         }
+        DWORD organization_ready = MAXDWORD;
+        if (!app.stopping)
+            if (const auto event = grid.organization_event()) {
+                organization_ready = handles;
+                watched[handles++] = event;
+            }
         const auto signal = MsgWaitForMultipleObjectsEx(handles, watched.data(), INFINITE,
                                                        QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         MSG message{};
@@ -848,6 +854,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 if (grid.window() && !app.readable()) app.barrier(Session::blocked);
                 else grid.complete(std::move(*result));
             }
+        } else if (!app.stopping && signal != MAXDWORD && signal == organization_ready) {
+            grid.organization_update();
+            app.render_diagnostics();
         } else if (!app.stopping && signal != MAXDWORD) {
             const auto found = std::ranges::find(launch_ready, signal);
             if (found != launch_ready.end()) {
