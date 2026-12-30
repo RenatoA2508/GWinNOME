@@ -22,8 +22,8 @@ public:
     void source_exited(bool retired);
     void set_fault(windows::CatalogFault fault) { fault_ = fault; }
     void configure_launch(windows::LaunchMode mode) { launcher_.configure(mode); }
-    HANDLE launch_event() const { return launcher_.event(); }
-    void launch_update(bool messages_drained);
+    HANDLE launch_event(std::size_t slot) const { return launcher_.event(slot); }
+    void launch_update(std::size_t slot, bool messages_drained);
     std::wstring launch_diagnostics(bool spanish) const;
 
     HWND window() const { return window_; }

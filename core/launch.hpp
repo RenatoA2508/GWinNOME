@@ -8,17 +8,13 @@
 namespace gwin::launch {
 
 using Clock = std::chrono::steady_clock;
-enum class Target { none, fixture, edge, code, notepad, calculator, paint, count };
 enum class Backend { none, fixture, win32, packaged };
-constexpr Backend backend_for(Target target) {
-    switch (target) {
-    case Target::fixture: return Backend::fixture;
-    case Target::edge: case Target::code: return Backend::win32;
-    case Target::notepad: case Target::calculator: case Target::paint: return Backend::packaged;
-    default: return Backend::none;
-    }
-}
-constexpr std::size_t target_slots = static_cast<std::size_t>(Target::count);
+struct Target {
+    std::uint32_t slot{};
+    Backend backend{};
+    bool operator==(const Target&) const = default;
+};
+inline constexpr Target fixture_target{1, Backend::fixture};
 enum class Stage { idle, pending, denied, revoked, dispatched, returned, error, unknown, observed };
 
 // The UI projects the selected identity and the actual visible row independently.
@@ -35,8 +31,8 @@ struct Context {
     bool eligible() const {
         return qualified && !locked && !safe && !query_pending && !catalog_pending &&
                generation && surface && selection && session &&
-               backend != Backend::none && backend == backend_for(selected) &&
-               selected == visible && (backend == Backend::fixture || descriptor);
+               selected.slot && backend != Backend::none && backend == selected.backend &&
+               selected == visible && (backend == Backend::fixture ? selected == fixture_target : descriptor != 0);
     }
 };
 

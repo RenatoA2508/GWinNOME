@@ -738,6 +738,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (arg == L"--package-check-stale") launch_mode = windows::LaunchMode::package_stale;
         if (arg == L"--package-check-slow") launch_mode = windows::LaunchMode::package_slow;
         if (arg == L"--package-check-pilot") launch_mode = windows::LaunchMode::package_pilot;
+        if (arg == L"--registry-check") launch_mode = windows::LaunchMode::registry_check;
+        if (arg == L"--registry-check-pilot") launch_mode = windows::LaunchMode::registry_pilot;
 #else
         if (arg == L"--experimental-controlled-launch") launch_mode = windows::LaunchMode::fixture;
         if (arg == L"--experimental-win32-launch") launch_mode = windows::LaunchMode::win32;
@@ -787,7 +789,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
 #endif
     for (;;) {
-        std::array<HANDLE, 5> watched{};
+        std::array<HANDLE, 4 + windows::ControlledLaunch::worker_slots> watched{};
         DWORD handles{};
         DWORD workspace_exit = MAXDWORD, workspace_ready = MAXDWORD, catalog_exit = MAXDWORD, catalog_ready = MAXDWORD;
         if (const auto thread = app.workspaces.thread_handle()) {
@@ -806,10 +808,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 watched[handles++] = catalog.result_event();
             }
         }
-        DWORD launch_ready = MAXDWORD;
-        if (const auto event = grid.launch_event(); event && !app.stopping) {
-            launch_ready = handles;
-            watched[handles++] = event;
+        std::array<DWORD, windows::ControlledLaunch::worker_slots> launch_ready;
+        launch_ready.fill(MAXDWORD);
+        if (!app.stopping) for (std::size_t slot = 0; slot < launch_ready.size(); ++slot) {
+            if (const auto event = grid.launch_event(slot)) {
+                launch_ready[slot] = handles;
+                watched[handles++] = event;
+            }
         }
         const auto signal = MsgWaitForMultipleObjectsEx(handles, watched.data(), INFINITE,
                                                        QS_ALLINPUT, MWMO_INPUTAVAILABLE);
@@ -843,9 +848,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 if (grid.window() && !app.readable()) app.barrier(Session::blocked);
                 else grid.complete(std::move(*result));
             }
-        } else if (signal == launch_ready && launch_ready != MAXDWORD && !app.stopping) {
-            grid.launch_update(drained < 64);
-            app.render_diagnostics();
+        } else if (!app.stopping && signal != MAXDWORD) {
+            const auto found = std::ranges::find(launch_ready, signal);
+            if (found != launch_ready.end()) {
+                grid.launch_update(static_cast<std::size_t>(found - launch_ready.begin()), drained < 64);
+                app.render_diagnostics();
+            }
         }
     }
 }

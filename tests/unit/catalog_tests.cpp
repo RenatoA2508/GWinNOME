@@ -1,5 +1,6 @@
 #include "core/application_catalog.hpp"
 #include "core/launch.hpp"
+#include "core/launch_registry.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -150,7 +151,7 @@ void launch_permit() {
     using namespace std::chrono_literals;
     const auto now = Clock::time_point{1s};
     const auto until = now + 2s;
-    const Context valid{4, 5, 6, 1, Target::fixture, Target::fixture, false, false, false, false, true,
+    const Context valid{4, 5, 6, 1, fixture_target, fixture_target, false, false, false, false, true,
                         0, Backend::fixture};
     Gate gate;
     CHECK(gate.issue(1, valid, until, now));
@@ -165,8 +166,8 @@ void launch_permit() {
         CHECK(!gate.consume(gesture, changed, now));
         CHECK(!gate.consume(gesture, valid, now));
     };
-    reject(2, [](auto& v) { v.selected = Target::none; });
-    reject(3, [](auto& v) { v.visible = Target::none; });
+    reject(2, [](auto& v) { v.selected = {}; });
+    reject(3, [](auto& v) { v.visible = {}; });
     reject(4, [](auto& v) { v.query_pending = true; });
     reject(5, [](auto& v) { ++v.generation; });
     reject(6, [](auto& v) { ++v.selection; });
@@ -177,7 +178,7 @@ void launch_permit() {
     reject(11, [](auto& v) { v.catalog_pending = true; });
     reject(12, [](auto& v) { v.qualified = false; });
     auto unsupported = valid;
-    unsupported.selected = unsupported.visible = Target::none;
+    unsupported.selected = unsupported.visible = {};
     CHECK(!gate.issue(13, unsupported, until, now));
     CHECK(gate.issue(14, valid, until, now) && !gate.consume(14, valid, until));
     CHECK(!gate.issue(15, valid, until, until));
@@ -188,7 +189,7 @@ void launch_permit() {
     CHECK(!gate.issue(18, valid, until, now));
     CHECK(!gate.consume(17, valid, now) && !gate.consume(18, valid, now));
     auto edge = valid;
-    edge.selected = edge.visible = Target::edge;
+    edge.selected = edge.visible = {2, Backend::win32};
     edge.backend = Backend::win32;
     CHECK(!gate.issue(19, edge, until, now));
     edge.descriptor = 4;
@@ -198,12 +199,12 @@ void launch_permit() {
     CHECK(!gate.consume(20, replacement, now));
     CHECK(gate.issue(21, edge, until, now));
     replacement = edge;
-    replacement.visible = Target::code;
+    replacement.visible = {3, Backend::win32};
     CHECK(!gate.consume(21, replacement, now));
     CHECK(gate.issue(22, edge, until, now) && gate.consume(22, edge, now));
     CHECK(!gate.consume(22, edge, now));
     auto package = edge;
-    package.selected = package.visible = Target::calculator;
+    package.selected = package.visible = {4, Backend::packaged};
     CHECK(!gate.issue(23, package, until, now));
     package.backend = Backend::packaged;
     CHECK(gate.issue(24, package, until, now));
@@ -214,6 +215,26 @@ void launch_permit() {
     CHECK(!gate.consume(25, updated, now));
     CHECK(gate.issue(26, package, until, now));
     CHECK(!gate.consume(26, package, until));
+}
+
+void launch_registry() {
+    using namespace gwin::launch;
+    constexpr std::wstring_view header = L"gwin-launch-v1\n";
+    constexpr std::wstring_view package = L"package|example|Publisher.Demo_family!App|review\n";
+    constexpr std::wstring_view direct =
+        L"managed|editor|Publisher.Editor.1|approved|x64|Editor\\bin|editor.exe|uninstall|Editor|editor.exe|Editor|2011\n";
+    const auto load = [=](std::wstring_view row) { return parse_registry(std::wstring(header) + std::wstring(row)); };
+    const auto combined = load(std::wstring(package) + std::wstring(direct));
+    CHECK(combined && combined->size() == 2 && combined->front().review);
+    CHECK(combined->front().family == L"Publisher.Demo_family");
+    CHECK((*combined)[1].target.backend == Backend::win32 && !(*combined)[1].review);
+    CHECK(!load(std::wstring(package) + std::wstring(package)));
+    CHECK(!load(L"package|demo|Publisher_Demo!!App|review\n"));
+    CHECK(!load(L"package|example|Publisher.Demo_family!App|review|--args\n"));
+    CHECK(!load(L"managed|a|Demo|approved|x64|..\\Windows|cmd.exe|uninstall|A|cmd.exe|A|2011\n"));
+    CHECK(!load(L"managed|a|Demo|approved|x64|App|tool.cmd|uninstall|A|tool.cmd|A|2011\n"));
+    CHECK(!parse_registry(L"gwin-launch-v2\npackage|example|Publisher.Demo_family!App|review\n"));
+    CHECK(load(package)->front().target.backend == Backend::packaged);
 }
 
 void launch_result() {
@@ -243,6 +264,7 @@ int main(int argc, char** argv) {
         else if (test == "organization") organization();
         else if (test == "ranking") ranking();
         else if (test == "launch-permit") launch_permit();
+        else if (test == "launch-registry") launch_registry();
         else if (test == "launch-result") launch_result();
         else return 2;
         return 0;

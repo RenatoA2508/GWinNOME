@@ -1,29 +1,12 @@
 using Microsoft::WRL::ComPtr;
 
-struct Win32Profile {
-    launch::Target kind;
-    const KNOWNFOLDERID* root;
-    const wchar_t* directory;
-    const wchar_t* filename;
-    const wchar_t* uninstall;
-    const wchar_t* original;
-    const wchar_t* product;
-    bool app_paths;
-};
-
-const std::array profiles{
-    Win32Profile{launch::Target::edge, &FOLDERID_ProgramFilesX86, L"Microsoft\\Edge\\Application", L"msedge.exe",
-                 L"Microsoft Edge", L"msedge.exe", L"Microsoft Edge", true},
-    Win32Profile{launch::Target::code, &FOLDERID_ProgramFilesX64, L"Microsoft VS Code", L"Code.exe",
-                 L"{EA457B21-F73E-494C-ACAB-524FDE069978}_is1", L"electron.exe", L"Visual Studio Code", false},
-};
-
-std::optional<std::filesystem::path> installed_path(const Win32Profile& profile) {
+std::optional<std::filesystem::path> installed_path(const launch::Profile& profile) {
     PWSTR raw{};
-    if (FAILED(SHGetKnownFolderPath(*profile.root, KF_FLAG_DEFAULT, nullptr, &raw))) return {};
+    if (FAILED(SHGetKnownFolderPath(profile.x86 ? FOLDERID_ProgramFilesX86 : FOLDERID_ProgramFilesX64,
+                                  KF_FLAG_DEFAULT, nullptr, &raw))) return {};
     const std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> root(raw, CoTaskMemFree);
     const auto directory = std::filesystem::path(root.get()) / profile.directory;
-    const auto uninstaller = std::wstring(L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\") + profile.uninstall;
+    const auto uninstaller = std::wstring(L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\") + profile.record;
     const auto value = [&](REGSAM view) {
         wchar_t record[MAX_PATH]{}, publisher[64]{};
         DWORD path_bytes = sizeof(record), publisher_bytes = sizeof(publisher);
@@ -34,12 +17,22 @@ std::optional<std::filesystem::path> installed_path(const Win32Profile& profile)
             std::wstring_view(publisher) == L"Microsoft Corporation" &&
             (same_path(record, directory.native()) || same_path(record, directory.native() + L"\\"));
     };
-    if (!value(RRF_SUBKEY_WOW6464KEY) && !value(RRF_SUBKEY_WOW6432KEY)) return {};
+    if (profile.provenance == launch::Provenance::office) {
+        const auto office_root = std::filesystem::path(root.get()) / profile.record;
+        if (directory != office_root / L"root" / L"Office16" ||
+            !registry_path(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Office\\ClickToRun\\Configuration",
+                           L"InstallationPath", office_root.native())) return {};
+        SetLastError(ERROR_SUCCESS);
+        if (GetEnvironmentVariableW(L"OFFICE_WINAPPSDK_RUNTIME_DIR", nullptr, 0) ||
+            GetLastError() != ERROR_ENVVAR_NOT_FOUND) return {};
+    } else if (!value(RRF_SUBKEY_WOW6464KEY) && !value(RRF_SUBKEY_WOW6432KEY)) return {};
     const auto path = directory / profile.filename;
     const auto app_path = std::wstring(L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\") + profile.filename;
     if (!key_absent(HKEY_CURRENT_USER, app_path.c_str()) ||
-        (profile.app_paths && (!registry_value(HKEY_LOCAL_MACHINE, app_path.c_str(), nullptr, path.native()) ||
-                               !registry_value(HKEY_LOCAL_MACHINE, app_path.c_str(), L"Path", directory.native()))))
+        (profile.provenance != launch::Provenance::uninstall &&
+         (!registry_path(HKEY_LOCAL_MACHINE, app_path.c_str(), nullptr, path.native()) ||
+          (!registry_path(HKEY_LOCAL_MACHINE, app_path.c_str(), L"Path", directory.native()) &&
+           !registry_path(HKEY_LOCAL_MACHINE, app_path.c_str(), L"Path", directory.native() + L"\\")))))
         return {};
     if (!path.is_absolute() || path.native().length() >= MAX_PATH || path.native()[1] != L':' ||
         GetDriveTypeW(path.root_path().c_str()) != DRIVE_FIXED) return {};
@@ -66,20 +59,22 @@ bool protected_by_acl(HANDLE object, DWORD mutation) {
         access && !(granted & (mutation | DELETE | WRITE_DAC | WRITE_OWNER));
 }
 
-bool microsoft_root(PCCERT_CONTEXT cert) {
+bool microsoft_root(PCCERT_CONTEXT cert, launch::PublisherRoot expected) {
     if (!cert) return false;
     std::array<BYTE, 32> digest{};
     DWORD count = static_cast<DWORD>(digest.size());
     if (!CryptHashCertificate2(BCRYPT_SHA256_ALGORITHM, 0, nullptr, cert->pbCertEncoded, cert->cbCertEncoded,
                                digest.data(), &count) || count != digest.size()) return false;
-    constexpr std::string_view root = "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61";
+    const std::string_view root = expected == launch::PublisherRoot::microsoft2010 ?
+        "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e" :
+        "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61";
     constexpr std::string_view hex = "0123456789abcdef";
     for (std::size_t i = 0; i < digest.size(); ++i)
         if (hex[digest[i] >> 4] != root[2 * i] || hex[digest[i] & 15] != root[2 * i + 1]) return false;
     return true;
 }
 
-bool trusted_microsoft(HANDLE executable, const std::wstring& path) {
+bool trusted_microsoft(HANDLE executable, const std::wstring& path, launch::PublisherRoot expected) {
     WINTRUST_FILE_INFO file{sizeof(file), path.c_str(), executable, nullptr};
     WINTRUST_DATA data{};
     data.cbStruct = sizeof(data);
@@ -107,7 +102,7 @@ bool trusted_microsoft(HANDLE executable, const std::wstring& path) {
                 CertGetNameStringW(cert, CERT_NAME_ATTR_TYPE, 0, common, name, ARRAYSIZE(name)) > 1 &&
                 std::wstring_view(org) == L"Microsoft Corporation" &&
                 std::wstring_view(name) == L"Microsoft Corporation" &&
-                microsoft_root(leaf->pasCertChain[leaf->csCertChain - 1].pCert);
+                microsoft_root(leaf->pasCertChain[leaf->csCertChain - 1].pCert, expected);
         }
     }
     data.dwStateAction = WTD_STATEACTION_CLOSE;
@@ -124,7 +119,7 @@ bool standard_manifest(const std::wstring& path) {
     if (!image) return false;
     const auto resource = FindResourceW(image.get(), MAKEINTRESOURCEW(1), RT_MANIFEST);
     const auto bytes = resource ? SizeofResource(image.get(), resource) : 0;
-    if (!bytes || bytes > 65536) return false;
+    if (!bytes || bytes > 262144) return false;
     const auto data = LockResource(LoadResource(image.get(), resource));
     ComPtr<IStream> stream;
     stream.Attach(data ? SHCreateMemStream(static_cast<const BYTE*>(data), bytes) : nullptr);
@@ -153,7 +148,7 @@ bool standard_manifest(const std::wstring& path) {
     return status == S_FALSE && found;
 }
 
-bool product_metadata(const std::wstring& path, const Win32Profile& profile) {
+bool product_metadata(const std::wstring& path, const launch::Profile& profile) {
     const auto size = GetFileVersionInfoSizeW(path.c_str(), nullptr);
     if (!size || size > 65536) return false;
     std::vector<BYTE> blob(size);
@@ -175,10 +170,12 @@ bool product_metadata(const std::wstring& path, const Win32Profile& profile) {
     return matches(L"OriginalFilename", profile.original) && matches(L"ProductName", profile.product);
 }
 
-bool validate_win32(const Win32Profile& profile, const std::wstring& path, HANDLE file, HANDLE directory, bool deep) {
+bool validate_win32(const launch::Profile& profile, const std::wstring& path, HANDLE file, HANDLE directory, bool deep) {
     const auto registered = installed_path(profile);
-    if (!registered || !same_path(path, registered->native()) || !direct_executable(path) ||
+    if (!registered || !same_path(path, registered->native()) ||
+        !direct_executable(path, profile.provenance == launch::Provenance::office) ||
         !protected_by_acl(directory, FILE_ADD_FILE | FILE_ADD_SUBDIRECTORY | FILE_DELETE_CHILD) ||
         !protected_by_acl(file, FILE_WRITE_DATA | FILE_APPEND_DATA | FILE_WRITE_ATTRIBUTES)) return false;
-    return !deep || (trusted_microsoft(file, path) && product_metadata(path, profile) && standard_manifest(path));
+    return !deep || (trusted_microsoft(file, path, profile.publisher_root) && product_metadata(path, profile) &&
+                     standard_manifest(path));
 }

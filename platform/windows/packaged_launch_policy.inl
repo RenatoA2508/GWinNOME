@@ -1,19 +1,5 @@
-struct PackagedProfile {
-    launch::Target kind;
-    const wchar_t* family;
-    const wchar_t* aumid;
-};
-
-constexpr std::array packaged_profiles{
-    PackagedProfile{launch::Target::notepad, L"Microsoft.WindowsNotepad_8wekyb3d8bbwe",
-                    L"Microsoft.WindowsNotepad_8wekyb3d8bbwe!App"},
-    PackagedProfile{launch::Target::calculator, L"Microsoft.WindowsCalculator_8wekyb3d8bbwe",
-                    L"Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"},
-    PackagedProfile{launch::Target::paint, L"Microsoft.Paint_8wekyb3d8bbwe", L"Microsoft.Paint_8wekyb3d8bbwe!App"},
-};
-
 struct PackagedDestination {
-    const PackagedProfile* profile;
+    const launch::Profile* profile;
     std::wstring full_name;
 };
 
@@ -21,7 +7,8 @@ bool uses_packages(LaunchMode mode) {
     return mode == LaunchMode::integrated
 #ifdef GWIN_ACTIVATION_TEST
         || mode == LaunchMode::package_check || mode == LaunchMode::package_stale ||
-           mode == LaunchMode::package_slow || mode == LaunchMode::package_pilot
+           mode == LaunchMode::package_slow || mode == LaunchMode::package_pilot ||
+           mode == LaunchMode::registry_check || mode == LaunchMode::registry_pilot
 #endif
         ;
 }
@@ -50,13 +37,13 @@ bool declared_application(const std::wstring& full_name, std::wstring_view aumid
     return std::ranges::any_of(ids, [&](PCWSTR id) { return id && std::wstring_view(id) == aumid; });
 }
 
-std::optional<PackagedDestination> resolve_package(const PackagedProfile& profile) {
+std::optional<PackagedDestination> resolve_package(const launch::Profile& profile) {
     UINT32 count{}, length{};
-    if (GetPackagesByPackageFamily(profile.family, &count, nullptr, &length, nullptr) != ERROR_INSUFFICIENT_BUFFER ||
+    if (GetPackagesByPackageFamily(profile.family.c_str(), &count, nullptr, &length, nullptr) != ERROR_INSUFFICIENT_BUFFER ||
         count != 1 || !length || length > PACKAGE_FULL_NAME_MAX_LENGTH + 1) return {};
     wchar_t name[PACKAGE_FULL_NAME_MAX_LENGTH + 1]{};
     PWSTR full{};
-    if (GetPackagesByPackageFamily(profile.family, &count, &full, &length, name) != ERROR_SUCCESS ||
+    if (GetPackagesByPackageFamily(profile.family.c_str(), &count, &full, &length, name) != ERROR_SUCCESS ||
         count != 1 || !full || !*full) return {};
 
     try {
@@ -68,9 +55,9 @@ std::optional<PackagedDestination> resolve_package(const PackagedProfile& profil
         const auto signature = package.SignatureKind();
         const auto id = package.Id();
         if ((signature != PackageSignatureKind::Store && signature != PackageSignatureKind::System) ||
-            id.FamilyName() != profile.family || id.FullName() != full ||
+            id.FamilyName() != std::wstring_view(profile.family) || id.FullName() != full ||
             id.Publisher() != L"CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" ||
-            !declared_application(full, profile.aumid)) return {};
+            !declared_application(full, profile.identity)) return {};
         return PackagedDestination{&profile, full};
     } catch (const winrt::hresult_error&) {
         return {};
@@ -91,7 +78,7 @@ PackageProcess correlate_package_process(HANDLE process, const PackagedDestinati
     FILETIME created{}, exited{}, kernel{}, user{};
     if (GetPackageFullName(process, &name_length, name) != ERROR_SUCCESS || target.full_name != name ||
         GetApplicationUserModelId(process, &aumid_length, aumid) != ERROR_SUCCESS ||
-        std::wstring_view(aumid) != target.profile->aumid ||
+        std::wstring_view(aumid) != target.profile->identity ||
         !GetProcessTimes(process, &created, &exited, &kernel, &user)) return PackageProcess::unknown;
     return CompareFileTime(&created, &dispatch) >= 0 ? PackageProcess::created : PackageProcess::existing;
 }

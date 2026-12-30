@@ -17,16 +17,6 @@ constexpr std::size_t max_page = 32, icon_cache_limit = 64;
 constexpr int cell_width = 145, cell_height = 95;
 using Clock = std::chrono::steady_clock;
 
-launch::Target launch_target(const catalog::Identity& identity) {
-    if (identity == windows::launch_fixture_identity) return launch::Target::fixture;
-    if (identity.kind != catalog::IdentityKind::app_model) return launch::Target::none;
-    if (identity.value == L"MSEdge") return launch::Target::edge;
-    if (identity.value == L"Microsoft.VisualStudioCode") return launch::Target::code;
-    if (identity.value == L"Microsoft.WindowsNotepad_8wekyb3d8bbwe!App") return launch::Target::notepad;
-    if (identity.value == L"Microsoft.WindowsCalculator_8wekyb3d8bbwe!App") return launch::Target::calculator;
-    if (identity.value == L"Microsoft.Paint_8wekyb3d8bbwe!App") return launch::Target::paint;
-    return launch::Target::none;
-}
 }
 
 bool ApplicationGrid::open(HWND parent, bool spanish) {
@@ -60,6 +50,7 @@ bool ApplicationGrid::open(HWND parent, bool spanish) {
 void ApplicationGrid::close() {
     if (!window_) return;
     revoke_launch();
+    launcher_.clear_reviews();
     launch_outcome_ = {};
     KillTimer(window_, launch_timer);
     KillTimer(window_, deadline_timer);
@@ -304,6 +295,7 @@ void ApplicationGrid::status() {
 void ApplicationGrid::refresh() {
     if (refresh_queued_ || (active_ && !active_icons_)) return;
     revoke_launch();
+    if (!launcher_.busy()) launch_outcome_ = {};
     refresh_queued_ = model_.request();
     launch_status();
     unavailable_ = false;
@@ -472,13 +464,17 @@ launch::Context ApplicationGrid::launch_context() const {
     DWORD session{};
     ProcessIdToSessionId(GetCurrentProcessId(), &session);
     const auto generation = snapshot ? snapshot->generation : 0;
-    const auto selection = model_.selection() ? launch_target(*model_.selection()) : launch::Target::none;
+    const auto target = [&](const catalog::Identity& identity) {
+        if (identity == windows::launch_fixture_identity) return launch::fixture_target;
+        return identity.kind == catalog::IdentityKind::app_model ? launcher_.lookup(identity.value) : launch::Target{};
+    };
+    const auto selection = model_.selection() ? target(*model_.selection()) : launch::Target{};
     return {
         generation, surface_epoch_, selection_epoch_, session, selection,
-        snapshot && item ? launch_target(snapshot->entries[*item].identity) : launch::Target::none,
+        snapshot && item ? target(snapshot->entries[*item].identity) : launch::Target{},
         search_posted_, model_.pending() || unavailable_, false, false, launcher_.eligible(selection, generation),
         launcher_.commercial() && launcher_.eligible(selection, generation) ? generation : 0,
-        launch::backend_for(selection)
+        selection.backend
     };
 }
 
@@ -492,7 +488,9 @@ void ApplicationGrid::launch_status() {
     EnableWindow(open_button_, enable);
     auto label = [&](const wchar_t* es, const wchar_t* en) { return spanish_ ? es : en; };
     const wchar_t* value{};
-    switch (launch_outcome_.stage) {
+    const bool different_row = launcher_.commercial() && !launcher_.busy() && launch_report_.target.slot &&
+        launch_report_.target != context.selected;
+    switch (different_row ? Stage::idle : launch_outcome_.stage) {
     case Stage::pending: value = label(L"Validando destino…", L"Validating target…"); break;
     case Stage::denied:
         value = launcher_.commercial() ?
@@ -519,9 +517,24 @@ void ApplicationGrid::launch_status() {
     default:
         if (!launcher_.enabled()) value = label(L"Apertura experimental deshabilitada.", L"Experimental launch disabled.");
         else if (launcher_.busy()) value = label(L"Hay una solicitud anterior pendiente.", L"A previous request is still pending.");
+        else if (launcher_.commercial() && context.catalog_pending && !unavailable_)
+            value = label(L"Validación pendiente.", L"Validation pending.");
         else if (launcher_.commercial()) {
-            value = enable ? label(L"Aplicación autorizada. Pulsa Abrir.", L"Application authorized. Press Open.") :
-                label(L"La selección no tiene un destino acreditado.", L"The selection has no approved launch target.");
+            using Availability = windows::ControlledLaunch::Availability;
+            switch (launcher_.availability(context.selected, context.generation)) {
+            case Availability::review:
+                value = label(L"Destino compatible. Pulsa F9 en la tarjeta para autorizar.",
+                    L"Compatible target. Press F9 on its card to approve."); break;
+            case Availability::pending: value = label(L"Validación pendiente.", L"Validation pending."); break;
+            case Availability::unavailable:
+                value = label(L"Resolución temporalmente indisponible.", L"Resolution temporarily unavailable."); break;
+            case Availability::eligible:
+                value = launcher_.reviewable(context.selected, context.generation) ?
+                    label(L"Autorizada. Abrir o F9 para retirar.", L"Approved. Open or press F9 to withdraw.") :
+                    label(L"Aplicación autorizada. Pulsa Abrir.", L"Application authorized. Press Open."); break;
+            default: value = label(L"La selección no tiene un destino acreditado.",
+                                   L"The selection has no approved launch target.");
+            }
         } else if (!enable) value = label(L"Selecciona el fixture visible para abrirlo.", L"Select the visible fixture to open it.");
         else value = label(L"Fixture autorizado. Pulsa Abrir.", L"Fixture authorized. Press Open.");
     }
@@ -545,8 +558,9 @@ bool ApplicationGrid::launch_input(const MSG& msg) {
     }
     const UINT mouse_down = card ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN;
     const bool mouse = msg.message == mouse_down || msg.message == WM_LBUTTONUP;
+    const bool review = card && msg.wParam == VK_F9 && (msg.message == WM_KEYDOWN || msg.message == WM_KEYUP);
     const bool key = (msg.message == WM_KEYDOWN || msg.message == WM_KEYUP) &&
-        (msg.wParam == VK_RETURN || (!card && msg.wParam == VK_SPACE));
+        (review || msg.wParam == VK_RETURN || (!card && msg.wParam == VK_SPACE));
     if (!mouse && !key) return false;
     INPUT_MESSAGE_SOURCE input{};
     const bool explicit_input = GetCurrentInputMessageSource(&input) &&
@@ -564,7 +578,11 @@ bool ApplicationGrid::launch_input(const MSG& msg) {
             in_control = selected >= 0 && selected == static_cast<int>(ListView_GetNextItem(list_, -1, LVNI_FOCUSED));
         }
     }
-    const bool valid = explicit_input && in_control && IsWindowEnabled(open_button_) && GetForegroundWindow() == window_;
+    const auto context = review ? launch_context() : launch::Context{};
+    const bool allowed = review ? context.selected == context.visible && !context.query_pending &&
+        !context.catalog_pending && launcher_.reviewable(context.selected, context.generation) :
+        IsWindowEnabled(open_button_) != FALSE;
+    const bool valid = explicit_input && in_control && allowed && GetForegroundWindow() == window_;
     const WPARAM action = (mouse ? VK_LBUTTON : msg.wParam) + (card ? 0x100 : 0);
     const bool down = msg.message == WM_KEYDOWN || msg.message == WM_LBUTTONDOWN || msg.message == WM_LBUTTONDBLCLK;
     if (card && !valid && launch_press_ != action) return false;
@@ -572,7 +590,14 @@ bool ApplicationGrid::launch_input(const MSG& msg) {
         if (!key || !(msg.lParam & (1LL << 30))) launch_press_ = valid ? action : 0;
     } else if (std::exchange(launch_press_, 0) == action && valid) {
         if (key && !card) SendMessageW(open_button_, BM_SETSTATE, FALSE, 0);
-        launch_request();
+        if (review) {
+            if (windows::readable_session()) {
+                revoke_launch();
+                if (launch_outcome_.stage != launch::Stage::dispatched) launch_outcome_ = {};
+                launcher_.toggle_review(context.selected);
+                launch_status();
+            }
+        } else launch_request();
     }
     // Mouse capture and native drawing still belong to the button.
     if (key && !card && IsWindowEnabled(open_button_)) SendMessageW(open_button_, BM_SETSTATE, down && valid, 0);
@@ -610,10 +635,10 @@ void ApplicationGrid::revoke_launch() {
         KillTimer(window_, launch_timer);
 }
 
-void ApplicationGrid::launch_update(bool messages_drained) {
+void ApplicationGrid::launch_update(std::size_t slot, bool messages_drained) {
     using Stage = launch::Stage;
     using Update = windows::LaunchReport::Update;
-    const auto update = launcher_.report();
+    const auto update = launcher_.report(slot);
     if (window_ && model_.snapshot() && !model_.pending() && !unavailable_)
         launcher_.discover(model_.snapshot()->generation);
     if (!update.gesture) { launch_status(); return; }
@@ -666,18 +691,30 @@ std::wstring ApplicationGrid::launch_diagnostics(bool spanish) const {
         L" api=" + std::to_wstring(r.api_us) + L" observation=" + std::to_wstring(r.observation_us) + L"\r\n";
     if (launcher_.commercial()) {
         const auto generation = model_.snapshot() ? model_.snapshot()->generation : 0;
+        std::size_t managed{}, packaged{}, compatible{}, total{};
+        if (const auto& snapshot = model_.snapshot()) {
+            total = snapshot->entries.size();
+            for (const auto& row : snapshot->entries) {
+                if (row.identity.kind != catalog::IdentityKind::app_model) continue;
+                const auto target = launcher_.lookup(row.identity.value);
+                const auto state = launcher_.availability(target, generation);
+                using Availability = windows::ControlledLaunch::Availability;
+                if (state == Availability::eligible) {
+                    if (target.backend == launch::Backend::win32) ++managed;
+                    else if (target.backend == launch::Backend::packaged) ++packaged;
+                } else if (state == Availability::review) ++compatible;
+            }
+        }
         result += L"discovery=" + std::to_wstring(launcher_.discovery_us()) +
-            L" edge_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::edge, generation)) +
-            L" code_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::code, generation)) +
             L" new_process=" + std::to_wstring(r.new_process) +
             L" outcome=" + std::to_wstring(static_cast<unsigned>(launch_outcome_.stage)) +
-            L" notepad_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::notepad, generation)) +
-            L" calculator_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::calculator, generation)) +
-            L" paint_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::paint, generation)) +
-            L" target=" + std::to_wstring(static_cast<unsigned>(r.target)) +
+            L" target=" + std::to_wstring(r.target.slot) +
             L" activation_returned=" + std::to_wstring(r.activation_returned) +
             L" hresult=" + std::to_wstring(r.activation_hr) +
-            L" reused_process=" + std::to_wstring(r.reused_process) + L"\r\n";
+            L" reused_process=" + std::to_wstring(r.reused_process) +
+            launcher_.policy_report(generation) +
+            L" total=" + std::to_wstring(total) + L" managed=" + std::to_wstring(managed) +
+            L" packaged=" + std::to_wstring(packaged) + L" compatible=" + std::to_wstring(compatible) + L"\r\n";
     }
     return result;
 }

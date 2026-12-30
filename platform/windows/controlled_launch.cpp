@@ -4,6 +4,7 @@
 #include "activation_pilot.hpp"
 #include "launch_fixture.hpp"
 #include "launch_fixture_pin.hpp"
+#include "launch_profiles.hpp"
 
 #include <bcrypt.h>
 #include <objbase.h>
@@ -31,7 +32,18 @@ namespace {
 using namespace std::chrono_literals;
 using Clock = launch::Clock;
 using Update = LaunchReport::Update;
+using launch::Backend;
 enum class Handoff { waiting, approved, revoked, dispatched };
+
+const auto& registry_owner() {
+    static const auto profiles = std::make_shared<const std::vector<launch::Profile>>(
+        launch::parse_registry(gwin_launch_profiles).value_or(std::vector<launch::Profile>{}));
+    return profiles;
+}
+
+const auto& registry() { return *registry_owner(); }
+
+constexpr std::size_t provider(Backend backend) { return backend == Backend::packaged ? 1 : 0; }
 
 long long micros(Clock::time_point start) {
     return std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - start).count();
@@ -107,12 +119,35 @@ bool registry_value(HKEY hive, const wchar_t* path, const wchar_t* name, std::ws
         std::wstring_view(data) == expected;
 }
 
+bool registry_path(HKEY hive, const wchar_t* path, const wchar_t* name, std::wstring_view expected) {
+    wchar_t data[MAX_PATH]{};
+    DWORD size = sizeof(data);
+    return RegGetValueW(hive, path, name, RRF_RT_REG_SZ, nullptr, data, &size) == ERROR_SUCCESS &&
+        same_path(data, expected);
+}
+
 bool value_absent(HKEY hive, const wchar_t* path, const wchar_t* name) {
     DWORD size{};
     return absent(RegGetValueW(hive, path, name, RRF_RT_ANY, nullptr, nullptr, &size));
 }
 
-bool direct_executable(const std::wstring& path) {
+bool native_image_policy(const std::wstring& path, bool office_mitigations) {
+    const auto hive = HKEY_LOCAL_MACHINE;
+    HKEY key{};
+    const auto opened = RegOpenKeyExW(hive, path.c_str(), 0, KEY_READ, &key);
+    if (absent(opened)) return true;
+    if (opened != ERROR_SUCCESS) return false;
+    const std::unique_ptr<std::remove_pointer_t<HKEY>, decltype(&RegCloseKey)> scope(key, RegCloseKey);
+    DWORD subkeys{}, values{}, type{}, bytes{};
+    return office_mitigations &&
+        RegQueryInfoKeyW(key, nullptr, nullptr, nullptr, &subkeys, nullptr, nullptr, &values,
+                         nullptr, nullptr, nullptr, nullptr) == ERROR_SUCCESS &&
+        subkeys == 0 && values == 1 &&
+        RegQueryValueExW(key, L"MitigationOptions", nullptr, &type, nullptr, &bytes) == ERROR_SUCCESS &&
+        ((type == REG_BINARY && bytes && bytes <= 64) || (type == REG_QWORD && bytes == sizeof(ULONGLONG)));
+}
+
+bool direct_executable(const std::wstring& path, bool office_mitigations = false) {
     constexpr auto verb = L"exefile\\shell\\open";
     constexpr auto command = L"exefile\\shell\\open\\command";
     constexpr auto layers = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers";
@@ -134,7 +169,7 @@ bool direct_executable(const std::wstring& path) {
         key_absent(HKEY_CLASSES_ROOT, L"exefile\\shell\\open\\DropTarget") &&
         key_absent(HKEY_CURRENT_USER,
             L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.exe\\UserChoice") &&
-        key_absent(HKEY_LOCAL_MACHINE, image_options.c_str()) &&
+        native_image_policy(image_options, office_mitigations) &&
         value_absent(HKEY_CURRENT_USER, layers, path.c_str()) &&
         value_absent(HKEY_LOCAL_MACHINE, layers, path.c_str());
 }
@@ -200,12 +235,13 @@ struct ControlledLaunch::Target {
     launch::Target kind{};
     std::wstring file, directory;
     FILE_ID_INFO file_id{}, directory_id{};
-    const Win32Profile* profile{};
+    const launch::Profile* profile{};
     LARGE_INTEGER change{};
     std::optional<PackagedDestination> package;
 };
 
 struct ControlledLaunch::Job {
+    std::shared_ptr<const std::vector<launch::Profile>> profiles;
     std::shared_ptr<const Target> target;
     Handle ready{CreateEventW(nullptr, FALSE, FALSE, nullptr)}, wake{CreateEventW(nullptr, TRUE, FALSE, nullptr)};
     HWND surface{};
@@ -216,7 +252,9 @@ struct ControlledLaunch::Job {
     Handoff handoff{Handoff::waiting};
     LaunchReport visible, result;
     std::uint64_t discovery{};
-    std::array<std::shared_ptr<const Target>, launch::target_slots> found;
+    Backend backend{};
+    bool unavailable{};
+    std::array<std::shared_ptr<const Target>, target_slots> found;
 
     void publish(Update update, bool finished = false) {
         const std::scoped_lock lock(mutex);
@@ -249,7 +287,7 @@ bool ControlledLaunch::configure(LaunchMode mode) {
                    path.native())) return false;
 
     auto target = std::make_shared<Target>();
-    target->kind = launch::Target::fixture;
+    target->kind = launch::fixture_target;
     target->file = path.native();
     target->directory = path.parent_path().native();
     const auto directory = open_target(target->directory, true, target->directory_id);
@@ -263,23 +301,71 @@ bool ControlledLaunch::configure(LaunchMode mode) {
 bool ControlledLaunch::commercial() const { return enabled() && !fixture_enabled(); }
 
 void ControlledLaunch::discover(std::uint64_t generation) {
-    if (!commercial() || !generation || generation == discovered_ || job_) return;
-    discovered_ = generation;
-    installed_ = {};
-    discovery_us_ = 0;
-    try {
-        auto job = std::make_shared<Job>();
-        job->discovery = generation;
-        job->mode = mode_;
-        submit(job);
-    } catch (const std::exception&) {}
+    if (!commercial() || !generation) return;
+    for (auto backend : {Backend::win32, Backend::packaged}) {
+        const auto index = provider(backend);
+        if ((backend == Backend::packaged && !uses_packages(mode_)) ||
+            discovered_[index] == generation || discovery_[index]) continue;
+        discovered_[index] = generation;
+        unavailable_[index] = true;
+        for (const auto& profile : registry()) {
+            if (profile.target.backend != backend) continue;
+            installed_[profile.target.slot].reset();
+            reviewed_[profile.target.slot] = false;
+        }
+        try {
+            auto job = std::make_shared<Job>();
+            job->discovery = generation;
+            job->mode = mode_;
+            job->backend = backend;
+            submit(job, discovery_[index]);
+        } catch (const std::exception&) {}
+    }
+}
+
+launch::Target ControlledLaunch::lookup(std::wstring_view identity) const {
+    if (!commercial()) return {};
+    const auto& profiles = registry();
+    const auto found = std::ranges::find(profiles, identity, &launch::Profile::identity);
+    return found == profiles.end() ? launch::Target{} : found->target;
+}
+
+ControlledLaunch::Availability ControlledLaunch::availability(launch::Target kind, std::uint64_t generation) const {
+    if (kind == launch::fixture_target) return fixture_enabled() ? Availability::eligible : Availability::excluded;
+    if (!commercial() || !kind.slot || kind.slot >= installed_.size() ||
+        (kind.backend == Backend::packaged && !uses_packages(mode_))) return Availability::excluded;
+    const auto index = provider(kind.backend);
+    if (discovery_[index] && generation != discovered_[index]) return Availability::unavailable;
+    if (discovery_[index] || !generation || generation != discovered_[index]) return Availability::pending;
+    if (unavailable_[index]) return Availability::unavailable;
+    const auto& entry = installed_[kind.slot];
+    if (!entry || entry->kind != kind) return Availability::excluded;
+    return entry->profile->review && !reviewed_[kind.slot] ? Availability::review : Availability::eligible;
 }
 
 bool ControlledLaunch::eligible(launch::Target kind, std::uint64_t generation) const {
-    if (kind == launch::Target::fixture) return fixture_enabled();
-    if (!commercial() || !generation || generation != discovered_) return false;
-    const auto slot = static_cast<std::size_t>(kind);
-    return slot < installed_.size() && static_cast<bool>(installed_[slot]);
+    return availability(kind, generation) == Availability::eligible;
+}
+
+bool ControlledLaunch::reviewable(launch::Target kind, std::uint64_t generation) const {
+    const auto state = availability(kind, generation);
+    return state == Availability::review ||
+        (state == Availability::eligible && kind != launch::fixture_target && installed_[kind.slot]->profile->review);
+}
+
+void ControlledLaunch::toggle_review(launch::Target target) {
+    if (target.slot < reviewed_.size()) reviewed_[target.slot] = !reviewed_[target.slot];
+}
+
+std::wstring ControlledLaunch::policy_report(std::uint64_t generation) const {
+    std::wstring result;
+    for (const auto& profile : registry()) {
+        const auto state = availability(profile.target, generation);
+        result += L" " + profile.label + L"_eligible=" + std::to_wstring(state == Availability::eligible);
+        if (profile.review) result += L" " + profile.label + L"_compatible=" +
+            std::to_wstring(state == Availability::review || state == Availability::eligible);
+    }
+    return result;
 }
 
 bool ControlledLaunch::injected_input() const {
@@ -290,14 +376,17 @@ bool ControlledLaunch::injected_input() const {
 #endif
 }
 
-HANDLE ControlledLaunch::event() const { return job_ ? job_->ready.get() : nullptr; }
+HANDLE ControlledLaunch::event(std::size_t slot) const {
+    const auto& worker = slot ? discovery_[slot - 1] : job_;
+    return worker ? worker->ready.get() : nullptr;
+}
 
 bool ControlledLaunch::start(launch::Target kind, std::uint64_t generation, std::uint64_t gesture,
                              HWND surface, DWORD session, Clock::time_point deadline) {
     if (job_ || !eligible(kind, generation)) return false;
     try {
         auto job = std::make_shared<Job>();
-        job->target = kind == launch::Target::fixture ? target_ : installed_[static_cast<std::size_t>(kind)];
+        job->target = kind == launch::fixture_target ? target_ : installed_[kind.slot];
 #ifdef GWIN_ACTIVATION_TEST
         if (mode_ == LaunchMode::win32_stale || (mode_ == LaunchMode::package_stale && job->target->package)) {
             auto stale = std::make_shared<Target>(*job->target);
@@ -313,20 +402,22 @@ bool ControlledLaunch::start(launch::Target kind, std::uint64_t generation, std:
         job->deadline = deadline;
         job->visible.gesture = job->result.gesture = gesture;
         job->visible.target = job->result.target = kind;
-        return submit(job);
+        return submit(job, job_);
     } catch (const std::exception&) {
         return false;
     }
 }
 
-bool ControlledLaunch::submit(const std::shared_ptr<Job>& job) {
+bool ControlledLaunch::submit(const std::shared_ptr<Job>& job, std::shared_ptr<Job>& slot) {
     if (!job->ready || !job->wake) return false;
+    // A detached worker can finish after the grid and its launch controller have gone away.
+    job->profiles = registry_owner();
     std::thread worker([job] {
         run(job);
         job->publish(job->result.update, true);
     });
     worker.detach(); // Owns only Job. Closing App never joins a possibly blocked Shell call.
-    job_ = job;
+    slot = job;
     return true;
 }
 
@@ -348,20 +439,27 @@ bool ControlledLaunch::revoke() {
     return true;
 }
 
-LaunchReport ControlledLaunch::report() {
-    if (!job_) return {};
+LaunchReport ControlledLaunch::report(std::size_t slot) {
+    auto& worker = slot ? discovery_[slot - 1] : job_;
+    if (!worker) return {};
     LaunchReport report;
     {
-        const std::scoped_lock lock(job_->mutex);
-        report = job_->visible;
-        if (report.finished && job_->discovery && job_->handoff != Handoff::revoked) {
-            installed_ = std::move(job_->found);
+        const std::scoped_lock lock(worker->mutex);
+        report = worker->visible;
+        if (report.finished && slot) {
+            unavailable_[slot - 1] = worker->unavailable;
+            for (const auto& profile : registry()) {
+                if (profile.target.backend == worker->backend)
+                    installed_[profile.target.slot] = std::move(worker->found[profile.target.slot]);
+            }
             discovery_us_ = report.validation_us;
         }
-        if (report.finished && report.update == Update::denied && job_->target)
-            installed_[static_cast<std::size_t>(job_->target->kind)].reset();
+        if (report.finished && report.update == Update::denied && worker->target) {
+            installed_[worker->target->kind.slot].reset();
+            reviewed_[worker->target->kind.slot] = false;
+        }
     }
-    if (report.finished) job_.reset();
+    if (report.finished) worker.reset();
     return report;
 }
 
@@ -369,30 +467,37 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
     auto finish = [&](Update update) { job->result.update = update; };
     try {
         const auto co = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-        if (FAILED(co)) { job->result.error = static_cast<DWORD>(co); finish(Update::error); return; }
+        if (FAILED(co)) { job->unavailable = true; job->result.error = static_cast<DWORD>(co); finish(Update::error); return; }
         struct Apartment { ~Apartment() { CoUninitialize(); } } apartment;
         struct Runtime {
             bool initialized{};
             ~Runtime() { if (initialized) RoUninitialize(); }
         } runtime;
-        if ((job->discovery && uses_packages(job->mode)) || (job->target && job->target->package))
+        if (job->backend == Backend::packaged || (job->target && job->target->package))
             runtime.initialized = SUCCEEDED(RoInitialize(RO_INIT_SINGLETHREADED));
         const auto validation_start = Clock::now();
         if (job->discovery) {
-            if (runtime.initialized && activation_manager()) {
-                for (const auto& profile : packaged_profiles) {
+            if (job->backend == Backend::packaged) {
+                job->unavailable = !runtime.initialized || !activation_manager();
+#ifdef GWIN_ACTIVATION_TEST
+                if (job->mode == LaunchMode::registry_check) Sleep(2200);
+#endif
+                for (const auto& profile : *job->profiles) {
+                    if (job->unavailable || profile.target.backend != job->backend) continue;
                     auto package = resolve_package(profile);
                     if (!package) continue;
                     auto target = std::make_shared<Target>();
-                    target->kind = profile.kind;
+                    target->kind = profile.target;
+                    target->profile = &profile;
                     target->package = std::move(package);
-                    job->found[static_cast<std::size_t>(target->kind)] = std::move(target);
+                    job->found[target->kind.slot] = std::move(target);
                 }
             }
-            for (std::size_t i = 0; i < profiles.size() && WaitForSingleObject(job->wake.get(), 0) == WAIT_TIMEOUT; ++i) {
+            if (job->backend == Backend::win32) for (const auto& profile : *job->profiles) {
+                if (profile.target.backend != job->backend) continue;
                 auto target = std::make_shared<Target>();
-                target->profile = &profiles[i];
-                target->kind = target->profile->kind;
+                target->profile = &profile;
+                target->kind = profile.target;
                 const auto path = installed_path(*target->profile);
                 if (!path) continue;
                 target->file = path->native();
@@ -403,7 +508,7 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
                 if (directory && file && GetFileInformationByHandleEx(file.get(), FileBasicInfo, &info, sizeof(info)) &&
                     validate_win32(*target->profile, target->file, file.get(), directory.get(), true)) {
                     target->change = info.ChangeTime;
-                    job->found[static_cast<std::size_t>(target->kind)] = std::move(target);
+                    job->found[target->kind.slot] = std::move(target);
                 }
             }
             job->result.validation_us = micros(validation_start);
@@ -461,8 +566,9 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
         const auto final_file = target.package ? Handle{} : open_target(target.file, false, current_file);
         const bool still_current = target.package ? current_package(*target.package) :
             final_dir && final_file && same_file(current_directory, directory_id) &&
-            same_file(current_file, file_id) && direct_executable(target.file) &&
-            (!target.profile || validate_win32(*target.profile, target.file, final_file.get(), final_dir.get(), false));
+            same_file(current_file, file_id) &&
+            (target.profile ? validate_win32(*target.profile, target.file, final_file.get(), final_dir.get(), false) :
+                              direct_executable(target.file));
         const bool context = qualified_controlled_launch_environment() &&
             ProcessIdToSessionId(GetCurrentProcessId(), &session) && session == job->session &&
             GetForegroundWindow() == job->surface && IsWindowVisible(job->surface);
@@ -484,7 +590,8 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
         if (job->mode == LaunchMode::test_error || job->mode == LaunchMode::test_slow ||
             job->mode == LaunchMode::test_hold || job->mode == LaunchMode::win32_check || job->mode == LaunchMode::win32_stale ||
             job->mode == LaunchMode::win32_slow || job->mode == LaunchMode::package_check ||
-            job->mode == LaunchMode::package_stale || job->mode == LaunchMode::package_slow) {
+            job->mode == LaunchMode::package_stale || job->mode == LaunchMode::package_slow ||
+            job->mode == LaunchMode::registry_check) {
             const bool slow = job->mode == LaunchMode::test_slow || job->mode == LaunchMode::win32_slow ||
                 job->mode == LaunchMode::package_slow;
             if (slow) Sleep(3700);
@@ -500,7 +607,7 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
         FILETIME requested{};
         GetSystemTimePreciseAsFileTime(&requested);
         if (target.package) {
-            job->result.activation_hr = activation->ActivateApplication(target.package->profile->aumid, L"", AO_NONE,
+            job->result.activation_hr = activation->ActivateApplication(target.package->profile->identity.c_str(), L"", AO_NONE,
                                                                         &job->result.pid);
             job->result.activation_returned = true;
             job->result.api_us = micros(dispatched);
@@ -547,6 +654,7 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
             finish(Update::observed);
         } else finish(Update::unknown);
     } catch (const std::exception&) {
+        if (job->discovery) job->unavailable = true;
         job->result.error = ERROR_GEN_FAILURE;
         finish(job->result.returns ? Update::unknown : Update::error);
     }
@@ -557,12 +665,17 @@ namespace gwin::windows {
 bool ControlledLaunch::configure(LaunchMode) { return false; }
 bool ControlledLaunch::commercial() const { return false; }
 void ControlledLaunch::discover(std::uint64_t) {}
+launch::Target ControlledLaunch::lookup(std::wstring_view) const { return {}; }
+ControlledLaunch::Availability ControlledLaunch::availability(launch::Target, std::uint64_t) const { return Availability::excluded; }
+bool ControlledLaunch::reviewable(launch::Target, std::uint64_t) const { return false; }
+void ControlledLaunch::toggle_review(launch::Target) {}
+std::wstring ControlledLaunch::policy_report(std::uint64_t) const { return {}; }
 bool ControlledLaunch::eligible(launch::Target, std::uint64_t) const { return false; }
 bool ControlledLaunch::injected_input() const { return false; }
-HANDLE ControlledLaunch::event() const { return nullptr; }
+HANDLE ControlledLaunch::event(std::size_t) const { return nullptr; }
 bool ControlledLaunch::start(launch::Target, std::uint64_t, std::uint64_t, HWND, DWORD, launch::Clock::time_point) { return false; }
 bool ControlledLaunch::approve() { return false; }
 bool ControlledLaunch::revoke() { return false; }
-LaunchReport ControlledLaunch::report() { return {}; }
+LaunchReport ControlledLaunch::report(std::size_t) { return {}; }
 }
 #endif

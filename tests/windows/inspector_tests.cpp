@@ -1536,6 +1536,7 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"package-check" || test == L"package-stale" || test == L"package-slow" ||
                  test == L"package-pilot-notepad" || test == L"package-pilot-calculator" ||
                  test == L"package-pilot-paint") package_check(exe, test);
+        else if (test == L"registry-check" || test == L"registry-pilot") registry_check(exe, test == L"registry-pilot");
         else if (test == L"overview-metrics") {
             overview_metrics(exe, false);
             overview_metrics(exe, true);

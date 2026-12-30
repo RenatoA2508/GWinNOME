@@ -408,7 +408,7 @@ void launch_walkthrough(std::wstring_view exe, bool packages) {
     app.click(103);
     std::cout << "inspector_pid=" << app.pid() << std::endl;
     std::cout << (packages ?
-        "Abre Actividades y Aplicaciones. Prueba Edge, Bloc de notas, Calculadora y Paint elegibles." :
+        "Abre Actividades y Aplicaciones. Prueba los destinos acreditados y F9 en una tarjeta compatible." :
         "Abre Actividades y Aplicaciones. Prueba Edge, comprueba VS Code y cierra GWinNOME.") << std::endl;
     long long last{};
     CHECK(wait_for([&] {
@@ -447,7 +447,8 @@ void package_check(std::wstring_view exe, std::wstring_view test) {
     const auto grid = open_catalog(app, host);
     CHECK(wait_for([&] {
         const auto report = app.body();
-        return includes(report, L"discovery=") && counter(report, L"discovery=") > 0;
+        return includes(report, L"edge_eligible=1") && (includes(report, L"notepad_eligible=1") ||
+            includes(report, L"calculator_eligible=1") || includes(report, L"paint_eligible=1"));
     }));
     const auto discovery = app.body();
     struct Candidate { const wchar_t* name; const wchar_t* query; const wchar_t* eligibility; };
@@ -511,5 +512,85 @@ void package_check(std::wstring_view exe, std::wstring_view test) {
                              L"observation=", L" requests=", L" returns=", L" pid=", L" hresult=", L" new_process=",
                              L" reused_process="})
         std::wcout << field << counter(d, field) << L'\n';
+    app.exit();
+}
+
+void review_selection(HWND grid) {
+    if (GetForegroundWindow() != grid) {
+        launch_mouse(GetDlgItem(grid, 312));
+        CHECK(wait_for([&] { return GetForegroundWindow() == grid; }));
+    }
+    overview_key(GetDlgItem(grid, 312), VK_RETURN);
+    CHECK(wait_for([&] {
+        GUITHREADINFO info{sizeof(info)};
+        return GetGUIThreadInfo(GetWindowThreadProcessId(grid, nullptr), &info) && info.hwndFocus == GetDlgItem(grid, 313);
+    }));
+    INPUT key[2]{};
+    key[0].type = key[1].type = INPUT_KEYBOARD;
+    key[0].ki.wVk = key[1].ki.wVk = VK_F9;
+    key[1].ki.dwFlags = KEYEVENTF_KEYUP;
+    CHECK(SendInput(2, key, sizeof(INPUT)) == 2);
+}
+
+void registry_check(std::wstring_view exe, bool pilot) {
+    Child app(exe, pilot ? L"--en --registry-check-pilot" : L"--en --registry-check");
+    app.ready();
+    app.click(103);
+    const auto grid = open_catalog(app, open_overview(app));
+    CHECK(app.contains(L"edge_eligible=1"));
+    if (!pilot) {
+        CHECK(app.contains(L"notepad_eligible=0"));
+        CHECK(app.contains(L" managed=1 packaged=0"));
+        CHECK(app.contains(L"notepad_eligible=1"));
+        CHECK(app.contains(L" managed=1 packaged=3"));
+    }
+    const bool word = app.contains(L"word_compatible=1");
+    CHECK(!pilot || word);
+    const auto initial = app.body();
+    const auto query = pilot || word ? L"word" : L"reloj";
+    const auto button = select_win32(grid, query, false);
+    CHECK(wait_for([&] { return includes(launch_status(grid), L"Press F9"); }));
+    overview_key(GetDlgItem(grid, 313), VK_F9);
+    CHECK(PostMessageW(GetDlgItem(grid, 313), WM_KEYUP, VK_F9, 0));
+    CHECK(!IsWindowEnabled(button));
+    review_selection(grid);
+    CHECK(wait_for([&] { return IsWindowEnabled(button); }));
+    CHECK(app.contains(L"gesture=0 report=0 requests=0"));
+    if (!pilot) {
+        review_selection(grid);
+        CHECK(wait_for([&] { return !IsWindowEnabled(button); }));
+        review_selection(grid);
+        CHECK(wait_for([&] { return IsWindowEnabled(button); }));
+    }
+    launch_press(button);
+    if (pilot) {
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=1"));
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"unconfirmed") ||
+                                   includes(launch_status(grid), L"window observed"); }));
+        std::wcout << L"effect=" << launch_status(grid) << L'\n';
+    } else {
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=0"));
+        click_own(grid, 311);
+        CHECK(wait_for([&] { return !IsWindowEnabled(button) && includes(launch_status(grid), L"Press F9"); }));
+        if (word) {
+            review_selection(grid);
+            CHECK(wait_for([&] { return IsWindowEnabled(button); }));
+        }
+        select_win32(grid, L"reloj", false);
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"Press F9"); }));
+        review_selection(grid);
+        CHECK(wait_for([&] { return IsWindowEnabled(button); }));
+        launch_press(button);
+        CHECK(app.contains(L"gesture=2 report=2 requests=1 returns=0"));
+        CHECK(app.contains(L"activation_returned=1 hresult=-2147024891"));
+    }
+    const auto print = [](std::wstring_view label, const std::wstring& body) {
+        const auto start = body.find(L"gesture=");
+        const auto end = body.find(L'\n', body.find(L" packaged=", start));
+        CHECK(start != body.npos);
+        std::wcout << label << L'\n' << body.substr(start, end - start) << L'\n';
+    };
+    print(L"initial_coverage", initial);
+    print(L"final_request", app.body());
     app.exit();
 }

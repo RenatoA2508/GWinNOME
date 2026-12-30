@@ -1,0 +1,13 @@
+gwin-launch-v1
+# class|diagnostic label|exact AppUserModelID|approval [|root|directory|file|provenance|record|original|product|root certificate]
+managed|edge|MSEdge|approved|x86|Microsoft\Edge\Application|msedge.exe|app_paths|Microsoft Edge|msedge.exe|Microsoft Edge|2011
+managed|code|Microsoft.VisualStudioCode|approved|x64|Microsoft VS Code|Code.exe|uninstall|{EA457B21-F73E-494C-ACAB-524FDE069978}_is1|electron.exe|Visual Studio Code|2011
+package|notepad|Microsoft.WindowsNotepad_8wekyb3d8bbwe!App|approved
+package|calculator|Microsoft.WindowsCalculator_8wekyb3d8bbwe!App|approved
+package|paint|Microsoft.Paint_8wekyb3d8bbwe!App|approved
+managed|word|Microsoft.Office.WINWORD.EXE.15|review|x64|Microsoft Office\root\Office16|WINWORD.EXE|office|Microsoft Office|WinWord.exe|Microsoft Office|2010
+managed|excel|Microsoft.Office.EXCEL.EXE.15|review|x64|Microsoft Office\root\Office16|EXCEL.EXE|office|Microsoft Office|Excel.exe|Microsoft Office|2010
+managed|powerpoint|Microsoft.Office.POWERPNT.EXE.15|review|x64|Microsoft Office\root\Office16|POWERPNT.EXE|office|Microsoft Office|PowerPoint.exe|Microsoft Office|2010
+package|clock|Microsoft.WindowsAlarms_8wekyb3d8bbwe!App|review
+package|camera|Microsoft.WindowsCamera_8wekyb3d8bbwe!App|review
+package|recorder|Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe!App|review

@@ -1,0 +1,2 @@
+#pragma once
+inline constexpr auto gwin_launch_profiles = LR"GwinProfiles(@gwin_launch_profiles_text@)GwinProfiles";
