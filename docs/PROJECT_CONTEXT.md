@@ -1,8 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**29 de diciembre de 2026 · 06.1 implementada para revisión · Fase 05 — ACCEPTED WITH LIMITATIONS**
+**29 de diciembre de 2026 · 06.1 ACCEPTED WITH LIMITATIONS · 06.1-B autorizada · Fase 05 — ACCEPTED WITH LIMITATIONS**
 
-- **[06.1 · Application Grid](experiments/GWinNOME-FASE-06-01-HANDOFF.md).** Renato autorizó D169–D174. `gwinnome.exe` integra catálogo de AppsFolder, cuadrícula, búsqueda, iconos y favoritos de sesión. D169 acepta [ADR 0020](adr/0020-activities-overview.md) en su alcance acreditado. [Mandato](experiments/PHASE_06_01_OWNER_MANDATE.md) · [Resultados](experiments/PHASE_06_01_RESULTS.md) · [Demostración](experiments/PHASE_06_01_MANUAL.md). La [propuesta 06.2](experiments/PHASE_06_02_PROPOSAL.md) requiere mandato propio.
+- **[06.1 · Application Grid](experiments/GWinNOME-FASE-06-01-HANDOFF.md).** [Cierre aceptado con limitaciones](experiments/PHASE_06_01_CLOSURE.md) bajo D175. ADR 0021 aceptado bajo D176. [Mandato 06.1-B](experiments/PHASE_06_01_B_OWNER_MANDATE.md). `gwinnome.exe` integra catálogo de AppsFolder, cuadrícula, búsqueda, iconos y favoritos de sesión. D169 acepta [ADR 0020](adr/0020-activities-overview.md) en su alcance acreditado. [Mandato](experiments/PHASE_06_01_OWNER_MANDATE.md) · [Resultados](experiments/PHASE_06_01_RESULTS.md) · [Demostración](experiments/PHASE_06_01_MANUAL.md). La [propuesta 06.2](experiments/PHASE_06_02_PROPOSAL.md) requiere mandato propio.
 
 - **[05.5-B · Controlled Window Activation](experiments/GWinNOME-FASE-05-05-B-HANDOFF.md).** `gwinnome.exe` incorpora la acción exclusiva para fixtures de la G16 vinculada al build local. Pruebas dirigidas Release y Debug, Off con permiso vigente y recuperación por PID verificados. [Resultados](experiments/PHASE_05_05_B_RESULTS.md) · [Guía física](experiments/PHASE_05_05_B_MANUAL.md) · [Matriz](experiments/PHASE_05_CONSOLIDATION.md). Renato completó el piloto físico Release 2/2 y aprobó la auditoría independiente. [Cierre 05.5-B](experiments/PHASE_05_05_B_CLOSURE.md) · [Cierre consolidado de Fase 05](experiments/PHASE_05_CLOSURE.md).
 

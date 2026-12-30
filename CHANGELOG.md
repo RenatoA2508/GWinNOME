@@ -1,5 +1,9 @@
 # Changelog
 
+## 06.1 acceptance
+
+- Recorded the independent audit, physical walkthrough reported by Renato and D175–D181. [Closure](docs/experiments/PHASE_06_01_CLOSURE.md) · [06.1-B mandate](docs/experiments/PHASE_06_01_B_OWNER_MANDATE.md).
+
 ## 2026-12-29 · 06.1 Application Grid
 
 - Integrated current-user AppsFolder catalog, adaptive bilingual icon grid, local search, selection, session favorites and explicit refresh in `gwinnome.exe`. Shell work uses a bounded demand-started STA and retains independent exit recovery. [Demonstration](docs/experiments/PHASE_06_01_MANUAL.md) · [Verification](docs/experiments/PHASE_06_01_RESULTS.md).

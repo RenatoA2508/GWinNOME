@@ -24,7 +24,7 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0018 | [Reversible Explorer Integration](0018-reversible-explorer-integration.md) | Accepted · validated [01D experimental architecture](../experiments/PHASE_01D_CLOSURE.md) only |
 | 0019 | [Core integration boundaries](0019-core-integration.md) | Accepted · integrated observational architecture validated in [Phase 04](../experiments/PHASE_04_CLOSURE.md) |
 | 0020 | [Activities Overview integration](0020-activities-overview.md) | Accepted · accredited Phase 05 and private D168 boundary only |
-| 0021 | [Current-user application catalog](0021-application-catalog.md) | Proposed · accepted owner mandate for implementation, review pending |
+| 0021 | [Current-user application catalog](0021-application-catalog.md) | Accepted under D176 · accredited integrated observational catalog |
 
 [Phase 02 formal closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental graphics priorities and maintains the status and scope in this index.
 
@@ -52,4 +52,4 @@ experimental de 03. Windows conserva la autoridad sobre escritorios reales.
 
 [ADR 0020 · Activities Overview Integration](0020-activities-overview.md) · Accepted within the accredited Phase 05 and D168 scope under [D169](../experiments/PHASE_06_01_OWNER_MANDATE.md). D144 extiende el alcance de 0002, 0011 y 0012 a Fase 05. [Mandato](../experiments/PHASE_05_OWNER_APPROVAL.md) · [Cierre y límites de 05.4](../experiments/PHASE_05_04_CLOSURE.md) · [Cierre 05.5-A y D168](../experiments/PHASE_05_05_A_CLOSURE.md) · [Mandato operativo 05.5-B](../experiments/PHASE_05_05_B_OWNER_MANDATE.md) · [Resultados 05.5-B](../experiments/PHASE_05_05_B_RESULTS.md) · [Recomendación de alcance](../experiments/PHASE_05_CLOSURE.md#recomendación-para-decisión-expresa-sobre-adr-0020).
 
-[ADR 0021 · Current-user application catalog](0021-application-catalog.md) · Proposed for acceptance after the authorized 06.1 review. [Mandate](../experiments/PHASE_06_01_OWNER_MANDATE.md) · [Verification](../experiments/PHASE_06_01_RESULTS.md).
+[ADR 0021 · Current-user application catalog](0021-application-catalog.md) · Accepted in the scope defined by [D176](../experiments/PHASE_06_01_CLOSURE.md). [Mandate](../experiments/PHASE_06_01_OWNER_MANDATE.md) · [Verification](../experiments/PHASE_06_01_RESULTS.md).

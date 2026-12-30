@@ -1,6 +1,6 @@
 # Handoff · 06.1 Application Grid
 
-**Estado** Implementación funcional de solo lectura para revisión de ChatGPT y Renato. Renato aprobó D169–D174 sobre la base auditada `d195522ac23a85902363d4881ad7d1d87f8d9128`. Fase 05 mantiene **ACCEPTED WITH LIMITATIONS**. ADR 0020 queda aceptado con el alcance acreditado bajo D169. ADR 0021 documenta la implementación para revisión. [Mandato](PHASE_06_01_OWNER_MANDATE.md) · [ADR 0020](../adr/0020-activities-overview.md) · [ADR 0021](../adr/0021-application-catalog.md).
+**Estado** [ACCEPTED WITH LIMITATIONS](PHASE_06_01_CLOSURE.md) tras auditoría independiente y recorrido satisfactorio comunicado por Renato. Renato aprobó D169–D174 sobre la base auditada `d195522ac23a85902363d4881ad7d1d87f8d9128`. Fase 05 mantiene **ACCEPTED WITH LIMITATIONS**. ADR 0020 queda aceptado con el alcance acreditado bajo D169. ADR 0021 queda aceptado bajo D176 para la arquitectura observacional acreditada. [Mandato](PHASE_06_01_OWNER_MANDATE.md) · [ADR 0020](../adr/0020-activities-overview.md) · [ADR 0021](../adr/0021-application-catalog.md).
 
 ## Uso y compilaciones
 
@@ -22,4 +22,4 @@ La enumeración cubre lo que publica AppsFolder en la sesión. La actualización
 
 La revisión debe considerar el recorrido humano ES/EN con Narrador, alto contraste y DPI mixto, y una actualización tras un cambio independiente de AppsFolder. La operación de lectura tolera la retirada lógica. Una llamada COM que permanezca bloqueada puede requerir la recuperación externa de la instancia identificada por PID. [Limitaciones verificadas](PHASE_06_01_RESULTS.md).
 
-La próxima puerta es la aceptación de 06.1 por ChatGPT y Renato. La [propuesta 06.2](PHASE_06_02_PROPOSAL.md) requiere autorización específica para el primer lanzamiento controlado.
+El siguiente incremento autorizado es [06.1-B](PHASE_06_01_B_OWNER_MANDATE.md). La [propuesta 06.2](PHASE_06_02_PROPOSAL.md) requiere autorización específica para el primer lanzamiento controlado.

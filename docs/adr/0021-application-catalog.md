@@ -1,6 +1,6 @@
 # ADR 0021 · Current-user application catalog
 
-**Status** Proposed for acceptance after review of 06.1. Implementation authorized by D170–D174. D169 limits the inherited Overview boundary. [Owner mandate](../experiments/PHASE_06_01_OWNER_MANDATE.md).
+**Status** Accepted under D176 exclusively for the accredited integrated observational catalog. [Closure](../experiments/PHASE_06_01_CLOSURE.md). Implementation authorized by D170–D174. D169 limits the inherited Overview boundary. [Owner mandate](../experiments/PHASE_06_01_OWNER_MANDATE.md).
 
 ## Architecture
 

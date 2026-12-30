@@ -1,6 +1,6 @@
 # Resultados · 06.1 Application Grid
 
-**Ámbito** Banco dirigido de 06.1. El cierre requiere revisión de ChatGPT y Renato. [Mandato](PHASE_06_01_OWNER_MANDATE.md) · [Handoff](GWinNOME-FASE-06-01-HANDOFF.md).
+**Ámbito** Banco dirigido de 06.1. [Cierre aceptado con limitaciones](PHASE_06_01_CLOSURE.md). [Mandato](PHASE_06_01_OWNER_MANDATE.md) · [Handoff](GWinNOME-FASE-06-01-HANDOFF.md).
 
 ## Entorno y reproducción
 
