@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · 06.2-D Application Launch Coverage and Consolidation
+
+- Added a bounded declarative target registry, temporary explicit candidate approval and isolated Win32 and packaged resolution slots. [Handoff](docs/experiments/GWinNOME-FASE-06-02-D-HANDOFF.md) · [Coverage](docs/experiments/PHASE_06_02_D_RESULTS.md).
+
 - Recorded the 06.2-C physical pilot, limited acceptance of ADR 0024 and D208–D218. [Closure](docs/experiments/PHASE_06_02_C_CLOSURE.md) · [06.2-D mandate](docs/experiments/PHASE_06_02_D_OWNER_MANDATE.md).
 
 ## 2026-12-30 · 06.2-C Controlled Packaged Application Launch

@@ -1,5 +1,9 @@
 # Architecture proposal
 
+## Declarative launch coverage · 06.2-D
+
+A versioned registry binds exact catalog identities to portable typed targets. Separate bounded Win32 and package resolution slots publish immutable descriptors. The UI keeps a single dispatch permit and can approve vetted candidates for the current grid visit. [Design](experiments/PHASE_06_02_D_DESIGN.md) · [ADR 0025](adr/0025-declarative-launch-registry.md).
+
 ## Integrated packaged and Win32 launch · 06.2-C
 
 Application Grid shares selection, visibility, gestures and a one-shot permit across two typed backends. The bounded STA resolves registered packaged AUMIDs and revalidates full package identity before Windows.Launch. The direct Win32 adapter retains its separate target policy. [Design](experiments/PHASE_06_02_C_DESIGN.md) · [ADR 0024](adr/0024-controlled-packaged-launch.md).

@@ -20,6 +20,7 @@ void launch_mouse(HWND button) {
     RECT bounds{};
     CHECK(GetWindowRect(button, &bounds));
     const POINT point{(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2};
+    CHECK(WindowFromPoint(point) == button);
     INPUT input[2]{};
     POINT previous{};
     CHECK(GetCursorPos(&previous) && SetCursorPos(point.x, point.y));
@@ -323,7 +324,8 @@ void win32_card_gestures(HWND grid, const Child& app) {
     RECT bounds{};
     CHECK(SUCCEEDED(row->get_CurrentBoundingRectangle(&bounds)) && bounds.right > bounds.left);
     POINT previous{};
-    CHECK(GetCursorPos(&previous) && SetCursorPos((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2));
+    const POINT point{(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2};
+    CHECK(WindowFromPoint(point) == list && GetCursorPos(&previous) && SetCursorPos(point.x, point.y));
     INPUT mouse[4]{};
     for (unsigned i = 0; i < ARRAYSIZE(mouse); ++i) {
         mouse[i].type = INPUT_MOUSE;
@@ -529,6 +531,7 @@ void review_selection(HWND grid) {
     key[0].type = key[1].type = INPUT_KEYBOARD;
     key[0].ki.wVk = key[1].ki.wVk = VK_F9;
     key[1].ki.dwFlags = KEYEVENTF_KEYUP;
+    CHECK(GetForegroundWindow() == grid);
     CHECK(SendInput(2, key, sizeof(INPUT)) == 2);
 }
 

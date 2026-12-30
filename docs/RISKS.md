@@ -1,5 +1,7 @@
 # Ranked risk register
 
+06.2-D isolates resolver latency by class and preserves the single shared operation slot. Writable installation payloads and shell redirections retain separate evidence requirements. The same-user VS Code payload does not meet the measured policy. [Design](experiments/PHASE_06_02_D_DESIGN.md).
+
 06.2-C retains an interval between registered package revalidation and OS activation. Windows owns any redirected or delegated effect. PID, application process and hosted window observations may differ. Independent recovery applies to the GWinNOME instance. [Design](experiments/PHASE_06_02_C_DESIGN.md).
 
 06.2-B tracks stale descriptors, replacement and ambiguous reuse. A changed file withdraws eligibility until a fresh catalog generation validates it. The initial managed policy has limited evidence for user-writable payloads, publisher root rotation and application-internal delegation. [Design](experiments/PHASE_06_02_B_DESIGN.md).

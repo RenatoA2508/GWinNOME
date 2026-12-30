@@ -1,5 +1,7 @@
 # Verification strategy
 
+06.2-D exercises bounded registry parsing, provider isolation, candidate acceptance and withdrawal and shared dispatch checks. Directed Release and Debug verification precede any real launch of an initial candidate. [Results](experiments/PHASE_06_02_D_RESULTS.md).
+
 06.2-C checks the common permit, backend isolation, a stale registered-package descriptor, unsupported rows, the three native gestures and slow substituted activation. Real pilots follow the directed Release and Debug checks. [Results](experiments/PHASE_06_02_C_RESULTS.md).
 
 06.2-B checks the complete Win32 admission path with a substituted Shell return before real requests. The harness tests the three gestures, a stale descriptor, unsupported identities, replay, a slow call and independent recovery. [Results](experiments/PHASE_06_02_B_RESULTS.md).

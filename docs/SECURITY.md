@@ -1,5 +1,7 @@
 # Security, recovery and ownership of side effects
 
+06.2-D embeds the reviewed registry. Candidate approval requires an explicit native F9 gesture on the visible focused card and a separate gesture to launch. A refresh or grid dismissal withdraws candidate approval. Win32 and package providers revalidate before dispatch and preserve the G16 opt-in and standard-user scope. [Design](experiments/PHASE_06_02_D_DESIGN.md).
+
 06.2-C binds the exact registered package and application to the launch permit. Package updates and withdrawals require a fresh descriptor generation. COM activation remains bounded by current-user registration and the opt-in G16 scope. D22 and D168 retain their policies for external windows. [Design](experiments/PHASE_06_02_C_DESIGN.md).
 
 06.2-B limits the experimental Win32 route to admitted local profiles with verified installation, final path, publisher, ACL and standard-user manifest. Search and installed shortcuts stay observational. Windows policy and the residual Shell resolution interval still apply. [Policy](experiments/PHASE_06_02_B_DESIGN.md).

@@ -1,6 +1,6 @@
 # 06.2-D · Application Launch Coverage and Consolidation · propuesta
 
-Preparación documental bajo D206. La implementación requiere un mandato separado. Objetivo conseguir una política común verificable, con altas por datos revisables y comprobaciones acotadas en vez de ramas de código por aplicación.
+Propuesta histórica bajo D206. La implementación pasó al [mandato 06.2-D](PHASE_06_02_D_OWNER_MANDATE.md). Objetivo conseguir una política común verificable, con altas por datos revisables y comprobaciones acotadas en vez de ramas de código por aplicación.
 
 | Clase | Evidencia para admitir una entrada | Representantes propuestos |
 |---|---|---|

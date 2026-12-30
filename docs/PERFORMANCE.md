@@ -1,5 +1,7 @@
 # Performance budgets and measurement protocol
 
+06.2-D samples provider isolation, interactive response on a slow launch and operational coverage without indexing installed content. Resolvers start on demand and consume at most one slot each. [Results](experiments/PHASE_06_02_D_RESULTS.md).
+
 06.2-C measures combined descriptor discovery, packaged revalidation, dispatch, HRESULT return, correlated effects and retreat while the launch worker is busy. The worker is demand-started and reuses the existing single in-flight slot. [Results](experiments/PHASE_06_02_C_RESULTS.md).
 
 06.2-B adds targeted descriptor resolution, Authenticode validation, a short idle sample and UI response while the launch worker is blocked. Resolution runs on catalog publication and refresh. [Results](experiments/PHASE_06_02_B_RESULTS.md).
