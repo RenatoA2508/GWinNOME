@@ -78,7 +78,8 @@ public:
         std::vector<ShellId> locators;
         for (std::size_t i = 0; !cancelled(); ++i) {
             // Leave time to sort and publish a partial snapshot after yielding between calls.
-            if (i == catalog::entry_limit || Clock::now() + std::chrono::milliseconds(180) >= result.job.deadline) {
+            if (i == catalog::entry_limit - result.job.include_launch_fixture ||
+                Clock::now() + std::chrono::milliseconds(180) >= result.job.deadline) {
                 coverage = Coverage::partial;
                 break;
             }
@@ -111,6 +112,9 @@ public:
         items.Reset();
         folder.Reset();
         if (cancelled()) return;
+        if (result.job.include_launch_fixture && coverage != Coverage::unavailable)
+            rows.push_back({launch_fixture_identity, L"GWinNOME Launch Fixture", L"gwinnome launch fixture",
+                            launch_fixture_slot});
         result.snapshot = catalog::prepare(result.job.generation, coverage, std::move(rows));
         if (coverage != Coverage::unavailable) {
             generation_ = result.job.generation;

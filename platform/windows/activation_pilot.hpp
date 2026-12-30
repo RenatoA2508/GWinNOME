@@ -3,6 +3,9 @@
 
 namespace gwin::windows {
 
+// Shared qualification of the owner-bound G16. The launch path has its own authority.
+bool qualified_controlled_launch_environment();
+
 // The launch instance, operational handle and short-lived intent stay behind
 // this boundary. Overview receives dispositions and never receives a target HWND.
 class FixtureActivation {

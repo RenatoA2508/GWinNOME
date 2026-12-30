@@ -19,7 +19,7 @@ constexpr std::size_t name_limit = 256;
 constexpr std::size_t identity_limit = 2048;
 constexpr std::size_t query_limit = 128;
 
-enum class IdentityKind { app_model, shell_item };
+enum class IdentityKind { app_model, shell_item, launch_fixture };
 
 struct Identity {
     IdentityKind kind{};

@@ -6,10 +6,31 @@ if(WIN32)
         message(FATAL_ERROR "GWIN_PILOT_DEVICE_DIGEST must contain 64 hex digits or be empty")
     endif()
     string(TOUPPER "${GWIN_PILOT_DEVICE_DIGEST}" gwin_pilot_digest)
+    option(GWIN_CONTROLLED_LAUNCH "Build the 06.2-A fixture launch experiment for the bound G16" OFF)
+    if(GWIN_CONTROLLED_LAUNCH)
+        if(NOT MSVC OR NOT gwin_pilot_digest)
+            message(FATAL_ERROR "Controlled launch requires the MSVC x64 build and local G16 device binding")
+        endif()
+        add_executable(gwin-launch-fixture WIN32 launch_fixture.cpp)
+        target_include_directories(gwin-launch-fixture PRIVATE ${PROJECT_SOURCE_DIR})
+        target_compile_definitions(gwin-launch-fixture PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+        target_compile_options(gwin-launch-fixture PRIVATE /W4 /permissive- /utf-8)
+        target_link_options(gwin-launch-fixture PRIVATE "/MANIFESTUAC:level='asInvoker'")
+        target_link_libraries(gwin-launch-fixture PRIVATE user32)
+        set_target_properties(gwin-launch-fixture PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/controlled-launch"
+            MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        set(gwin_launch_pin "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/launch_fixture_pin.hpp")
+        add_custom_command(OUTPUT "${gwin_launch_pin}"
+            COMMAND ${CMAKE_COMMAND} "-Dfixture=$<TARGET_FILE:gwin-launch-fixture>" "-Doutput=${gwin_launch_pin}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/Pin-LaunchFixture.cmake"
+            DEPENDS gwin-launch-fixture "${CMAKE_CURRENT_SOURCE_DIR}/Pin-LaunchFixture.cmake" VERBATIM)
+        add_custom_target(gwin-launch-pin DEPENDS "${gwin_launch_pin}")
+    endif()
     set(gwin_app_sources main.cpp interaction_diagnostics.cpp ../platform/windows/activation_pilot.cpp ../ui/session_inspector/inspector.cpp
         ../ui/session_inspector/projection.cpp ../ui/rendering/cards.cpp
         ../ui/activities_overview/overview_host.cpp ../ui/activities_overview/overview_controller.cpp
-        ../ui/activities_overview/application_grid.cpp)
+        ../ui/activities_overview/application_grid.cpp ../platform/windows/controlled_launch.cpp)
     execute_process(COMMAND git rev-parse --short=12 HEAD WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         OUTPUT_VARIABLE gwin_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
     if(NOT gwin_revision)
@@ -23,7 +44,12 @@ if(WIN32)
             GWIN_COMPILER_VERSION=L"${CMAKE_CXX_COMPILER_VERSION}"
             GWIN_SDK_VERSION=L"${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" GWIN_PILOT_DEVICE_DIGEST="${gwin_pilot_digest}")
         target_link_libraries(${target} PRIVATE shell32 comdlg32 comctl32 d2d1 dwrite dwmapi bcrypt gwin-platform-windows
-            gwin-overview gwin-app-source)
+            gwin-overview gwin-app-source ole32 wtsapi32)
+        if(GWIN_CONTROLLED_LAUNCH)
+            add_dependencies(${target} gwin-launch-pin)
+            target_compile_definitions(${target} PRIVATE GWIN_CONTROLLED_LAUNCH)
+            target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>")
+        endif()
         if(MSVC)
             target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
             target_link_options(${target} PRIVATE "/MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/gwinnome.manifest")

@@ -1,5 +1,6 @@
 #include "platform/windows/observation.hpp"
 #include "platform/windows/application_source.hpp"
+#include "platform/windows/launch_fixture.hpp"
 #include <appmodel.h>
 #include <commctrl.h>
 #include <ole2.h>
@@ -13,6 +14,7 @@
 #include <wrl/client.h>
 
 #include <iostream>
+#include <filesystem>
 #include <stdexcept>
 #include <string_view>
 
@@ -540,6 +542,7 @@ void overview_integration(std::wstring_view exe) {
 }
 
 #include "catalog_checks.inl"
+#include "launch_checks.inl"
 
 void overview_recovery(std::wstring_view exe) {
     auto source = fixture(nullptr, true);
@@ -1519,6 +1522,12 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"catalog-source") catalog_source();
         else if (test == L"catalog-ui") catalog_ui(exe);
         else if (test == L"catalog-recovery") catalog_recovery(exe);
+        else if (test == L"launch-gesture") launch_gesture(exe);
+        else if (test == L"launch-revocation") launch_revocation(exe);
+        else if (test == L"launch-target") launch_target(exe);
+        else if (test == L"launch-slow") launch_slow(exe);
+        else if (test == L"launch-pilot-auto") launch_pilot(exe, false);
+        else if (test == L"launch-pilot-physical") launch_pilot(exe, true);
         else if (test == L"overview-metrics") {
             overview_metrics(exe, false);
             overview_metrics(exe, true);

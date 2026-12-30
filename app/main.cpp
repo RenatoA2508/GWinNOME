@@ -593,7 +593,8 @@ struct App {
         }
         if (experimental_interaction) header += interaction_log.report(es);
         if (experimental_activation) header += pilot_report();
-        return header + ui::project(*state.snapshot(), View::diagnostics, es);
+        return header + overview.applications().launch_diagnostics(es) +
+            ui::project(*state.snapshot(), View::diagnostics, es);
     }
     void save_diagnostics() {
         if (exporting) return;
@@ -714,6 +715,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
     bool safe{}, fallback{}, open_at_start{}, previews{}, fixture_previews{}, preview_fault{}, overview_creation_fault{}, interaction{};
     bool activation{};
+    windows::LaunchMode launch_mode{};
     windows::CatalogFault catalog_fault{};
 #ifdef GWIN_ACTIVATION_TEST
     std::wstring check_case;
@@ -724,6 +726,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         const std::wstring_view arg = args[i];
 #ifdef GWIN_ACTIVATION_TEST
         if (arg == L"--activation-check" && i + 1 < count) check_case = args[++i];
+        if (arg == L"--launch-check-error") launch_mode = windows::LaunchMode::test_error;
+        if (arg == L"--launch-check-slow") launch_mode = windows::LaunchMode::test_slow;
+        if (arg == L"--launch-check-hold") launch_mode = windows::LaunchMode::test_hold;
+        if (arg == L"--launch-check-pilot") launch_mode = windows::LaunchMode::test_pilot;
+#else
+        if (arg == L"--experimental-controlled-launch") launch_mode = windows::LaunchMode::fixture;
 #endif
         if (arg == L"--safe-mode") safe = true;
         if (arg == L"--es") spanish = true;
@@ -756,6 +764,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     auto& grid = app.overview.applications();
     auto& catalog = grid.source();
     grid.set_fault(catalog_fault);
+    if (!safe) grid.configure_launch(launch_mode);
     if (!app.view.create(instance, show)) return 2;
     app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
     app.start();
@@ -768,7 +777,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
 #endif
     for (;;) {
-        std::array<HANDLE, 4> watched{};
+        std::array<HANDLE, 5> watched{};
         DWORD handles{};
         DWORD workspace_exit = MAXDWORD, workspace_ready = MAXDWORD, catalog_exit = MAXDWORD, catalog_ready = MAXDWORD;
         if (const auto thread = app.workspaces.thread_handle()) {
@@ -787,10 +796,16 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 watched[handles++] = catalog.result_event();
             }
         }
+        DWORD launch_ready = MAXDWORD;
+        if (const auto event = grid.launch_event(); event && !app.stopping) {
+            launch_ready = handles;
+            watched[handles++] = event;
+        }
         const auto signal = MsgWaitForMultipleObjectsEx(handles, watched.data(), INFINITE,
                                                        QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         MSG message{};
-        for (unsigned n = 0; n < 64 && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE); ++n) {
+        unsigned drained{};
+        for (; drained < 64 && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE); ++drained) {
             if (message.message == WM_QUIT) {
                 if (!app.workers_live()) {
 #ifdef GWIN_ACTIVATION_TEST
@@ -818,6 +833,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 if (grid.window() && !app.readable()) app.barrier(Session::blocked);
                 else grid.complete(std::move(*result));
             }
+        } else if (signal == launch_ready && launch_ready != MAXDWORD && !app.stopping) {
+            grid.launch_update(drained < 64);
+            app.render_diagnostics();
         }
     }
 }

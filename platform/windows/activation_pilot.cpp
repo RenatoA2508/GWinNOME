@@ -96,7 +96,7 @@ bool local_console() {
         session == WTSGetActiveConsoleSessionId() && standard_user() && readable_session();
 }
 
-bool explorer_and_dwm() {
+bool explorer_present() {
     DWORD pid{};
     const auto shell = GetShellWindow();
     if (!shell || !GetWindowThreadProcessId(shell, &pid) || !pid) return false;
@@ -104,11 +104,15 @@ bool explorer_and_dwm() {
     wchar_t image[MAX_PATH]{}, directory[MAX_PATH]{};
     DWORD size = MAX_PATH;
     const auto length = GetWindowsDirectoryW(directory, MAX_PATH);
-    BOOL composition{};
     return process && length && length < MAX_PATH && QueryFullProcessImageNameW(process.get(), 0, image, &size) &&
         CompareStringOrdinal(image, static_cast<int>(size), (std::wstring(directory) + L"\\explorer.exe").c_str(),
                              -1, TRUE) == CSTR_EQUAL &&
-        DwmIsCompositionEnabled(&composition) == S_OK && composition && GetShellWindow() == shell;
+        GetShellWindow() == shell;
+}
+
+bool explorer_and_dwm() {
+    BOOL composition{};
+    return explorer_present() && DwmIsCompositionEnabled(&composition) == S_OK && composition;
 }
 
 bool ac_power() {
@@ -159,6 +163,10 @@ LRESULT CALLBACK fixture_window(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
     return DefWindowProcW(hwnd, msg, w, l);
 }
 } // namespace
+
+bool qualified_controlled_launch_environment() {
+    return local_console() && qualified_machine() && explorer_present();
+}
 
 int FixtureActivation::fixture_process(HINSTANCE instance) {
     WNDCLASSW cls{};

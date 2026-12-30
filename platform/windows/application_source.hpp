@@ -16,6 +16,8 @@ std::wstring application_search_key(std::wstring_view);
 enum class CatalogFault { none, unavailable, slow_once };
 constexpr std::size_t icon_batch_limit = 8;
 constexpr int icon_pixel_limit = 96;
+inline const catalog::Identity launch_fixture_identity{catalog::IdentityKind::launch_fixture, L"GWinNOME.062A.Fixture"};
+constexpr auto launch_fixture_slot = static_cast<std::size_t>(-1);
 
 struct CatalogJob {
     std::uint64_t serial{};
@@ -23,6 +25,7 @@ struct CatalogJob {
     Tick deadline{};
     int pixels{}; // Zero means enumerate the catalog.
     std::vector<std::size_t> slots;
+    bool include_launch_fixture{};
 };
 
 struct AppIcon {

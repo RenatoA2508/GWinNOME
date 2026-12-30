@@ -1,4 +1,5 @@
 #include "core/application_catalog.hpp"
+#include "core/launch.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -144,6 +145,65 @@ void ranking() {
     CHECK(slots(*model.snapshot(), L"vscode").empty());
     CHECK(!model.publish(snapshot));
 }
+void launch_permit() {
+    using namespace gwin::launch;
+    using namespace std::chrono_literals;
+    const auto now = Clock::time_point{1s};
+    const auto until = now + 2s;
+    const Context valid{4, 5, 6, 1, Target::fixture, Target::fixture, false, false, false, false, true};
+    Gate gate;
+    CHECK(gate.issue(1, valid, until, now));
+    CHECK(!gate.consume(2, valid, now));
+    CHECK(gate.consume(1, valid, now));
+    CHECK(!gate.consume(1, valid, now) && !gate.issue(1, valid, until, now));
+
+    auto reject = [&](std::uint64_t gesture, auto mutate) {
+        auto changed = valid;
+        mutate(changed);
+        CHECK(gate.issue(gesture, valid, until, now));
+        CHECK(!gate.consume(gesture, changed, now));
+        CHECK(!gate.consume(gesture, valid, now));
+    };
+    reject(2, [](auto& v) { v.selected = Target::none; });
+    reject(3, [](auto& v) { v.visible = Target::none; });
+    reject(4, [](auto& v) { v.query_pending = true; });
+    reject(5, [](auto& v) { ++v.generation; });
+    reject(6, [](auto& v) { ++v.selection; });
+    reject(7, [](auto& v) { ++v.surface; });
+    reject(8, [](auto& v) { ++v.session; });
+    reject(9, [](auto& v) { v.locked = true; });
+    reject(10, [](auto& v) { v.safe = true; });
+    reject(11, [](auto& v) { v.catalog_pending = true; });
+    reject(12, [](auto& v) { v.qualified = false; });
+    auto unsupported = valid;
+    unsupported.selected = unsupported.visible = Target::none;
+    CHECK(!gate.issue(13, unsupported, until, now));
+    CHECK(gate.issue(14, valid, until, now) && !gate.consume(14, valid, until));
+    CHECK(!gate.issue(15, valid, until, until));
+    CHECK(gate.issue(16, valid, until, now));
+    gate.revoke();
+    CHECK(!gate.consume(16, valid, now));
+    CHECK(gate.issue(17, valid, until, now));
+    CHECK(!gate.issue(18, valid, until, now));
+    CHECK(!gate.consume(17, valid, now) && !gate.consume(18, valid, now));
+}
+
+void launch_result() {
+    using namespace gwin::launch;
+    Outcome error{3, Stage::pending};
+    CHECK(!error.admit(3, Stage::returned));
+    CHECK(error.admit(3, Stage::dispatched) && error.admit(3, Stage::error));
+    CHECK(!error.admit(3, Stage::observed));
+    Outcome unknown{4, Stage::pending};
+    CHECK(!unknown.admit(3, Stage::dispatched) && unknown.admit(4, Stage::dispatched));
+    CHECK(unknown.admit(4, Stage::unknown) && !unknown.admit(4, Stage::returned));
+    Outcome observed{5, Stage::pending};
+    CHECK(observed.admit(5, Stage::dispatched) && !observed.admit(5, Stage::revoked));
+    CHECK(!observed.admit(5, Stage::observed) && observed.admit(5, Stage::returned));
+    CHECK(!observed.admit(4, Stage::observed) && observed.admit(5, Stage::observed));
+    Outcome revoked{6, Stage::pending};
+    CHECK(revoked.admit(6, Stage::revoked) && !revoked.admit(6, Stage::dispatched));
+}
 }
 
 int main(int argc, char** argv) {
@@ -154,6 +214,8 @@ int main(int argc, char** argv) {
         else if (test == "generations") generations();
         else if (test == "organization") organization();
         else if (test == "ranking") ranking();
+        else if (test == "launch-permit") launch_permit();
+        else if (test == "launch-result") launch_result();
         else return 2;
         return 0;
     } catch (const std::exception& error) {

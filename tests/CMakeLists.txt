@@ -25,6 +25,10 @@ foreach(case identities generations organization ranking)
     add_test(NAME catalog.${case} COMMAND gwin-catalog-tests ${case})
     set_tests_properties(catalog.${case} PROPERTIES LABELS "catalog;portable")
 endforeach()
+foreach(case permit result)
+    add_test(NAME launch.${case} COMMAND gwin-catalog-tests launch-${case})
+    set_tests_properties(launch.${case} PROPERTIES LABELS "launch;portable")
+endforeach()
 if(WIN32)
     foreach(case opt-out scope energy origin foreground desktop lock safe off expiry identity destroy minimized modal
                  protected unknown-protection f8 deny indeterminate)
@@ -57,4 +61,12 @@ if(WIN32)
         set_tests_properties(catalog.windows.${case} PROPERTIES
             LABELS "catalog;windows" TIMEOUT 50 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
     endforeach()
+    if(GWIN_CONTROLLED_LAUNCH)
+        foreach(case gesture revocation target slow)
+            add_test(NAME launch.windows.${case}
+                COMMAND gwin-core-native-tests launch-${case} $<TARGET_FILE:gwinnome-activation-check>)
+            set_tests_properties(launch.windows.${case} PROPERTIES
+                LABELS "launch;windows" TIMEOUT 45 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
+        endforeach()
+    endif()
 endif()

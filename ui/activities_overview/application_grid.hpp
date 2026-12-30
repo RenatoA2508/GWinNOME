@@ -1,6 +1,7 @@
 #pragma once
 
 #include "platform/windows/application_source.hpp"
+#include "platform/windows/controlled_launch.hpp"
 
 #include <commctrl.h>
 #include <deque>
@@ -20,6 +21,10 @@ public:
     void complete(windows::CatalogResult);
     void source_exited(bool retired);
     void set_fault(windows::CatalogFault fault) { fault_ = fault; }
+    void configure_launch(windows::LaunchMode mode) { launcher_.configure(mode); }
+    HANDLE launch_event() const { return launcher_.event(); }
+    void launch_update(bool messages_drained);
+    std::wstring launch_diagnostics(bool spanish) const;
 
     HWND window() const { return window_; }
     windows::ApplicationSource& source() { return source_; }
@@ -46,11 +51,16 @@ private:
     void update_icons();
     int add_image(const windows::AppIcon&);
     std::optional<std::size_t> row_index(int item) const;
+    launch::Context launch_context() const;
+    void launch_status();
+    bool launch_input(const MSG&);
+    void launch_request();
+    void revoke_launch();
 
     void* owner_;
     Back back_;
     HWND window_{}, back_button_{}, refresh_button_{}, search_label_{}, search_{}, list_{}, status_{},
-        favorite_{}, previous_{}, next_{};
+        favorite_{}, previous_{}, next_{}, open_button_{}, launch_status_{};
     HFONT font_{};
     HIMAGELIST images_{};
     UINT dpi_{96};
@@ -66,6 +76,14 @@ private:
     std::deque<windows::AppIcon> cache_;
     windows::ApplicationSource source_;
     windows::CatalogFault fault_{};
+    windows::ControlledLaunch launcher_;
+    launch::Gate launch_gate_;
+    launch::Outcome launch_outcome_;
+    windows::LaunchReport launch_report_;
+    std::uint64_t surface_epoch_{}, selection_epoch_{}, gesture_{};
+    Tick permit_deadline_{}, outcome_deadline_{};
+    WPARAM launch_press_{};
+    long long issue_us_{}, consume_us_{};
 };
 
 } // namespace gwin::ui

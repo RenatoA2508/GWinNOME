@@ -142,6 +142,8 @@ void catalog_ui(std::wstring_view exe) {
     const auto start = Clock::now();
     auto grid = open_catalog(app, host);
     const auto search = GetDlgItem(grid, 312), list = GetDlgItem(grid, 313);
+    CHECK(IsWindowVisible(GetDlgItem(grid, 318)) && !IsWindowEnabled(GetDlgItem(grid, 318)));
+    CHECK(includes(text(GetDlgItem(grid, 319)), L"launch disabled"));
     auto item_count = [&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0); };
     auto selected = [&] { return SendMessageW(list, LVM_GETSELECTEDCOUNT, 0, 0); };
     CHECK(wait_for([&] { return item_count() > 1; }));
