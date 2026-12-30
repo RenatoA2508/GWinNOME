@@ -1,5 +1,9 @@
 # Architecture proposal
 
+## Controlled direct Win32 launch · 06.2-B
+
+The launch worker resolves two exact catalog identities against a common local executable policy. The UI binds its existing single-use permit to the current descriptor and generation. A separate opt-in preserves fixture and ordinary startup modes. [Design](experiments/PHASE_06_02_B_DESIGN.md) · [ADR 0023](adr/0023-controlled-win32-launch.md).
+
 ## Controlled launch · 06.2-A
 
 Application Grid projects a visible selection by identity and generation and owns the single-use launch permit. The catalog worker supplies one experimental row without a Shell locator. A separate demand-started STA validates its one pinned file, waits for the UI’s correlated approval and dispatches the typed request. The UI receives separate request, return and effect events. Closing the grid revokes pending authority and releases the surface independently of the worker. [Design](experiments/PHASE_06_02_A_DESIGN.md) · [ADR 0022](adr/0022-controlled-fixture-launch.md).

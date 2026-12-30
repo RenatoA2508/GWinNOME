@@ -1,5 +1,7 @@
 # Verification strategy
 
+06.2-B checks the complete Win32 admission path with a substituted Shell return before real requests. The harness tests the three gestures, a stale descriptor, unsupported identities, replay, a slow call and independent recovery. [Results](experiments/PHASE_06_02_B_RESULTS.md).
+
 06.2-A adds portable permit and result cases and integrates Windows gesture, revocation, file-change and latency tests in the existing native harness. Release and Debug directed checks precede the real fixed-fixture pilot. The native harness separates substituted backends, automated real launch and physical owner operation. [Results](experiments/PHASE_06_02_A_RESULTS.md) · [G16 demonstration](experiments/PHASE_06_02_A_MANUAL.md).
 
 06.1-B extends the catalog suite with deterministic ranking, overlap, homonyms, normalized queries and refresh. The existing Windows harness exercises search in the integrated grid and measures local preparation, matching, ordering and the control update probe. [Results](experiments/PHASE_06_01_B_RESULTS.md).

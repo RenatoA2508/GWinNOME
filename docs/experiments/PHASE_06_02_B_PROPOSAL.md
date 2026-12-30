@@ -1,6 +1,6 @@
 # 06.2-B · Win32 cotidiano · propuesta de autorización
 
-**Estado** Propuesta. Depende de la auditoría de 06.2-A, la aprobación de Renato y un mandato explícito. Los primeros candidatos son aplicaciones presentes en esa G16, sujetas a comprobación previa.
+**Estado** Propuesta histórica. Las decisiones aplicables se formalizaron en el [mandato](PHASE_06_02_B_OWNER_MANDATE.md). Los primeros candidatos son aplicaciones presentes en esa G16, sujetas a comprobación previa.
 
 | Candidato observado el 2026-12-30 | Evidencia local de solo lectura | Principal comprobación pendiente |
 |---|---|---|

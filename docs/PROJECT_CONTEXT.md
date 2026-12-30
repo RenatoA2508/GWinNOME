@@ -1,6 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B autorizada · Fase 05 — ACCEPTED WITH LIMITATIONS**
+**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B para revisión · Fase 05 — ACCEPTED WITH LIMITATIONS**
+
+- **[06.2-B · Controlled Win32 Application Launch](experiments/GWinNOME-FASE-06-02-B-HANDOFF.md).** Edge admitido en la G16. VS Code permanece observacional en la instalación por usuario evaluada. [Mandato](experiments/PHASE_06_02_B_OWNER_MANDATE.md) · [Resultados](experiments/PHASE_06_02_B_RESULTS.md) · [Guía física](experiments/PHASE_06_02_B_MANUAL.md) · [06.2-C documental](experiments/PHASE_06_02_C_PROPOSAL.md).
 
 - **[06.2-A · Controlled Launch Foundation](experiments/GWinNOME-FASE-06-02-A-HANDOFF.md).** Apertura integrada opt-in de un fixture Win32 propio en la G16. Release 43/43, Debug 42/43 con REVIEW en la cuarta evaluación de interacción, lanzamiento 6/6 en ambas configuraciones y 6/6 en WSL2. Un despacho, un retorno satisfactorio y el efecto corroborado en el piloto real automatizado Release. [Resultados y huellas](experiments/PHASE_06_02_A_RESULTS.md) · [Guía física](experiments/PHASE_06_02_A_MANUAL.md) · [ADR 0022 Accepted](adr/0022-controlled-fixture-launch.md) · [Cierre](experiments/PHASE_06_02_A_CLOSURE.md) · [Mandato 06.2-B](experiments/PHASE_06_02_B_OWNER_MANDATE.md).
 
