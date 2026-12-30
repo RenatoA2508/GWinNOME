@@ -1,6 +1,6 @@
 # 06.2-B · Resultados para auditoría
 
-**Estado** Entregada para revisión independiente. Código ensayado en `71f99321dbad14511c5e0c158de1a9fcb97fef57`. G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, usuario estándar, Explorer en la sesión, MSVC 19.44.35230, SDK 10.0.26100.0 y C++20. [Mandato](PHASE_06_02_B_OWNER_MANDATE.md) · [Diseño](PHASE_06_02_B_DESIGN.md) · [ADR 0023 Proposed](../adr/0023-controlled-win32-launch.md).
+**Estado** [ACCEPTED WITH LIMITATIONS](PHASE_06_02_B_CLOSURE.md). Código ensayado en `71f99321dbad14511c5e0c158de1a9fcb97fef57`. G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, usuario estándar, Explorer en la sesión, MSVC 19.44.35230, SDK 10.0.26100.0 y C++20. [Mandato](PHASE_06_02_B_OWNER_MANDATE.md) · [Diseño](PHASE_06_02_B_DESIGN.md) · [ADR 0023 Accepted en 06.2-B](../adr/0023-controlled-win32-launch.md).
 
 ## Entrega y validación
 
@@ -28,7 +28,7 @@ Repetir con `-C Debug`. Los binarios integrados están en `out/phase062b/app/Rel
 
 ## Piloto real automatizado en Release
 
-Había 23 procesos de Edge al iniciar el ensayo. La variante nativa del banco usó una pulsación de **Abrir** mediante SendInput con el mismo backend. Hubo **un despacho, un retorno satisfactorio y un proceso nuevo corroborado** por hora de creación e imagen del handle que devolvió Shell. El banco no pudo correlacionar una ventana con ese proceso ni corroborar reutilización. La UI informó **Nuevo proceso. Efecto sin confirmar**. El Inspector cerró normalmente en 72 ms con código 0. El arranque frío se reservó para una sesión que ya esté en ese estado. Quedan pendientes el recorrido físico con el binario ordinario experimental y la auditoría.
+Había 23 procesos de Edge al iniciar el ensayo. La variante nativa del banco usó una pulsación de **Abrir** mediante SendInput con el mismo backend. Hubo **un despacho, un retorno satisfactorio y un proceso nuevo corroborado** por hora de creación e imagen del handle que devolvió Shell. El banco no pudo correlacionar una ventana con ese proceso ni corroborar reutilización. La UI informó **Nuevo proceso. Efecto sin confirmar**. El Inspector cerró normalmente en 72 ms con código 0. El arranque frío se reservó para una sesión que ya esté en ese estado. [El cierre registra el recorrido físico y la auditoría](PHASE_06_02_B_CLOSURE.md).
 
 | Medición | Resultado |
 |---|---:|

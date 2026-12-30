@@ -1,5 +1,7 @@
 # Changelog
 
+- Recorded the 06.2-B physical pilot, limited acceptance of ADR 0023 and D198–D207. [Closure](docs/experiments/PHASE_06_02_B_CLOSURE.md) · [06.2-C mandate](docs/experiments/PHASE_06_02_C_OWNER_MANDATE.md).
+
 ## 2026-12-30 · 06.2-B Controlled Win32 Application Launch
 
 - Added exact Win32 destination policy and one-shot opening from Application Grid. The G16 Edge installation qualifies and the observed VS Code user installation remains launch-disabled. [Handoff](docs/experiments/GWinNOME-FASE-06-02-B-HANDOFF.md) · [Results](docs/experiments/PHASE_06_02_B_RESULTS.md).
