@@ -7,7 +7,7 @@
 namespace gwin::launch {
 
 using Clock = std::chrono::steady_clock;
-enum class Target { none, fixture };
+enum class Target { none, fixture, edge, code };
 enum class Stage { idle, pending, denied, revoked, dispatched, returned, error, unknown, observed };
 
 // The UI projects the selected identity and the actual visible row independently.
@@ -17,12 +17,14 @@ struct Context {
     std::uint32_t session{};
     Target selected{}, visible{};
     bool query_pending{}, catalog_pending{}, locked{}, safe{}, qualified{};
+    std::uint64_t descriptor{};
     bool operator==(const Context&) const = default;
 
     bool eligible() const {
         return qualified && !locked && !safe && !query_pending && !catalog_pending &&
                generation && surface && selection && session &&
-               selected == Target::fixture && selected == visible;
+               selected != Target::none && selected == visible &&
+               (selected == Target::fixture || descriptor);
     }
 };
 

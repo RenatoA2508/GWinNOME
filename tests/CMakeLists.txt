@@ -62,6 +62,12 @@ if(WIN32)
             LABELS "catalog;windows" TIMEOUT 50 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
     endforeach()
     if(GWIN_CONTROLLED_LAUNCH)
+        foreach(case check stale slow)
+            add_test(NAME launch.win32.${case}
+                COMMAND gwin-core-native-tests win32-${case} $<TARGET_FILE:gwinnome-activation-check>)
+            set_tests_properties(launch.win32.${case} PROPERTIES
+                LABELS "launch;windows" TIMEOUT 45 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
+        endforeach()
         foreach(case gesture revocation target slow)
             add_test(NAME launch.windows.${case}
                 COMMAND gwin-core-native-tests launch-${case} $<TARGET_FILE:gwinnome-activation-check>)

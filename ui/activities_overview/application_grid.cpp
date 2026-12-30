@@ -16,6 +16,14 @@ constexpr UINT_PTR deadline_timer = 1, launch_timer = 2;
 constexpr std::size_t max_page = 32, icon_cache_limit = 64;
 constexpr int cell_width = 145, cell_height = 95;
 using Clock = std::chrono::steady_clock;
+
+launch::Target launch_target(const catalog::Identity& identity) {
+    if (identity == windows::launch_fixture_identity) return launch::Target::fixture;
+    if (identity.kind != catalog::IdentityKind::app_model) return launch::Target::none;
+    if (identity.value == L"MSEdge") return launch::Target::edge;
+    if (identity.value == L"Microsoft.VisualStudioCode") return launch::Target::code;
+    return launch::Target::none;
+}
 }
 
 bool ApplicationGrid::open(HWND parent, bool spanish) {
@@ -333,7 +341,7 @@ void ApplicationGrid::schedule() {
 bool ApplicationGrid::submit(catalog::Generation generation, int pixels, std::vector<std::size_t> slots) {
     if (!windows::readable_session() || Clock::now() >= deadline_) return false;
     const auto serial = ++serial_;
-    if (!source_.submit({serial, generation, deadline_, pixels, std::move(slots), launcher_.enabled()}, fault_))
+    if (!source_.submit({serial, generation, deadline_, pixels, std::move(slots), launcher_.fixture_enabled()}, fault_))
         return false;
     if (!pixels && fault_ == windows::CatalogFault::slow_once) fault_ = windows::CatalogFault::none;
     active_ = serial;
@@ -370,6 +378,7 @@ void ApplicationGrid::complete(windows::CatalogResult result) {
         if (!unavailable_) {
             cache_.clear();
             icons_blocked_ = false;
+            launcher_.discover(model_.snapshot()->generation);
         }
         search(true);
     } else {
@@ -459,12 +468,13 @@ launch::Context ApplicationGrid::launch_context() const {
     const auto item = row_index(ListView_GetNextItem(list_, -1, LVNI_SELECTED));
     DWORD session{};
     ProcessIdToSessionId(GetCurrentProcessId(), &session);
+    const auto generation = snapshot ? snapshot->generation : 0;
+    const auto selection = model_.selection() ? launch_target(*model_.selection()) : launch::Target::none;
     return {
-        snapshot ? snapshot->generation : 0, surface_epoch_, selection_epoch_, session,
-        model_.selection() == windows::launch_fixture_identity ? launch::Target::fixture : launch::Target::none,
-        snapshot && item && snapshot->entries[*item].identity == windows::launch_fixture_identity ?
-            launch::Target::fixture : launch::Target::none,
-        search_posted_, model_.pending() || unavailable_, false, false, launcher_.enabled()
+        generation, surface_epoch_, selection_epoch_, session, selection,
+        snapshot && item ? launch_target(snapshot->entries[*item].identity) : launch::Target::none,
+        search_posted_, model_.pending() || unavailable_, false, false, launcher_.eligible(selection, generation),
+        launcher_.commercial() && launcher_.eligible(selection, generation) ? generation : 0
     };
 }
 
@@ -484,12 +494,23 @@ void ApplicationGrid::launch_status() {
     case Stage::dispatched: value = label(L"Solicitud enviada a Windows…", L"Request dispatched to Windows…"); break;
     case Stage::returned: value = label(L"Windows respondió. Buscando la ventana…", L"Windows returned success. Looking for the window…"); break;
     case Stage::error: value = label(L"Error en la solicitud de apertura.", L"Error in the open request."); break;
-    case Stage::unknown: value = label(L"Resultado desconocido tras el envío.", L"Result unknown after dispatch."); break;
-    case Stage::observed: value = label(L"Ventana del fixture observada.", L"Fixture window observed."); break;
+    case Stage::unknown:
+        value = launcher_.commercial() && launch_report_.returns ?
+            (launch_report_.new_process ? label(L"Nuevo proceso. Efecto sin confirmar.", L"New process. Effect unconfirmed.") :
+                label(L"Windows aceptó la solicitud. Efecto sin confirmar.", L"Windows accepted the request. Effect unconfirmed.")) :
+            label(L"Resultado desconocido tras el envío.", L"Result unknown after dispatch.");
+        break;
+    case Stage::observed:
+        value = launcher_.commercial() ? label(L"Ventana del nuevo proceso observada.", L"New process window observed.") :
+            label(L"Ventana del fixture observada.", L"Fixture window observed.");
+        break;
     default:
         if (!launcher_.enabled()) value = label(L"Apertura experimental deshabilitada.", L"Experimental launch disabled.");
         else if (launcher_.busy()) value = label(L"Hay una solicitud anterior pendiente.", L"A previous request is still pending.");
-        else if (!enable) value = label(L"Selecciona el fixture visible para abrirlo.", L"Select the visible fixture to open it.");
+        else if (launcher_.commercial()) {
+            value = enable ? label(L"Aplicación autorizada. Pulsa Abrir.", L"Application authorized. Press Open.") :
+                label(L"La selección no tiene un destino Win32 acreditado.", L"The selection has no approved Win32 target.");
+        } else if (!enable) value = label(L"Selecciona el fixture visible para abrirlo.", L"Select the visible fixture to open it.");
         else value = label(L"Fixture autorizado. Pulsa Abrir.", L"Fixture authorized. Press Open.");
     }
     wchar_t previous[128]{};
@@ -501,31 +522,48 @@ void ApplicationGrid::launch_status() {
 }
 
 bool ApplicationGrid::launch_input(const MSG& msg) {
-    if (msg.hwnd != open_button_) {
+    const bool card = msg.hwnd == list_ && launcher_.commercial();
+    if (msg.hwnd != open_button_ && !card) {
         if (msg.message == WM_KEYDOWN || msg.message == WM_LBUTTONDOWN) launch_press_ = 0;
         return false;
     }
-    const bool mouse = msg.message == WM_LBUTTONDOWN || msg.message == WM_LBUTTONUP;
+    if (card && msg.message == WM_LBUTTONDOWN) {
+        launch_press_ = 0;
+        return false;
+    }
+    const bool mouse = msg.message == (card ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN) || msg.message == WM_LBUTTONUP;
     const bool key = (msg.message == WM_KEYDOWN || msg.message == WM_KEYUP) &&
-        (msg.wParam == VK_RETURN || msg.wParam == VK_SPACE);
+        (msg.wParam == VK_RETURN || (!card && msg.wParam == VK_SPACE));
     if (!mouse && !key) return false;
     INPUT_MESSAGE_SOURCE input{};
     const bool explicit_input = GetCurrentInputMessageSource(&input) &&
         (input.originId == IMO_HARDWARE || (input.originId == IMO_INJECTED && launcher_.injected_input())) &&
         (mouse ? input.deviceType == IMDT_MOUSE : input.deviceType == IMDT_KEYBOARD);
-    const bool in_control = mouse ? WindowFromPoint(msg.pt) == open_button_ : GetFocus() == open_button_;
+    bool in_control = mouse ? WindowFromPoint(msg.pt) == msg.hwnd : GetFocus() == msg.hwnd;
+    if (card && in_control) {
+        const int selected = ListView_GetNextItem(list_, -1, LVNI_SELECTED);
+        if (mouse) {
+            LVHITTESTINFO hit{};
+            hit.pt = msg.pt;
+            in_control = ScreenToClient(list_, &hit.pt) &&
+                ListView_HitTest(list_, &hit) == selected && (hit.flags & LVHT_ONITEM);
+        } else {
+            in_control = selected >= 0 && selected == static_cast<int>(ListView_GetNextItem(list_, -1, LVNI_FOCUSED));
+        }
+    }
     const bool valid = explicit_input && in_control && IsWindowEnabled(open_button_) && GetForegroundWindow() == window_;
-    const WPARAM action = mouse ? VK_LBUTTON : msg.wParam;
-    const bool down = msg.message == WM_KEYDOWN || msg.message == WM_LBUTTONDOWN;
+    const WPARAM action = (mouse ? VK_LBUTTON : msg.wParam) + (card ? 0x100 : 0);
+    const bool down = msg.message == WM_KEYDOWN || msg.message == WM_LBUTTONDOWN || msg.message == WM_LBUTTONDBLCLK;
+    if (card && !valid && launch_press_ != action) return false;
     if (down) {
         if (!key || !(msg.lParam & (1LL << 30))) launch_press_ = valid ? action : 0;
     } else if (std::exchange(launch_press_, 0) == action && valid) {
-        if (key) SendMessageW(open_button_, BM_SETSTATE, FALSE, 0);
+        if (key && !card) SendMessageW(open_button_, BM_SETSTATE, FALSE, 0);
         launch_request();
     }
     // Mouse capture and native drawing still belong to the button.
-    if (key && IsWindowEnabled(open_button_)) SendMessageW(open_button_, BM_SETSTATE, down && valid, 0);
-    return key;
+    if (key && !card && IsWindowEnabled(open_button_)) SendMessageW(open_button_, BM_SETSTATE, down && valid, 0);
+    return key || card;
 }
 
 void ApplicationGrid::launch_request() {
@@ -544,7 +582,7 @@ void ApplicationGrid::launch_request() {
     issue_us_ = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - since).count();
     if (!issued) launch_outcome_.admit(gesture_, launch::Stage::denied);
     else if (!SetTimer(window_, launch_timer, 2000, nullptr) ||
-             !launcher_.start(gesture_, window_, context.session, permit_deadline_)) {
+             !launcher_.start(context.selected, context.generation, gesture_, window_, context.session, permit_deadline_)) {
         launch_gate_.revoke();
         KillTimer(window_, launch_timer);
         launch_outcome_.admit(gesture_, launch::Stage::error);
@@ -562,7 +600,11 @@ void ApplicationGrid::revoke_launch() {
 void ApplicationGrid::launch_update(bool messages_drained) {
     using Stage = launch::Stage;
     using Update = windows::LaunchReport::Update;
-    launch_report_ = launcher_.report();
+    const auto update = launcher_.report();
+    if (window_ && model_.snapshot() && !model_.pending() && !unavailable_)
+        launcher_.discover(model_.snapshot()->generation);
+    if (!update.gesture) { launch_status(); return; }
+    launch_report_ = update;
     const auto& report = launch_report_;
     if (!window_ || !report.gesture || report.gesture != launch_outcome_.request) {
         launch_status();
@@ -609,6 +651,14 @@ std::wstring ApplicationGrid::launch_diagnostics(bool spanish) const {
         L"validation=" + std::to_wstring(r.validation_us) + L" issue=" + std::to_wstring(issue_us_) +
         L" consume=" + std::to_wstring(consume_us_) + L" dispatch=" + std::to_wstring(r.dispatch_us) +
         L" api=" + std::to_wstring(r.api_us) + L" observation=" + std::to_wstring(r.observation_us) + L"\r\n";
+    if (launcher_.commercial()) {
+        const auto generation = model_.snapshot() ? model_.snapshot()->generation : 0;
+        result += L"discovery=" + std::to_wstring(launcher_.discovery_us()) +
+            L" edge_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::edge, generation)) +
+            L" code_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::code, generation)) +
+            L" new_process=" + std::to_wstring(r.new_process) +
+            L" outcome=" + std::to_wstring(static_cast<unsigned>(launch_outcome_.stage)) + L"\r\n";
+    }
     return result;
 }
 
@@ -736,9 +786,12 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
         if (w == launch_timer && launcher_.busy()) {
             if (launch_outcome_.stage == launch::Stage::pending && Clock::now() >= permit_deadline_)
                 revoke_launch();
-            if (outcome_deadline_ != Tick{} && Clock::now() >= outcome_deadline_) {
-                launch_outcome_.admit(launch_outcome_.request, launch::Stage::unknown);
-                KillTimer(window_, launch_timer);
+            if (outcome_deadline_ != Tick{}) {
+                const auto left = std::chrono::ceil<std::chrono::milliseconds>(outcome_deadline_ - Clock::now()).count();
+                if (left <= 0 || !SetTimer(window_, launch_timer, static_cast<UINT>(left), nullptr)) {
+                    launch_outcome_.admit(launch_outcome_.request, launch::Stage::unknown);
+                    KillTimer(window_, launch_timer);
+                }
             }
             launch_status();
         }

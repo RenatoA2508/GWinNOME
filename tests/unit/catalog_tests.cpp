@@ -186,6 +186,20 @@ void launch_permit() {
     CHECK(gate.issue(17, valid, until, now));
     CHECK(!gate.issue(18, valid, until, now));
     CHECK(!gate.consume(17, valid, now) && !gate.consume(18, valid, now));
+    auto edge = valid;
+    edge.selected = edge.visible = Target::edge;
+    CHECK(!gate.issue(19, edge, until, now));
+    edge.descriptor = 4;
+    CHECK(gate.issue(20, edge, until, now));
+    auto replacement = edge;
+    ++replacement.descriptor;
+    CHECK(!gate.consume(20, replacement, now));
+    CHECK(gate.issue(21, edge, until, now));
+    replacement = edge;
+    replacement.visible = Target::code;
+    CHECK(!gate.consume(21, replacement, now));
+    CHECK(gate.issue(22, edge, until, now) && gate.consume(22, edge, now));
+    CHECK(!gate.consume(22, edge, now));
 }
 
 void launch_result() {

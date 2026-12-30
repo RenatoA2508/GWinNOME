@@ -282,3 +282,154 @@ void launch_pilot(std::wstring_view exe, bool physical) {
     app.exit();
     std::cout << "fixture_and_inspector_conventional_exit=1 explorer_and_control_preserved=1\n";
 }
+
+HWND select_win32(HWND grid, const wchar_t* query, bool eligible) {
+    const auto list = GetDlgItem(grid, 313);
+    const auto button = GetDlgItem(grid, 318);
+    launch_filter(grid, query);
+    CHECK(wait_for([&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0) > 0; }));
+    overview_key(GetDlgItem(grid, 312), VK_RETURN);
+    CHECK(wait_for([&] { return SendMessageW(list, LVM_GETSELECTEDCOUNT, 0, 0) == 1; }));
+    if (!wait_for([&] { return static_cast<bool>(IsWindowEnabled(button)) == eligible; })) {
+        std::wcerr << L"query=" << query << L" status=" << launch_status(grid) << L'\n';
+        throw std::runtime_error("Win32 eligibility");
+    }
+    return button;
+}
+
+void win32_card_gestures(HWND grid, const Child& app) {
+    CHECK(GetForegroundWindow() == grid);
+    const auto list = GetDlgItem(grid, 313);
+    overview_key(GetDlgItem(grid, 312), VK_RETURN);
+    CHECK(wait_for([&] {
+        GUITHREADINFO info{sizeof(info)};
+        return GetGUIThreadInfo(GetWindowThreadProcessId(grid, nullptr), &info) && info.hwndFocus == list;
+    }));
+    INPUT key[3]{};
+    for (auto& input : key) { input.type = INPUT_KEYBOARD; input.ki.wVk = VK_RETURN; }
+    key[2].ki.dwFlags = KEYEVENTF_KEYUP;
+    CHECK(SendInput(3, key, sizeof(INPUT)) == 3);
+    CHECK(app.contains(L"gesture=2 report=2 requests=1 returns=0"));
+    CHECK(wait_for([&] { return IsWindowEnabled(GetDlgItem(grid, 318)); }));
+
+    ComPtr<IUIAutomation> automation;
+    CHECK(SUCCEEDED(CoCreateInstance(CLSID_CUIAutomation, nullptr, CLSCTX_INPROC_SERVER,
+                                     IID_PPV_ARGS(automation.GetAddressOf()))));
+    ComPtr<IUIAutomationElement> view, row;
+    ComPtr<IUIAutomationTreeWalker> walker;
+    CHECK(SUCCEEDED(automation->ElementFromHandle(list, view.GetAddressOf())));
+    CHECK(SUCCEEDED(automation->get_ControlViewWalker(walker.GetAddressOf())));
+    CHECK(SUCCEEDED(walker->GetFirstChildElement(view.Get(), row.GetAddressOf())) && row);
+    RECT bounds{};
+    CHECK(SUCCEEDED(row->get_CurrentBoundingRectangle(&bounds)) && bounds.right > bounds.left);
+    POINT previous{};
+    CHECK(GetCursorPos(&previous) && SetCursorPos((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2));
+    INPUT mouse[4]{};
+    for (unsigned i = 0; i < ARRAYSIZE(mouse); ++i) {
+        mouse[i].type = INPUT_MOUSE;
+        mouse[i].mi.dwFlags = i % 2 ? MOUSEEVENTF_LEFTUP : MOUSEEVENTF_LEFTDOWN;
+    }
+    const auto sent = SendInput(ARRAYSIZE(mouse), mouse, sizeof(INPUT));
+    Sleep(75);
+    SetCursorPos(previous.x, previous.y);
+    CHECK(sent == ARRAYSIZE(mouse));
+    CHECK(app.contains(L"gesture=3 report=3 requests=1 returns=0"));
+}
+
+void win32_check(std::wstring_view exe, std::wstring_view test) {
+    const bool stale = test == L"win32-stale", slow = test == L"win32-slow", pilot = test == L"win32-pilot";
+    Child app(exe, pilot ? L"--en --win32-check-pilot" : stale ? L"--en --win32-check-stale" :
+        slow ? L"--en --win32-check-slow" : L"--en --win32-check");
+    app.ready();
+    app.click(103);
+    const auto host = open_overview(app);
+    const auto grid = open_catalog(app, host);
+    if (!wait_for([&] { return includes(app.body(), L"edge_eligible=1"); })) {
+        std::wcerr << app.body().substr(0, 1600);
+        throw std::runtime_error("Edge descriptor not qualified");
+    }
+    const auto button = select_win32(grid, L"microsoft edge", true);
+    if (!pilot && !stale && !slow) {
+        for (auto query : {L"edge", L"me"}) select_win32(grid, query, true);
+        for (auto query : {L"visual studio code", L"vsc", L"vscode", L"calculadora"})
+            select_win32(grid, query, false);
+        launch_no_replay(grid);
+        CHECK(app.contains(L"gesture=0 report=0 requests=0"));
+        select_win32(grid, L"microsoft edge", true);
+        const auto idle_before = sample(app);
+        Sleep(750);
+        const auto idle_after = sample(app);
+        std::cout << "idle_sample_ms=750 cpu_100ns=" << idle_after.cpu - idle_before.cpu
+                  << " handles=" << idle_after.handles << " threads=" << idle_after.threads
+                  << " private_bytes=" << idle_after.bytes << '\n';
+    }
+    const auto baseline = sample(app);
+    launch_press(button);
+    if (slow) {
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"dispatched"); }));
+        const auto active = sample(app);
+        const auto start = Clock::now();
+        launch_filter(grid, L"no ground truth");
+        CHECK(wait_for([&] { return includes(catalog_status(grid), L"No results"); }, 750ms));
+        std::cout << "query_during_slow_ms=" << ms(start) << " worker_threads=" << active.threads - baseline.threads
+                  << " additional_handles=" << active.handles - baseline.handles << '\n';
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"Result unknown"); }, 3350ms));
+        const auto escape = Clock::now();
+        overview_key(GetDlgItem(grid, 312), VK_ESCAPE);
+        CHECK(wait_for([&] { return !IsWindow(grid) && IsWindowEnabled(host); }, 750ms));
+        std::cout << "escape_ms=" << ms(escape) << '\n';
+    } else if (stale) {
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"Target denied"); }));
+        CHECK(app.contains(L"gesture=1 report=1 requests=0 returns=0"));
+        CHECK(!IsWindowEnabled(button));
+    } else if (pilot) {
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=1"));
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"unconfirmed") ||
+                                   includes(launch_status(grid), L"window observed"); }));
+        std::wcout << L"effect_status=" << launch_status(grid) << L'\n';
+        std::cout << "requests=1 returns=1\n";
+    } else {
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"Error"); }));
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=0"));
+        launch_no_replay(grid);
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=0"));
+        win32_card_gestures(grid, app);
+    }
+    const auto d = app.body();
+    for (const auto* field : {L"discovery=", L"validation=", L"issue=", L"consume=", L"dispatch=",
+                              L"api=", L"observation=", L" code_eligible=", L" new_process="})
+        std::wcout << field << counter(d, field) << L'\n';
+    app.exit();
+}
+
+void win32_walkthrough(std::wstring_view exe) {
+    Child app(exe, L"--es --experimental-win32-launch");
+    app.ready(true);
+    app.click(103);
+    std::cout << "inspector_pid=" << app.pid() << std::endl;
+    std::cout << "Abre Actividades y Aplicaciones. Prueba Edge, comprueba VS Code y cierra GWinNOME." << std::endl;
+    long long last{};
+    CHECK(wait_for([&] {
+        const auto body = app.body();
+        if (includes(body, L"gesture=") && includes(body, L"edge_eligible=")) {
+            const auto request = counter(body, L" report=");
+            const auto dispatched = counter(body, L" requests=");
+            const auto returned = counter(body, L" returns=");
+            const auto error = counter(body, L" error=");
+            const auto outcome = static_cast<launch::Stage>(counter(body, L" outcome="));
+            const bool complete = outcome == launch::Stage::unknown || outcome == launch::Stage::observed ||
+                outcome == launch::Stage::error;
+            if (request > last && complete && (returned || error || dispatched)) {
+                last = request;
+                const auto start = body.find(L"gesture=");
+                const auto end = body.find(L'\n', body.find(L"edge_eligible=", start));
+                std::wcout << body.substr(start, end - start) << std::endl;
+            }
+        }
+        return WaitForSingleObject(app.process(), 0) == WAIT_OBJECT_0;
+    }, 300s));
+    DWORD code{};
+    CHECK(GetExitCodeProcess(app.process(), &code) && code == 0);
+    std::cout << "recorded_requests=" << last << " conventional_exit=1\n";
+    CHECK(last > 0);
+}

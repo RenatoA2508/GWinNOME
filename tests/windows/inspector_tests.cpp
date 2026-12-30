@@ -1,6 +1,7 @@
 #include "platform/windows/observation.hpp"
 #include "platform/windows/application_source.hpp"
 #include "platform/windows/launch_fixture.hpp"
+#include "core/launch.hpp"
 #include <appmodel.h>
 #include <commctrl.h>
 #include <ole2.h>
@@ -1528,6 +1529,9 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"launch-slow") launch_slow(exe);
         else if (test == L"launch-pilot-auto") launch_pilot(exe, false);
         else if (test == L"launch-pilot-physical") launch_pilot(exe, true);
+        else if (test == L"win32-check" || test == L"win32-stale" ||
+                 test == L"win32-slow" || test == L"win32-pilot") win32_check(exe, test);
+        else if (test == L"win32-physical") win32_walkthrough(exe);
         else if (test == L"overview-metrics") {
             overview_metrics(exe, false);
             overview_metrics(exe, true);
