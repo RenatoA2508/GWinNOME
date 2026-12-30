@@ -45,7 +45,7 @@ Repetir con `-C Debug`. Los dos ejecutables están en `out/phase063/app/<configu
 
 ## Custodia
 
-Los originales quedan fuera de Git en `out/phase063`. Se cotejaron por SHA-256 las 23 entradas del ZIP con los originales, incluidas las trazas de diagnóstico previas a las correcciones y el manifiesto. Los ejecutables se referencian en el manifiesto. El recorrido de Renato generará un registro físico separado.
+Los originales quedan fuera de Git en `out/phase063`. Se cotejaron por SHA-256 las 23 entradas del ZIP con los originales, incluidas las trazas de diagnóstico previas a las correcciones y el manifiesto. Los ejecutables se referencian en el manifiesto. El registro físico separado consta en el [cierre auditado](PHASE_06_03_CLOSURE.md).
 
 | Archivo relativo a `out/phase063` | SHA-256 |
 |---|---|

@@ -1,5 +1,7 @@
 # Verification strategy
 
+06.4 uses controlled fixtures for Windows Search and native tests for status classification, query withdrawal, internal drag, restart and the existing launch gate. The physical walkthrough is a separate owner gate. [Results](experiments/PHASE_06_04_RESULTS.md).
+
 06.3 verifies text input, organization, restart and corruption recovery through the native bank and uses a fresh isolated preferences directory per automated case. [Results](experiments/PHASE_06_03_RESULTS.md) · [Supervised walkthrough](experiments/PHASE_06_03_MANUAL.md).
 
 06.2-D exercises bounded registry parsing, provider isolation, candidate acceptance and withdrawal and shared dispatch checks. Directed Release and Debug verification precede any real launch of an initial candidate. [Results](experiments/PHASE_06_02_D_RESULTS.md).

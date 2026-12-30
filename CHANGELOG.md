@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 · 06.4 Search Expansion and Consolidation
+
+- Connected Activities Overview search to the existing catalog and added observational Windows Search files and settings reference topics.
+- Added folder tiles, contextual actions and internal drag ordering and movement, with keyboard organization retained.
+- Prepared the proposed Phase 06 closure for independent review. [Handoff](docs/experiments/GWinNOME-FASE-06-04-HANDOFF.md).
+
 ## 2026-12-30 · 06.3 Application Organization
 
 - Accepted 06.3 with limitations after independent audit and two successful owner runs. [Closure](docs/experiments/PHASE_06_03_CLOSURE.md).

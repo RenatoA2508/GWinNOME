@@ -1,5 +1,7 @@
 # Security, recovery and ownership of side effects
 
+06.4 restricts Windows Search to filename metadata from the local profile scope. Files and settings topics provide no launch target. Diagnostics retain counts and durations. Drag gestures invalidate old launch admission and update only the organization model. [Design](experiments/PHASE_06_04_DESIGN.md).
+
 06.3 stores organizational preferences under LocalAppData with bounded validation and a previous valid backup. It rejects concurrent changes at replacement and blocks writes to an unknown version. Launch approval, catalog generation and one-shot dispatch remain independent. [Design](experiments/PHASE_06_03_DESIGN.md).
 
 06.2-D embeds the reviewed registry. Candidate approval requires an explicit native F9 gesture on the visible focused card and a separate gesture to launch. A refresh or grid dismissal withdraws candidate approval. Win32 and package providers revalidate before dispatch and preserve the G16 opt-in and standard-user scope. [Design](experiments/PHASE_06_02_D_DESIGN.md).

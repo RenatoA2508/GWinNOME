@@ -1,5 +1,7 @@
 # Ranked risk register
 
+06.4 depends on Windows Search scope, freshness and provider progress. A stuck provider can retain its own worker while other providers, Escape and the Inspector stay available. Actual IME, drag across multiple displays and assistive-technology coverage remain review items. [Results](experiments/PHASE_06_04_RESULTS.md).
+
 06.3 can encounter a busy, redirected, inaccessible or damaged store. The interface stays active, a backup can recover the prior valid organization and the UI reports unsaved changes. The last pending write has a bounded grace period on shutdown. Physical IME, assistive technology and additional DPI combinations require review. [Design](experiments/PHASE_06_03_DESIGN.md).
 
 06.2-D isolates resolver latency by class and preserves the single shared operation slot. Writable installation payloads and shell redirections retain separate evidence requirements. The same-user VS Code payload does not meet the measured policy. [Design](experiments/PHASE_06_02_D_DESIGN.md).

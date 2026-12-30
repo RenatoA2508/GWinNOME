@@ -162,8 +162,12 @@ void catalog_text(std::wstring_view exe) {
     const auto grid = open_catalog(app, open_overview(app));
     const auto field = GetDlgItem(grid, 312);
     RECT bounds{};
-    CHECK(GetWindowRect(field, &bounds));
-    const POINT point{(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2};
+    POINT point{};
+    CHECK(wait_for([&] {
+        if (!GetWindowRect(field, &bounds)) return false;
+        point = {(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2};
+        return WindowFromPoint(point) == field;
+    }, 1500ms));
     POINT previous{};
     CHECK(WindowFromPoint(point) == field && GetCursorPos(&previous));
     CHECK(SetCursorPos(point.x, point.y));
