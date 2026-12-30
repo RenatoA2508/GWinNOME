@@ -8,7 +8,8 @@ if(WIN32)
     string(TOUPPER "${GWIN_PILOT_DEVICE_DIGEST}" gwin_pilot_digest)
     set(gwin_app_sources main.cpp interaction_diagnostics.cpp ../platform/windows/activation_pilot.cpp ../ui/session_inspector/inspector.cpp
         ../ui/session_inspector/projection.cpp ../ui/rendering/cards.cpp
-        ../ui/activities_overview/overview_host.cpp ../ui/activities_overview/overview_controller.cpp)
+        ../ui/activities_overview/overview_host.cpp ../ui/activities_overview/overview_controller.cpp
+        ../ui/activities_overview/application_grid.cpp)
     execute_process(COMMAND git rev-parse --short=12 HEAD WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         OUTPUT_VARIABLE gwin_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
     if(NOT gwin_revision)
@@ -21,7 +22,8 @@ if(WIN32)
             GWIN_BUILD_REVISION=L"${gwin_revision}" GWIN_BUILD_CONFIG=L"$<CONFIG>"
             GWIN_COMPILER_VERSION=L"${CMAKE_CXX_COMPILER_VERSION}"
             GWIN_SDK_VERSION=L"${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" GWIN_PILOT_DEVICE_DIGEST="${gwin_pilot_digest}")
-        target_link_libraries(${target} PRIVATE shell32 comdlg32 d2d1 dwrite dwmapi bcrypt gwin-platform-windows gwin-overview)
+        target_link_libraries(${target} PRIVATE shell32 comdlg32 comctl32 d2d1 dwrite dwmapi bcrypt gwin-platform-windows
+            gwin-overview gwin-app-source)
         if(MSVC)
             target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
             target_link_options(${target} PRIVATE "/MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/gwinnome.manifest")

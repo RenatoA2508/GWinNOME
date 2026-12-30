@@ -1,9 +1,10 @@
 #pragma once
+#include "application_grid.hpp"
 #include "overview_host.hpp"
 
 namespace gwin::ui {
 
-enum class OverviewIntent { refresh, topology, evaluate, activate_fixture, selection_changed, closed };
+enum class OverviewIntent { refresh, topology, evaluate, activate_fixture, selection_changed, applications, closed };
 
 struct OverviewMetrics {
     std::chrono::microseconds project{}, ready{}, close{}, transfer{};
@@ -35,6 +36,7 @@ public:
     bool placeholders() const { return visible() && !experimental_previews_; }
     const OverviewMetrics& metrics() const { return metrics_; }
     std::span<const std::unique_ptr<OverviewHost>> hosts() const { return hosts_; }
+    ApplicationGrid& applications() { return grid_; }
 
 private:
     friend class OverviewHost;
@@ -42,6 +44,8 @@ private:
     void close();
     void destroy();
     void surface_lost();
+    void open_applications(OverviewHost&);
+    void back_from_applications();
     void topology_changed();
     void select(OverviewHost&, size_t);
     void navigate(OverviewHost&, HWND, overview::Direction);
@@ -60,6 +64,10 @@ private:
     overview::Model model_;
     std::vector<std::unique_ptr<OverviewHost>> hosts_;
     OverviewHost* entry_{};
+    OverviewHost* grid_host_{};
+    ApplicationGrid grid_{this, [](void* controller) {
+        static_cast<OverviewController*>(controller)->back_from_applications();
+    }};
     OverviewHost* preview_host_{};
     Id previous_destination_{};
     std::chrono::microseconds last_retirement_{};

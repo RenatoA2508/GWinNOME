@@ -1,4 +1,7 @@
 #include "platform/windows/observation.hpp"
+#include "platform/windows/application_source.hpp"
+#include <appmodel.h>
+#include <commctrl.h>
 #include <ole2.h>
 #include <oleauto.h>
 #include <psapi.h>
@@ -535,6 +538,8 @@ void overview_integration(std::wstring_view exe) {
     CHECK(IsWindow(owner.get()) && GetShellWindow() == shell);
     app.exit();
 }
+
+#include "catalog_checks.inl"
 
 void overview_recovery(std::wstring_view exe) {
     auto source = fixture(nullptr, true);
@@ -1511,6 +1516,9 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"recovery") recovery(exe);
         else if (test == L"overview-integration") overview_integration(exe);
         else if (test == L"overview-recovery") overview_recovery(exe);
+        else if (test == L"catalog-source") catalog_source();
+        else if (test == L"catalog-ui") catalog_ui(exe);
+        else if (test == L"catalog-recovery") catalog_recovery(exe);
         else if (test == L"overview-metrics") {
             overview_metrics(exe, false);
             overview_metrics(exe, true);

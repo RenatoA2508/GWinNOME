@@ -20,6 +20,11 @@ OverviewController::~OverviewController() {
 bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spanish) {
     if (retiring_) return false;
     if (visible()) {
+        if (const auto grid = grid_.window()) {
+            if (IsIconic(grid)) ShowWindow(grid, SW_RESTORE);
+            SetActiveWindow(grid);
+            return true;
+        }
         if (IsIconic(entry_->host_)) ShowWindow(entry_->host_, SW_RESTORE);
         if (!visible()) return false;
         SetActiveWindow(entry_->host_);
@@ -88,6 +93,7 @@ void OverviewController::update(const Snapshot& snapshot, bool spanish) {
         destroy();
         return;
     }
+    const bool grid_language_changed = grid_host_ && grid_host_->spanish_ != spanish;
     for (const auto& host : hosts_) {
         const bool language_changed = spanish != host->spanish_;
         if (language_changed) {
@@ -96,6 +102,7 @@ void OverviewController::update(const Snapshot& snapshot, bool spanish) {
         }
         if ((changed || language_changed) && !host->relayout(host->page_.number)) return;
     }
+    if (grid_language_changed) grid_.language(spanish);
 }
 
 void OverviewController::revoke() {
@@ -114,6 +121,8 @@ void OverviewController::destroy() {
     if (retiring_ || model_.lifecycle() == Lifecycle::closed) return;
     retiring_ = true;
     const auto start = now();
+    grid_.close();
+    grid_host_ = nullptr;
     if (preview_host_) unbind_previews(*preview_host_);
     for (const auto& host : hosts_) host->destroy();
     model_.finish();
@@ -131,9 +140,36 @@ void OverviewController::topology_changed() {
 
 bool OverviewController::keyboard(MSG& message) {
     if (!visible()) return false;
+    if (grid_host_) return grid_.keyboard(message);
     for (const auto& host : hosts_)
         if (host->keyboard(message)) return true;
     return false;
+}
+
+void OverviewController::open_applications(OverviewHost& host) {
+    const auto snapshot = state_.snapshot();
+    if (grid_host_ || snapshot->safe || !host.available() || !windows::readable_session()) return;
+    grid_host_ = &host;
+    if (interaction_ || pilot_) notify(OverviewIntent::applications);
+    if (preview_host_) preview_host_->clear_previews();
+    if (!visible()) return;
+    for (const auto& surface : hosts_) EnableWindow(surface->host_, FALSE);
+    if (!grid_.open(host.host_, host.spanish_)) back_from_applications();
+}
+
+void OverviewController::back_from_applications() {
+    if (!grid_host_) return;
+    if (!windows::readable_session()) { revoke(); return; }
+    auto& host = *grid_host_;
+    const bool restore_focus = GetActiveWindow() == grid_.window() || GetActiveWindow() == host.host_;
+    for (const auto& surface : hosts_) EnableWindow(surface->host_, TRUE);
+    grid_.close();
+    grid_host_ = nullptr;
+    if (restore_focus && visible()) {
+        SetActiveWindow(host.host_);
+        if (GetActiveWindow() == host.host_) SetFocus(host.applications_);
+    }
+    if (visible()) host.sync_previews();
 }
 
 void OverviewController::assessment(const std::wstring& text) {
@@ -146,6 +182,7 @@ void OverviewController::assessment(const std::wstring& text) {
 }
 
 void OverviewController::select(OverviewHost& host, size_t slot) {
+    if (grid_host_) return;
     const auto prior = model_.selection();
     if (!host.navigable(slot) || !model_.select(host.buttons_[slot].token, model_.generation())) return;
     if ((interaction_ || pilot_) && prior != model_.selection()) notify(OverviewIntent::selection_changed);
@@ -199,7 +236,7 @@ bool OverviewController::tab(OverviewHost& from, HWND control, bool backwards) {
 }
 
 bool OverviewController::bind_previews(OverviewHost& host) {
-    if (!visible() || GetForegroundWindow() != host.host_ || !lease_.permits(now()) ||
+    if (!visible() || grid_host_ || GetForegroundWindow() != host.host_ || !lease_.permits(now()) ||
         !previews::current(*state_.snapshot(), stamp_) || !windows::readable_session()) return false;
     if (preview_host_ == &host) return true;
     if (preview_host_) {

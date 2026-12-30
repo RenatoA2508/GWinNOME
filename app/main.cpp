@@ -66,6 +66,10 @@ struct App {
         case ui::OverviewIntent::topology: app.topology_changed(); break;
         case ui::OverviewIntent::evaluate: app.assess_activation(); break;
         case ui::OverviewIntent::activate_fixture: app.activate_fixture(host); break;
+        case ui::OverviewIntent::applications:
+            app.revoke_interaction(Origin::surface_close, Reason::context_changed);
+            app.render_diagnostics();
+            break;
         case ui::OverviewIntent::selection_changed:
             app.revoke_interaction(Origin::selection, Reason::context_changed);
             if (app.interaction_log.last) {
@@ -465,14 +469,24 @@ struct App {
         events.stop();
         watch.stop();
         workspaces.stop();
+        overview.applications().source().stop();
         state.session_barrier(Session::stopping, now());
-        if (!workspaces.thread_handle()) DestroyWindow(view.window());
+        if (!workers_live()) DestroyWindow(view.window());
         else {
             render(true);
             if (!SetTimer(view.window(), shutdown_timer, 800, nullptr)) {
                 shutdown_wait = true;
                 render(true);
             }
+        }
+    }
+    bool workers_live() {
+        return workspaces.thread_handle() || overview.applications().source().thread_handle();
+    }
+    void finish_worker_shutdown() {
+        if (!workers_live()) {
+            KillTimer(view.window(), shutdown_timer);
+            DestroyWindow(view.window());
         }
     }
     void schedule_workspace() {
@@ -504,8 +518,7 @@ struct App {
         workspaces.reap();
         KillTimer(view.window(), workspace_timer);
         if (stopping) {
-            KillTimer(view.window(), shutdown_timer);
-            DestroyWindow(view.window());
+            finish_worker_shutdown();
         } else {
             const auto status = state.snapshot();
             if (!status->safe && status->provider != Provider::quarantined)
@@ -698,6 +711,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
     bool safe{}, fallback{}, open_at_start{}, previews{}, fixture_previews{}, preview_fault{}, overview_creation_fault{}, interaction{};
     bool activation{};
+    windows::CatalogFault catalog_fault{};
 #ifdef GWIN_ACTIVATION_TEST
     std::wstring check_case;
 #endif
@@ -721,6 +735,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (arg == L"--simulate-renderer-failure") fallback = true;
         if (arg == L"--simulate-workspace-unavailable") fault = windows::WorkspaceFault::unavailable;
         if (arg == L"--simulate-workspace-slow") fault = windows::WorkspaceFault::slow;
+        if (arg == L"--simulate-catalog-unavailable") catalog_fault = windows::CatalogFault::unavailable;
+        if (arg == L"--simulate-catalog-slow") catalog_fault = windows::CatalogFault::slow_once;
     }
     LocalFree(args);
 #ifdef GWIN_ACTIVATION_TEST
@@ -734,6 +750,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     if (activation) fixture_previews = interaction = true;
     App app{safe, spanish, fallback, open_at_start, previews, fixture_previews, preview_fault,
             overview_creation_fault, interaction, activation, fault};
+    auto& grid = app.overview.applications();
+    auto& catalog = grid.source();
+    grid.set_fault(catalog_fault);
     if (!app.view.create(instance, show)) return 2;
     app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
     app.start();
@@ -746,18 +765,31 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
 #endif
     for (;;) {
-        std::array<HANDLE, 2> watched{};
+        std::array<HANDLE, 4> watched{};
         DWORD handles{};
+        DWORD workspace_exit = MAXDWORD, workspace_ready = MAXDWORD, catalog_exit = MAXDWORD, catalog_ready = MAXDWORD;
         if (const auto thread = app.workspaces.thread_handle()) {
+            workspace_exit = handles;
             watched[handles++] = thread;
-            if (!app.stopping) watched[handles++] = app.workspaces.result_event();
+            if (!app.stopping) {
+                workspace_ready = handles;
+                watched[handles++] = app.workspaces.result_event();
+            }
+        }
+        if (const auto thread = catalog.thread_handle()) {
+            catalog_exit = handles;
+            watched[handles++] = thread;
+            if (!app.stopping && catalog.busy()) {
+                catalog_ready = handles;
+                watched[handles++] = catalog.result_event();
+            }
         }
         const auto signal = MsgWaitForMultipleObjectsEx(handles, watched.data(), INFINITE,
                                                        QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         MSG message{};
         for (unsigned n = 0; n < 64 && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE); ++n) {
             if (message.message == WM_QUIT) {
-                if (!app.workspaces.thread_handle()) {
+                if (!app.workers_live()) {
 #ifdef GWIN_ACTIVATION_TEST
                     if (!app.check_case.empty()) return app.check_result;
 #endif
@@ -771,7 +803,18 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
             DispatchMessageW(&message);
         }
         // Drain admitted native invalidations before considering a result.
-        if (signal == WAIT_OBJECT_0 && handles && app.workspaces.thread_handle()) app.worker_exit();
-        else if (signal == WAIT_OBJECT_0 + 1 && handles == 2 && !app.stopping) app.completion();
+        if (signal == workspace_exit && workspace_exit != MAXDWORD) app.worker_exit();
+        else if (signal == workspace_ready && workspace_ready != MAXDWORD && !app.stopping) app.completion();
+        else if (signal == catalog_exit && catalog_exit != MAXDWORD) {
+            const bool retired = catalog.retiring();
+            catalog.reap();
+            if (app.stopping) app.finish_worker_shutdown();
+            else grid.source_exited(retired);
+        } else if (signal == catalog_ready && catalog_ready != MAXDWORD && !app.stopping) {
+            if (auto result = catalog.take()) {
+                if (grid.window() && !app.readable()) app.barrier(Session::blocked);
+                else grid.complete(std::move(*result));
+            }
+        }
     }
 }

@@ -8,7 +8,7 @@ namespace {
 using namespace overview;
 constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233,
-    evaluate_id = 234, assessment_id = 235, activate_id = 236;
+    evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237;
 constexpr UINT_PTR preview_timer = 1;
 constexpr UINT preview_refresh = WM_APP + 1;
 
@@ -132,6 +132,7 @@ bool OverviewHost::controls() {
     previous_ = make_control(L"BUTTON", WS_TABSTOP, previous_id);
     next_ = make_control(L"BUTTON", WS_TABSTOP, next_id);
     exit_ = make_control(L"BUTTON", WS_VISIBLE | WS_TABSTOP, exit_id);
+    applications_ = make_control(L"BUTTON", WS_VISIBLE | WS_TABSTOP, applications_id);
     if (owner_.interaction_) {
         evaluate_ = make_control(L"BUTTON", WS_VISIBLE | WS_TABSTOP, evaluate_id);
         if (!evaluate_) return false;
@@ -144,7 +145,8 @@ bool OverviewHost::controls() {
         assessment_ = make_control(L"STATIC", WS_VISIBLE | SS_NOPREFIX, assessment_id);
         if (!assessment_) return false;
     }
-    if (!status_ || !previous_ || !next_ || !exit_) return false;
+    if (!status_ || !previous_ || !next_ || !exit_ || !applications_) return false;
+    EnableWindow(applications_, !owner_.state_.snapshot()->safe);
     dpi_ = GetDpiForWindow(host_);
     if (!dpi_) dpi_ = 96;
     font();
@@ -158,7 +160,7 @@ void OverviewHost::font() {
     if (!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi_)) return;
     font_ = CreateFontIndirectW(&metrics.lfMessageFont);
     if (!font_) return;
-    for (const auto control : {status_, previous_, next_, evaluate_, assessment_, activate_, exit_})
+    for (const auto control : {status_, previous_, next_, evaluate_, assessment_, activate_, applications_, exit_})
         if (control) SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font_), FALSE);
 }
 
@@ -169,6 +171,7 @@ void OverviewHost::labels() {
     if (evaluate_) SetWindowTextW(evaluate_, spanish_ ? L"Evaluar activación (F8)" : L"Assess activation (F8)");
     if (activate_) SetWindowTextW(activate_, spanish_ ? L"Activar ventana" : L"Activate window");
     SetWindowTextW(exit_, spanish_ ? L"Salir de actividades" : L"Exit Activities");
+    SetWindowTextW(applications_, spanish_ ? L"Aplicaciones" : L"Applications");
 }
 
 bool OverviewHost::layout(size_t number) {
@@ -244,7 +247,8 @@ bool OverviewHost::layout(size_t number) {
         client_ = client;
         const int bottom = std::max(0L, client.bottom - pixel(42));
         const int right = std::max(0L, client.right - pixel(165));
-        MoveWindow(status_, pixel(12), pixel(10), std::max(1L, client.right - pixel(24)), pixel(22), TRUE);
+        MoveWindow(status_, pixel(12), pixel(10), std::max(1L, client.right - pixel(154)), pixel(22), TRUE);
+        MoveWindow(applications_, std::max(0L, client.right - pixel(134)), pixel(5), pixel(122), pixel(26), TRUE);
         MoveWindow(previous_, pixel(12), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(next_, pixel(152), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(exit_, right, bottom, pixel(153), pixel(30), TRUE);
@@ -261,7 +265,7 @@ bool OverviewHost::layout(size_t number) {
         // Stable native tab order even when an incompatible token replaces one control.
         for (const auto& button : buttons_) if (button.window)
             SetWindowPos(button.window, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        for (auto control : {previous_, next_, evaluate_, activate_, exit_})
+        for (auto control : {previous_, next_, evaluate_, activate_, applications_, exit_})
             if (control) SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
     const bool paged = page_.count > 1;
@@ -470,6 +474,10 @@ bool OverviewHost::keyboard(MSG& message) {
             break;
         case VK_RETURN:
             if (it != buttons_.end()) { owner_.select(*this, slot); return true; }
+            if (message.hwnd == applications_) {
+                if (!(message.lParam & (1LL << 30))) owner_.open_applications(*this);
+                return true;
+            }
             if (activate_ && message.hwnd == activate_) return true;
             if (evaluate_ && message.hwnd == evaluate_) {
                 if (!(message.lParam & (1LL << 30))) owner_.notify(OverviewIntent::evaluate);
@@ -605,10 +613,11 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         return TRUE;
     }
     case WM_COMMAND: {
-        if (HIWORD(w) != BN_CLICKED || !l || !visible()) break;
+        if (HIWORD(w) != BN_CLICKED || !l || !visible() || owner_.grid_host_) break;
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
         if (id == exit_id && button == exit_) owner_.close();
+        else if (id == applications_id && button == applications_) owner_.open_applications(*this);
         else if (id == evaluate_id && button == evaluate_) owner_.notify(OverviewIntent::evaluate);
         else if (id == activate_id && button == activate_) {
             if (std::exchange(activation_input_, false) && !InSendMessageEx(nullptr))
