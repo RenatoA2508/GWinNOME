@@ -1,5 +1,9 @@
 # Ranked risk register
 
+## 06.2-A · Controlled fixture launch
+
+The fixture pilot adds a path-resolution interval between handle verification and Shell dispatch. A build pin, exact file and directory checks, file handles that deny shared write and delete access, a direct executable policy and a local test directory bound that interval. Shell latency can outlive the grid and the result may become unknown after dispatch. Independent Inspector recovery and fixture exit remain available. This scope covers the fixed fixture on the tested G16. [Design](experiments/PHASE_06_02_A_DESIGN.md) · [Results](experiments/PHASE_06_02_A_RESULTS.md).
+
 ## 06.1 · Current-user application catalog
 
 AppsFolder coverage varies with the account and Windows build. Missing identities or unreadable rows can yield a partial snapshot. Shell calls and COM teardown can outlast logical withdrawal, so shutdown still has the Inspector PID recovery path. The G16 tests characterize the real provider and native controls at the measured scale. Live install/remove changes, Narrator, physical mixed DPI, higher-contrast appearance and prolonged resource behavior remain review items. [Verification](experiments/PHASE_06_01_RESULTS.md).

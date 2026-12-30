@@ -16,4 +16,4 @@ El fixture debe tener manifiesto `asInvoker`, identidad de archivo y huella acre
 
 La operación real está autorizada exclusivamente con dicho fixture, en el entorno acreditado, después de superar la verificación dirigida Release y Debug. Escape, cierre local y recuperación por instancia propia deben seguir disponibles ante latencia y fallo. La solicitud que Windows ya recibió puede continuar. El cierre de 06.2-A requiere auditoría independiente y aprobación expresa. La preparación de 06.2-B incluye la política de clases Win32 y una ruta breve hacia 06.2-C. Su implementación y cualquier fase posterior requieren otro mandato.
 
-[Propuesta de origen](PHASE_06_02_PROPOSAL.md).
+[Propuesta de origen](PHASE_06_02_PROPOSAL.md) · [Entrega y siguiente puerta](GWinNOME-FASE-06-02-A-HANDOFF.md).

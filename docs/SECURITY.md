@@ -1,5 +1,9 @@
 # Security, recovery and ownership of side effects
 
+## Controlled launch · 06.2-A
+
+D182–D187 grant fixture-only launch authority on the locally bound G16 experiment. The build and runtime opt-ins, visible selected identity, exact gesture, catalog generation, security context, single-consumption permit and target file checks all apply before dispatch. The target is a pinned local executable with `asInvoker`, `open` and an empty parameter string. The application’s recovery concerns its own instance. After native dispatch Windows may complete the request even if the grid or Inspector closes. The fixture has its own conventional exit. D22, D44, D154, D158, D166 and D168 keep their existing scopes. [Design and race boundaries](experiments/PHASE_06_02_A_DESIGN.md) · [Recovery](experiments/PHASE_06_02_A_MANUAL.md).
+
 ## Activation assessment · 05.4
 
 The assessment grants no external authority. An observed session or power barrier revokes a pending intent before resource retirement. A new context requires a fresh explicit assessment. Existing safe mode and PID recovery remain available. The ring records signal, time, generations and aggregate resource state in opt-in local diagnostics. D22, D44, D153, D154 and D158 remain in effect. [Authority report](experiments/PHASE_05_04_AUTHORITY.md). 05.5-A carries forward causal D44 verification. A real executor requires verified barriers, independent review and specific operational authorization. [Mandate](experiments/PHASE_05_05_OWNER_MANDATE.md).

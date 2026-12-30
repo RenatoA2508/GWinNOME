@@ -1,6 +1,8 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A autorizada · Fase 05 — ACCEPTED WITH LIMITATIONS**
+**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A verificada para revisión · Fase 05 — ACCEPTED WITH LIMITATIONS**
+
+- **[06.2-A · Controlled Launch Foundation](experiments/GWinNOME-FASE-06-02-A-HANDOFF.md).** Apertura integrada opt-in de un fixture Win32 propio en la G16. Release 43/43, Debug 42/43 con REVIEW en la cuarta evaluación de interacción, lanzamiento 6/6 en ambas configuraciones y 6/6 en WSL2. Un despacho, un retorno satisfactorio y el efecto corroborado en el piloto real automatizado Release. [Resultados y huellas](experiments/PHASE_06_02_A_RESULTS.md) · [Guía física](experiments/PHASE_06_02_A_MANUAL.md) · [ADR 0022 Proposed](adr/0022-controlled-fixture-launch.md) · [Propuesta 06.2-B](experiments/PHASE_06_02_B_PROPOSAL.md). Pendiente auditoría independiente y aprobación de Renato.
 
 - **[06.1 · Application Grid](experiments/GWinNOME-FASE-06-01-HANDOFF.md).** [Cierre aceptado con limitaciones](experiments/PHASE_06_01_CLOSURE.md) bajo D175. ADR 0021 aceptado bajo D176. [06.1-B y su ranking local quedan aceptados con limitaciones bajo D188](experiments/PHASE_06_01_B_CLOSURE.md). [Mandato](experiments/PHASE_06_01_B_OWNER_MANDATE.md). `gwinnome.exe` integra catálogo de AppsFolder, cuadrícula, búsqueda, iconos y favoritos de sesión. D169 acepta [ADR 0020](adr/0020-activities-overview.md) en su alcance acreditado. [Mandato](experiments/PHASE_06_01_OWNER_MANDATE.md) · [Resultados](experiments/PHASE_06_01_RESULTS.md) · [Demostración](experiments/PHASE_06_01_MANUAL.md). D182–D187 autorizan [06.2-A](experiments/PHASE_06_02_A_OWNER_MANDATE.md), exclusivamente para el fixture de la G16 y con verificación previa Release y Debug.
 

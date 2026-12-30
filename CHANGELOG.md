@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · 06.2-A Controlled Launch Foundation
+
+- Integrated a disabled-by-default **Open** button, a single-use permit and a dedicated STA for the G16-bound Win32 fixture. Recorded request, API return and independently corroborated fixture observation in the first real automated run. [Handoff](docs/experiments/GWinNOME-FASE-06-02-A-HANDOFF.md) · [Results](docs/experiments/PHASE_06_02_A_RESULTS.md) · [G16 demonstration](docs/experiments/PHASE_06_02_A_MANUAL.md).
+
 ## 2026-12-30 · 06.1-B acceptance and 06.2-A mandate
 
 - Recorded independent audit, owner walkthrough, evidence verification and D182–D188. [06.1-B closure](docs/experiments/PHASE_06_01_B_CLOSURE.md) · [06.2-A mandate](docs/experiments/PHASE_06_02_A_OWNER_MANDATE.md).

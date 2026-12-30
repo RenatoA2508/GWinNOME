@@ -1,5 +1,7 @@
 # Performance budgets and measurement protocol
 
+06.2-A measures file validation, permit issue and consumption, dispatch, API return, the fixture’s visible signal and the grid’s response during a substituted slow call. Process-level resource samples include Shell and catalog activity and do not isolate per-library allocation. The experiment runs a temporary launch worker on demand. [Measurements](experiments/PHASE_06_02_A_RESULTS.md).
+
 05.4 tracks construction, policy evaluation, native readback, logical revocation and bounded trace collection. The energy time origin is the application receipt of a notification. A timer is armed only while an experimental intent is pending. O12 and K14 remain REVIEW and D25 and D26 remain open. Physical correlation in 05.5-A uses UTC and keeps handler duration separate from physical latency, API return and future confirmation time. [05.4 protocol](experiments/PHASE_05_04_TEST_PROTOCOL.md).
 
 05.3 tracks projection and distribution, per-host creation and initial layout, session readiness, shared-DWM transfer and coordinated close. Durations measure local application-side work. The native harness samples private bytes, handles, USER, GDI and DWM counters for the tested session and repeated opens. O12, K09, K14, D25 and D26 retain their prior status. [05.3 protocol](experiments/PHASE_05_03_TEST_PROTOCOL.md).

@@ -1,5 +1,9 @@
 # Architecture proposal
 
+## Controlled launch · 06.2-A
+
+Application Grid projects a visible selection by identity and generation and owns the single-use launch permit. The catalog worker supplies one experimental row without a Shell locator. A separate demand-started STA validates its one pinned file, waits for the UI’s correlated approval and dispatches the typed request. The UI receives separate request, return and effect events. Closing the grid revokes pending authority and releases the surface independently of the worker. [Design](experiments/PHASE_06_02_A_DESIGN.md) · [ADR 0022](adr/0022-controlled-fixture-launch.md).
+
 ## Application search · 06.1-B
 
 The published catalog owns its search terms and identity-bound alias references. The existing portable filter ranks name, acronym, alias and word-prefix matches against that generation. The grid consumes ranked indices and keeps selection by identity. [Algorithm and verification](experiments/PHASE_06_01_B_RESULTS.md).
