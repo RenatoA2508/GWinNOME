@@ -371,6 +371,12 @@ void ApplicationGrid::source_exited(bool retired) {
     else if (window_ && (active_ || refresh_queued_)) timeout();
 }
 
+std::size_t ApplicationGrid::icon_cache_bytes() const {
+    std::size_t bytes{};
+    for (const auto& icon : cache_) bytes += sizeof(icon) + icon.pixels.capacity() * sizeof(std::uint32_t);
+    return bytes;
+}
+
 void ApplicationGrid::clear_images() {
     if (!images_) return;
     ListView_SetImageList(list_, nullptr, LVSIL_NORMAL);

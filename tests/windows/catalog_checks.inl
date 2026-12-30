@@ -184,6 +184,18 @@ void catalog_ui(std::wstring_view exe) {
     print("grid_loaded", idle_start);
     print("grid_idle_end", idle_end);
     std::cout << "grid_idle_cpu_100ns=" << idle_end.cpu - idle_start.cpu << " interval_ms=1500\n";
+    app.click(103);
+    long long cache_bytes{};
+    CHECK(wait_for([&] {
+        if (!includes(app.body(), L"Application icon cache (bytes)")) return false;
+        cache_bytes = counter(app.body(), L"Application icon cache (bytes)");
+        return cache_bytes > 0;
+    }));
+    constexpr auto item_bytes = static_cast<long long>(sizeof(windows::AppIcon));
+    constexpr auto pixel_bytes = static_cast<long long>(sizeof(std::uint32_t));
+    CHECK(cache_bytes > 64 * item_bytes);
+    CHECK(cache_bytes <= 64 * (item_bytes + 96 * 96 * pixel_bytes));
+    std::cout << "grid_icon_cache_bytes=" << cache_bytes << '\n';
     overview_key(list, VK_ESCAPE);
     CHECK(wait_for([&] { return !IsWindow(grid) && IsWindowEnabled(host); }));
     GUITHREADINFO info{sizeof(info)};

@@ -532,6 +532,9 @@ struct App {
             L" · MSVC " GWIN_COMPILER_VERSION L" · SDK " GWIN_SDK_VERSION L"\r\nPID ";
         header += std::to_wstring(GetCurrentProcessId());
         header += view.accelerated() ? L"\r\nRenderer  D2D/DirectWrite\r\n" : L"\r\nRenderer  Win32\r\n";
+        if (overview.applications().window())
+            header += (es ? L"Caché de iconos de aplicaciones (bytes)  " : L"Application icon cache (bytes)  ") +
+                std::to_wstring(overview.applications().icon_cache_bytes()) + L"\r\n";
         header += (es ? L"Inicio hasta interfaz (µs)  " : L"Start to UI (µs)  ") +
             std::to_wstring(view_start.count()) + L"\r\n";
         header += (es ? L"Inicio hasta inventario (µs)  " : L"Start to inventory (µs)  ") +

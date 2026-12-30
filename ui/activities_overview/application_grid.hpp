@@ -23,6 +23,7 @@ public:
 
     HWND window() const { return window_; }
     windows::ApplicationSource& source() { return source_; }
+    std::size_t icon_cache_bytes() const;
 
 private:
     static LRESULT CALLBACK procedure(HWND, UINT, WPARAM, LPARAM);

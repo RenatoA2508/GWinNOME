@@ -37,6 +37,7 @@ public:
     const OverviewMetrics& metrics() const { return metrics_; }
     std::span<const std::unique_ptr<OverviewHost>> hosts() const { return hosts_; }
     ApplicationGrid& applications() { return grid_; }
+    const ApplicationGrid& applications() const { return grid_; }
 
 private:
     friend class OverviewHost;
