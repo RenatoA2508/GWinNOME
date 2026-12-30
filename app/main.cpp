@@ -594,6 +594,7 @@ struct App {
         if (experimental_interaction) header += interaction_log.report(es);
         if (experimental_activation) header += pilot_report();
         return header + overview.applications().launch_diagnostics(es) + overview.applications().organization_diagnostics() +
+            overview.applications().search_diagnostics() +
             ui::project(*state.snapshot(), View::diagnostics, es);
     }
     void save_diagnostics() {
@@ -719,6 +720,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     windows::CatalogFault catalog_fault{};
 #ifdef GWIN_ACTIVATION_TEST
     std::wstring check_case;
+    windows::IndexedSearch::TestMode index_mode{};
 #endif
     bool spanish = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
     windows::WorkspaceFault fault{};
@@ -740,6 +742,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (arg == L"--package-check-pilot") launch_mode = windows::LaunchMode::package_pilot;
         if (arg == L"--registry-check") launch_mode = windows::LaunchMode::registry_check;
         if (arg == L"--registry-check-pilot") launch_mode = windows::LaunchMode::registry_pilot;
+        if (arg == L"--index-check-slow") index_mode = windows::IndexedSearch::TestMode::slow;
+        if (arg == L"--index-check-denied") index_mode = windows::IndexedSearch::TestMode::denied;
+        if (arg == L"--index-check-unavailable") index_mode = windows::IndexedSearch::TestMode::unavailable;
 #else
         if (arg == L"--experimental-controlled-launch") launch_mode = windows::LaunchMode::fixture;
         if (arg == L"--experimental-win32-launch") launch_mode = windows::LaunchMode::win32;
@@ -776,6 +781,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     auto& grid = app.overview.applications();
     auto& catalog = grid.source();
     grid.set_fault(catalog_fault);
+#ifdef GWIN_ACTIVATION_TEST
+    grid.index_test_mode(index_mode);
+#endif
     if (!safe) grid.configure_launch(launch_mode);
     if (!app.view.create(instance, show)) return 2;
     app.view_start = std::chrono::duration_cast<std::chrono::microseconds>(now() - app.started);
@@ -789,7 +797,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
 #endif
     for (;;) {
-        std::array<HANDLE, 5 + windows::ControlledLaunch::worker_slots> watched{};
+        std::array<HANDLE, 6 + windows::ControlledLaunch::worker_slots> watched{};
         DWORD handles{};
         DWORD workspace_exit = MAXDWORD, workspace_ready = MAXDWORD, catalog_exit = MAXDWORD, catalog_ready = MAXDWORD;
         if (const auto thread = app.workspaces.thread_handle()) {
@@ -820,6 +828,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (!app.stopping)
             if (const auto event = grid.organization_event()) {
                 organization_ready = handles;
+                watched[handles++] = event;
+            }
+        DWORD index_ready = MAXDWORD;
+        if (!app.stopping)
+            if (const auto event = grid.index_event()) {
+                index_ready = handles;
                 watched[handles++] = event;
             }
         const auto signal = MsgWaitForMultipleObjectsEx(handles, watched.data(), INFINITE,
@@ -856,6 +870,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
             }
         } else if (!app.stopping && signal != MAXDWORD && signal == organization_ready) {
             grid.organization_update();
+            app.render_diagnostics();
+        } else if (!app.stopping && signal != MAXDWORD && signal == index_ready) {
+            grid.index_update();
             app.render_diagnostics();
         } else if (!app.stopping && signal != MAXDWORD) {
             const auto found = std::ranges::find(launch_ready, signal);

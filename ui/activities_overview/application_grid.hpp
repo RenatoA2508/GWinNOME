@@ -3,6 +3,7 @@
 #include "platform/windows/application_source.hpp"
 #include "platform/windows/controlled_launch.hpp"
 #include "platform/windows/organization_store.hpp"
+#include "platform/windows/indexed_search.hpp"
 
 #include <commctrl.h>
 #include <deque>
@@ -15,7 +16,7 @@ public:
     ApplicationGrid(void* owner, Back back) : owner_(owner), back_(back) {}
     ~ApplicationGrid() { close(); }
 
-    bool open(HWND parent, bool spanish);
+    bool open(HWND parent, bool spanish, std::wstring_view query = {});
     void close();
     bool keyboard(MSG&);
     void language(bool spanish);
@@ -29,6 +30,11 @@ public:
     HANDLE organization_event() const { return store_.event(); }
     void organization_update();
     std::wstring organization_diagnostics() const;
+    bool overview_search() const { return overview_search_; }
+    HANDLE index_event() const { return indexed_.event(); }
+    void index_update();
+    void index_test_mode(windows::IndexedSearch::TestMode mode) { indexed_.test_mode(mode); }
+    std::wstring search_diagnostics() const;
 
     HWND window() const { return window_; }
     windows::ApplicationSource& source() { return source_; }
@@ -55,6 +61,19 @@ private:
     void update_icons();
     int add_image(const windows::AppIcon&);
     std::optional<std::size_t> row_index(int item) const;
+    std::optional<std::size_t> match_position(int item) const;
+    std::size_t tile_count() const;
+    std::size_t folder_count() const;
+    catalog::FolderId folder_tile(int item) const;
+    void show_folder(catalog::FolderId);
+    void update_back_label();
+    void begin_drag(int);
+    void update_drag(POINT);
+    void finish_drag(POINT);
+    void cancel_drag();
+    int hit_tile(POINT screen) const;
+    void organization_menu(POINT);
+    std::vector<catalog::Identity> visible_identities() const;
     bool visible_selection() const;
     launch::Context launch_context() const;
     void launch_status();
@@ -69,6 +88,13 @@ private:
     bool organization_command(HWND, unsigned);
     void organization_changed(bool folders = false);
     INT_PTR choice(HWND) const;
+    bool create_search_groups();
+    void layout_search_groups(int width, int height);
+    void update_search_groups(std::wstring_view);
+    void render_search_groups();
+    void withdraw_index();
+    void submit_index();
+    static constexpr UINT_PTR index_timer = 4;
 
     void* owner_;
     Back back_;
@@ -77,8 +103,10 @@ private:
     HWND view_label_{}, view_{}, organize_{}, folder_label_{}, folder_name_{}, folder_add_{},
         folder_rename_{}, folder_delete_{}, destination_label_{}, destination_{}, move_app_{},
         move_up_{}, move_down_{}, folder_up_{}, folder_down_{}, forget_{}, reset_{};
+    HWND apps_group_{}, file_group_{}, files_{}, settings_group_{}, settings_{};
     HFONT font_{};
     HIMAGELIST images_{};
+    HICON folder_icon_{};
     UINT dpi_{96};
     int icon_pixels_{};
     bool spanish_{}, rendering_{}, search_posted_{}, unavailable_{}, icons_blocked_{};
@@ -96,6 +124,23 @@ private:
     bool organization_invalid_{}, fixture_favorite_{};
     long long organization_load_us_{}, organization_save_us_{}, projection_us_{};
     std::vector<std::size_t> matches_;
+    windows::IndexedSearch indexed_;
+    search::Generation index_generation_;
+    std::wstring index_query_;
+    std::optional<windows::IndexedSearch::Result> index_result_;
+    bool overview_search_{}, index_pending_{}, index_sent_{};
+    Tick index_due_{};
+    std::uint64_t index_submitted_{}, index_received_{}, index_withdrawn_{};
+    long long index_first_us_{}, index_complete_us_{};
+    struct Drag {
+        catalog::Identity item;
+        catalog::Generation generation{};
+    };
+    std::optional<Drag> drag_;
+    Tick drag_finished_{};
+    int drop_item_{-1};
+    long long drag_update_us_{};
+    std::uint64_t drag_commits_{}, drag_cancellations_{}, drag_notifications_{};
     std::deque<windows::AppIcon> cache_;
     windows::ApplicationSource source_;
     windows::CatalogFault fault_{};

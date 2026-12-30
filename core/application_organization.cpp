@@ -103,7 +103,13 @@ bool Organization::move_folder(FolderId id, int direction) {
 
 bool Organization::order(bool favorites, std::vector<Identity> visible, std::size_t index, int direction) {
     if (index >= visible.size() || (direction < 0 ? index == 0 : index + 1 == visible.size())) return false;
-    std::swap(visible[index], visible[direction < 0 ? index - 1 : index + 1]);
+    return relocate(favorites, std::move(visible), index, direction < 0 ? index - 1 : index + 1);
+}
+
+bool Organization::relocate(bool favorites, std::vector<Identity> visible, std::size_t from, std::size_t to) {
+    if (from >= visible.size() || to >= visible.size() || from == to) return false;
+    if (from < to) std::rotate(visible.begin() + from, visible.begin() + from + 1, visible.begin() + to + 1);
+    else std::rotate(visible.begin() + to, visible.begin() + from, visible.begin() + from + 1);
     auto& ids = favorites ? favorites_ : application_order_;
     auto next = ids;
     const std::set<Identity> active(visible.begin(), visible.end());

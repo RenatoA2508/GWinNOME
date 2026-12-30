@@ -110,10 +110,7 @@ void catalog_source() {
     source.reap();
 }
 
-HWND open_catalog(const Child& app, HWND overview) {
-    auto button = GetDlgItem(overview, 237);
-    CHECK(button && IsWindowEnabled(button));
-    click_own(overview, 237);
+HWND find_catalog(const Child& app, HWND overview) {
     HWND grid{};
     CHECK(wait_for([&] {
         for (auto candidate = FindWindowExW(nullptr, nullptr, L"GWinNOME.ApplicationGrid", nullptr);
@@ -125,6 +122,13 @@ HWND open_catalog(const Child& app, HWND overview) {
         return grid && IsWindowVisible(grid) && GetDlgItem(grid, 313);
     }));
     return grid;
+}
+
+HWND open_catalog(const Child& app, HWND overview) {
+    auto button = GetDlgItem(overview, 237);
+    CHECK(button && IsWindowEnabled(button));
+    click_own(overview, 237);
+    return find_catalog(app, overview);
 }
 
 std::wstring catalog_status(HWND grid) {

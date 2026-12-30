@@ -23,6 +23,7 @@ public:
     bool move_to(const Identity&, FolderId);
     bool move_folder(FolderId, int);
     bool order(bool favorites, std::vector<Identity> visible, std::size_t index, int direction);
+    bool relocate(bool favorites, std::vector<Identity> visible, std::size_t from, std::size_t to);
     bool forget_absent(const Snapshot&);
 
     FolderId membership(const Identity&) const;

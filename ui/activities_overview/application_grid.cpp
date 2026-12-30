@@ -2,6 +2,8 @@
 #include "edit_field.hpp"
 
 #include <oleacc.h>
+#include <shellapi.h>
+#include <windowsx.h>
 
 #include <algorithm>
 #include <array>
@@ -14,6 +16,7 @@ constexpr wchar_t grid_class[] = L"GWinNOME.ApplicationGrid";
 constexpr int back_id = 310, refresh_id = 311, search_id = 312, list_id = 313, favorite_id = 314,
               previous_id = 315, next_id = 316, status_id = 317, open_id = 318, launch_status_id = 319;
 constexpr UINT apply_search = WM_APP + 1;
+constexpr UINT take_drag_capture = WM_APP + 2;
 constexpr UINT_PTR deadline_timer = 1, launch_timer = 2;
 constexpr std::size_t max_page = 32, icon_cache_limit = 64;
 constexpr int cell_width = 145, cell_height = 95;
@@ -21,7 +24,7 @@ using Clock = std::chrono::steady_clock;
 
 }
 
-bool ApplicationGrid::open(HWND parent, bool spanish) {
+bool ApplicationGrid::open(HWND parent, bool spanish, std::wstring_view query) {
     if (window_) return false;
     ++surface_epoch_;
     const INITCOMMONCONTROLSEX common{sizeof(common), ICC_LISTVIEW_CLASSES};
@@ -38,6 +41,7 @@ bool ApplicationGrid::open(HWND parent, bool spanish) {
     RECT bounds{};
     if (!GetWindowRect(parent, &bounds)) return false;
     spanish_ = spanish;
+    overview_search_ = !query.empty();
     const auto created = CreateWindowExW(WS_EX_CONTROLPARENT, grid_class, L"",
         WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, bounds.left, bounds.top, bounds.right - bounds.left,
         bounds.bottom - bounds.top, parent, nullptr, instance, this);
@@ -49,6 +53,11 @@ bool ApplicationGrid::open(HWND parent, bool spanish) {
     language(spanish);
     ShowWindow(window_, SW_SHOWNORMAL);
     SetFocus(search_);
+    if (overview_search_) {
+        const std::wstring initial(query);
+        SetWindowTextW(search_, initial.c_str());
+        SendMessageW(search_, EM_SETSEL, initial.size(), static_cast<LPARAM>(initial.size()));
+    }
     refresh();
     return true;
 }
@@ -56,7 +65,10 @@ bool ApplicationGrid::open(HWND parent, bool spanish) {
 void ApplicationGrid::close() {
     if (!window_) return;
     revoke_launch();
+    cancel_drag();
     launcher_.clear_reviews();
+    withdraw_index();
+    overview_search_ = false;
     launch_outcome_ = {};
     KillTimer(window_, launch_timer);
     KillTimer(window_, deadline_timer);
@@ -71,6 +83,7 @@ void ApplicationGrid::close() {
     open_folder_ = 0;
     favorites_view_ = organization_open_ = searching_ = organization_invalid_ = false;
     clear_images();
+    if (const auto icon = std::exchange(folder_icon_, nullptr)) DestroyIcon(icon);
     DestroyWindow(window_);
 }
 
@@ -96,7 +109,7 @@ bool ApplicationGrid::create_controls() {
     next_ = control(L"BUTTON", WS_TABSTOP, next_id);
     if (!back_button_ || !refresh_button_ || !search_label_ || !search_ || !list_ || !status_ ||
         !favorite_ || !previous_ || !next_ || !open_button_ || !launch_status_ ||
-        !create_organization_controls()) return false;
+        !create_organization_controls() || !create_search_groups()) return false;
     initialize_edit_field(search_, catalog::query_limit);
     ListView_SetExtendedListViewStyle(list_, LVS_EX_DOUBLEBUFFER | LVS_EX_LABELTIP);
     dpi_ = GetDpiForWindow(window_);
@@ -120,8 +133,9 @@ void ApplicationGrid::font() {
 void ApplicationGrid::language(bool spanish) {
     spanish_ = spanish;
     if (!window_) return;
-    SetWindowTextW(window_, spanish ? L"Aplicaciones" : L"Applications");
-    SetWindowTextW(back_button_, spanish ? L"Volver a actividades" : L"Back to Activities");
+    SetWindowTextW(window_, overview_search_ ? (spanish ? L"Búsqueda de actividades" : L"Activities Search") :
+        (spanish ? L"Aplicaciones" : L"Applications"));
+    update_back_label();
     SetWindowTextW(refresh_button_, spanish ? L"Actualizar" : L"Refresh");
     SetWindowTextW(search_label_, spanish ? L"Buscar" : L"Search");
     SetWindowTextW(list_, spanish ? L"Cuadrícula de aplicaciones" : L"Application grid");
@@ -131,6 +145,7 @@ void ApplicationGrid::language(bool spanish) {
     SetWindowTextW(next_, spanish ? L"Siguiente" : L"Next");
     SetWindowTextW(open_button_, spanish ? L"Abrir" : L"Open");
     organization_language();
+    render_search_groups();
     layout();
     show_page();
 }
@@ -142,7 +157,7 @@ void ApplicationGrid::layout() {
     auto px = [&](int dip) { return MulDiv(dip, dpi_, 96); };
     const auto width = static_cast<int>(client.right);
     const auto height = static_cast<int>(client.bottom);
-    const auto grid_width = std::max(1, width - px(24));
+    const auto grid_width = overview_search_ ? std::max(1, width * 3 / 5 - px(18)) : std::max(1, width - px(24));
     const auto grid_height = std::max(1, height - px(182 + (organization_open_ ? 105 : 0)));
     MoveWindow(back_button_, px(12), px(12), px(142), px(30), TRUE);
     MoveWindow(refresh_button_, std::max(px(157), width - px(112)), px(12), px(100), px(30), TRUE);
@@ -157,6 +172,7 @@ void ApplicationGrid::layout() {
     MoveWindow(previous_, std::max(px(270), width - px(218)), bottom, px(94), px(29), TRUE);
     MoveWindow(next_, std::max(px(368), width - px(112)), bottom, px(94), px(29), TRUE);
     layout_organization(width, height);
+    layout_search_groups(width, height);
 
     RECT actual{};
     GetClientRect(list_, &actual);
@@ -182,7 +198,9 @@ void ApplicationGrid::search(bool reveal_selection) {
     GetWindowTextW(search_, query.data(), static_cast<int>(query.size()));
     const auto& visible = model_.snapshot();
     const auto key = windows::application_search_key(query.data());
+    if (overview_search_) update_search_groups(key);
     searching_ = !key.empty();
+    update_back_label();
     auto favorites = organization_.favorite_set();
     if (visible && fixture_favorite_)
         for (const auto& row : visible->entries)
@@ -209,10 +227,8 @@ void ApplicationGrid::search(bool reveal_selection) {
 }
 
 std::optional<std::size_t> ApplicationGrid::row_index(int item) const {
-    if (item < 0 || static_cast<std::size_t>(item) >= per_page_) return {};
-    const auto index = page_ * per_page_ + static_cast<std::size_t>(item);
-    if (index >= matches_.size()) return {};
-    return matches_[index];
+    const auto index = match_position(item);
+    return index ? std::optional{matches_[*index]} : std::nullopt;
 }
 
 bool ApplicationGrid::visible_selection() const {
@@ -223,20 +239,34 @@ bool ApplicationGrid::visible_selection() const {
 
 void ApplicationGrid::show_page(bool reveal_selection) {
     if (!list_) return;
+    cancel_drag();
     revoke_launch();
     const auto& visible = model_.snapshot();
     if (visible && reveal_selection && model_.selection()) {
         const auto position = std::ranges::find_if(matches_, [&](auto row) {
             return visible->entries[row].identity == *model_.selection();
         });
-        if (position != matches_.end()) page_ = static_cast<std::size_t>(position - matches_.begin()) / per_page_;
+        if (position != matches_.end()) page_ = (folder_count() + static_cast<std::size_t>(position - matches_.begin())) / per_page_;
     }
-    const auto pages = std::max(std::size_t{1}, (matches_.size() + per_page_ - 1) / per_page_);
+    const auto pages = std::max(std::size_t{1}, (tile_count() + per_page_ - 1) / per_page_);
     page_ = std::min(page_, pages - 1);
     rendering_ = true;
     SendMessageW(list_, WM_SETREDRAW, FALSE, 0);
     ListView_DeleteAllItems(list_);
-    for (int item = 0; const auto index = row_index(item); ++item) {
+    for (int item = 0; static_cast<std::size_t>(item) < per_page_ &&
+        page_ * per_page_ + static_cast<std::size_t>(item) < tile_count(); ++item) {
+        if (const auto* folder = organization_.folder(folder_tile(item))) {
+            auto label = folder->name + (spanish_ ? L"  ·  Carpeta" : L"  ·  Folder");
+            LVITEMW entry{};
+            entry.mask = LVIF_TEXT | LVIF_IMAGE;
+            entry.iItem = item;
+            entry.pszText = label.data();
+            entry.iImage = 0;
+            if (ListView_InsertItem(list_, &entry) < 0) break;
+            continue;
+        }
+        const auto index = row_index(item);
+        if (!index || !visible) break;
         const auto& row = visible->entries[*index];
         auto label = row.name;
         auto same_name = [&](const auto& other) { return other.name == row.name; };
@@ -275,7 +305,7 @@ void ApplicationGrid::show_page(bool reveal_selection) {
 
 void ApplicationGrid::page(int direction) {
     if (direction < 0 && page_) --page_;
-    else if (direction > 0 && (page_ + 1) * per_page_ < matches_.size()) ++page_;
+    else if (direction > 0 && (page_ + 1) * per_page_ < tile_count()) ++page_;
     else return;
     show_page();
 }
@@ -283,7 +313,7 @@ void ApplicationGrid::page(int direction) {
 void ApplicationGrid::select_row(int item) {
     const auto index = row_index(item);
     const auto& snapshot = model_.snapshot();
-    if (!index || !snapshot) return;
+    if (!index || !snapshot) { revoke_launch(); update_actions(); return; }
     if (model_.selection() != snapshot->entries[*index].identity) {
         ++selection_epoch_;
         revoke_launch();
@@ -294,7 +324,7 @@ void ApplicationGrid::select_row(int item) {
 void ApplicationGrid::update_actions() {
     const bool selectable = visible_selection();
     if ((!selectable && GetFocus() == favorite_) || (!page_ && GetFocus() == previous_) ||
-        ((page_ + 1) * per_page_ >= matches_.size() && GetFocus() == next_))
+        ((page_ + 1) * per_page_ >= tile_count() && GetFocus() == next_))
         SetFocus(ListView_GetItemCount(list_) ? list_ : search_);
     const auto& favorites = organization_.favorites();
     const bool favorite = selectable && (std::ranges::find(favorites, *model_.selection()) != favorites.end() ||
@@ -303,7 +333,7 @@ void ApplicationGrid::update_actions() {
         (spanish_ ? L"Marcar favorita" : L"Add favorite"));
     EnableWindow(favorite_, selectable && !organization_loading_);
     EnableWindow(previous_, page_ > 0);
-    EnableWindow(next_, (page_ + 1) * per_page_ < matches_.size());
+    EnableWindow(next_, (page_ + 1) * per_page_ < tile_count());
     launch_status();
     organization_actions(selectable);
 }
@@ -323,9 +353,9 @@ void ApplicationGrid::status() {
     if (visible && visible->coverage != catalog::Coverage::unavailable) {
         if (!value.empty()) value += L"  ·  ";
         if (visible->entries.empty()) value += spanish_ ? L"Catálogo vacío" : L"Empty catalog";
-        else if (matches_.empty()) value += spanish_ ? L"Sin resultados" : L"No results";
+        else if (!tile_count()) value += spanish_ ? L"Sin resultados" : L"No results";
         else {
-            const auto pages = (matches_.size() + per_page_ - 1) / per_page_;
+            const auto pages = (tile_count() + per_page_ - 1) / per_page_;
             value += std::to_wstring(matches_.size()) + (spanish_ ? L" aplicaciones" : L" applications");
             if (pages > 1) value += (spanish_ ? L"  ·  Página " : L"  ·  Page ") +
                 std::to_wstring(page_ + 1) + L"/" + std::to_wstring(pages);
@@ -351,6 +381,7 @@ void ApplicationGrid::status() {
 }
 
 void ApplicationGrid::refresh() {
+    cancel_drag();
     if (refresh_queued_ || (active_ && !active_icons_)) return;
     revoke_launch();
     if (!launcher_.busy()) launch_outcome_ = {};
@@ -376,7 +407,9 @@ void ApplicationGrid::schedule() {
     const auto& snapshot = model_.snapshot();
     if (unavailable_ || icons_blocked_ || !images_ || !snapshot || !icon_pixels_) return;
     std::vector<std::size_t> slots;
-    for (int item = 0; const auto index = row_index(item); ++item) {
+    for (int item = 0; item < ListView_GetItemCount(list_); ++item) {
+        const auto index = row_index(item);
+        if (!index) continue;
         const auto slot = snapshot->entries[*index].source_slot;
         if (slot == windows::launch_fixture_slot) continue;
         if (std::ranges::find(cache_, slot, &windows::AppIcon::slot) == cache_.end()) slots.push_back(slot);
@@ -504,14 +537,21 @@ void ApplicationGrid::update_icons() {
         return;
     }
     ListView_SetImageList(list_, images_, LVSIL_NORMAL);
+    if (!folder_icon_ && folder_count()) {
+        SHSTOCKICONINFO info{sizeof(info)};
+        if (SUCCEEDED(SHGetStockIconInfo(SIID_FOLDER, SHGSI_ICON | SHGSI_LARGEICON, &info))) folder_icon_ = info.hIcon;
+    }
+    const auto folder_image = folder_icon_ && folder_count() ? ImageList_AddIcon(images_, folder_icon_) : 0;
     const auto& snapshot = model_.snapshot();
-    for (int item = 0; const auto index = row_index(item); ++item) {
-        const auto slot = snapshot->entries[*index].source_slot;
-        const auto icon = std::ranges::find(cache_, slot, &windows::AppIcon::slot);
+    for (int item = 0; item < ListView_GetItemCount(list_); ++item) {
         LVITEMW patch{};
         patch.mask = LVIF_IMAGE;
         patch.iItem = item;
-        patch.iImage = icon == cache_.end() ? 0 : add_image(*icon);
+        if (const auto index = row_index(item); index && snapshot) {
+            const auto slot = snapshot->entries[*index].source_slot;
+            const auto icon = std::ranges::find(cache_, slot, &windows::AppIcon::slot);
+            patch.iImage = icon == cache_.end() ? 0 : add_image(*icon);
+        } else patch.iImage = std::max(0, folder_image);
         ListView_SetItem(list_, &patch);
     }
 }
@@ -779,7 +819,25 @@ std::wstring ApplicationGrid::launch_diagnostics(bool spanish) const {
 
 bool ApplicationGrid::keyboard(MSG& msg) {
     if (!window_ || (msg.hwnd != window_ && !IsChild(window_, msg.hwnd))) return false;
-    if (launch_input(msg)) return true;
+    if (drag_ && msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE) { cancel_drag(); return true; }
+    if (msg.hwnd == list_ && msg.message == WM_LBUTTONDBLCLK &&
+        Clock::now() - drag_finished_ < std::chrono::milliseconds(GetDoubleClickTime())) {
+        auto press = msg;
+        press.message = WM_LBUTTONDOWN;
+        DispatchMessageW(&press);
+        return true;
+    }
+    if (msg.hwnd == list_ && msg.message == WM_KEYDOWN && msg.wParam == VK_RETURN) {
+        if (const auto folder = folder_tile(ListView_GetNextItem(list_, -1, LVNI_FOCUSED))) {
+            if (!(msg.lParam & (1LL << 30))) show_folder(folder);
+            return true;
+        }
+    }
+    if (msg.hwnd == list_ && msg.message == WM_LBUTTONDBLCLK && folder_tile(hit_tile(msg.pt))) {
+        show_folder(folder_tile(hit_tile(msg.pt)));
+        return true;
+    }
+    if (!drag_ && launch_input(msg)) return true;
     if (msg.message == WM_KEYDOWN) {
         if (msg.wParam == VK_TAB && (msg.hwnd == search_ || msg.hwnd == folder_name_) &&
             !(GetKeyState(VK_CONTROL) & 0x8000)) {
@@ -790,13 +848,24 @@ bool ApplicationGrid::keyboard(MSG& msg) {
         if ((msg.wParam == VK_ESCAPE || msg.wParam == VK_RETURN) &&
             (msg.hwnd == view_ || msg.hwnd == destination_) &&
             SendMessageW(msg.hwnd, CB_GETDROPPEDSTATE, 0, 0)) return false;
-        if (msg.wParam == VK_ESCAPE) { back_(owner_); return true; }
+        if (msg.wParam == VK_ESCAPE) {
+            if (open_folder_ && !searching_) show_folder(0);
+            else back_(owner_);
+            return true;
+        }
+        if (msg.hwnd == list_ && (msg.wParam == VK_APPS ||
+            (msg.wParam == VK_F10 && GetKeyState(VK_SHIFT) < 0))) {
+            organization_menu({-1, -1});
+            return true;
+        }
+        if (msg.wParam == VK_RETURN && (msg.hwnd == files_ || msg.hwnd == settings_)) return true;
         if (msg.wParam == VK_F5) {
             if (!(msg.lParam & (1LL << 30))) refresh();
             return true;
         }
         if (msg.wParam == VK_RETURN) {
             if (msg.hwnd == list_ || msg.hwnd == search_) {
+                if (overview_search_ && !GetWindowTextLengthW(search_)) { back_(owner_); return true; }
                 if (std::exchange(search_posted_, false)) search();
                 // The native icon view owns spatial movement. Enter commits local selection only.
                 auto item = ListView_GetNextItem(list_, -1, LVNI_FOCUSED);
@@ -874,7 +943,9 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
         if (!child) break;
         if (organization_command(child, HIWORD(w))) return 0;
         if (child == search_ && HIWORD(w) == EN_CHANGE) {
+            cancel_drag();
             revoke_launch();
+            if (overview_search_) withdraw_index();
             if (!search_posted_) {
                 search_posted_ = PostMessageW(window_, apply_search, 0, 0) != FALSE;
                 if (!search_posted_) search();
@@ -883,7 +954,10 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
             return 0;
         }
         if (HIWORD(w) != BN_CLICKED || !IsWindowEnabled(child)) break;
-        if (child == back_button_) back_(owner_);
+        if (child == back_button_) {
+            if (open_folder_ && !searching_) show_folder(0);
+            else back_(owner_);
+        }
         else if (child == refresh_button_) refresh();
         else if (child == previous_) page(-1);
         else if (child == next_) page(1);
@@ -897,6 +971,11 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
     }
     case WM_NOTIFY: {
         const auto& notice = *reinterpret_cast<NMHDR*>(l);
+        if (!rendering_ && notice.hwndFrom == list_ && notice.code == LVN_BEGINDRAG) {
+            ++drag_notifications_;
+            begin_drag(reinterpret_cast<NMLISTVIEW*>(l)->iItem);
+            if (drag_ && !PostMessageW(window_, take_drag_capture, 0, 0)) cancel_drag();
+        }
         if (!rendering_ && notice.hwndFrom == list_ && notice.code == LVN_ITEMCHANGED) {
             const auto& changed = *reinterpret_cast<NMLISTVIEW*>(l);
             if ((changed.uChanged & LVIF_STATE) && ((changed.uNewState ^ changed.uOldState) & LVIS_SELECTED)) {
@@ -910,10 +989,34 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
         }
         return 0;
     }
+    case WM_MOUSEMOVE: case WM_LBUTTONUP:
+        if (drag_) {
+            POINT point{GET_X_LPARAM(l), GET_Y_LPARAM(l)};
+            ClientToScreen(window_, &point);
+            if (msg == WM_MOUSEMOVE) update_drag(point);
+            else finish_drag(point);
+            return 0;
+        }
+        break;
+    case WM_CAPTURECHANGED: cancel_drag(); break;
+    case take_drag_capture:
+        if (drag_ && !model_.pending() && GetKeyState(VK_LBUTTON) < 0) SetCapture(window_);
+        else cancel_drag();
+        return 0;
+    case WM_CONTEXTMENU:
+        if (reinterpret_cast<HWND>(w) == list_) {
+            organization_menu({GET_X_LPARAM(l), GET_Y_LPARAM(l)});
+            return 0;
+        }
+        break;
     case apply_search:
-        if (std::exchange(search_posted_, false)) search();
+        if (std::exchange(search_posted_, false)) {
+            if (overview_search_ && !GetWindowTextLengthW(search_)) { back_(owner_); return 0; }
+            search();
+        }
         return 0;
     case WM_TIMER:
+        if (w == index_timer) submit_index();
         if (w == deadline_timer && Clock::now() >= deadline_) timeout();
         if (w == launch_timer && launcher_.busy()) {
             if (launch_outcome_.stage == launch::Stage::pending && Clock::now() >= permit_deadline_)
@@ -929,9 +1032,10 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
         }
         return 0;
     case WM_ACTIVATE:
-        if (LOWORD(w) == WA_INACTIVE) revoke_launch();
+        if (LOWORD(w) == WA_INACTIVE) { cancel_drag(); revoke_launch(); }
         break;
     case WM_CANCELMODE:
+        cancel_drag();
         revoke_launch();
         break;
     case WM_CLOSE: back_(owner_); return 0;

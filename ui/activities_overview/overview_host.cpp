@@ -1,4 +1,5 @@
 #include "overview_controller.hpp"
+#include "edit_field.hpp"
 
 #include <cmath>
 #include <windowsx.h>
@@ -8,7 +9,8 @@ namespace {
 using namespace overview;
 constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233,
-    evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237;
+    evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237, search_id = 238;
+constexpr UINT show_search = WM_APP + 19;
 constexpr UINT_PTR preview_timer = 1;
 constexpr UINT preview_refresh = WM_APP + 1;
 
@@ -133,6 +135,8 @@ bool OverviewHost::controls() {
     next_ = make_control(L"BUTTON", WS_TABSTOP, next_id);
     exit_ = make_control(L"BUTTON", WS_VISIBLE | WS_TABSTOP, exit_id);
     applications_ = make_control(L"BUTTON", WS_VISIBLE | WS_TABSTOP, applications_id);
+    search_label_ = make_control(L"STATIC", WS_VISIBLE | SS_NOPREFIX, 0);
+    search_ = make_control(edit_field_class(), WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, search_id);
     if (owner_.interaction_) {
         evaluate_ = make_control(L"BUTTON", WS_VISIBLE | WS_TABSTOP, evaluate_id);
         if (!evaluate_) return false;
@@ -145,8 +149,12 @@ bool OverviewHost::controls() {
         assessment_ = make_control(L"STATIC", WS_VISIBLE | SS_NOPREFIX, assessment_id);
         if (!assessment_) return false;
     }
-    if (!status_ || !previous_ || !next_ || !exit_ || !applications_) return false;
-    EnableWindow(applications_, !owner_.state_.snapshot()->safe);
+    if (!status_ || !previous_ || !next_ || !exit_ || !applications_ || !search_ || !search_label_) return false;
+    initialize_edit_field(search_, catalog::query_limit);
+    if (!SetWindowSubclass(search_, search_control, 1, reinterpret_cast<DWORD_PTR>(this))) return false;
+    const bool enabled = !owner_.state_.snapshot()->safe;
+    EnableWindow(applications_, enabled);
+    EnableWindow(search_, enabled);
     dpi_ = GetDpiForWindow(host_);
     if (!dpi_) dpi_ = 96;
     font();
@@ -160,7 +168,7 @@ void OverviewHost::font() {
     if (!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi_)) return;
     font_ = CreateFontIndirectW(&metrics.lfMessageFont);
     if (!font_) return;
-    for (const auto control : {status_, previous_, next_, evaluate_, assessment_, activate_, applications_, exit_})
+    for (const auto control : {status_, previous_, next_, evaluate_, assessment_, activate_, applications_, exit_, search_label_, search_})
         if (control) SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font_), FALSE);
 }
 
@@ -172,6 +180,7 @@ void OverviewHost::labels() {
     if (activate_) SetWindowTextW(activate_, spanish_ ? L"Activar ventana" : L"Activate window");
     SetWindowTextW(exit_, spanish_ ? L"Salir de actividades" : L"Exit Activities");
     SetWindowTextW(applications_, spanish_ ? L"Aplicaciones" : L"Applications");
+    SetWindowTextW(search_label_, spanish_ ? L"Buscar" : L"Search");
 }
 
 bool OverviewHost::layout(size_t number) {
@@ -247,7 +256,11 @@ bool OverviewHost::layout(size_t number) {
         client_ = client;
         const int bottom = std::max(0L, client.bottom - pixel(42));
         const int right = std::max(0L, client.right - pixel(165));
-        MoveWindow(status_, pixel(12), pixel(10), std::max(1L, client.right - pixel(154)), pixel(22), TRUE);
+        const auto search_width = std::clamp(client.right / 4, static_cast<LONG>(pixel(95)), static_cast<LONG>(pixel(300)));
+        const auto search_left = std::max(0L, client.right - pixel(144) - search_width);
+        MoveWindow(status_, pixel(12), pixel(10), std::max(1L, search_left - pixel(80)), pixel(22), TRUE);
+        MoveWindow(search_label_, std::max(0L, search_left - pixel(59)), pixel(10), pixel(54), pixel(22), TRUE);
+        MoveWindow(search_, search_left, pixel(5), search_width, pixel(26), TRUE);
         MoveWindow(applications_, std::max(0L, client.right - pixel(134)), pixel(5), pixel(122), pixel(26), TRUE);
         MoveWindow(previous_, pixel(12), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(next_, pixel(152), bottom, pixel(132), pixel(30), TRUE);
@@ -265,7 +278,7 @@ bool OverviewHost::layout(size_t number) {
         // Stable native tab order even when an incompatible token replaces one control.
         for (const auto& button : buttons_) if (button.window)
             SetWindowPos(button.window, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        for (auto control : {previous_, next_, evaluate_, activate_, applications_, exit_})
+        for (auto control : {previous_, next_, evaluate_, activate_, applications_, search_label_, search_, exit_})
             if (control) SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
     const bool paged = page_.count > 1;
@@ -443,6 +456,13 @@ void OverviewHost::turn_page(bool next) {
 
 bool OverviewHost::keyboard(MSG& message) {
     if (!visible() || (message.hwnd != host_ && !IsChild(host_, message.hwnd))) return false;
+    if (message.message == WM_CHAR && message.hwnd != search_ && message.wParam > 32 && message.wParam < 0xd800 &&
+        message.wParam != 127 && IsWindowEnabled(search_) && GetForegroundWindow() == host_ &&
+        GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_MENU) >= 0) {
+        SetFocus(search_);
+        SendMessageW(search_, WM_CHAR, message.wParam, message.lParam);
+        return true;
+    }
     if (activate_ && message.hwnd == activate_) {
         const bool mouse = message.message == WM_LBUTTONUP;
         const bool space = message.message == WM_KEYUP && message.wParam == VK_SPACE && GetFocus() == activate_;
@@ -461,7 +481,10 @@ bool OverviewHost::keyboard(MSG& message) {
         const auto it = std::ranges::find(buttons_, message.hwnd, &Button::window);
         const auto slot = static_cast<size_t>(it - buttons_.begin());
         switch (key) {
-        case VK_ESCAPE: owner_.close(); return true;
+        case VK_ESCAPE:
+            if (message.hwnd == search_ && composing_) return false;
+            owner_.close();
+            return true;
         case VK_F5:
             if (!(message.lParam & (1LL << 30))) owner_.notify(OverviewIntent::refresh);
             return true;
@@ -471,6 +494,10 @@ bool OverviewHost::keyboard(MSG& message) {
             return true;
         case VK_TAB:
             if (owner_.tab(*this, message.hwnd, GetKeyState(VK_SHIFT) < 0)) return true;
+            if (message.hwnd == search_) {
+                if (const auto next = GetNextDlgTabItem(host_, search_, GetKeyState(VK_SHIFT) < 0)) SetFocus(next);
+                return true;
+            }
             break;
         case VK_RETURN:
             if (it != buttons_.end()) { owner_.select(*this, slot); return true; }
@@ -499,6 +526,17 @@ bool OverviewHost::keyboard(MSG& message) {
         }
     }
     return IsDialogMessageW(host_, &message) != FALSE;
+}
+
+LRESULT CALLBACK OverviewHost::search_control(HWND hwnd, UINT message, WPARAM w, LPARAM l, UINT_PTR, DWORD_PTR ref) {
+    auto& self = *reinterpret_cast<OverviewHost*>(ref);
+    if (message == WM_IME_STARTCOMPOSITION) self.composing_ = true;
+    const auto value = DefSubclassProc(hwnd, message, w, l);
+    if (message == WM_IME_ENDCOMPOSITION) {
+        self.composing_ = false;
+        if (!self.search_posted_) self.search_posted_ = PostMessageW(self.host_, show_search, 0, 0) != FALSE;
+    }
+    return value;
 }
 
 LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
@@ -613,6 +651,11 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         return TRUE;
     }
     case WM_COMMAND: {
+        if (reinterpret_cast<HWND>(l) == search_ && HIWORD(w) == EN_CHANGE) {
+            if (!owner_.grid_host_ && !composing_ && !search_posted_)
+                search_posted_ = PostMessageW(host_, show_search, 0, 0) != FALSE;
+            return 0;
+        }
         if (HIWORD(w) != BN_CLICKED || !l || !visible() || owner_.grid_host_) break;
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
@@ -627,6 +670,14 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         else if (id == next_id && button == next_) turn_page(true);
         else if (id >= first_card && id < first_card + buttons_.size() &&
                  button == buttons_[id - first_card].window) owner_.select(*this, id - first_card);
+        return 0;
+    }
+    case show_search: {
+        search_posted_ = false;
+        if (composing_ || owner_.grid_host_ || !visible() || GetFocus() != search_) return 0;
+        std::array<wchar_t, catalog::query_limit + 1> query{};
+        GetWindowTextW(search_, query.data(), static_cast<int>(query.size()));
+        if (!windows::application_search_key(query.data()).empty()) owner_.open_applications(*this, query.data());
         return 0;
     }
     case WM_MOVE: case WM_EXITSIZEMOVE:

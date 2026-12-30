@@ -37,6 +37,7 @@ if(WIN32)
         ../ui/session_inspector/projection.cpp ../ui/rendering/cards.cpp
         ../ui/activities_overview/overview_host.cpp ../ui/activities_overview/overview_controller.cpp
         ../ui/activities_overview/application_grid.cpp ../ui/activities_overview/application_organization.cpp
+        ../ui/activities_overview/search_groups.cpp ../ui/activities_overview/organization_gestures.cpp
         ../platform/windows/controlled_launch.cpp)
     execute_process(COMMAND git rev-parse --short=12 HEAD WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         OUTPUT_VARIABLE gwin_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
@@ -50,7 +51,7 @@ if(WIN32)
             GWIN_BUILD_REVISION=L"${gwin_revision}" GWIN_BUILD_CONFIG=L"$<CONFIG>"
             GWIN_COMPILER_VERSION=L"${CMAKE_CXX_COMPILER_VERSION}"
             GWIN_SDK_VERSION=L"${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" GWIN_PILOT_DEVICE_DIGEST="${gwin_pilot_digest}")
-        target_link_libraries(${target} PRIVATE shell32 comdlg32 comctl32 d2d1 dwrite dwmapi bcrypt gwin-platform-windows
+        target_link_libraries(${target} PRIVATE shell32 comdlg32 comctl32 d2d1 dwrite dwmapi bcrypt oledb gwin-platform-windows
             gwin-overview gwin-app-source ole32 wtsapi32)
         if(GWIN_CONTROLLED_LAUNCH)
             target_link_libraries(${target} PRIVATE wintrust crypt32 xmllite shlwapi version windowsapp uuid)

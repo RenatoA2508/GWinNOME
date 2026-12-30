@@ -38,6 +38,7 @@ private:
     };
 
     static LRESULT CALLBACK procedure(HWND, UINT, WPARAM, LPARAM);
+    static LRESULT CALLBACK search_control(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
     LRESULT message(UINT, WPARAM, LPARAM);
     bool create(HWND inspector);
     bool placement_current() const;
@@ -67,6 +68,8 @@ private:
     bool fallback_{}, spanish_{}, preview_layout_{}, creation_fault_{}, checking_{}, destroying_{};
     windows::DwmPreviews::Statuses preview_status_{};
     HWND host_{}, status_{}, previous_{}, next_{}, exit_{}, evaluate_{}, assessment_{}, activate_{}, applications_{};
+    HWND search_label_{}, search_{};
+    bool composing_{}, search_posted_{};
     bool activation_input_{};
     HFONT font_{};
     HBRUSH background_{};

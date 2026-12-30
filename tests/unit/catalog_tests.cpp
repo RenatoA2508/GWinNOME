@@ -2,6 +2,7 @@
 #include "core/application_organization.hpp"
 #include "core/launch.hpp"
 #include "core/launch_registry.hpp"
+#include "core/local_search.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -9,6 +10,31 @@
 namespace {
 using namespace gwin::catalog;
 #define CHECK(condition) do { if (!(condition)) throw std::runtime_error(#condition); } while (false)
+
+void local_search() {
+    using namespace gwin::search;
+    CHECK((filename_tokens(L"\"niño\"; file://remote & *") ==
+        std::vector<std::wstring>{L"niño", L"file", L"remote"}));
+    CHECK(filename_tokens(L"☁ * a").empty());
+    CHECK(filename_tokens(L"ab bc cd de ef fg gh").size() == 6);
+    CHECK(filename_tokens(std::wstring(200, L'x')).front().size() == 32);
+    gwin::search::Generation scope;
+    CHECK(!scope.accepts(0));
+    const auto first = scope.advance();
+    const auto replacement = scope.advance();
+    CHECK(!scope.accepts(first) && scope.accepts(replacement));
+    scope.advance();
+    CHECK(!scope.accepts(replacement));
+    Organization organization;
+    const Identity one{IdentityKind::app_model, L"one"}, two{IdentityKind::app_model, L"two"},
+        three{IdentityKind::app_model, L"three"};
+    CHECK(organization.toggle(one) && organization.toggle(two) && organization.toggle(three));
+    CHECK(organization.relocate(true, {one, two, three}, 0, 2));
+    CHECK((organization.favorites() == std::vector<Identity>{two, three, one}));
+    Organization restored;
+    CHECK(Organization::parse(organization.serialize(), restored) == Organization::Decode::valid &&
+        restored == organization);
+}
 
 Entry row(std::wstring id, std::wstring name, std::wstring key, std::size_t slot,
           IdentityKind kind = IdentityKind::app_model) {
@@ -287,6 +313,7 @@ int main(int argc, char** argv) {
         else if (test == "generations") generations();
         else if (test == "organization") organization();
         else if (test == "ranking") ranking();
+        else if (test == "local-search") local_search();
         else if (test == "launch-permit") launch_permit();
         else if (test == "launch-registry") launch_registry();
         else if (test == "launch-result") launch_result();

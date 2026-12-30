@@ -146,7 +146,7 @@ bool OverviewController::keyboard(MSG& message) {
     return false;
 }
 
-void OverviewController::open_applications(OverviewHost& host) {
+void OverviewController::open_applications(OverviewHost& host, std::wstring_view query) {
     const auto snapshot = state_.snapshot();
     if (grid_host_ || snapshot->safe || !host.available() || !windows::readable_session()) return;
     grid_host_ = &host;
@@ -154,20 +154,22 @@ void OverviewController::open_applications(OverviewHost& host) {
     if (preview_host_) preview_host_->clear_previews();
     if (!visible()) return;
     for (const auto& surface : hosts_) EnableWindow(surface->host_, FALSE);
-    if (!grid_.open(host.host_, host.spanish_)) back_from_applications();
+    if (!grid_.open(host.host_, host.spanish_, query)) { back_from_applications(); return; }
+    if (!query.empty()) SetWindowTextW(host.search_, L"");
 }
 
 void OverviewController::back_from_applications() {
     if (!grid_host_) return;
     if (!windows::readable_session()) { revoke(); return; }
     auto& host = *grid_host_;
+    const auto focus = grid_.overview_search() ? host.search_ : host.applications_;
     const bool restore_focus = GetActiveWindow() == grid_.window() || GetActiveWindow() == host.host_;
     for (const auto& surface : hosts_) EnableWindow(surface->host_, TRUE);
     grid_.close();
     grid_host_ = nullptr;
     if (restore_focus && visible()) {
         SetActiveWindow(host.host_);
-        if (GetActiveWindow() == host.host_) SetFocus(host.applications_);
+        if (GetActiveWindow() == host.host_) SetFocus(focus);
     }
     if (visible()) host.sync_previews();
 }

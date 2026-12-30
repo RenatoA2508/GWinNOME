@@ -45,7 +45,7 @@ private:
     void close();
     void destroy();
     void surface_lost();
-    void open_applications(OverviewHost&);
+    void open_applications(OverviewHost&, std::wstring_view query = {});
     void back_from_applications();
     void topology_changed();
     void select(OverviewHost&, size_t);

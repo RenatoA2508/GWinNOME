@@ -115,8 +115,7 @@ void ApplicationGrid::organization_actions(bool selected) {
     const auto& snapshot = model_.snapshot();
     const auto& selection = model_.selection();
     const bool app = editable && selected && selection->kind != catalog::IdentityKind::launch_fixture;
-    const auto position = selected ? page_ * per_page_ + static_cast<std::size_t>(
-        ListView_GetNextItem(list_, -1, LVNI_SELECTED)) : 0;
+    const auto position = match_position(ListView_GetNextItem(list_, -1, LVNI_SELECTED));
     const auto folder = std::ranges::find(organization_.folders(), open_folder_, &catalog::Folder::id);
     const auto& folders = organization_.folders();
     const auto target = static_cast<catalog::FolderId>(choice(destination_));
@@ -130,8 +129,8 @@ void ApplicationGrid::organization_actions(bool selected) {
     enable(folder_rename_, editable && folder != folders.end());
     enable(folder_delete_, editable && folder != folders.end());
     enable(move_app_, moving);
-    enable(move_up_, app && !searching_ && position > 0);
-    enable(move_down_, app && !searching_ && position + 1 < matches_.size());
+    enable(move_up_, app && !searching_ && position && *position > 0);
+    enable(move_down_, app && !searching_ && position && *position + 1 < matches_.size());
     enable(folder_up_, editable && folder != folders.end() && folder != folders.begin());
     enable(folder_down_, editable && folder != folders.end() && folder + 1 != folders.end());
     enable(forget_, editable && snapshot && snapshot->coverage == catalog::Coverage::complete && !model_.pending() && !unavailable_);
@@ -188,10 +187,8 @@ bool ApplicationGrid::organization_command(HWND child, unsigned notice) {
             changed = organization_.move_to(*model_.selection(), static_cast<catalog::FolderId>(choice(destination_)));
     } else if (child == move_up_ || child == move_down_) {
         if (!searching_ && !search_posted_ && visible_selection()) {
-            std::vector<catalog::Identity> visible;
-            for (const auto index : matches_) visible.push_back(model_.snapshot()->entries[index].identity);
-            const auto item = static_cast<std::size_t>(ListView_GetNextItem(list_, -1, LVNI_SELECTED));
-            changed = organization_.order(favorites_view_, std::move(visible), page_ * per_page_ + item,
+            const auto position = match_position(ListView_GetNextItem(list_, -1, LVNI_SELECTED));
+            if (position) changed = organization_.order(favorites_view_, visible_identities(), *position,
                 child == move_up_ ? -1 : 1);
         }
     } else if (child == folder_up_ || child == folder_down_) {
@@ -254,7 +251,10 @@ std::wstring ApplicationGrid::organization_diagnostics() const {
     if (!store_.event()) return {};
     return L"organization_load_us=" + std::to_wstring(organization_load_us_) +
         L" organization_save_us=" + std::to_wstring(organization_save_us_) +
-        L" organization_projection_us=" + std::to_wstring(projection_us_) + L"\r\n";
+        L" organization_projection_us=" + std::to_wstring(projection_us_) +
+        L" drag_commits=" + std::to_wstring(drag_commits_) + L" drag_cancellations=" + std::to_wstring(drag_cancellations_) +
+        L" drag_notifications=" + std::to_wstring(drag_notifications_) +
+        L" drag_update_us=" + std::to_wstring(drag_update_us_) + L"\r\n";
 }
 
 } // namespace gwin::ui
