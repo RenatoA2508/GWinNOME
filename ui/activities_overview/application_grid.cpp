@@ -152,7 +152,7 @@ void ApplicationGrid::layout() {
     if (changed) show_page(true);
 }
 
-void ApplicationGrid::search() {
+void ApplicationGrid::search(bool reveal_selection) {
     if (!window_) return;
     std::array<wchar_t, catalog::query_limit + 1> query{};
     GetWindowTextW(search_, query.data(), static_cast<int>(query.size()));
@@ -160,7 +160,7 @@ void ApplicationGrid::search() {
     matches_ = visible ? catalog::filter(*visible, windows::application_search_key(query.data()), model_.favorites()) :
         std::vector<std::size_t>{};
     page_ = 0;
-    show_page(true);
+    show_page(reveal_selection);
 }
 
 std::optional<std::size_t> ApplicationGrid::row_index(int item) const {
@@ -349,7 +349,7 @@ void ApplicationGrid::complete(windows::CatalogResult result) {
             cache_.clear();
             icons_blocked_ = false;
         }
-        search();
+        search(true);
     } else {
         const auto& snapshot = model_.snapshot();
         if (!refresh_queued_ && (result.expired || Clock::now() >= result.job.deadline)) icons_blocked_ = true;
@@ -527,7 +527,7 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
         else if (child == previous_) page(-1);
         else if (child == next_) page(1);
         else if (child == favorite_ && ListView_GetNextItem(list_, -1, LVNI_SELECTED) >= 0 && model_.toggle_favorite())
-            search();
+            search(true);
         return 0;
     }
     case WM_NOTIFY: {

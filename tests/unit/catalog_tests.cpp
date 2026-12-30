@@ -75,12 +75,74 @@ void organization() {
     CHECK(model.publish(prepare(refresh, Coverage::complete, {
         row(L"two", L"Álbum Nuevo", L"album nuevo", 0), row(L"five", L"Álbum", L"album", 1)
     })));
-    CHECK((filter(*model.snapshot(), L"album", model.favorites()) == std::vector<std::size_t>{1, 0}));
+    CHECK((filter(*model.snapshot(), L"album", model.favorites()) == std::vector<std::size_t>{0, 1}));
     CHECK(model.select(refresh, 1) && model.toggle_favorite() && model.favorites().empty());
     CHECK(model.toggle_favorite());
     const auto removed = model.request();
     CHECK(model.publish(prepare(removed, Coverage::complete, {row(L"five", L"Álbum", L"album", 0)})));
     CHECK(!model.selection() && model.favorites().empty());
+}
+void ranking() {
+    const auto snapshot = prepare(1, Coverage::complete, {
+        row(L"Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", L"Calculadora", L"calculadora", 1),
+        row(L"exact", L"Calc", L"calc", 2), row(L"prefix", L"Calc Pro", L"calc pro", 3),
+        row(L"token", L"Pro Calc", L"pro calc", 4), row(L"internal", L"Recalculate", L"recalculate", 5),
+        row(L"Microsoft.VisualStudioCode", L"Visual Studio Code", L"visual studio code", 6),
+        row(L"tasks", L"Administrador de tareas", L"administrador de tareas", 7),
+        row(L"memory", L"Diagnóstico de memoria de Windows", L"diagnostico de memoria de windows", 8),
+        row(L"spy", L"AutoHotkey — Window Spy", L"autohotkey — window spy", 9),
+        row(L"Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", L"Calculadora", L"calculadora", 10,
+            IdentityKind::shell_item),
+        row(L"twin", L"Visual Studio Code", L"visual studio code", 11),
+        row(L"note", L"Bloc de notas", L"bloc de notas", 12),
+        row(L"config", L"Configuración del sistema", L"configuracion del sistema", 13),
+        row(L"other", L"Auto Window", L"auto window", 14),
+        row(L"unrelated", L"WhatsApp", L"whatsapp", 15),
+        row(L"east", L"東京・京都", L"東京・京都", 16)
+    });
+    auto slots = [](const Snapshot& current, std::wstring_view query, const std::set<Identity>& favorites = {}) {
+        std::vector<std::size_t> ids;
+        for (auto index : filter(current, query, favorites)) ids.push_back(current.entries[index].source_slot);
+        return ids;
+    };
+    CHECK((slots(*snapshot, L"calc", {{IdentityKind::app_model, L"internal"}}) ==
+           std::vector<std::size_t>{2, 1, 3, 10, 4, 5}));
+    CHECK((slots(*snapshot, L"calculator") == std::vector<std::size_t>{1}));
+    CHECK((slots(*snapshot, L"calculat") == std::vector<std::size_t>{1, 5}));
+    CHECK((slots(*snapshot, L"vis stu cod") == std::vector<std::size_t>{6, 11}));
+    CHECK((slots(*snapshot, L"vsc") == std::vector<std::size_t>{6, 11}));
+    CHECK((slots(*snapshot, L"vs") == std::vector<std::size_t>{6, 11}));
+    CHECK(slots(*snapshot, L"v").size() == 2); // Both name prefixes, no alias-only result.
+    CHECK((slots(*snapshot, L"adm tar") == std::vector<std::size_t>{7}));
+    CHECK((slots(*snapshot, L"at") == std::vector<std::size_t>{7, 15, 5}));
+    CHECK((slots(*snapshot, L"adt") == std::vector<std::size_t>{7}));
+    CHECK((slots(*snapshot, L"ddmdw") == std::vector<std::size_t>{8}));
+    CHECK((slots(*snapshot, L"dmw") == std::vector<std::size_t>{8}));
+    CHECK((slots(*snapshot, L"win spy") == std::vector<std::size_t>{9}));
+    CHECK((slots(*snapshot, L"aw") == std::vector<std::size_t>{14, 9}));
+    CHECK((slots(*snapshot, L"bn") == std::vector<std::size_t>{12}));
+    CHECK((slots(*snapshot, L"bloc not") == std::vector<std::size_t>{12}));
+    CHECK((slots(*snapshot, L"conf sis") == std::vector<std::size_t>{13}));
+    CHECK((slots(*snapshot, L"cs") == std::vector<std::size_t>{13}));
+    CHECK((slots(*snapshot, L"東 京") == std::vector<std::size_t>{16}));
+    CHECK(slots(*snapshot, L"spy win").empty() && slots(*snapshot, L"wsp").empty());
+    CHECK(slots(*snapshot, L"\u00a0 \t", {{IdentityKind::app_model, L"internal"}}).front() == 5);
+    CHECK(slots(*snapshot, std::wstring(4097, L'a')).empty());
+    const auto renamed = prepare(2, Coverage::complete, {
+        row(L"5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App", L"Mensajería Norte", L"mensajeria norte", 0)
+    });
+    CHECK(slots(*renamed, L"w").empty());
+    CHECK((slots(*renamed, L"wp") == std::vector<std::size_t>{0}));
+    CHECK((slots(*renamed, L"wpp") == std::vector<std::size_t>{0}));
+    Model model;
+    CHECK(model.request() == 1 && model.publish(snapshot));
+    const auto ranked = filter(*snapshot, L"vsc", {});
+    CHECK(model.select(1, ranked[1]) && model.selection()->value == L"twin");
+    const auto refresh = model.request();
+    CHECK(model.publish(prepare(refresh, Coverage::complete, {row(L"twin", L"Visual Studio Code", L"visual studio code", 0)})));
+    CHECK(!model.select(1, ranked[0]) && model.selection()->value == L"twin");
+    CHECK(slots(*model.snapshot(), L"vscode").empty());
+    CHECK(!model.publish(snapshot));
 }
 }
 
@@ -91,6 +153,7 @@ int main(int argc, char** argv) {
         if (test == "identities") identities();
         else if (test == "generations") generations();
         else if (test == "organization") organization();
+        else if (test == "ranking") ranking();
         else return 2;
         return 0;
     } catch (const std::exception& error) {

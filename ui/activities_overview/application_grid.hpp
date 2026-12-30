@@ -32,7 +32,7 @@ private:
     bool create_controls();
     void layout();
     void font();
-    void search();
+    void search(bool reveal_selection = false);
     void show_page(bool reveal_selection = false);
     void page(int direction);
     void select_row(int);

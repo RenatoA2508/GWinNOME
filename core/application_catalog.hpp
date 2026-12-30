@@ -1,6 +1,8 @@
 #pragma once
 
+#include <chrono>
 #include <compare>
+#include <span>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -25,11 +27,23 @@ struct Identity {
     auto operator<=>(const Identity&) const = default;
 };
 
+struct SearchWord {
+    std::uint16_t offset{}, length{};
+};
+
+struct SearchTerms {
+    std::vector<SearchWord> words;
+    std::wstring acronym, simplified;
+    std::span<const std::wstring_view> aliases;
+    std::size_t length{};
+};
+
 struct Entry {
     Identity identity;
     std::wstring name;
     std::wstring search_key;
     std::size_t source_slot{};
+    SearchTerms search{};
 };
 
 enum class Coverage { complete, partial, unavailable };
@@ -42,7 +56,13 @@ struct Snapshot {
 
 // Prepares a publication on the producer. Only the UI writer can admit it.
 std::shared_ptr<const Snapshot> prepare(Generation, Coverage, std::vector<Entry>);
-std::vector<std::size_t> filter(const Snapshot&, std::wstring_view key, const std::set<Identity>& favorites);
+struct SearchTiming {
+    std::chrono::nanoseconds matching{}, ordering{};
+};
+
+// The key has already been normalized by the caller, just like Entry::search_key.
+std::vector<std::size_t> filter(const Snapshot&, std::wstring_view key, const std::set<Identity>& favorites,
+                                SearchTiming* timing = nullptr);
 
 class Model {
 public:

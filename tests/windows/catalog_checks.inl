@@ -6,6 +6,40 @@ windows::CatalogResult catalog_read(windows::ApplicationSource& source, windows:
     return std::move(*result);
 }
 
+void search_benchmark(const catalog::Snapshot& snapshot, bool synthetic) {
+    using Ns = std::chrono::nanoseconds;
+    constexpr std::wstring_view queries[]{L"calc", L"vis stu cod", L"at", L"Á", L"app", L"control",
+                                          L"diag mem win", L"ws", L"not present 06 1"};
+    auto rows = snapshot.entries;
+    if (synthetic) {
+        rows.reserve(catalog::entry_limit);
+        for (auto i = rows.size(); i < catalog::entry_limit; ++i) {
+            const auto number = std::to_wstring(i);
+            auto name = L"Application Windows Control Utility " + number;
+            rows.push_back({{catalog::IdentityKind::shell_item, number}, name, windows::application_search_key(name), i});
+        }
+    }
+    const auto started = Clock::now();
+    const auto prepared = catalog::prepare(1, catalog::Coverage::complete, std::move(rows));
+    const auto preprocess_ns = std::chrono::duration_cast<Ns>(Clock::now() - started).count();
+    std::vector<long long> total, match, order;
+    for (unsigned i = 0; i < 225; ++i) {
+        catalog::SearchTiming parts;
+        const auto start = Clock::now();
+        const auto key = windows::application_search_key(queries[i % std::size(queries)]);
+        const auto hits = catalog::filter(*prepared, key, {}, &parts);
+        total.push_back(std::chrono::duration_cast<Ns>(Clock::now() - start).count());
+        match.push_back(parts.matching.count());
+        order.push_back(parts.ordering.count());
+        CHECK(hits.size() <= prepared->entries.size());
+    }
+    for (auto* values : {&total, &match, &order}) std::ranges::sort(*values);
+    std::cout << "search_sample=" << (synthetic ? "limit" : "apps_folder")
+              << " rows=" << prepared->entries.size() << " prepare_ns=" << preprocess_ns
+              << " total_p95_ns=" << total[213] << " match_p95_ns=" << match[213]
+              << " sort_p95_ns=" << order[213] << " max_ns=" << total.back() << '\n';
+}
+
 void catalog_source() {
     using namespace windows;
     CHECK(application_search_key(L"  ÁLBUM  ") == L"album");
@@ -54,16 +88,19 @@ void catalog_source() {
         icon_bytes += icon.pixels.size() * sizeof(std::uint32_t);
     }
     std::cout << "icon_batch_us=" << icons.elapsed.count() << " icon_payload_bytes=" << icon_bytes << " missing=1\n";
-    std::vector<long long> filtering;
-    for (unsigned i = 0; i < 101; ++i) {
-        const auto start = Clock::now();
-        const auto key = application_search_key(i % 2 ? L"Á" : L"Control");
-        const auto matches = catalog::filter(*result.snapshot, key, {});
-        CHECK(matches.size() <= entries.size());
-        filtering.push_back(std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - start).count());
+    const auto calculator = catalog::filter(*result.snapshot, L"calc", {});
+    const auto known_calculator = std::ranges::find_if(entries, [](const auto& row) {
+        return row.identity.value == L"Microsoft.WindowsCalculator_8wekyb3d8bbwe!App";
+    });
+    if (known_calculator != entries.end()) {
+        const auto index = static_cast<std::size_t>(known_calculator - entries.begin());
+        CHECK(std::ranges::find(calculator, index) != calculator.end());
     }
-    std::ranges::sort(filtering);
-    std::cout << "filter_p95_us=" << filtering[95] << " filter_max_us=" << filtering.back() << '\n';
+    std::cout << "recognized_alias_rows=" << std::ranges::count_if(entries, [](const auto& row) {
+        return !row.search.aliases.empty();
+    }) << '\n';
+    search_benchmark(*result.snapshot, false);
+    search_benchmark(*result.snapshot, true);
     const auto refreshed = catalog_read(source, {3, 2, Clock::now() + 3s, 0, {}});
     CHECK(refreshed.snapshot && refreshed.snapshot->generation == 2 && !refreshed.snapshot->entries.empty());
     const auto stale_icons = catalog_read(source, {4, 1, Clock::now() + 3s, 60, {*legacy_slot}});
@@ -161,8 +198,20 @@ void catalog_ui(std::wstring_view exe) {
     CHECK(SendMessageW(search, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"gwinnome-no-result-06-1")));
     CHECK(wait_for([&] { return !item_count() && includes(catalog_status(grid), L"No results"); }));
     click_own(grid, 311);
+    CHECK(wait_for([&] { return includes(catalog_status(grid), L"Loading"); }));
     CHECK(wait_for([&] { return !includes(catalog_status(grid), L"Loading") &&
                                 includes(catalog_status(grid), L"No results"); }));
+    CHECK(SendMessageW(search, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"")));
+    CHECK(wait_for([&] { return item_count() > 1; }));
+    const auto full_count = item_count();
+    const auto alias_begin = Clock::now();
+    CHECK(SendMessageW(search, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"calc")));
+    CHECK(wait_for([&] { return item_count() > 0 && item_count() < full_count; }));
+    const auto alias_us = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - alias_begin).count();
+    std::cout << "grid_query_probe_us=" << alias_us << '\n';
+    overview_key(search, VK_RETURN);
+    CHECK(wait_for([&] { return selected() == 1 && IsWindowEnabled(GetDlgItem(grid, 314)); }));
+    CHECK(GetForegroundWindow() == before);
     CHECK(SendMessageW(search, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(L"")));
     CHECK(wait_for([&] { return item_count() > 1; }));
     const auto next = GetDlgItem(grid, 316);
