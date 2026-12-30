@@ -379,7 +379,7 @@ void win32_check(std::wstring_view exe, std::wstring_view test) {
         CHECK(wait_for([&] { return !IsWindow(grid) && IsWindowEnabled(host); }, 750ms));
         std::cout << "escape_ms=" << ms(escape) << '\n';
     } else if (stale) {
-        CHECK(wait_for([&] { return includes(launch_status(grid), L"Target denied"); }));
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"Open denied"); }));
         CHECK(app.contains(L"gesture=1 report=1 requests=0 returns=0"));
         CHECK(!IsWindowEnabled(button));
     } else if (pilot) {
@@ -402,12 +402,14 @@ void win32_check(std::wstring_view exe, std::wstring_view test) {
     app.exit();
 }
 
-void win32_walkthrough(std::wstring_view exe) {
-    Child app(exe, L"--es --experimental-win32-launch");
+void launch_walkthrough(std::wstring_view exe, bool packages) {
+    Child app(exe, packages ? L"--es --experimental-application-launch" : L"--es --experimental-win32-launch");
     app.ready(true);
     app.click(103);
     std::cout << "inspector_pid=" << app.pid() << std::endl;
-    std::cout << "Abre Actividades y Aplicaciones. Prueba Edge, comprueba VS Code y cierra GWinNOME." << std::endl;
+    std::cout << (packages ?
+        "Abre Actividades y Aplicaciones. Prueba Edge, Bloc de notas, Calculadora y Paint elegibles." :
+        "Abre Actividades y Aplicaciones. Prueba Edge, comprueba VS Code y cierra GWinNOME.") << std::endl;
     long long last{};
     CHECK(wait_for([&] {
         const auto body = app.body();
@@ -432,4 +434,82 @@ void win32_walkthrough(std::wstring_view exe) {
     CHECK(GetExitCodeProcess(app.process(), &code) && code == 0);
     std::cout << "recorded_requests=" << last << " conventional_exit=1\n";
     CHECK(last > 0);
+}
+
+void package_check(std::wstring_view exe, std::wstring_view test) {
+    const bool stale = test == L"package-stale", slow = test == L"package-slow";
+    const bool pilot = test.starts_with(L"package-pilot-");
+    Child app(exe, pilot ? L"--en --package-check-pilot" : stale ? L"--en --package-check-stale" :
+        slow ? L"--en --package-check-slow" : L"--en --package-check");
+    app.ready();
+    app.click(103);
+    const auto host = open_overview(app);
+    const auto grid = open_catalog(app, host);
+    CHECK(wait_for([&] {
+        const auto report = app.body();
+        return includes(report, L"discovery=") && counter(report, L"discovery=") > 0;
+    }));
+    const auto discovery = app.body();
+    struct Candidate { const wchar_t* name; const wchar_t* query; const wchar_t* eligibility; };
+    constexpr Candidate candidates[]{
+        {L"notepad", L"notepad", L"notepad_eligible="},
+        {L"calculator", L"calc", L"calculator_eligible="},
+        {L"paint", L"paint", L"paint_eligible="},
+    };
+    const Candidate* chosen{};
+    for (const auto& candidate : candidates) {
+        const auto eligible = counter(discovery, candidate.eligibility);
+        std::wcout << candidate.eligibility << eligible << L'\n';
+        if (eligible && !chosen && (!pilot || test.substr(14) == candidate.name)) chosen = &candidate;
+    }
+    CHECK(chosen);
+    if (!pilot && !stale && !slow) {
+        select_win32(grid, L"microsoft edge", true);
+        select_win32(grid, L"vscode", false);
+        launch_no_replay(grid);
+        CHECK(app.contains(L"gesture=0 report=0 requests=0"));
+    }
+    const auto button = select_win32(grid, chosen->query, true);
+    const auto baseline = sample(app);
+    launch_press(button);
+    const auto before = Clock::now();
+    if (pilot) {
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=1"));
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"unconfirmed") ||
+                                   includes(launch_status(grid), L"window observed"); }));
+        CHECK(app.contains(L"activation_returned=1 hresult=0"));
+        std::wcout << L"candidate=" << chosen->name << L" effect=" << launch_status(grid) << L'\n';
+    } else if (stale) {
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"Open denied"); }));
+        CHECK(app.contains(L"gesture=1 report=1 requests=0 returns=0"));
+        CHECK(!IsWindowEnabled(button));
+        click_own(grid, 311);
+        CHECK(wait_for([&] { return IsWindowEnabled(button); }));
+    } else if (slow) {
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"dispatched"); }));
+        const auto active = sample(app);
+        const auto query = Clock::now();
+        launch_filter(grid, L"gwinnome no matching package");
+        CHECK(wait_for([&] { return includes(catalog_status(grid), L"No results"); }, 750ms));
+        std::cout << "query_during_slow_ms=" << ms(query) << " worker_threads=" << active.threads - baseline.threads
+                  << " additional_handles=" << active.handles - baseline.handles << '\n';
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"Result unknown"); }, 3350ms));
+        const auto escape = Clock::now();
+        overview_key(GetDlgItem(grid, 312), VK_ESCAPE);
+        CHECK(wait_for([&] { return !IsWindow(grid) && IsWindowEnabled(host); }, 750ms));
+        std::cout << "escape_ms=" << ms(escape) << " probe_since_input_ms=" << ms(before) << '\n';
+    } else {
+        CHECK(wait_for([&] { return includes(launch_status(grid), L"Error"); }));
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=0"));
+        CHECK(app.contains(L"activation_returned=1 hresult=-2147024891"));
+        launch_no_replay(grid);
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=0"));
+        win32_card_gestures(grid, app);
+    }
+    const auto d = app.body();
+    for (const auto* field : {L"discovery=", L"validation=", L"issue=", L"consume=", L"dispatch=", L"api=",
+                             L"observation=", L" requests=", L" returns=", L" pid=", L" hresult=", L" new_process=",
+                             L" reused_process="})
+        std::wcout << field << counter(d, field) << L'\n';
+    app.exit();
 }

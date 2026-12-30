@@ -14,6 +14,11 @@
 #include <wintrust.h>
 #include <xmllite.h>
 #include <wrl/client.h>
+#include <appmodel.h>
+#include <roapi.h>
+#include <shobjidl.h>
+#include <winrt/Windows.ApplicationModel.h>
+#include <winrt/Windows.Management.Deployment.h>
 #include <shellapi.h>
 #include <chrono>
 #include <cstring>
@@ -135,6 +140,7 @@ bool direct_executable(const std::wstring& path) {
 }
 
 #include "win32_launch_policy.inl"
+#include "packaged_launch_policy.inl"
 
 void pump() {
     MSG msg{};
@@ -191,10 +197,12 @@ bool observe(HANDLE process, DWORD pid, bool fixture) {
 }
 
 struct ControlledLaunch::Target {
+    launch::Target kind{};
     std::wstring file, directory;
     FILE_ID_INFO file_id{}, directory_id{};
     const Win32Profile* profile{};
     LARGE_INTEGER change{};
+    std::optional<PackagedDestination> package;
 };
 
 struct ControlledLaunch::Job {
@@ -208,7 +216,7 @@ struct ControlledLaunch::Job {
     Handoff handoff{Handoff::waiting};
     LaunchReport visible, result;
     std::uint64_t discovery{};
-    std::array<std::shared_ptr<const Target>, 2> found;
+    std::array<std::shared_ptr<const Target>, launch::target_slots> found;
 
     void publish(Update update, bool finished = false) {
         const std::scoped_lock lock(mutex);
@@ -221,7 +229,7 @@ struct ControlledLaunch::Job {
 
 bool ControlledLaunch::configure(LaunchMode mode) {
     if (mode == LaunchMode::disabled || !qualified_controlled_launch_environment()) return false;
-    if (mode == LaunchMode::win32
+    if (mode == LaunchMode::win32 || uses_packages(mode)
 #ifdef GWIN_ACTIVATION_TEST
         || mode == LaunchMode::win32_check || mode == LaunchMode::win32_stale ||
            mode == LaunchMode::win32_slow || mode == LaunchMode::win32_pilot
@@ -241,6 +249,7 @@ bool ControlledLaunch::configure(LaunchMode mode) {
                    path.native())) return false;
 
     auto target = std::make_shared<Target>();
+    target->kind = launch::Target::fixture;
     target->file = path.native();
     target->directory = path.parent_path().native();
     const auto directory = open_target(target->directory, true, target->directory_id);
@@ -261,6 +270,7 @@ void ControlledLaunch::discover(std::uint64_t generation) {
     try {
         auto job = std::make_shared<Job>();
         job->discovery = generation;
+        job->mode = mode_;
         submit(job);
     } catch (const std::exception&) {}
 }
@@ -268,14 +278,13 @@ void ControlledLaunch::discover(std::uint64_t generation) {
 bool ControlledLaunch::eligible(launch::Target kind, std::uint64_t generation) const {
     if (kind == launch::Target::fixture) return fixture_enabled();
     if (!commercial() || !generation || generation != discovered_) return false;
-    for (std::size_t i = 0; i < profiles.size(); ++i)
-        if (profiles[i].kind == kind) return static_cast<bool>(installed_[i]);
-    return false;
+    const auto slot = static_cast<std::size_t>(kind);
+    return slot < installed_.size() && static_cast<bool>(installed_[slot]);
 }
 
 bool ControlledLaunch::injected_input() const {
 #ifdef GWIN_ACTIVATION_TEST
-    return enabled() && mode_ != LaunchMode::fixture && mode_ != LaunchMode::win32;
+    return enabled() && mode_ != LaunchMode::fixture && mode_ != LaunchMode::win32 && mode_ != LaunchMode::integrated;
 #else
     return false;
 #endif
@@ -288,13 +297,12 @@ bool ControlledLaunch::start(launch::Target kind, std::uint64_t generation, std:
     if (job_ || !eligible(kind, generation)) return false;
     try {
         auto job = std::make_shared<Job>();
-        job->target = target_;
-        for (std::size_t i = 0; i < profiles.size(); ++i)
-            if (profiles[i].kind == kind) job->target = installed_[i];
+        job->target = kind == launch::Target::fixture ? target_ : installed_[static_cast<std::size_t>(kind)];
 #ifdef GWIN_ACTIVATION_TEST
-        if (mode_ == LaunchMode::win32_stale) {
+        if (mode_ == LaunchMode::win32_stale || (mode_ == LaunchMode::package_stale && job->target->package)) {
             auto stale = std::make_shared<Target>(*job->target);
-            --stale->change.QuadPart;
+            if (stale->package) stale->package->full_name.clear();
+            else --stale->change.QuadPart;
             job->target = std::move(stale);
         }
 #endif
@@ -304,6 +312,7 @@ bool ControlledLaunch::start(launch::Target kind, std::uint64_t generation, std:
         job->start = Clock::now();
         job->deadline = deadline;
         job->visible.gesture = job->result.gesture = gesture;
+        job->visible.target = job->result.target = kind;
         return submit(job);
     } catch (const std::exception&) {
         return false;
@@ -349,10 +358,8 @@ LaunchReport ControlledLaunch::report() {
             installed_ = std::move(job_->found);
             discovery_us_ = report.validation_us;
         }
-        if (report.finished && report.update == Update::denied && job_->target && job_->target->profile) {
-            for (std::size_t i = 0; i < profiles.size(); ++i)
-                if (job_->target->profile == &profiles[i]) installed_[i].reset();
-        }
+        if (report.finished && report.update == Update::denied && job_->target)
+            installed_[static_cast<std::size_t>(job_->target->kind)].reset();
     }
     if (report.finished) job_.reset();
     return report;
@@ -364,11 +371,28 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
         const auto co = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
         if (FAILED(co)) { job->result.error = static_cast<DWORD>(co); finish(Update::error); return; }
         struct Apartment { ~Apartment() { CoUninitialize(); } } apartment;
+        struct Runtime {
+            bool initialized{};
+            ~Runtime() { if (initialized) RoUninitialize(); }
+        } runtime;
+        if ((job->discovery && uses_packages(job->mode)) || (job->target && job->target->package))
+            runtime.initialized = SUCCEEDED(RoInitialize(RO_INIT_SINGLETHREADED));
         const auto validation_start = Clock::now();
         if (job->discovery) {
+            if (runtime.initialized && activation_manager()) {
+                for (const auto& profile : packaged_profiles) {
+                    auto package = resolve_package(profile);
+                    if (!package) continue;
+                    auto target = std::make_shared<Target>();
+                    target->kind = profile.kind;
+                    target->package = std::move(package);
+                    job->found[static_cast<std::size_t>(target->kind)] = std::move(target);
+                }
+            }
             for (std::size_t i = 0; i < profiles.size() && WaitForSingleObject(job->wake.get(), 0) == WAIT_TIMEOUT; ++i) {
                 auto target = std::make_shared<Target>();
                 target->profile = &profiles[i];
+                target->kind = target->profile->kind;
                 const auto path = installed_path(*target->profile);
                 if (!path) continue;
                 target->file = path->native();
@@ -379,7 +403,7 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
                 if (directory && file && GetFileInformationByHandleEx(file.get(), FileBasicInfo, &info, sizeof(info)) &&
                     validate_win32(*target->profile, target->file, file.get(), directory.get(), true)) {
                     target->change = info.ChangeTime;
-                    job->found[i] = std::move(target);
+                    job->found[static_cast<std::size_t>(target->kind)] = std::move(target);
                 }
             }
             job->result.validation_us = micros(validation_start);
@@ -388,21 +412,29 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
         const auto& target = *job->target;
         FILE_ID_INFO file_id{}, directory_id{};
         std::vector<Handle> ancestors;
-        for (auto path = std::filesystem::path(target.directory).parent_path(); path != path.root_path();
-             path = path.parent_path()) {
-            auto ancestor = open_target(path.native(), true, directory_id);
-            if (!ancestor) { finish(Update::denied); return; }
-            ancestors.push_back(std::move(ancestor));
+        Handle directory, file;
+        ComPtr<IApplicationActivationManager> activation;
+        bool validated{};
+        if (target.package) {
+            if (runtime.initialized) activation = activation_manager();
+            validated = activation && current_package(*target.package);
+        } else {
+            for (auto path = std::filesystem::path(target.directory).parent_path(); path != path.root_path();
+                 path = path.parent_path()) {
+                auto ancestor = open_target(path.native(), true, directory_id);
+                if (!ancestor) { finish(Update::denied); return; }
+                ancestors.push_back(std::move(ancestor));
+            }
+            directory = open_target(target.directory, true, directory_id);
+            file = open_target(target.file, false, file_id);
+            FILE_BASIC_INFO info{};
+            validated = directory && file && same_file(directory_id, target.directory_id) &&
+                same_file(file_id, target.file_id) && (target.profile ?
+                    GetFileInformationByHandleEx(file.get(), FileBasicInfo, &info, sizeof(info)) &&
+                    info.ChangeTime.QuadPart == target.change.QuadPart &&
+                    validate_win32(*target.profile, target.file, file.get(), directory.get(), true) :
+                    fixture_bytes(file.get(), target.file));
         }
-        const auto directory = open_target(target.directory, true, directory_id);
-        const auto file = open_target(target.file, false, file_id);
-        FILE_BASIC_INFO info{};
-        const bool validated = directory && file && same_file(directory_id, target.directory_id) &&
-            same_file(file_id, target.file_id) && (target.profile ?
-                GetFileInformationByHandleEx(file.get(), FileBasicInfo, &info, sizeof(info)) &&
-                info.ChangeTime.QuadPart == target.change.QuadPart &&
-                validate_win32(*target.profile, target.file, file.get(), directory.get(), true) :
-                fixture_bytes(file.get(), target.file));
         job->result.validation_us = micros(validation_start);
         if (!validated) { finish(Update::denied); return; }
 
@@ -425,18 +457,20 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
         }
         DWORD session{};
         FILE_ID_INFO current_file{}, current_directory{};
-        const auto final_dir = open_target(target.directory, true, current_directory);
-        const auto final_file = open_target(target.file, false, current_file);
-        const bool still_direct = final_dir && final_file && same_file(current_directory, directory_id) &&
+        const auto final_dir = target.package ? Handle{} : open_target(target.directory, true, current_directory);
+        const auto final_file = target.package ? Handle{} : open_target(target.file, false, current_file);
+        const bool still_current = target.package ? current_package(*target.package) :
+            final_dir && final_file && same_file(current_directory, directory_id) &&
             same_file(current_file, file_id) && direct_executable(target.file) &&
             (!target.profile || validate_win32(*target.profile, target.file, final_file.get(), final_dir.get(), false));
         const bool context = qualified_controlled_launch_environment() &&
             ProcessIdToSessionId(GetCurrentProcessId(), &session) && session == job->session &&
             GetForegroundWindow() == job->surface && IsWindowVisible(job->surface);
+        if (!still_current) { finish(Update::denied); return; }
         bool committed{};
         {
             const std::scoped_lock lock(job->mutex);
-            committed = still_direct && context && job->handoff == Handoff::approved && Clock::now() < job->deadline;
+            committed = context && job->handoff == Handoff::approved && Clock::now() < job->deadline;
             if (committed) job->handoff = Handoff::dispatched;
         }
         if (!committed) { finish(Update::revoked); return; }
@@ -449,15 +483,45 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
 #ifdef GWIN_ACTIVATION_TEST
         if (job->mode == LaunchMode::test_error || job->mode == LaunchMode::test_slow ||
             job->mode == LaunchMode::test_hold || job->mode == LaunchMode::win32_check || job->mode == LaunchMode::win32_stale ||
-            job->mode == LaunchMode::win32_slow) {
-            const bool slow = job->mode == LaunchMode::test_slow || job->mode == LaunchMode::win32_slow;
+            job->mode == LaunchMode::win32_slow || job->mode == LaunchMode::package_check ||
+            job->mode == LaunchMode::package_stale || job->mode == LaunchMode::package_slow) {
+            const bool slow = job->mode == LaunchMode::test_slow || job->mode == LaunchMode::win32_slow ||
+                job->mode == LaunchMode::package_slow;
             if (slow) Sleep(3700);
             job->result.api_us = micros(dispatched);
-            job->result.error = ERROR_ACCESS_DENIED;
+            if (target.package) {
+                job->result.activation_returned = true;
+                job->result.activation_hr = E_ACCESSDENIED;
+            } else job->result.error = ERROR_ACCESS_DENIED;
             finish(slow ? Update::unknown : Update::error);
             return;
         }
 #endif
+        FILETIME requested{};
+        GetSystemTimePreciseAsFileTime(&requested);
+        if (target.package) {
+            job->result.activation_hr = activation->ActivateApplication(target.package->profile->aumid, L"", AO_NONE,
+                                                                        &job->result.pid);
+            job->result.activation_returned = true;
+            job->result.api_us = micros(dispatched);
+            const bool ok = SUCCEEDED(job->result.activation_hr);
+            job->result.returns = ok ? 1u : 0u;
+            if (Clock::now() >= dispatched + 3s) { finish(Update::unknown); return; }
+            if (!ok) { finish(Update::error); return; }
+            const Handle process(job->result.pid ?
+                OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, job->result.pid) : nullptr);
+            const auto instance = process ? correlate_package_process(process.get(), *target.package, requested) :
+                PackageProcess::unknown;
+            job->result.new_process = instance == PackageProcess::created;
+            job->result.reused_process = instance == PackageProcess::existing;
+            job->publish(Update::returned);
+            if (job->result.new_process && observe(process.get(), job->result.pid, false) &&
+                Clock::now() < dispatched + 3s) {
+                job->result.observation_us = micros(dispatched);
+                finish(Update::observed);
+            } else finish(Update::unknown);
+            return;
+        }
         SHELLEXECUTEINFOW request{};
         request.cbSize = sizeof(request);
         request.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI | SEE_MASK_NOCLOSEPROCESS;
@@ -466,8 +530,6 @@ void ControlledLaunch::run(const std::shared_ptr<Job>& job) {
         request.lpParameters = L"";
         request.lpDirectory = target.directory.c_str();
         request.nShow = SW_SHOWNORMAL;
-        FILETIME requested{};
-        GetSystemTimePreciseAsFileTime(&requested);
         const auto ok = ShellExecuteExW(&request);
         const auto error = ok ? ERROR_SUCCESS : GetLastError();
         const Handle process(request.hProcess);

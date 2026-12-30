@@ -63,6 +63,12 @@ if(WIN32)
     endforeach()
     if(GWIN_CONTROLLED_LAUNCH)
         foreach(case check stale slow)
+            add_test(NAME launch.package.${case}
+                COMMAND gwin-core-native-tests package-${case} $<TARGET_FILE:gwinnome-activation-check>)
+            set_tests_properties(launch.package.${case} PROPERTIES
+                LABELS "launch;windows" TIMEOUT 45 SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
+        endforeach()
+        foreach(case check stale slow)
             add_test(NAME launch.win32.${case}
                 COMMAND gwin-core-native-tests win32-${case} $<TARGET_FILE:gwinnome-activation-check>)
             set_tests_properties(launch.win32.${case} PROPERTIES

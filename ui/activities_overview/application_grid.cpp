@@ -22,6 +22,9 @@ launch::Target launch_target(const catalog::Identity& identity) {
     if (identity.kind != catalog::IdentityKind::app_model) return launch::Target::none;
     if (identity.value == L"MSEdge") return launch::Target::edge;
     if (identity.value == L"Microsoft.VisualStudioCode") return launch::Target::code;
+    if (identity.value == L"Microsoft.WindowsNotepad_8wekyb3d8bbwe!App") return launch::Target::notepad;
+    if (identity.value == L"Microsoft.WindowsCalculator_8wekyb3d8bbwe!App") return launch::Target::calculator;
+    if (identity.value == L"Microsoft.Paint_8wekyb3d8bbwe!App") return launch::Target::paint;
     return launch::Target::none;
 }
 }
@@ -474,7 +477,8 @@ launch::Context ApplicationGrid::launch_context() const {
         generation, surface_epoch_, selection_epoch_, session, selection,
         snapshot && item ? launch_target(snapshot->entries[*item].identity) : launch::Target::none,
         search_posted_, model_.pending() || unavailable_, false, false, launcher_.eligible(selection, generation),
-        launcher_.commercial() && launcher_.eligible(selection, generation) ? generation : 0
+        launcher_.commercial() && launcher_.eligible(selection, generation) ? generation : 0,
+        launch::backend_for(selection)
     };
 }
 
@@ -483,20 +487,28 @@ void ApplicationGrid::launch_status() {
     using launch::Stage;
     const auto context = launch_context();
     const bool enable = context.eligible() && !launcher_.busy();
+    if (enable && launcher_.commercial() && launch_outcome_.stage == Stage::denied) launch_outcome_ = {};
     if (!enable && GetFocus() == open_button_) SetFocus(list_);
     EnableWindow(open_button_, enable);
     auto label = [&](const wchar_t* es, const wchar_t* en) { return spanish_ ? es : en; };
     const wchar_t* value{};
     switch (launch_outcome_.stage) {
     case Stage::pending: value = label(L"Validando destino…", L"Validating target…"); break;
-    case Stage::denied: value = label(L"Destino denegado. Revisa el fixture.", L"Target denied. Check the fixture."); break;
+    case Stage::denied:
+        value = launcher_.commercial() ?
+            label(L"Apertura denegada. Actualiza el catálogo y verifica la instalación.",
+                  L"Open denied. Refresh the catalog and check the installation.") :
+            label(L"Destino denegado. Revisa el fixture.", L"Target denied. Check the fixture.");
+        break;
     case Stage::revoked: value = label(L"Permiso retirado antes del envío.", L"Permission withdrawn before dispatch."); break;
     case Stage::dispatched: value = label(L"Solicitud enviada a Windows…", L"Request dispatched to Windows…"); break;
     case Stage::returned: value = label(L"Windows respondió. Buscando la ventana…", L"Windows returned success. Looking for the window…"); break;
     case Stage::error: value = label(L"Error en la solicitud de apertura.", L"Error in the open request."); break;
     case Stage::unknown:
         value = launcher_.commercial() && launch_report_.returns ?
-            (launch_report_.new_process ? label(L"Nuevo proceso. Efecto sin confirmar.", L"New process. Effect unconfirmed.") :
+            (launch_report_.reused_process ?
+                label(L"Proceso existente. Efecto sin confirmar.", L"Existing process. Effect unconfirmed.") :
+            launch_report_.new_process ? label(L"Nuevo proceso. Efecto sin confirmar.", L"New process. Effect unconfirmed.") :
                 label(L"Windows aceptó la solicitud. Efecto sin confirmar.", L"Windows accepted the request. Effect unconfirmed.")) :
             label(L"Resultado desconocido tras el envío.", L"Result unknown after dispatch.");
         break;
@@ -509,7 +521,7 @@ void ApplicationGrid::launch_status() {
         else if (launcher_.busy()) value = label(L"Hay una solicitud anterior pendiente.", L"A previous request is still pending.");
         else if (launcher_.commercial()) {
             value = enable ? label(L"Aplicación autorizada. Pulsa Abrir.", L"Application authorized. Press Open.") :
-                label(L"La selección no tiene un destino Win32 acreditado.", L"The selection has no approved Win32 target.");
+                label(L"La selección no tiene un destino acreditado.", L"The selection has no approved launch target.");
         } else if (!enable) value = label(L"Selecciona el fixture visible para abrirlo.", L"Select the visible fixture to open it.");
         else value = label(L"Fixture autorizado. Pulsa Abrir.", L"Fixture authorized. Press Open.");
     }
@@ -531,7 +543,8 @@ bool ApplicationGrid::launch_input(const MSG& msg) {
         launch_press_ = 0;
         return false;
     }
-    const bool mouse = msg.message == (card ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN) || msg.message == WM_LBUTTONUP;
+    const UINT mouse_down = card ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN;
+    const bool mouse = msg.message == mouse_down || msg.message == WM_LBUTTONUP;
     const bool key = (msg.message == WM_KEYDOWN || msg.message == WM_KEYUP) &&
         (msg.wParam == VK_RETURN || (!card && msg.wParam == VK_SPACE));
     if (!mouse && !key) return false;
@@ -657,7 +670,14 @@ std::wstring ApplicationGrid::launch_diagnostics(bool spanish) const {
             L" edge_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::edge, generation)) +
             L" code_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::code, generation)) +
             L" new_process=" + std::to_wstring(r.new_process) +
-            L" outcome=" + std::to_wstring(static_cast<unsigned>(launch_outcome_.stage)) + L"\r\n";
+            L" outcome=" + std::to_wstring(static_cast<unsigned>(launch_outcome_.stage)) +
+            L" notepad_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::notepad, generation)) +
+            L" calculator_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::calculator, generation)) +
+            L" paint_eligible=" + std::to_wstring(launcher_.eligible(launch::Target::paint, generation)) +
+            L" target=" + std::to_wstring(static_cast<unsigned>(r.target)) +
+            L" activation_returned=" + std::to_wstring(r.activation_returned) +
+            L" hresult=" + std::to_wstring(r.activation_hr) +
+            L" reused_process=" + std::to_wstring(r.reused_process) + L"\r\n";
     }
     return result;
 }

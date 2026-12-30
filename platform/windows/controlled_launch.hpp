@@ -6,9 +6,10 @@
 
 namespace gwin::windows {
 
-enum class LaunchMode { disabled, fixture, win32
+enum class LaunchMode { disabled, fixture, win32, integrated
 #ifdef GWIN_ACTIVATION_TEST
-    , test_error, test_slow, test_hold, test_pilot, win32_check, win32_stale, win32_slow, win32_pilot
+    , test_error, test_slow, test_hold, test_pilot, win32_check, win32_stale, win32_slow, win32_pilot,
+    package_check, package_stale, package_slow, package_pilot
 #endif
 };
 
@@ -17,7 +18,9 @@ struct LaunchReport {
     Update update{};
     std::uint64_t gesture{};
     DWORD error{}, pid{};
-    bool new_process{};
+    HRESULT activation_hr{};
+    launch::Target target{};
+    bool new_process{}, reused_process{}, activation_returned{};
     long long validation_us{}, dispatch_us{}, api_us{}, observation_us{};
     unsigned dispatches{}, returns{};
     launch::Clock::time_point dispatched_at{};
@@ -48,7 +51,7 @@ private:
     static void run(const std::shared_ptr<Job>&);
     bool submit(const std::shared_ptr<Job>&);
     std::shared_ptr<const Target> target_;
-    std::array<std::shared_ptr<const Target>, 2> installed_;
+    std::array<std::shared_ptr<const Target>, launch::target_slots> installed_;
     std::uint64_t discovered_{};
     long long discovery_us_{};
     std::shared_ptr<Job> job_;

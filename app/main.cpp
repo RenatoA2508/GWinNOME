@@ -734,9 +734,14 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (arg == L"--win32-check-stale") launch_mode = windows::LaunchMode::win32_stale;
         if (arg == L"--win32-check-slow") launch_mode = windows::LaunchMode::win32_slow;
         if (arg == L"--win32-check-pilot") launch_mode = windows::LaunchMode::win32_pilot;
+        if (arg == L"--package-check") launch_mode = windows::LaunchMode::package_check;
+        if (arg == L"--package-check-stale") launch_mode = windows::LaunchMode::package_stale;
+        if (arg == L"--package-check-slow") launch_mode = windows::LaunchMode::package_slow;
+        if (arg == L"--package-check-pilot") launch_mode = windows::LaunchMode::package_pilot;
 #else
         if (arg == L"--experimental-controlled-launch") launch_mode = windows::LaunchMode::fixture;
         if (arg == L"--experimental-win32-launch") launch_mode = windows::LaunchMode::win32;
+        if (arg == L"--experimental-application-launch") launch_mode = windows::LaunchMode::integrated;
 #endif
         if (arg == L"--safe-mode") safe = true;
         if (arg == L"--es") spanish = true;

@@ -46,7 +46,7 @@ if(WIN32)
         target_link_libraries(${target} PRIVATE shell32 comdlg32 comctl32 d2d1 dwrite dwmapi bcrypt gwin-platform-windows
             gwin-overview gwin-app-source ole32 wtsapi32)
         if(GWIN_CONTROLLED_LAUNCH)
-            target_link_libraries(${target} PRIVATE wintrust crypt32 xmllite shlwapi version)
+            target_link_libraries(${target} PRIVATE wintrust crypt32 xmllite shlwapi version windowsapp uuid)
             add_dependencies(${target} gwin-launch-pin)
             target_compile_definitions(${target} PRIVATE GWIN_CONTROLLED_LAUNCH)
             target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>")

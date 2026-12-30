@@ -1531,7 +1531,11 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"launch-pilot-physical") launch_pilot(exe, true);
         else if (test == L"win32-check" || test == L"win32-stale" ||
                  test == L"win32-slow" || test == L"win32-pilot") win32_check(exe, test);
-        else if (test == L"win32-physical") win32_walkthrough(exe);
+        else if (test == L"win32-physical" || test == L"package-physical")
+            launch_walkthrough(exe, test == L"package-physical");
+        else if (test == L"package-check" || test == L"package-stale" || test == L"package-slow" ||
+                 test == L"package-pilot-notepad" || test == L"package-pilot-calculator" ||
+                 test == L"package-pilot-paint") package_check(exe, test);
         else if (test == L"overview-metrics") {
             overview_metrics(exe, false);
             overview_metrics(exe, true);

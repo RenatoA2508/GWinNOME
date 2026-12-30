@@ -1,13 +1,24 @@
 #pragma once
 
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
 namespace gwin::launch {
 
 using Clock = std::chrono::steady_clock;
-enum class Target { none, fixture, edge, code };
+enum class Target { none, fixture, edge, code, notepad, calculator, paint, count };
+enum class Backend { none, fixture, win32, packaged };
+constexpr Backend backend_for(Target target) {
+    switch (target) {
+    case Target::fixture: return Backend::fixture;
+    case Target::edge: case Target::code: return Backend::win32;
+    case Target::notepad: case Target::calculator: case Target::paint: return Backend::packaged;
+    default: return Backend::none;
+    }
+}
+constexpr std::size_t target_slots = static_cast<std::size_t>(Target::count);
 enum class Stage { idle, pending, denied, revoked, dispatched, returned, error, unknown, observed };
 
 // The UI projects the selected identity and the actual visible row independently.
@@ -18,13 +29,14 @@ struct Context {
     Target selected{}, visible{};
     bool query_pending{}, catalog_pending{}, locked{}, safe{}, qualified{};
     std::uint64_t descriptor{};
+    Backend backend{};
     bool operator==(const Context&) const = default;
 
     bool eligible() const {
         return qualified && !locked && !safe && !query_pending && !catalog_pending &&
                generation && surface && selection && session &&
-               selected != Target::none && selected == visible &&
-               (selected == Target::fixture || descriptor);
+               backend != Backend::none && backend == backend_for(selected) &&
+               selected == visible && (backend == Backend::fixture || descriptor);
     }
 };
 

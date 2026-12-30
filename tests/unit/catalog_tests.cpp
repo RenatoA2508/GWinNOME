@@ -150,7 +150,8 @@ void launch_permit() {
     using namespace std::chrono_literals;
     const auto now = Clock::time_point{1s};
     const auto until = now + 2s;
-    const Context valid{4, 5, 6, 1, Target::fixture, Target::fixture, false, false, false, false, true};
+    const Context valid{4, 5, 6, 1, Target::fixture, Target::fixture, false, false, false, false, true,
+                        0, Backend::fixture};
     Gate gate;
     CHECK(gate.issue(1, valid, until, now));
     CHECK(!gate.consume(2, valid, now));
@@ -188,6 +189,7 @@ void launch_permit() {
     CHECK(!gate.consume(17, valid, now) && !gate.consume(18, valid, now));
     auto edge = valid;
     edge.selected = edge.visible = Target::edge;
+    edge.backend = Backend::win32;
     CHECK(!gate.issue(19, edge, until, now));
     edge.descriptor = 4;
     CHECK(gate.issue(20, edge, until, now));
@@ -200,6 +202,18 @@ void launch_permit() {
     CHECK(!gate.consume(21, replacement, now));
     CHECK(gate.issue(22, edge, until, now) && gate.consume(22, edge, now));
     CHECK(!gate.consume(22, edge, now));
+    auto package = edge;
+    package.selected = package.visible = Target::calculator;
+    CHECK(!gate.issue(23, package, until, now));
+    package.backend = Backend::packaged;
+    CHECK(gate.issue(24, package, until, now));
+    CHECK(!gate.consume(24, edge, now));
+    CHECK(gate.issue(25, package, until, now));
+    auto updated = package;
+    ++updated.descriptor;
+    CHECK(!gate.consume(25, updated, now));
+    CHECK(gate.issue(26, package, until, now));
+    CHECK(!gate.consume(26, package, until));
 }
 
 void launch_result() {
