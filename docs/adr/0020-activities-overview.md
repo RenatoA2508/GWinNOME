@@ -1,6 +1,6 @@
 # ADR 0020 · Activities Overview Integration
 
-**Status** Proposed. [Owner mandate](../experiments/PHASE_05_OWNER_APPROVAL.md) · [Design](../experiments/PHASE_05_DESIGN.md)
+**Status** Accepted under D169 for the accredited integrated Phase 05 architecture, including coordinated hosts, observational projection, native controls, lifetime and barriers, experimental DWM within its tested limits and the exact private D168 fixture boundary. The acceptance grants no further operational authority or general compatibility. [D169](../experiments/PHASE_06_01_OWNER_MANDATE.md). [Owner mandate](../experiments/PHASE_05_OWNER_APPROVAL.md) · [Design](../experiments/PHASE_05_DESIGN.md)
 
 ## Context and alternatives
 
@@ -22,15 +22,15 @@ The existing STA prioritizes those two observed rows within its existing request
 
 05.5-A adds an opt-in, bounded causal history in the UI writer and reuses the existing local diagnostics export. A callback journal or separate logging worker would add ordering and recovery dependencies to the evidence path. The trace and footer indicator observe existing transitions. The physical D44 gate remains open. [Causal trace and limitations](../experiments/PHASE_05_05_D44_CAUSAL_TRACE.md).
 
-The latest trace identifies a snapshot revocation before physical `Off`. Renato approved [D168](../experiments/PHASE_05_05_A_CLOSURE.md) based on combined evidence for a fixture-only exception and separately issued the [05.5-B operating mandate](../experiments/PHASE_05_05_B_OWNER_MANDATE.md). ADR 0020 remains Proposed. [Pilot readiness and decision](../experiments/PHASE_05_05_AUTHORITY_REVIEW.md).
+The latest trace identifies a snapshot revocation before physical `Off`. Renato approved [D168](../experiments/PHASE_05_05_A_CLOSURE.md) based on combined evidence for a fixture-only exception and separately issued the [05.5-B operating mandate](../experiments/PHASE_05_05_B_OWNER_MANDATE.md). At that point ADR 0020 remained Proposed. [Pilot readiness and decision](../experiments/PHASE_05_05_AUTHORITY_REVIEW.md).
 
-05.3 implements a UI-thread coordinator, a single portable projection and a set of Win32 hosts. Each host owns its native controls and renderer. A single DWM provider transfers its binding only after retirement, under a shared 60 s lease. Per-host models or DWM pools would fragment selection and revocation or raise the aggregate budget. One window spanning the virtual desktop would mix monitor placement and DPI responsibilities. Keep the ADR Proposed pending independent review, owner approval and physical coverage. [05.3 design](../experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz) · [Protocol](../experiments/PHASE_05_03_TEST_PROTOCOL.md).
+05.3 implements a UI-thread coordinator, a single portable projection and a set of Win32 hosts. Each host owns its native controls and renderer. A single DWM provider transfers its binding only after retirement, under a shared 60 s lease. Per-host models or DWM pools would fragment selection and revocation or raise the aggregate budget. One window spanning the virtual desktop would mix monitor placement and DPI responsibilities. At the 05.3 checkpoint acceptance remained pending. [05.3 design](../experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz) · [Protocol](../experiments/PHASE_05_03_TEST_PROTOCOL.md).
 
 [Phase 04 closure](../experiments/PHASE_04_CLOSURE.md) supports reuse of the observational boundaries, including the limitations of logical COM withdrawal. Phase 05.1 adds bounded native control and graphics lifetimes, a single-monitor host, pagination and testable revocation. Windows Release and Debug each passed 23 directed tests. Remaining risks include label ambiguity, mixed-DPI behavior, accessibility announcements, real session transitions and resource costs. Renderer selection for the general product remains open. [05.1 results](../experiments/PHASE_05_01_RESULTS.md) · [05.1 validation](../experiments/PHASE_05_01_VALIDATION.md).
 
 ## Follow-up and acceptance
 
-Renato accepted 05.5-B and Phase 05 with limitations. The G16 Release pilot confirmed both fixtures. ADR 0020 remains Proposed pending a separate owner decision on the accredited architecture and the exact D168 fixture exception. [Closure and recommendation](../experiments/PHASE_05_CLOSURE.md).
+Renato accepted 05.5-B and Phase 05 with limitations. The G16 Release pilot confirmed both fixtures. Renato subsequently accepted the limited architecture and exact D168 fixture boundary in D169. [Closure and recommendation](../experiments/PHASE_05_CLOSURE.md).
 
 05.1 and [05.2](../experiments/PHASE_05_02_CLOSURE.md) are accepted within their tested limits. Specific optical and physical energy evidence remains open for experimental DWM. The owner accepted [05.3 with limitations](../experiments/PHASE_05_03_CLOSURE.md) and [05.4 with limitations](../experiments/PHASE_05_04_CLOSURE.md). D165–D167 define the conditions for [05.5](../experiments/PHASE_05_05_OWNER_MANDATE.md). ADR 0005 retains its historical experimental scope. External activation, restoration and close require separate gates. D22, D44, D25, D26, K09, K14, O12 and the general G12 REVIEW retain their prior scope. [05.2 validation](../experiments/PHASE_05_02_VALIDATION.md)
 
