@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 · 06.1 Application Grid
+
+- Integrated current-user AppsFolder catalog, adaptive bilingual icon grid, local search, selection, session favorites and explicit refresh in `gwinnome.exe`. Shell work uses a bounded demand-started STA and retains independent exit recovery. [Demonstration](docs/experiments/PHASE_06_01_MANUAL.md) · [Verification](docs/experiments/PHASE_06_01_RESULTS.md).
+- Recorded D169–D174 and the limited acceptance of ADR 0020. The 06.1 implementation is pending review. [Mandate](docs/experiments/PHASE_06_01_OWNER_MANDATE.md) · [Handoff](docs/experiments/GWinNOME-FASE-06-01-HANDOFF.md).
+
 ## 2026-12-29 · Phase 05 closure
 
 - Recorded acceptance with limitations of 05.5-B and Phase 05, the owner's two-fixture physical Release pilot, evidence custody, and the separate acceptance recommendation for ADR 0020. [Consolidated closure](docs/experiments/PHASE_05_CLOSURE.md).

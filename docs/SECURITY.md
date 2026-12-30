@@ -58,3 +58,7 @@ Only the owned AppBar negotiates with Explorer. Confirm a disposable standard co
 ## 02 capture boundary
 
 Only explicitly chosen, registered synthetic fixture HWNDs can enter the capture provider. WGC requires an active unlocked session, known affinity, live identity and a visible destination. Session barriers and hiding retire capture resources and require a new action. Indicators stay under Windows control. Pixel tests read only a generated offscreen buffer. The campaign can stop its own child by process handle. D22 and D44 retain their historical limits. [Design](experiments/PHASE_02_DESIGN.md) · [Recovery](experiments/PHASE_02_WINDOWS.md).
+
+## Application catalog · 06.1
+
+The catalog uses public read-only AppsFolder enumeration for the current user and icon-only image requests. Catalog identities have zero operation authority and never enter the Core window-token or D168 permit paths. Grid keyboard and pointer gestures affect local selection and favorites. Session and power barriers retire the grid, and safe mode disables access. A timed-out request loses publication rights while its physical Shell call may continue. The Inspector retains its independent PID recovery path. [D169–D174](experiments/PHASE_06_01_OWNER_MANDATE.md) · [ADR 0021](adr/0021-application-catalog.md).

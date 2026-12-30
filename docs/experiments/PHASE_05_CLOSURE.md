@@ -10,6 +10,8 @@ D22, D44, D154, D158, D166 y D168 siguen vigentes. D25 y D26 quedan abiertos. K0
 
 ## Recomendación para decisión expresa sobre ADR 0020
 
+La recomendación siguiente forma parte del cierre histórico. Renato aceptó posteriormente ese alcance limitado mediante [D169](PHASE_06_01_OWNER_MANDATE.md).
+
 Mantener **Proposed** hasta que Renato decida por separado. Se recomienda aceptar únicamente la arquitectura integrada y acreditada de proyección observacional, hosts coordinados, controles nativos, gestión de vida y barreras, DWM opt-in en sus alcances experimentales y la frontera privada del piloto D168 para fixtures. La decisión debe preservar los REVIEW asociados y excluir renderer general, compatibilidad extrapolada, proveedores o comandos ajenos al alcance y autoridad de lanzamiento. ADR 0019 y los demás ADR mantienen sus propios límites. [ADR 0020](../adr/0020-activities-overview.md).
 
 El trabajo de cierre fue documental. Se cotejaron el TXT original y el código auditado del banco, se verificaron las huellas de evidencia y se conservaron los resultados anteriores. [Handoff](GWinNOME-FASE-05-05-B-HANDOFF.md).

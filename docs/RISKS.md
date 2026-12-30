@@ -1,5 +1,9 @@
 # Ranked risk register
 
+## 06.1 · Current-user application catalog
+
+AppsFolder coverage varies with the account and Windows build. Missing identities or unreadable rows can yield a partial snapshot. Shell calls and COM teardown can outlast logical withdrawal, so shutdown still has the Inspector PID recovery path. The G16 tests characterize the real provider and native controls at the measured scale. Live install/remove changes, Narrator, physical mixed DPI, higher-contrast appearance and prolonged resource behavior remain review items. [Verification](experiments/PHASE_06_01_RESULTS.md).
+
 ## 05.5-B · Controlled fixture activation
 
 The D168 exception relies on the admitted signal ordering, a coherent desktop publication, immediate native correlation and the two controlled fixture lifetimes. Windows retains the foreground decision. The last read and the effect are separate operations. Notification delay, silent identity reuse, a changed foreground or desktop and ambiguous protection can still affect the result. Confirmation can miss a later change. The device binding assumes authentic OEM firmware and a trusted local build and executable path. Recovery depends on the kernel job and the exact process instance. The controlled Off check has application-level scope. D44 still requires the causal physical evidence outside D168. [D168](experiments/PHASE_05_05_A_CLOSURE.md) · [05.5-B mandate](experiments/PHASE_05_05_B_OWNER_MANDATE.md).

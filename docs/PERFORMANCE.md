@@ -69,3 +69,7 @@ The [final review](experiments/PHASE_01B_FINAL_VALIDATION.md) retains 9/60 short
 ## 02
 
 [D70 and G09–G10](experiments/PHASE_02_TEST_PROTOCOL.md) set separate experimental video and resource goals. The telemetry measures application calls and logical ownership, plus process memory and DXGI budget. Presentation events, physical response and GPU-engine samples need external attribution. Compare private resident memory and private commit separately. The short [results](experiments/PHASE_02_RESULTS.md) and longer scenarios have separate observation windows. ADR 0015 remains Proposed.
+
+## Application catalog · 06.1
+
+Enumerate on entry or explicit refresh. A single Shell job can be in flight. Text values are bounded to 1,024 rows, with up to 256 display-name units and 2,048 identity units per row. The page shows at most 32 entries. Icon requests use batches of up to eight and a 64-entry cache at one DPI size capped at 96 px. The native image list holds the current page and one shared fallback. The Inspector diagnostics report aggregate icon cache bytes when the grid is open. CPU and process resource samples, cache bytes and estimated snapshot payload are recorded separately. [G16 results](experiments/PHASE_06_01_RESULTS.md).

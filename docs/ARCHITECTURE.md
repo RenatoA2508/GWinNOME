@@ -1,16 +1,20 @@
 # Architecture proposal
 
+## Application Grid · 06.1
+
+The coordinated Overview opens one owned native grid and withdraws it through the existing barriers. A separate portable catalog uses immutable snapshots, independent identities and generation checks. The main UI thread admits values and handles a bounded local filter. An independent demand-started Shell STA queries AppsFolder and icon-only images. Its event-driven completions share the UI wait loop with the desktop STA. Grid dismissal withdraws work and retires the Shell STA asynchronously. [ADR 0021](adr/0021-application-catalog.md) · [06.1 handoff](experiments/GWinNOME-FASE-06-01-HANDOFF.md).
+
 ## Activation assessment · 05.4
 
 App records a discrete selected-window intent in the portable gate and queries a private Windows observer. Open generation and existing Core signals govern the lifetime. The observer returns a reason and uses the existing workspace publications. App holds blocked authority, while the simulation adapter belongs to the portable test target. [Design](experiments/PHASE_05_04_DESIGN.md). D165 requires a temporary, revocable, single-consumption permit bound to a distinct explicit intent if a pilot is authorized. D167 keeps any real executor behind the separate 05.5-B gate. [Authority](experiments/PHASE_05_04_AUTHORITY.md).
 
 ## Activities Overview · 05.3
 
-The UI-thread coordinator owns one logical Overview session and one host per observed display surface. It consumes Core snapshots through the portable model and projects one observational assignment and selection across the hosts. Each host owns its controls, client geometry and renderer. The application routes existing barriers to coordinated revocation. The single experimental DWM provider can bind only the foreground host under the shared lease and aggregate budget. [Design](experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz) · [ADR 0020 Proposed](adr/0020-activities-overview.md).
+The UI-thread coordinator owns one logical Overview session and one host per observed display surface. It consumes Core snapshots through the portable model and projects one observational assignment and selection across the hosts. Each host owns its controls, client geometry and renderer. The application routes existing barriers to coordinated revocation. The single experimental DWM provider can bind only the foreground host under the shared lease and aggregate budget. [Design](experiments/PHASE_05_DESIGN.md#053--coordinación-en-el-hilo-de-interfaz) · [ADR 0020](adr/0020-activities-overview.md).
 
 ## Activities Overview · 05.1
 
-App consumes the existing Core publication on the UI thread and forwards it to the Overview's portable presentation model. Model, layout and directional navigation use observational values. The Win32 host owns its controls and graphics and uses the same rectangle for drawing and native hit testing. The Inspector remains the entry point and diagnostics surface. App fans out its existing session and topology barriers. Overview close and revocation release own state without waiting for the workspace STA. [Design](experiments/PHASE_05_DESIGN.md) · [ADR 0020 Proposed](adr/0020-activities-overview.md).
+App consumes the existing Core publication on the UI thread and forwards it to the Overview's portable presentation model. Model, layout and directional navigation use observational values. The Win32 host owns its controls and graphics and uses the same rectangle for drawing and native hit testing. The Inspector remains the entry point and diagnostics surface. App fans out its existing session and topology barriers. Overview close and revocation release own state without waiting for the workspace STA. [Design](experiments/PHASE_05_DESIGN.md) · [ADR 0020](adr/0020-activities-overview.md).
 
 ## Accepted Phase 04 observational Core
 

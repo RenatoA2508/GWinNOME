@@ -2,6 +2,10 @@
 
 [Feature feasibility register](FEASIBILITY.md) is the canonical functional backlog. D01–D08 cover desktop appearance, O01–O10 Overview, A01–A09 launcher/search, W01–W09 windows/workspaces, S01–S12 system services, P01–P07 preferences and I01–I03 shell boundaries. An unavailable capability must be observable by the user and in tests. Long-term scope is broader than the first shipping milestone.
 
+## 06.1 approved scope
+
+The integrated grid reads current-user AppsFolder, with explicit refresh, app icons, local name search, selection and session favorites. The roadmap retains the broader launcher and search requirements below. The 06.1 verification covers only the approved app catalog journey. [Mandate](experiments/PHASE_06_01_OWNER_MANDATE.md) · [Verification](experiments/PHASE_06_01_RESULTS.md).
+
 ## Functional acceptance examples
 
 | Journey | Required observable result |

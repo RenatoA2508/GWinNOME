@@ -1,6 +1,8 @@
 # Fase 06 · Application Grid, Launcher and Search
 
-**Propuesta para revisión de Renato.** La Fase 05 está [cerrada con limitaciones](PHASE_05_CLOSURE.md). Se solicita autorización para **06.1 · Catálogo y cuadrícula de aplicaciones de solo lectura**, en el ejecutable integrado de Nivel 1 y bajo usuario estándar. La decisión sobre 06.1 cubre el incremento descrito abajo. El primer lanzamiento requiere otro mandato.
+**Propuesta original.** Renato autorizó [06.1 bajo D169–D174](PHASE_06_01_OWNER_MANDATE.md). Consultar el [handoff de implementación](GWinNOME-FASE-06-01-HANDOFF.md) y la [propuesta separada 06.2](PHASE_06_02_PROPOSAL.md).
+
+La Fase 05 está [cerrada con limitaciones](PHASE_05_CLOSURE.md). Se solicita autorización para **06.1 · Catálogo y cuadrícula de aplicaciones de solo lectura**, en el ejecutable integrado de Nivel 1 y bajo usuario estándar. La decisión sobre 06.1 cubre el incremento descrito abajo. El primer lanzamiento requiere otro mandato.
 
 ## 06.1 · recorrido demostrable
 
