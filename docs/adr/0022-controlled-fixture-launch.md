@@ -1,6 +1,6 @@
 # ADR 0022 · Controlled fixture launch
 
-**Status** Proposed. D182–D187 authorize the integrated 06.2-A experiment. Acceptance requires independent audit and Renato’s express decision. [Mandate](../experiments/PHASE_06_02_A_OWNER_MANDATE.md) · [Design](../experiments/PHASE_06_02_A_DESIGN.md).
+**Status** Accepted under D196 for the architecture and fixture pilot of D182–D187. [Closure](../experiments/PHASE_06_02_A_CLOSURE.md). D182–D187 authorize the integrated 06.2-A experiment. [Mandate](../experiments/PHASE_06_02_A_OWNER_MANDATE.md) · [Design](../experiments/PHASE_06_02_A_DESIGN.md).
 
 Application Grid is the sole issuer. A native button accepts a matching press and release in the active grid, with the native input source, the selected identity and the visible row verified before issuing. The catalog uses an isolated fixture identity and continues to publish immutable generations. Search terms and ranking have no operational consumer. The Windows adapter has exactly one typed destination with a build-pinned fixture digest and an initial handle-based file and directory identity. It needs both the experimental build and explicit runtime opt-in in the qualified G16 session.
 
@@ -8,4 +8,4 @@ The job holds its own state on a demand-started STA. The UI drains admitted inva
 
 Alternatives considered include launching inside the UI, which ties grid dismissal to native latency, and reusing either the catalog STA or the activation pilot, which couples distinct failure and authority domains. A separate helper process would isolate a hung Shell handler at the cost of a new process and IPC. Launching from an AppsFolder PIDL expands Shell delegation, and `CreateProcessW` alters the approved Shell contract. Wider destination classes and packaged activation require a separate decision.
 
-The validation separates backend substitution, the successful automated pilot in Release, and pending owner operation. Physical input across assistive technologies, other Windows versions, Shell policy changes and launches outside the fixed fixture remain open. The Shell resolves the path in its own operation. File handles and readbacks do not make that operation atomic. [G16 results](../experiments/PHASE_06_02_A_RESULTS.md).
+The validation separates backend substitution, the successful automated pilot in Release, and successful owner operation. Physical input across assistive technologies, other Windows versions, Shell policy changes and launches outside the fixed fixture remain open. The Shell resolves the path in its own operation. File handles and readbacks do not make that operation atomic. [G16 results](../experiments/PHASE_06_02_A_RESULTS.md).

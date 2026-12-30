@@ -1,5 +1,7 @@
 # Changelog
 
+- Recorded the physical 06.2-A pilot, the limited acceptance of ADR 0022 and the authority in D189–D197. [Closure](docs/experiments/PHASE_06_02_A_CLOSURE.md) · [Mandate](docs/experiments/PHASE_06_02_B_OWNER_MANDATE.md).
+
 ## 2026-12-30 · 06.2-A Controlled Launch Foundation
 
 - Integrated a disabled-by-default **Open** button, a single-use permit and a dedicated STA for the G16-bound Win32 fixture. Recorded request, API return and independently corroborated fixture observation in the first real automated run. [Handoff](docs/experiments/GWinNOME-FASE-06-02-A-HANDOFF.md) · [Results](docs/experiments/PHASE_06_02_A_RESULTS.md) · [G16 demonstration](docs/experiments/PHASE_06_02_A_MANUAL.md).

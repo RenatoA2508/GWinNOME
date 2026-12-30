@@ -1,6 +1,6 @@
 # 06.2-A · Controlled Launch Foundation · resultados
 
-**Estado** Implementada y verificada en su alcance experimental. Pendiente de auditoría independiente de ChatGPT y aprobación de Renato. [Mandato D182–D188](PHASE_06_02_A_OWNER_MANDATE.md) · [Diseño](PHASE_06_02_A_DESIGN.md) · [ADR 0022 Proposed](../adr/0022-controlled-fixture-launch.md).
+**Estado** Implementada y verificada en su alcance experimental. [ACCEPTED WITH LIMITATIONS](PHASE_06_02_A_CLOSURE.md). [Mandato D182–D188](PHASE_06_02_A_OWNER_MANDATE.md) · [Diseño](PHASE_06_02_A_DESIGN.md) · [ADR 0022 Accepted en 06.2-A](../adr/0022-controlled-fixture-launch.md).
 
 ## Revisión y entorno
 
@@ -41,7 +41,7 @@ Repite con `-C Debug` para la otra compilación. CTest conserva su fallo Debug e
 
 ## Ensayo automatizado real · Release
 
-El banco admitió un clic explícito generado mediante `SendInput` en la variante de prueba. El mismo adaptador operativo de 06.2-A emitió **1 despacho**, obtuvo **1 retorno satisfactorio** y observó la ventana del fixture. El banco corroboró por separado clase, propiedad, PID, imagen y token sin elevación, verificó la continuidad de Explorer y de una ventana de control ajena al launcher y cerró normalmente el fixture y el Inspector. El alcance del oráculo de terceros se limita a esos controles. Este ensayo no acredita el primer plano. El [recorrido físico](PHASE_06_02_A_MANUAL.md) queda pendiente de Renato.
+El banco admitió un clic explícito generado mediante `SendInput` en la variante de prueba. El mismo adaptador operativo de 06.2-A emitió **1 despacho**, obtuvo **1 retorno satisfactorio** y observó la ventana del fixture. El banco corroboró por separado clase, propiedad, PID, imagen y token sin elevación, verificó la continuidad de Explorer y de una ventana de control ajena al launcher y cerró normalmente el fixture y el Inspector. El alcance del oráculo de terceros se limita a esos controles. Este ensayo no acredita el primer plano. El [recorrido físico](PHASE_06_02_A_MANUAL.md) fue completado por Renato. [Evidencia física](PHASE_06_02_A_CLOSURE.md#recorrido-físico).
 
 | Medición de la única ejecución real | Valor |
 |---|---:|
@@ -72,4 +72,4 @@ La señal se midió al observar una ventana visible, sin inferir tiempo de fotog
 
 ## Pendientes
 
-Recorrido físico de 06.2-A, auditoría independiente, aprobación del propietario y dictamen sobre ADR 0022. Persisten los límites de Shell/COM, accesibilidad física, DPI, actualización ante cambios de instalación y atribución de recursos. D25 y D26 siguen abiertas, K09, K14, O12 y G12 general conservan REVIEW. D44 y D168 mantienen sus ámbitos. La siguiente puerta operativa es el mandato separado de [06.2-B](PHASE_06_02_B_PROPOSAL.md).
+Persisten los límites de Shell/COM, accesibilidad física, DPI, actualización ante cambios de instalación y atribución de recursos. D25 y D26 siguen abiertas, K09, K14, O12 y G12 general conservan REVIEW. D44 y D168 mantienen sus ámbitos. La siguiente puerta operativa es el mandato separado de [06.2-B](PHASE_06_02_B_PROPOSAL.md).
