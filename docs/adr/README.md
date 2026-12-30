@@ -58,4 +58,4 @@ experimental de 03. Windows conserva la autoridad sobre escritorios reales.
 
 [ADR 0023 · Controlled direct Win32 launch](0023-controlled-win32-launch.md) · Accepted in the accredited scope under [D199](../experiments/PHASE_06_02_B_CLOSURE.md).
 
-[ADR 0024 · Controlled packaged application launch](0024-controlled-packaged-launch.md) · Proposed under the [06.2-C mandate](../experiments/PHASE_06_02_C_OWNER_MANDATE.md).
+[ADR 0024 · Controlled packaged application launch](0024-controlled-packaged-launch.md) · Accepted within [D209](../experiments/PHASE_06_02_C_CLOSURE.md).

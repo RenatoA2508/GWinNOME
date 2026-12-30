@@ -1,6 +1,6 @@
 # 06.2-C · Resultados para auditoría
 
-**Estado** Entregada para auditoría independiente y recorrido de Renato. Revisión compilada `1591565f5688dc4390cfa9959db787be6d37bc47`. G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, token estándar y Explorer en la misma sesión, MSVC 19.44.35230, SDK 10.0.26100.0 y C++20. [Mandato](PHASE_06_02_C_OWNER_MANDATE.md) · [Diseño](PHASE_06_02_C_DESIGN.md) · [ADR 0024 Proposed](../adr/0024-controlled-packaged-launch.md).
+**Estado** [ACCEPTED WITH LIMITATIONS](PHASE_06_02_C_CLOSURE.md). Revisión compilada `1591565f5688dc4390cfa9959db787be6d37bc47`. G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, token estándar y Explorer en la misma sesión, MSVC 19.44.35230, SDK 10.0.26100.0 y C++20. [Mandato](PHASE_06_02_C_OWNER_MANDATE.md) · [Diseño](PHASE_06_02_C_DESIGN.md) · [ADR 0024 Accepted en 06.2-C](../adr/0024-controlled-packaged-launch.md).
 
 | Candidato | Registro actual y elegibilidad |
 |---|---|
@@ -38,7 +38,7 @@ Tras pasar ambas baterías, el banco envió un gesto de Abrir por candidato a la
 | Calculadora | 33885 / 3170 / 5242 | 322986 | Ventana corroborada a 323248 µs |
 | Paint | 26335 / 3070 / 4497 | 32911 | Ventana corroborada a 700428 µs |
 
-Tres intentos adicionales con Bloc de notas ya abierto se detuvieron **antes del gesto y sin despacho** porque el banco no consiguió el primer plano para su propia cuadrícula. El último intentó ordenar únicamente la cuadrícula del proceso de prueba sin activarla. Se preservan los tres fallos. Reutilización y efecto de Bloc de notas quedan para el recorrido físico. La observación de ventana de los otros candidatos no acredita primer plano. [Guía supervisada](PHASE_06_02_C_MANUAL.md).
+Tres intentos adicionales con Bloc de notas ya abierto se detuvieron **antes del gesto y sin despacho** porque el banco no consiguió el primer plano para su propia cuadrícula. El último intentó ordenar únicamente la cuadrícula del proceso de prueba sin activarla. Se preservan los tres fallos. El [cierre](PHASE_06_02_C_CLOSURE.md) registra por separado el recorrido físico y sus oráculos. La observación de ventana de los otros candidatos no acredita primer plano. [Guía supervisada](PHASE_06_02_C_MANUAL.md).
 
 Emisión y consumo quedaron por debajo de la resolución de 1 µs en los pilotos. El p95 de búsqueda sobre 143 entradas fue 15,5 µs Release y 110,5 µs Debug. La llamada sustituida dejó la consulta activa con 1/2 ms y Escape con 16/29 ms en Release/Debug. Se midió un hilo adicional y 8/10 handles adicionales durante la operación lenta. Son sondeos puntuales, no presupuestos de producto.
 

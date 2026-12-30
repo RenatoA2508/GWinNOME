@@ -1,6 +1,6 @@
 # ADR 0024 · Controlled packaged application launch
 
-**Status** Proposed under D200–D205 and D207. [Mandate](../experiments/PHASE_06_02_C_OWNER_MANDATE.md).
+**Status** Accepted under D209 within the accredited D200–D205 and D207 scope. [Closure](../experiments/PHASE_06_02_C_CLOSURE.md). [Mandate](../experiments/PHASE_06_02_C_OWNER_MANDATE.md).
 
 The integrated opt-in admits only the three exact packaged AUMIDs. A descriptor binds the manifest application to the package family and the registered full package name. Discovery and revalidation use current-user deployment metadata. A changed package invalidates the descriptor until a new catalog generation. The Win32 and packaged targets share the visible-selection permit and UI. Backend and identity are separate correlated permit fields.
 
