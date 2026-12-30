@@ -1,6 +1,6 @@
 # Fase 06 · Propuesta de cierre consolidado
 
-**Estado** sujeto a auditoría independiente y aprobación expresa. D240 autoriza la preparación de esta propuesta.
+**Estado** propuesta histórica de D240, resuelta por el [cierre formal bajo D244](PHASE_06_CLOSURE.md).
 
 - [06.1](PHASE_06_01_CLOSURE.md) acredita el catálogo observacional, el grid y su ciclo de vida integrado.
 - [06.1-B](PHASE_06_01_B_CLOSURE.md) acredita búsqueda bilingüe, siglas, prefijos y separación de autoridad.

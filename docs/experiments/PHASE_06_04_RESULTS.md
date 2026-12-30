@@ -1,6 +1,6 @@
 # 06.4 · Resultados para auditoría
 
-**Estado** pendiente de auditoría independiente y del recorrido de Renato. Revisión de implementación `d77371add660ce2b080d380cb108c79c89c2b937`. G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, usuario estándar, Explorer en sesión y servicio Windows Search en ejecución. MSVC 19.44.35230 y SDK 10.0.26100.0. [Mandato](PHASE_06_04_OWNER_MANDATE.md) · [Diseño](PHASE_06_04_DESIGN.md).
+**Estado** [ACCEPTED WITH LIMITATIONS](PHASE_06_04_CLOSURE.md) tras la auditoría independiente y el recorrido satisfactorio. Revisión de implementación `d77371add660ce2b080d380cb108c79c89c2b937`. G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, usuario estándar, Explorer en sesión y servicio Windows Search en ejecución. MSVC 19.44.35230 y SDK 10.0.26100.0. [Mandato](PHASE_06_04_OWNER_MANDATE.md) · [Diseño](PHASE_06_04_DESIGN.md).
 
 | Batería | Release | Debug |
 |---|---:|---:|
@@ -50,7 +50,7 @@ Repetir con `-C Debug`. [Guía física](PHASE_06_04_MANUAL.md) · [Handoff](GWin
 
 ## Custodia
 
-Los originales quedan fuera de Git en `out/phase064`. Se cotejaron las 22 entradas del ZIP con los originales locales, incluidas las trazas de diagnóstico previas, casos descartados y el manifiesto. Los ejecutables se referencian en el manifiesto. El recorrido de Renato generará un registro físico separado.
+Los originales quedan fuera de Git en `out/phase064`. Se cotejaron las 22 entradas del ZIP con los originales locales, incluidas las trazas de diagnóstico previas, casos descartados y el manifiesto. Los ejecutables se referencian en el manifiesto. El registro físico separado y su huella constan en el [cierre](PHASE_06_04_CLOSURE.md).
 
 | Archivo relativo a `out/phase064` | SHA-256 |
 |---|---|

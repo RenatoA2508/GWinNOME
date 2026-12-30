@@ -1,6 +1,6 @@
 # GWinNOME
 
-**[06.4 · Search Expansion and Consolidation](docs/experiments/GWinNOME-FASE-06-04-HANDOFF.md)** adds direct Activities search, indexed files and settings topics, visible folders and internal drag. [G16 walkthrough](docs/experiments/PHASE_06_04_MANUAL.md).
+**[06.4 · Search Expansion and Consolidation](docs/experiments/GWinNOME-FASE-06-04-HANDOFF.md)** adds direct Activities search, indexed files and settings topics, visible folders and internal drag. [06.4 and Phase 06 are Accepted with Limitations](docs/experiments/PHASE_06_CLOSURE.md). [G16 walkthrough](docs/experiments/PHASE_06_04_MANUAL.md).
 
 **[06.3 · Application Organization](docs/experiments/GWinNOME-FASE-06-03-HANDOFF.md)** is [Accepted with Limitations](docs/experiments/PHASE_06_03_CLOSURE.md) and adds persistent favorites, local folders, manual ordering and native plain-text editing. [Owner walkthrough](docs/experiments/PHASE_06_03_MANUAL.md) · [Consolidated 06.2 closure](docs/experiments/PHASE_06_02_CLOSURE.md).
 

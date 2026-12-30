@@ -1,6 +1,6 @@
 # ADR 0027 · Local search and grid interaction
 
-**Status** Proposed under D234–D240. [Mandate](../experiments/PHASE_06_04_OWNER_MANDATE.md).
+**Status** Accepted under D242 exclusively for the accredited local search and grid interaction. Folder creation and navigation UX and drag animations remain limitations under D243. [Closure](../experiments/PHASE_06_04_CLOSURE.md).
 
 Overview starts a search visit in its existing Application Grid. The catalog, exact app identities, ranker, organization and launch admission remain shared. The UI publishes window-owned groups for apps, indexed filenames and a short settings reference. Windows Search is queried through its documented read-only OLE DB provider on a demand-driven worker. A generation identifies the current query and a bounded slot holds only its newest replacement. Asynchronous release can outlive a visit.
 
