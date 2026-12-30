@@ -14,7 +14,7 @@ The source consults only AppsFolder for the current account. It passes owned str
 
 ## 06.1-B follow-up
 
-D177–D181 authorize ranking and bounded preprocessing in the existing portable publication path. Review of 06.1-B remains separate from D176 acceptance of the 06.1 architecture. [Mandate](../experiments/PHASE_06_01_B_OWNER_MANDATE.md) · [Algorithm](../experiments/PHASE_06_01_B_RESULTS.md).
+D177–D181 authorize ranking and bounded preprocessing in the existing portable publication path. D188 accepts the accredited integrated search engine within this observational ADR after independent audit and the physical walkthrough reported by Renato. [06.1-B closure](../experiments/PHASE_06_01_B_CLOSURE.md). Launch authority has a separate mandate. [Mandate](../experiments/PHASE_06_01_B_OWNER_MANDATE.md) · [Algorithm](../experiments/PHASE_06_01_B_RESULTS.md).
 
 ## Alternatives and evidence
 

@@ -1,6 +1,6 @@
 # 06.2 · Controlled Application Launch · propuesta para autorización
 
-La preparación es documental. El primer incremento operativo propuesto se integra en Application Grid y requiere un mandato que fije el destino, la autoridad, el gesto y el entorno. [Handoff 06.1-B](GWinNOME-FASE-06-01-B-HANDOFF.md).
+Propuesta histórica. D182–D187 fueron aprobadas dentro del [mandato 06.2-A](PHASE_06_02_A_OWNER_MANDATE.md). El primer incremento operativo propuesto se integra en Application Grid y requiere un mandato que fije el destino, la autoridad, el gesto y el entorno. [Handoff 06.1-B](GWinNOME-FASE-06-01-B-HANDOFF.md).
 
 ## Contratos públicos y primer destino
 
@@ -39,6 +39,6 @@ Considerar utilizable diariamente cuando los destinos elegidos por Renato estén
 | D186 | Exigir aprobación de destinos Win32 adicionales y revisar por separado la ruta de empaquetadas, accesos directos y namespace. |
 | D187 | Aprobar oráculos separados de petición, retorno y observación, validación dirigida y recuperación independiente. |
 
-Los enlaces documentan contratos públicos consultados el 2026-12-29 contra el SDK 10.0.26100.0. Los destinos y la integración anteriores son propuestas pendientes de aprobación y validación.
+Los enlaces documentan contratos públicos consultados el 2026-12-29 contra el SDK 10.0.26100.0. El mandato 06.2-A fija el primer destino y las verificaciones. Los destinos adicionales requieren un mandato propio.
 
 [Puerta de lanzamiento original](PHASE_06_PROPOSAL.md#puerta-de-lanzamiento-posterior) · [Mandato exclusivo 06.1](PHASE_06_01_OWNER_MANDATE.md)

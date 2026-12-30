@@ -1,6 +1,6 @@
 # 06.1-B · Enhanced Application Search
 
-Implementación para revisión de ChatGPT y Renato. [Mandato D175–D181](PHASE_06_01_B_OWNER_MANDATE.md) · [Guía G16](PHASE_06_01_B_MANUAL.md) · [Handoff](GWinNOME-FASE-06-01-B-HANDOFF.md).
+Resultados contemporáneos del incremento. [Accepted with Limitations bajo D188](PHASE_06_01_B_CLOSURE.md). [Mandato D175–D181](PHASE_06_01_B_OWNER_MANDATE.md) · [Guía G16](PHASE_06_01_B_MANUAL.md) · [Handoff](GWinNOME-FASE-06-01-B-HANDOFF.md).
 
 ## Algoritmo
 
@@ -57,4 +57,4 @@ ctest --test-dir out/phase061b -C Release -R '^(catalog\.|core\.|overview\.|inte
 
 ## Pendientes
 
-Se conservan los [límites del cierre 06.1](PHASE_06_01_CLOSURE.md). El recorrido físico de 06.1-B y su revisión independiente están pendientes. La retirada de aplicaciones se verificó con publicaciones sintéticas y la actualización explícita con el proveedor Windows real. El resultado de Debug de interacción queda abierto con su control de base contemporáneo. [Propuesta 06.2](PHASE_06_02_PROPOSAL.md).
+Se conservan los [límites del cierre 06.1](PHASE_06_01_CLOSURE.md). El cierre registra el recorrido físico satisfactorio comunicado por Renato y la revisión independiente favorable. La retirada de aplicaciones se verificó con publicaciones sintéticas y la actualización explícita con el proveedor Windows real. El resultado de Debug de interacción queda abierto con su control de base contemporáneo. [Propuesta 06.2](PHASE_06_02_PROPOSAL.md).

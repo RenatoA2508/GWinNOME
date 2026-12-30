@@ -6,7 +6,9 @@ GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experi
 
 **[06.1 · Application Grid](docs/experiments/GWinNOME-FASE-06-01-HANDOFF.md)** is integrated in the Windows executable and [Accepted with Limitations](docs/experiments/PHASE_06_01_CLOSURE.md). Open **Activities → Applications** for current-user AppsFolder entries, search, icons and session favorites. [G16 demonstration](docs/experiments/PHASE_06_01_MANUAL.md) · [Verification](docs/experiments/PHASE_06_01_RESULTS.md).
 
-**[06.1-B · Enhanced Application Search](docs/experiments/GWinNOME-FASE-06-01-B-HANDOFF.md)** is integrated for review. The grid ranks names, identity-bound aliases, acronyms and ordered word prefixes. [G16 demonstration](docs/experiments/PHASE_06_01_B_MANUAL.md).
+**[06.1-B · Enhanced Application Search](docs/experiments/GWinNOME-FASE-06-01-B-HANDOFF.md)** is [Accepted with Limitations](docs/experiments/PHASE_06_01_B_CLOSURE.md). The grid ranks names, identity-bound aliases, acronyms and ordered word prefixes. [G16 demonstration](docs/experiments/PHASE_06_01_B_MANUAL.md).
+
+**[06.2-A · Controlled Launch Foundation](docs/experiments/PHASE_06_02_A_OWNER_MANDATE.md)** is authorized for an opt-in G16 fixture using the native Open button.
 
 **[05.5-B · Controlled Window Activation](docs/experiments/PHASE_05_05_B_CLOSURE.md)** adds an experimental **Activate window** action for two synthetic fixtures on the qualified G16. Use the locally bound build and the [physical demonstration guide](docs/experiments/PHASE_05_05_B_MANUAL.md). **[05.4 · Activation Readiness and Interaction Gate](docs/experiments/GWinNOME-FASE-05-04-HANDOFF.md)** remains an observational assessment. Select a card locally and use **Assess activation (F8)** with `--experimental-activation-assessment`. [05.5-A closure and D168](docs/experiments/PHASE_05_05_A_CLOSURE.md).
 

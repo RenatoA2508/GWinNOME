@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 · 06.1-B acceptance and 06.2-A mandate
+
+- Recorded independent audit, owner walkthrough, evidence verification and D182–D188. [06.1-B closure](docs/experiments/PHASE_06_01_B_CLOSURE.md) · [06.2-A mandate](docs/experiments/PHASE_06_02_A_OWNER_MANDATE.md).
+
 ## 06.1-B Enhanced Application Search
 
 - Integrated ranked name search, checked bilingual aliases, automatic acronyms and ordered word prefixes into Application Grid. Active search ranks by relevance and an empty query retains favorite ordering. [Handoff](docs/experiments/GWinNOME-FASE-06-01-B-HANDOFF.md) · [Results](docs/experiments/PHASE_06_01_B_RESULTS.md).
