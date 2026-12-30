@@ -2,6 +2,8 @@
 
 **Estado** Propuesta para auditoría independiente y aprobación expresa. D218 mantiene este documento como preparación de cierre.
 
+Esta propuesta histórica dio lugar al [cierre formal bajo D221](PHASE_06_02_CLOSURE.md).
+
 - [06.2-A](PHASE_06_02_A_CLOSURE.md) ACCEPTED WITH LIMITATIONS, permiso limitado a fixture vinculado a la G16, con oráculos independientes y recuperación.
 - [06.2-B](PHASE_06_02_B_CLOSURE.md) ACCEPTED WITH LIMITATIONS, apertura Win32 directa acreditada en Edge, tres gestos y efecto observado por el propietario dentro de su recorrido.
 - [06.2-C](PHASE_06_02_C_CLOSURE.md) ACCEPTED WITH LIMITATIONS, ruta empaquetada registrada para el usuario, Calculator/Paint con señal de ventana y límites de correlación conservados.

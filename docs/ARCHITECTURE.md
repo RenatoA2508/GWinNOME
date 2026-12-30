@@ -1,5 +1,7 @@
 # Architecture proposal
 
+06.3 projects root, favorites and folders from exact catalog identities and a separate organization model. A bounded per-user store worker publishes changes through the existing event loop. [Design](experiments/PHASE_06_03_DESIGN.md).
+
 ## Declarative launch coverage · 06.2-D
 
 A versioned registry binds exact catalog identities to portable typed targets. Separate bounded Win32 and package resolution slots publish immutable descriptors. The UI keeps a single dispatch permit and can approve vetted candidates for the current grid visit. [Design](experiments/PHASE_06_02_D_DESIGN.md) · [ADR 0025](adr/0025-declarative-launch-registry.md).

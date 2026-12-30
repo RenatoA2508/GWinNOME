@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 · 06.3 Application Organization
+
+- Added persistent favorites, local folders, manual ordering, global search across folders and recoverable per-user preferences.
+- Adopted native Rich Edit for the query and folder-name fields and corrected Ctrl + Backspace. [Design](docs/experiments/PHASE_06_03_DESIGN.md) · [Handoff](docs/experiments/GWinNOME-FASE-06-03-HANDOFF.md).
+- Recorded the independent audit, physical evidence and bounded closure of 06.2-D and consolidated 06.2. [Closure](docs/experiments/PHASE_06_02_CLOSURE.md).
+
 ## 2026-12-30 · 06.2-D Application Launch Coverage and Consolidation
 
 - Added a bounded declarative target registry, temporary explicit candidate approval and isolated Win32 and packaged resolution slots. [Handoff](docs/experiments/GWinNOME-FASE-06-02-D-HANDOFF.md) · [Coverage](docs/experiments/PHASE_06_02_D_RESULTS.md).

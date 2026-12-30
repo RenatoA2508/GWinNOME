@@ -1,5 +1,7 @@
 # Performance budgets and measurement protocol
 
+06.3 uses demand-driven storage work and coalesces only the most recent pending save. Diagnostics record load, save and projection duration without search text. [Directed measurements](experiments/PHASE_06_03_RESULTS.md).
+
 06.2-D samples provider isolation, interactive response on a slow launch and operational coverage without indexing installed content. Resolvers start on demand and consume at most one slot each. [Results](experiments/PHASE_06_02_D_RESULTS.md).
 
 06.2-C measures combined descriptor discovery, packaged revalidation, dispatch, HRESULT return, correlated effects and retreat while the launch worker is busy. The worker is demand-started and reuses the existing single in-flight slot. [Results](experiments/PHASE_06_02_C_RESULTS.md).

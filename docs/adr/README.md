@@ -61,3 +61,5 @@ experimental de 03. Windows conserva la autoridad sobre escritorios reales.
 [ADR 0024 · Controlled packaged application launch](0024-controlled-packaged-launch.md) · Accepted within [D209](../experiments/PHASE_06_02_C_CLOSURE.md).
 
 [ADR 0025 · Declarative launch registry and bounded providers](0025-declarative-launch-registry.md) · Accepted within the [06.2-D closure](../experiments/PHASE_06_02_D_CLOSURE.md).
+
+[ADR 0026 · Local application organization](0026-local-application-organization.md) · Proposed under the [06.3 mandate](../experiments/PHASE_06_03_OWNER_MANDATE.md).

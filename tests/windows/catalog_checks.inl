@@ -198,12 +198,31 @@ void catalog_text(std::wstring_view exe) {
     edit_chord(grid, field, VK_HOME, false, false);
     edit_chord(grid, field, VK_END, true, false);
     CHECK(wait_for([&] { return SendMessageW(field, EM_GETSEL, 0, 0) == MAKELONG(0, 11); }));
+    SendMessageW(field, EM_SETSEL, 5, 5);
     edit_chord(grid, field, 'A');
+    CHECK(wait_for([&] { return SendMessageW(field, EM_GETSEL, 0, 0) == MAKELONG(0, 11); }));
     edit_chord(grid, field, VK_BACK, false, false);
     CHECK(wait_for([&] { return text(field).empty(); }));
     set(L"acción", 0);
     edit_chord(grid, field, VK_DELETE, false, false);
     CHECK(wait_for([&] { return text(field) == L"cción"; }));
+    set(L"", 0);
+    GUITHREADINFO input_focus{sizeof(input_focus)};
+    CHECK(GetForegroundWindow() == grid &&
+        GetGUIThreadInfo(GetWindowThreadProcessId(grid, nullptr), &input_focus) && input_focus.hwndFocus == field);
+    std::vector<INPUT> unicode;
+    for (const auto character : std::wstring_view(L"ñ Á 東京")) {
+        INPUT event{};
+        event.type = INPUT_KEYBOARD;
+        event.ki.wScan = static_cast<WORD>(character);
+        event.ki.dwFlags = KEYEVENTF_UNICODE;
+        unicode.push_back(event);
+        event.ki.dwFlags |= KEYEVENTF_KEYUP;
+        unicode.push_back(event);
+    }
+    CHECK(SendInput(static_cast<UINT>(unicode.size()), unicode.data(), sizeof(INPUT)) == unicode.size());
+    CHECK(wait_for([&] { return text(field) == L"ñ Á 東京"; }));
+    std::cout << "unicode_native_input=1\n";
     app.exit();
 }
 

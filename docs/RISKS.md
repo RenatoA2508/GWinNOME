@@ -1,5 +1,7 @@
 # Ranked risk register
 
+06.3 can encounter a busy, redirected, inaccessible or damaged store. The interface stays active, a backup can recover the prior valid organization and the UI reports unsaved changes. The last pending write has a bounded grace period on shutdown. Physical IME, assistive technology and additional DPI combinations require review. [Design](experiments/PHASE_06_03_DESIGN.md).
+
 06.2-D isolates resolver latency by class and preserves the single shared operation slot. Writable installation payloads and shell redirections retain separate evidence requirements. The same-user VS Code payload does not meet the measured policy. [Design](experiments/PHASE_06_02_D_DESIGN.md).
 
 06.2-C retains an interval between registered package revalidation and OS activation. Windows owns any redirected or delegated effect. PID, application process and hosted window observations may differ. Independent recovery applies to the GWinNOME instance. [Design](experiments/PHASE_06_02_C_DESIGN.md).

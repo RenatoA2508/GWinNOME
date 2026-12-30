@@ -1,5 +1,7 @@
 # GWinNOME
 
+**[06.3 · Application Organization](docs/experiments/GWinNOME-FASE-06-03-HANDOFF.md)** adds persistent favorites, local folders, manual ordering and native plain-text editing. [Owner walkthrough](docs/experiments/PHASE_06_03_MANUAL.md) · [Consolidated 06.2 closure](docs/experiments/PHASE_06_02_CLOSURE.md).
+
 GWinNOME is an independent C++ project to bring the Fedora 44 GNOME Shell experience to real Windows 11 x86-64 applications. The planned companion shell keeps Explorer and Desktop Window Manager active while providing Activities Overview, a top bar, Dash, application grid, search and workspace-aware interaction. The priorities are fidelity, low idle overhead, responsiveness and reliable recovery.
 
 **[Phase 05 · ACCEPTED WITH LIMITATIONS](docs/experiments/PHASE_05_CLOSURE.md).** The consolidated closure covers the accredited Activities Overview capabilities and the fixture-only Release pilot. D169 accepts ADR 0020 within that accredited scope.

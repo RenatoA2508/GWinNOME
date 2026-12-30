@@ -67,7 +67,7 @@ Los ceros de emisión y consumo están por debajo de la resolución del registro
 
 ## Custodia
 
-Los originales quedan en `out/phase062d`, fuera de Git. Se cotejaron por SHA-256 las 21 entradas del ZIP con los originales locales. El archivo contiene 20 registros, incluidos los fallos intermedios, y el manifiesto. Los ejecutables y la declaración de perfiles se referencian en el manifiesto y se conservan localmente. El recorrido supervisado producirá un registro físico independiente.
+Los originales quedan en `out/phase062d`, fuera de Git. Se cotejaron por SHA-256 las 21 entradas del ZIP con los originales locales. El archivo contiene 20 registros, incluidos los fallos intermedios, y el manifiesto. Los ejecutables y la declaración de perfiles se referencian en el manifiesto y se conservan localmente. El registro físico independiente se documenta en el [cierre](PHASE_06_02_D_CLOSURE.md).
 
 | Archivo relativo a `out/phase062d` | SHA-256 |
 |---|---|

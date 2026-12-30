@@ -1,8 +1,10 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B ACCEPTED WITH LIMITATIONS · 06.2-C ACCEPTED WITH LIMITATIONS · 06.2-D y 06.2 ACCEPTED WITH LIMITATIONS · 06.3 autorizada · Fase 05 — ACCEPTED WITH LIMITATIONS**
+**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B ACCEPTED WITH LIMITATIONS · 06.2-C ACCEPTED WITH LIMITATIONS · 06.2-D y 06.2 ACCEPTED WITH LIMITATIONS · 06.3 para revisión · Fase 05 — ACCEPTED WITH LIMITATIONS**
 
-- **[06.2-D · Application Launch Coverage and Consolidation](experiments/GWinNOME-FASE-06-02-D-HANDOFF.md).** Política declarativa con autorización temporal explícita y resolución independiente por clase. [Resultados y cobertura](experiments/PHASE_06_02_D_RESULTS.md) · [Guía física](experiments/PHASE_06_02_D_MANUAL.md) · [Propuesta de cierre 06.2](experiments/PHASE_06_02_CONSOLIDATED_CLOSURE_PROPOSAL.md).
+- **[06.3 · Application Organization](experiments/GWinNOME-FASE-06-03-HANDOFF.md).** Favoritos persistentes, carpetas, orden manual, búsqueda global del catálogo y edición de texto nativa. [Guía](experiments/PHASE_06_03_MANUAL.md) · [Propuesta 06.4](experiments/PHASE_06_04_PROPOSAL.md).
+
+- **[06.2-D · Application Launch Coverage and Consolidation](experiments/GWinNOME-FASE-06-02-D-HANDOFF.md).** Política declarativa con autorización temporal explícita y resolución independiente por clase. [Resultados y cobertura](experiments/PHASE_06_02_D_RESULTS.md) · [Guía física](experiments/PHASE_06_02_D_MANUAL.md) · [Cierre 06.2](experiments/PHASE_06_02_CLOSURE.md).
 
 - **[06.2-C · Controlled Packaged Application Launch](experiments/GWinNOME-FASE-06-02-C-HANDOFF.md).** Ruta integrada de lanzamiento Win32 y empaquetada. [Resultados y evidencia](experiments/PHASE_06_02_C_RESULTS.md) · [Guía física](experiments/PHASE_06_02_C_MANUAL.md) · [ADR 0024 Accepted](adr/0024-controlled-packaged-launch.md) · [Cierre 06.2-C](experiments/PHASE_06_02_C_CLOSURE.md) · [Mandato 06.2-D](experiments/PHASE_06_02_D_OWNER_MANDATE.md).
 
