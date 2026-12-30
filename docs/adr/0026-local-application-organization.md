@@ -1,6 +1,6 @@
 # ADR 0026 · Local application organization
 
-**Status** Proposed under D222–D229. [Mandate](../experiments/PHASE_06_03_OWNER_MANDATE.md).
+**Status** Accepted under D232 within the accredited organization and persistence scope. [Closure](../experiments/PHASE_06_03_CLOSURE.md).
 
 An organization model holds exact observational catalog identities, ordered favorites, application order, and single-level local folders with opaque numeric IDs. Application Grid projects regular, favorite and folder views from the snapshot and organization. Text search operates over the whole catalog with the existing ranker. Reappearing identities recover their preferences. Explicit cleanup requires a complete published snapshot.
 

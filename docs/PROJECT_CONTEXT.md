@@ -1,6 +1,6 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B ACCEPTED WITH LIMITATIONS · 06.2-C ACCEPTED WITH LIMITATIONS · 06.2-D y 06.2 ACCEPTED WITH LIMITATIONS · 06.3 para revisión · Fase 05 — ACCEPTED WITH LIMITATIONS**
+**30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B ACCEPTED WITH LIMITATIONS · 06.2-C ACCEPTED WITH LIMITATIONS · 06.2-D y 06.2 ACCEPTED WITH LIMITATIONS · 06.3 ACCEPTED WITH LIMITATIONS · 06.4 autorizada · Fase 05 — ACCEPTED WITH LIMITATIONS**
 
 - **[06.3 · Application Organization](experiments/GWinNOME-FASE-06-03-HANDOFF.md).** Favoritos persistentes, carpetas, orden manual, búsqueda global del catálogo y edición de texto nativa. [Guía](experiments/PHASE_06_03_MANUAL.md) · [Propuesta 06.4](experiments/PHASE_06_04_PROPOSAL.md).
 

@@ -1,4 +1,4 @@
-# 06.3 · Resultados para revisión
+# 06.3 · Resultados acreditados
 
 G16 ASUS ROG Strix G614PM, Windows 11 x64 26300.10251, usuario estándar, Explorer en la misma sesión. MSVC 19.44.35230, SDK 10.0.26100.0 y C++20. Revisión de aplicación `b55dd84`. WSL2 Ubuntu con GCC 13.3 y C++20. [Mandato](PHASE_06_03_OWNER_MANDATE.md) · [Diseño](PHASE_06_03_DESIGN.md).
 

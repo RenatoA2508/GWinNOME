@@ -2,6 +2,8 @@
 
 ## 2026-12-30 · 06.3 Application Organization
 
+- Accepted 06.3 with limitations after independent audit and two successful owner runs. [Closure](docs/experiments/PHASE_06_03_CLOSURE.md).
+
 - Added persistent favorites, local folders, manual ordering, global search across folders and recoverable per-user preferences.
 - Adopted native Rich Edit for the query and folder-name fields and corrected Ctrl + Backspace. [Design](docs/experiments/PHASE_06_03_DESIGN.md) · [Handoff](docs/experiments/GWinNOME-FASE-06-03-HANDOFF.md).
 - Recorded the independent audit, physical evidence and bounded closure of 06.2-D and consolidated 06.2. [Closure](docs/experiments/PHASE_06_02_CLOSURE.md).
