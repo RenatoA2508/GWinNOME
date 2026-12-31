@@ -360,9 +360,10 @@ bool State::workspace_result(WorkspaceResult result, Tick now) {
         partial |= !r.guid || !r.current || r.denied || r.inconsistent;
     }
     if (result.available) {
-        groups_.update(rows);
+        groups_.update(rows, true);
         membership_ = std::move(accepted);
     } else {
+        groups_.update(rows, false);
         invalidate_membership();
     }
     status_.provider = result.available ? (partial ? Provider::partial : Provider::ready) : Provider::unavailable;
@@ -452,6 +453,8 @@ void State::publish(Tick now) {
         }
         for (const auto& m : topology_)
             next->displays.push_back({monitor_ids_.at(m.key), m.bounds, m.work, m.dpi, m.primary});
+        next->groups = groups_.presentation();
+        if (groups_.active()) next->active_group = groups_.active();
         std::ranges::stable_sort(next->windows, {}, [](const WindowView& w) {
             return std::pair{!w.fixture, w.token.instance == 0 ? ~Id{} : w.token.instance};
         });

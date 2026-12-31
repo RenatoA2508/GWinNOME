@@ -9,7 +9,8 @@ namespace {
 using namespace overview;
 constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233,
-    evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237, search_id = 238;
+    evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237, search_id = 238,
+    group_base = 400;
 constexpr UINT show_search = WM_APP + 19;
 constexpr UINT dash_capture = WM_APP + 20;
 constexpr UINT_PTR preview_timer = 1;
@@ -117,7 +118,8 @@ void OverviewHost::destroy() {
     destroying_ = true;
     if (checking_) KillTimer(host_, preview_timer);
     ShowWindow(host_, SW_HIDE);
-    DestroyWindow(host_);
+    DestroyWindow(host_); // destruye también los botones de grupo hijos
+    group_buttons_.clear();
     destroying_ = false;
 }
 
@@ -154,6 +156,7 @@ bool OverviewHost::controls() {
     if (dash_ && !dash_->create(host_, applications_)) return false;
     initialize_edit_field(search_, catalog::query_limit);
     if (!SetWindowSubclass(search_, search_control, 1, reinterpret_cast<DWORD_PTR>(this))) return false;
+    sync_groups();
     const bool enabled = !owner_.state_.snapshot()->safe;
     EnableWindow(applications_, enabled);
     EnableWindow(search_, enabled);
@@ -162,6 +165,48 @@ bool OverviewHost::controls() {
     font();
     labels();
     return true;
+}
+
+void OverviewHost::sync_groups() {
+    const auto& current = owner_.model_.groups(display_.identity);
+    std::vector<workspace::WorkspaceId> ids;
+    ids.reserve(current.size());
+    for (const auto& g : current) ids.push_back(g.id);
+    bool changed = group_buttons_.size() != ids.size();
+    if (!changed) {
+        for (size_t i = 0; i < ids.size(); ++i) {
+            if (group_buttons_[i].id != ids[i]) { changed = true; break; }
+        }
+    }
+    if (changed) {
+        if (GetFocus() && std::ranges::find(group_buttons_, GetFocus(), &GroupButton::window) != group_buttons_.end())
+            SetFocus(exit_ ? exit_ : host_);
+        for (auto& button : group_buttons_)
+            if (button.window) DestroyWindow(button.window);
+        group_buttons_.clear();
+        for (const auto id : ids) {
+            const auto button = make_control(L"BUTTON", WS_TABSTOP, group_base + static_cast<int>(group_buttons_.size()));
+            if (!button) return;
+            group_buttons_.push_back({button, {}, id});
+        }
+    }
+    refresh_group_labels();
+}
+
+void OverviewHost::refresh_group_labels() {
+    const auto& current = owner_.model_.groups(display_.identity);
+    const bool es = spanish_;
+    const auto selected = owner_.model_.selected_group();
+    size_t index = 0;
+    for (const auto& g : current) {
+        if (index >= group_buttons_.size()) break;
+        std::wstring text = es ? L"Escritorio " : L"Desktop ";
+        text += std::to_wstring(g.id);
+        if (g.active) text += es ? L" · Activo" : L" · Active";
+        if (selected && *selected == g.id) text += es ? L" · Selección" : L" · Selection";
+        SetWindowTextW(group_buttons_[index].window, text.c_str());
+        ++index;
+    }
 }
 
 void OverviewHost::font() {
@@ -185,6 +230,7 @@ void OverviewHost::labels() {
     SetWindowTextW(applications_, spanish_ ? L"Aplicaciones" : L"Applications");
     SetWindowTextW(search_label_, spanish_ ? L"Buscar" : L"Search");
     if (dash_ && visible()) owner_.sync_dash();
+    refresh_group_labels();
 }
 
 bool OverviewHost::layout(size_t number) {
@@ -196,7 +242,8 @@ bool OverviewHost::layout(size_t number) {
     const auto start = std::chrono::steady_clock::now();
     const auto cards = owner_.model_.cards(display_.identity);
     const int reserved = (activate_ ? 114 : 80) + (dash_ ? FavoritesDash::height : 0);
-    page_ = overview::layout(cards, {0, 32, dip(client.right), dip(client.bottom) - reserved}, number);
+    const auto cards_top = group_buttons_.empty() ? 32 : 32 + 30 + 4; // tira de grupos + separación
+    page_ = overview::layout(cards, {0, cards_top, dip(client.right), dip(client.bottom) - reserved}, number);
     if (owner_.model_.lifecycle() == Lifecycle::opening) metrics_.layout = elapsed(start);
     metrics_.visible = page_.slots.size();
 
@@ -231,6 +278,9 @@ bool OverviewHost::layout(size_t number) {
             bounds.top = bounds.bottom - footer;
         }
         const bool selected = owner_.model_.selection() == card->token;
+        const bool group_open = !owner_.model_.selected_group() ||
+            (card->workspace && *card->workspace == *owner_.model_.selected_group_);
+        const bool selectable = card->selectable && group_open;
         auto text = label(*card, spanish_, selected);
         const bool fresh = !button.window;
         if (fresh) {
@@ -239,10 +289,10 @@ bool OverviewHost::layout(size_t number) {
             button.token = card->token;
             reorder = true;
         }
-        if (button.enabled != card->selectable || fresh) {
-            if (!card->selectable && prior_focus == button.window) SetFocus(exit_);
-            EnableWindow(button.window, card->selectable);
-            button.enabled = card->selectable;
+        if (button.enabled != selectable || fresh) {
+            if (!selectable && prior_focus == button.window) SetFocus(exit_);
+            EnableWindow(button.window, selectable);
+            button.enabled = selectable;
         }
         if (button.label != text) {
             button.label = std::move(text);
@@ -272,6 +322,27 @@ bool OverviewHost::layout(size_t number) {
             dash_->layout(client.right, dash_top, dpi_);
             if (visible()) owner_.sync_dash();
         } else MoveWindow(applications_, std::max(0L, client.right - pixel(134)), pixel(5), pixel(122), pixel(30), TRUE);
+
+        // Tira horizontal de grupos de trabajo observados, por encima del área de tarjetas.
+        const size_t group_count = group_buttons_.size();
+        const auto group_gap_dip = 8.0;
+        const auto available_dip = dip(client.right) - 24.0 - group_gap_dip * static_cast<double>(group_count ? group_count - 1 : 0);
+        const auto group_width_dip = group_count ? std::max(60.0, available_dip / static_cast<double>(group_count)) : 0.0;
+        auto group_x_dip = 12.0;
+        for (size_t i = 0; i < group_buttons_.size(); ++i) {
+            auto& button = group_buttons_[i];
+            const auto gw = static_cast<int>(group_width_dip);
+            RECT bounds{pixel(static_cast<int>(group_x_dip)), pixel(32),
+                        pixel(static_cast<int>(group_x_dip) + gw), pixel(62)};
+            if (!button.window) continue;
+            if (!EqualRect(&button.bounds, &bounds)) {
+                MoveWindow(button.window, bounds.left, bounds.top, bounds.right - bounds.left,
+                           bounds.bottom - bounds.top, TRUE);
+                button.bounds = bounds;
+            }
+            ShowWindow(button.window, SW_SHOWNA);
+            group_x_dip += group_width_dip + group_gap_dip;
+        }
         MoveWindow(previous_, pixel(12), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(next_, pixel(152), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(exit_, right, bottom, pixel(153), pixel(30), TRUE);
@@ -287,6 +358,8 @@ bool OverviewHost::layout(size_t number) {
     if (reorder) {
         // Stable native tab order even when an incompatible token replaces one control.
         for (const auto& button : buttons_) if (button.window)
+            SetWindowPos(button.window, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        for (const auto& button : group_buttons_) if (button.window)
             SetWindowPos(button.window, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         for (auto control : {previous_, next_, evaluate_, activate_, applications_, search_label_, search_})
             if (control) SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -488,6 +561,22 @@ bool OverviewHost::keyboard(MSG& message) {
             }
         }
         if (owner_.grid_.dash_input(message)) return true;
+    }
+    if (message.message == WM_KEYDOWN) {
+        if (const auto it = std::ranges::find(group_buttons_, message.hwnd, &GroupButton::window);
+            it != group_buttons_.end()) {
+            const auto index = static_cast<size_t>(it - group_buttons_.begin());
+            switch (message.wParam) {
+            case VK_LEFT:
+                if (index > 0) { SetFocus(group_buttons_[index - 1].window); return true; }
+                break;
+            case VK_RIGHT:
+                if (index + 1 < group_buttons_.size()) { SetFocus(group_buttons_[index + 1].window); return true; }
+                break;
+            case VK_RETURN: case VK_SPACE:
+                owner_.select_group(it->id); return true;
+            }
+        }
     }
     if (message.message == WM_CHAR && message.hwnd != search_ && message.wParam > 32 && message.wParam < 0xd800 &&
         message.wParam != 127 && IsWindowEnabled(search_) && GetForegroundWindow() == host_ &&
@@ -733,6 +822,11 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
         if (dash_ && dash_->page(button)) { owner_.grid_.dash_selection_changed(); owner_.sync_dash(); }
+        else if (id >= group_base) {
+            if (const auto it = std::ranges::find(group_buttons_, reinterpret_cast<HWND>(l), &GroupButton::window);
+                it != group_buttons_.end())
+                owner_.select_group(it->id);
+        }
         else if (id == exit_id && button == exit_) owner_.close();
         else if (id == applications_id && button == applications_) owner_.open_applications(*this);
         else if (id == evaluate_id && button == evaluate_) owner_.notify(OverviewIntent::evaluate);

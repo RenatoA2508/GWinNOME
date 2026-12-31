@@ -294,6 +294,44 @@ void multi_navigation() {
     CHECK(!lease.permits(lease.opened - std::chrono::seconds(1)));
 }
 
+void groups() {
+    auto s = snapshot();
+    s.provider = Provider::ready;
+    s.workspace_freshness = Freshness::current;
+    s.windows = {window(1), window(2), window(3)};
+    s.windows[0].membership = workspace::Membership::current;
+    s.windows[0].workspace = 1;
+    s.windows[1].membership = workspace::Membership::current;
+    s.windows[1].workspace = 1;
+    s.windows[2].membership = workspace::Membership::other;
+    s.windows[2].workspace = 2;
+    s.active_group = 1;
+    s.groups = {workspace::Group{1, {}, true, true, 2, true},
+                workspace::Group{2, {}, false, false, 1, true}};
+    Model m;
+    CHECK(m.open(s, 7) && m.show(m.generation()));
+    const auto g = m.groups(7);
+    CHECK(g.size() == 2);
+    CHECK(g[0].id == 1 && g[0].active && g[0].windows == 2 && g[0].complete);
+    CHECK(g[1].id == 2 && !g[1].active && g[1].windows == 1);
+    CHECK(m.active_group() == 1);
+    auto c = m.cards(7);
+    CHECK(c.size() == 3);
+    CHECK(c[0].selectable && c[1].selectable && c[2].selectable); // filtro de grupo lo aplica el host
+    CHECK(c[2].desktop == Desktop::other && c[2].workspace == 2);
+    // Selección de grupo local; grupo desconocido no se selecciona.
+    CHECK(!m.select_group(9, m.generation()));
+    CHECK(m.select_group(2, m.generation()));
+    CHECK(m.selected_group() == 2);
+    ++s.revision;
+    CHECK(m.update(s));
+    const auto g2 = m.groups(7);
+    CHECK(g2[1].selected && !g2[0].selected);
+    // Seleccionar una ventana del grupo ahora activo conserva la selección local.
+    CHECK(m.select(s.windows[2].token, m.generation()));
+    CHECK(m.selection() == s.windows[2].token);
+}
+
 void lifecycle() {
     Model m;
     auto s = snapshot();
@@ -356,6 +394,7 @@ int main(int argc, char** argv) {
         else if (test == "navigation") navigation();
         else if (test == "lifecycle") lifecycle();
         else if (test == "preview-policy") preview_policy();
+        else if (test == "groups") groups();
         else if (test == "multi-monitor") multi_monitor();
         else if (test == "multi-navigation") multi_navigation();
         else return 2;

@@ -104,6 +104,7 @@ void OverviewController::update(const Snapshot& snapshot, bool spanish) {
             host->spanish_ = spanish;
             host->labels();
         }
+        host->sync_groups();
         if ((changed || language_changed) && !host->relayout(host->page_.number)) return;
     }
     if (grid_language_changed) grid_.language(spanish);
@@ -212,6 +213,19 @@ bool OverviewController::activate(OverviewHost& from, OverviewHost& to) {
     if (GetForegroundWindow() != from.host_ || !to.available()) return false;
     SetActiveWindow(to.host_); // Explicit local keyboard action on an owned top-level window.
     return visible() && GetActiveWindow() == to.host_ && GetForegroundWindow() == to.host_;
+}
+
+bool OverviewController::select_group(workspace::WorkspaceId id) {
+    if (grid_host_) return false;
+    const auto prior = model_.selected_group();
+    if (!model_.select_group(id, model_.generation())) return false;
+    if (prior != model_.selected_group()) notify(OverviewIntent::selection_changed);
+    // La tarjeta estática de otro grupo y la selección local se actualizan en la siguiente distribución.
+    for (auto& host : hosts_) {
+        host->sync_groups();
+        if (!host->relayout(host->page_.number)) return false;
+    }
+    return visible();
 }
 
 void OverviewController::navigate(OverviewHost& from, HWND control, Direction direction) {

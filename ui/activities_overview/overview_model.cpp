@@ -134,7 +134,8 @@ void Model::project(const Snapshot& s) {
                 identified ? w.token : Token{}, w.freshness, w.eligibility, w.show,
                 w.bounds, observed ? std::optional{observed} : std::nullopt, identified ? w.owner : std::nullopt,
                 w.has_owner, w.dialog_role == true, w.owner_disabled == true, w.enabled == false, w.fixture,
-                identified ? desktop(s, w) : Desktop::unknown, w.show == Show::minimized ? Visual::minimized :
+                w.workspace, identified ? desktop(s, w) : Desktop::unknown,
+                w.show == Show::minimized ? Visual::minimized :
                     current && identified && w.show != Show::unknown ? Visual::placeholder : Visual::uncertain,
                 current && identified});
         }
@@ -149,6 +150,72 @@ void Model::project(const Snapshot& s) {
         });
     }
     if (!selected) selection_.reset();
+    project_groups(s);
+}
+
+void Model::project_groups(const Snapshot& s) {
+    std::map<workspace::WorkspaceId, GroupView> known;
+    for (const auto& g : s.groups) {
+        GroupView v;
+        v.id = g.id;
+        v.active = g.active && g.active_confirmed;
+        v.windows = g.windows;
+        v.complete = g.complete;
+        known.emplace(g.id, std::move(v));
+    }
+    active_group_ = s.active_group;
+    std::map<Id, std::vector<GroupView>> next;
+    for (auto& [surface, surface_cards] : cards_) {
+        std::map<workspace::WorkspaceId, std::uint32_t> counts;
+        std::vector<workspace::WorkspaceId> order;
+        for (const auto& c : surface_cards) {
+            if (!c.workspace) continue;
+            if (counts.emplace(*c.workspace, 0).second) order.push_back(*c.workspace);
+            counts[*c.workspace] += 1;
+        }
+        std::vector<GroupView> surface_groups;
+        for (const WorkspaceId id : order) {
+            GroupView v;
+            v.id = id;
+            if (const auto it = known.find(id); it != known.end()) {
+                v.active = it->second.active;
+                v.windows = it->second.windows;
+                v.complete = it->second.complete;
+            } else {
+                v.windows = counts[id];
+            }
+            v.selected = selected_group_ && *selected_group_ == id;
+            surface_groups.push_back(v);
+        }
+        next.emplace(surface, std::move(surface_groups));
+    }
+    groups_ = std::move(next);
+    if (selected_group_) {
+        bool exists = false;
+        for (const auto& [, surface_groups] : groups_) {
+            if (std::ranges::any_of(surface_groups, [&](const GroupView& g) { return g.id == *selected_group_; })) {
+                exists = true;
+                break;
+            }
+        }
+        if (!exists) selected_group_.reset();
+    }
+}
+
+bool Model::select_group(workspace::WorkspaceId id, Id generation) {
+    if (lifecycle_ != Lifecycle::visible || generation != generation_) return false;
+    for (const auto& [, surface_groups] : groups_) {
+        if (std::ranges::any_of(surface_groups, [&](const GroupView& g) { return g.id == id; })) {
+            selected_group_ = id;
+            return true;
+        }
+    }
+    return false;
+}
+
+std::span<const GroupView> Model::groups(Id surface) const {
+    const auto found = groups_.find(surface);
+    return found == groups_.end() ? std::span<const GroupView>{} : std::span<const GroupView>{found->second};
 }
 
 Id Model::surface_for(Id observed) const {

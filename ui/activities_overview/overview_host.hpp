@@ -61,8 +61,11 @@ private:
     void turn_page(bool next);
     void sync_previews(bool allow_new = true);
     void clear_previews();
+    void sync_groups(); // reconstruye la tira horizontal de grupos según el modelo
     void paint_content(HDC);
     void announce_previews();
+
+    std::size_t group_count() const { return group_buttons_.size(); }
 
     OverviewController& owner_;
     MonitorView display_;
@@ -80,6 +83,12 @@ private:
     overview::Page page_;
     std::array<Button, overview::page_limit> buttons_{};
     std::optional<FavoritesDash> dash_;
+    struct GroupButton {
+        HWND window{};
+        RECT bounds{};
+        workspace::WorkspaceId id{};
+    };
+    std::vector<GroupButton> group_buttons_;
     workspace::Cards renderer_;
     Tick started_{};
     OverviewHostMetrics metrics_;

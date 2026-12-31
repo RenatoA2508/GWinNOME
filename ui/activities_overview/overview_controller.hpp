@@ -32,10 +32,12 @@ public:
     bool visible() const { return model_.lifecycle() == overview::Lifecycle::visible; }
     Id opening() const { return visible() ? model_.generation() : 0; }
     std::optional<Token> selection() const { return visible() ? model_.selection() : std::nullopt; }
+    std::optional<workspace::WorkspaceId> active_group() const { return model_.active_group(); }
     void assessment(const std::wstring& text);
     bool placeholders() const { return visible() && !experimental_previews_; }
     const OverviewMetrics& metrics() const { return metrics_; }
     std::span<const std::unique_ptr<OverviewHost>> hosts() const { return hosts_; }
+    bool select_group(workspace::WorkspaceId);
     ApplicationGrid& applications() { return grid_; }
     const ApplicationGrid& applications() const { return grid_; }
 
