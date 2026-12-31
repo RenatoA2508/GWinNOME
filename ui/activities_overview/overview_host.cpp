@@ -288,11 +288,10 @@ bool OverviewHost::layout(size_t number) {
         // Stable native tab order even when an incompatible token replaces one control.
         for (const auto& button : buttons_) if (button.window)
             SetWindowPos(button.window, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        for (auto control : {previous_, next_, evaluate_, activate_, search_label_, search_})
+        for (auto control : {previous_, next_, evaluate_, activate_, applications_, search_label_, search_})
             if (control) SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         if (dash_) dash_->tab_order();
-        for (auto control : {applications_, exit_})
-            SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        SetWindowPos(exit_, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
     const bool paged = page_.count > 1;
     if ((prior_focus == previous_ && (!paged || page_.number == 0)) ||
