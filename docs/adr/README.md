@@ -65,3 +65,5 @@ experimental de 03. Windows conserva la autoridad sobre escritorios reales.
 [ADR 0026 · Local application organization](0026-local-application-organization.md) · Accepted within the [06.3 closure](../experiments/PHASE_06_03_CLOSURE.md).
 
 [ADR 0027 · Local search and grid interaction](0027-local-search-and-grid-interaction.md) · Accepted within the [06.4 closure](../experiments/PHASE_06_04_CLOSURE.md).
+
+[ADR 0028 · Companion Top Bar and Dash](0028-companion-top-bar-and-dash.md) · Proposed under the [07.1 mandate](../experiments/PHASE_07_01_OWNER_MANDATE.md). Independent audit and express owner approval pending.

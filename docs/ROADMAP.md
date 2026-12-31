@@ -33,6 +33,8 @@ Each row requires the prerequisites as well as authorization for that phase. Rec
 
 ## Current gate
 
+- **07.1 · Integrated Top Bar and Dash.** [Autorizada bajo D245–D252](experiments/PHASE_07_01_OWNER_MANDATE.md). Entrega integrada para auditoría y recorrido físico. [Handoff](experiments/GWinNOME-FASE-07-01-HANDOFF.md). La reserva AppBar y Native Tray siguen como [propuesta 07.2](experiments/PHASE_07_02_APPBAR_TRAY_PROPOSAL.md), sujetas a autorización separada.
+
 As of 2026-12-13, Phase 00 is complete and [01A is accepted with exceptions](experiments/PHASE_01A_CLOSURE.md). [D01–D19](experiments/PHASE_01B_OWNER_APPROVAL.md) record the initial authorization and [R2](experiments/PHASE_01B_R2_PLAN.md). D20–D27 resolve the [historical proposal](experiments/PHASE_01B_CLOSURE_PROPOSAL.md).
 
 - [Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md). No third iteration.

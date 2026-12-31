@@ -1,5 +1,7 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
+- **[07.1 · Integrated Top Bar and Dash](experiments/GWinNOME-FASE-07-01-HANDOFF.md).** D245–D252 autorizan esta entrega en `main`. Barra superior reversible y Dash integrado con favoritos y catálogo compartidos. [Mandato](experiments/PHASE_07_01_OWNER_MANDATE.md) · [Resultados](experiments/PHASE_07_01_RESULTS.md) · [Guía G16](experiments/PHASE_07_01_MANUAL.md) · [ADR 0028 Proposed](adr/0028-companion-top-bar-and-dash.md). Pendientes la auditoría y la aprobación física. 07.2 y Fase 08 conservan su puerta propia.
+
 **30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B ACCEPTED WITH LIMITATIONS · 06.2-C ACCEPTED WITH LIMITATIONS · 06.2-D y 06.2 ACCEPTED WITH LIMITATIONS · 06.3 ACCEPTED WITH LIMITATIONS · 06.4 y Fase 06 ACCEPTED WITH LIMITATIONS · Fase 05 — ACCEPTED WITH LIMITATIONS**
 
 - **[06.4 · Search Expansion and Consolidation](experiments/GWinNOME-FASE-06-04-HANDOFF.md).** Búsqueda integrada, fuentes locales observacionales y arrastre interno. [Guía](experiments/PHASE_06_04_MANUAL.md) · [Cierre de 06.4](experiments/PHASE_06_04_CLOSURE.md) · [Cierre de Fase 06](experiments/PHASE_06_CLOSURE.md).

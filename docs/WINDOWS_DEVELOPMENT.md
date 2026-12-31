@@ -1,5 +1,9 @@
 # Entorno de desarrollo Windows x64 · 01A y 01B
 
+## 07.1 · Top Bar y Dash
+
+La [guía física](experiments/PHASE_07_01_MANUAL.md) compila Release y Debug de `gwinnome.exe` y usa el Inspector como punto de entrada. Los casos `companion.windows.*` reutilizan `gwin-core-native-tests` en una sesión estándar e interactiva. La [matriz de resultados](experiments/PHASE_07_01_RESULTS.md) indica los subconjuntos dirigidos y la reproducción portable.
+
 ## Compilación local del piloto 05.5-B
 
 En la única G16 autorizada, con PowerShell 7 y CMake del entorno MSVC x64, configurar el build local con el UUID de sistema en orden de bytes SMBIOS. El digest permanece en la caché ignorada de CMake y en los ejecutables locales. Una configuración ordinaria sin ese valor deja el piloto fuera de ámbito.

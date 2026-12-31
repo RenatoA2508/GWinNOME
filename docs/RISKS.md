@@ -1,5 +1,7 @@
 # Ranked risk register
 
+07.1 retires the non-reserving bar when the observed session or geometry becomes uncertain. Fullscreen detection depends on foreground events and DWM frame bounds. Narrator, mixed DPI, protected or exclusive fullscreen and physical power transitions require their own checks. Dash withholds rows during pending or failed publications and uses exact catalog identities when coverage is partial. [Results](experiments/PHASE_07_01_RESULTS.md).
+
 06.4 depends on Windows Search scope, freshness and provider progress. A stuck provider can retain its own worker while other providers, Escape and the Inspector stay available. Actual IME, drag across multiple displays and assistive-technology coverage remain review items. [Results](experiments/PHASE_06_04_RESULTS.md).
 
 06.3 can encounter a busy, redirected, inaccessible or damaged store. The interface stays active, a backup can recover the prior valid organization and the UI reports unsaved changes. The last pending write has a bounded grace period on shutdown. Physical IME, assistive technology and additional DPI combinations require review. [Design](experiments/PHASE_06_03_DESIGN.md).

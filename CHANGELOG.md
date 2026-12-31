@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 · 07.1 Integrated Top Bar and Dash
+
+- Added a reversible, non-reserving primary-monitor Top Bar with Activities, localized date and clock, observational status, Session Inspector and local close.
+- Added Dash in Activities Overview using ordered persistent favorites and the shared catalog and icon cache. Favorite navigation selects the exact app in Application Grid.
+- Added directed native and portable coverage and documented the proposed future AppBar and Native Tray integration. Phase 07.1 is pending independent audit and physical review.
+
 ## 2026-12-30 · 06.4 Search Expansion and Consolidation
 
 - Connected Activities Overview search to the existing catalog and added observational Windows Search files and settings reference topics.
