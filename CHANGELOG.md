@@ -3,7 +3,16 @@
 ## Universal agent continuity
 
 - Consolidated the repository protocol, owner decisions D01–D270, agent handoff, development standards and evidence policy.
-- Linked current authorization and recovery to their original records and documented the onboarding audit. Phase 08 remains scoped to analysis, design and planning under D270.
+- Linked current authorization and recovery to their original records and documented the onboarding audit.
+
+## 2026-12-31 · 08.1 Integrated Workspace Overview (REVIEW pendiente)
+
+- Implementado Integrated Workspace Overview (Fase 08.1) sobre `main`: modelo de workspaces en Core (grupos lógicos con identidad secuencial, pertenencia nativa observada, grupo activo confirmado, orden horizontal de presentación, vigencia y generaciones, cobertura parcial, estados desconocido/restringido/contradictorio/obsoleto, capacidades y autoridad, incertidumbre explícita) y selector horizontal de grupos en Activities Overview con navegación de puntero y teclado, diferenciación de grupo activo y selección local, ventanas de los grupos observados, tarjetas estáticas de otros escritorios con pertenencia acreditada, indicadores de minimizadas e inciertos, ES/EN, foco visible y nombres accesibles, Escape/cierre/F5, modelo global único entre monitores, conservación de Application Grid, búsqueda, favoritos y Dash. Sin nuevas operaciones sobre ventanas externas; no amplía DWM Thumbnails ni habilita WGC; no cambia el escritorio de Windows real (navegación visual).
+- Formalizadas las decisiones D271–D285 aprobadas expresamente por Renato; `PHASE_08_01_OWNER_MANDATE.md`, `PHASE_08_01_DESIGN.md`, ADR 0030 (Proposed), matriz de validación WM01–WM10, guía física compacta G16 y handoff de 08.1 sin cierre formal.
+- Pruebas portables nuevas `core.groups` y `overview.groups`; sin archivos de construcción nuevos ni dependencias externas nuevas.
+- Actualizados `AGENT_HANDOFF.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `DECISIONS.md` y `adr/README.md`; referencias históricas corregidas sin perder sus antecedentes.
+- D22, D44, D79, D103, D137, D154, D158, D166 y D168 conservan su alcance. No se implementa 08.2, 08.3, 08.4 ni Fase 09.
+- Commits locales descriptivos exclusivamente en `main`; sin push, ramas ni releases. Detenido en REVIEW a la espera de la auditoría independiente de ChatGPT y la aceptación expresa del propietario.
 
 ## Phase 07 closure
 

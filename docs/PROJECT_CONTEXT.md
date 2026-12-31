@@ -20,4 +20,5 @@ Para comenzar o reanudar trabajo, seguir [AGENTS.md](../AGENTS.md) y el [handoff
 | 01C–01D | [Handoff 01C y D46](experiments/GWinNOME-FASE-01C-HANDOFF.md) · [Handoff 01D y recuperación](experiments/GWinNOME-FASE-01D-HANDOFF.md). |
 | 02–04 | [Handoff 02, composición y G12](experiments/GWinNOME-FASE-02-HANDOFF.md) · [Handoff 03, observación de workspaces](experiments/GWinNOME-FASE-03-HANDOFF.md) · [Handoff 04, Core](experiments/GWinNOME-FASE-04-HANDOFF.md). |
 | 05–07 | Cierres, mandatos y validación por incremento desde los cierres [05](experiments/PHASE_05_CLOSURE.md), [06](experiments/PHASE_06_CLOSURE.md) y [07](experiments/PHASE_07_CLOSURE.md). |
+| 08 | [Integrated Workspace Overview (08.1) en REVIEW](experiments/GWinNOME-FASE-08-01-HANDOFF.md) · [Validación WM01–WM10](experiments/PHASE_08_01_VALIDATION.md) · [Recorrido físico G16](experiments/PHASE_08_01_MANUAL.md). Implementación autorizada exclusivamente para 08.1 por D271–D285; sin cierre formal ni inicio de 08.2. |
 | Continuidad documental | [Auditoría de incorporación](CONTINUITY_AUDIT.md) y [registro de cambios](../CHANGELOG.md). |
