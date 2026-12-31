@@ -104,3 +104,7 @@ Las consultas públicas pueden devolver GUID nulo con pertenencia actual válida
 ## 02
 
 DWM order, first recognizable image, WGC device/adapter and session behavior, actual presentation cadence and attribution of GPU costs remain evidence gates. A timeout bounds the observer and recovery of its own child. Driver retention requires comparison with logical resource counts. [Results and pending validation](experiments/PHASE_02_RESULTS.md).
+
+## 07.2 · Reservation and notification icon
+
+A blocked native Shell call can outlive an admission deadline. A concurrent desktop change can prevent exact restitution against the journal, and Shell notification timing can vary by Explorer revision. Retain the evidence and defer additional reservations until restoration is verifiable. Real Explorer restart, fullscreen, topology, native access and long-duration cases remain subject to the controlled G16 gate. [Matrix](experiments/PHASE_07_02_RESULTS.md).

@@ -58,6 +58,25 @@ void companion_focus(HWND window) {
     CHECK(wait_for([&] { return GetForegroundWindow() == window; }, 1500ms));
 }
 
+void appbar_off(std::wstring_view exe) {
+    const auto baseline = work_areas();
+    for (const bool safe : {false, true}) {
+        Child app(exe, safe ? L"--en --safe-mode" : L"--en");
+        if (!safe) app.ready();
+        const auto reserve = GetDlgItem(app.window(), 111);
+        const auto tray = GetDlgItem(app.window(), 112);
+        const auto status = GetDlgItem(app.window(), 122);
+        CHECK(reserve && tray && status && text(status) == L"Reservation off");
+        CHECK((IsWindowEnabled(reserve) != FALSE) == !safe && (IsWindowEnabled(tray) != FALSE) == !safe);
+        if (!safe) accessible_button(reserve, L"Reserve top edge");
+        app.click(105);
+        CHECK(wait_for([&] { return text(status) == L"Reserva desactivada"; }));
+        CHECK(!top_bar(app) && work_areas() == baseline);
+        app.exit();
+    }
+    std::cout << "startup_opt_out=1 safe_mode=1 translations=2 work_areas_unchanged=1\n";
+}
+
 void companion_top_bar(std::wstring_view exe) {
     const auto baseline = work_areas();
     {

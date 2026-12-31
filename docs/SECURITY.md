@@ -76,3 +76,7 @@ Only explicitly chosen, registered synthetic fixture HWNDs can enter the capture
 ## Application catalog · 06.1
 
 The catalog uses public read-only AppsFolder enumeration for the current user and icon-only image requests. Catalog identities have zero operation authority and never enter the Core window-token or D168 permit paths. Grid keyboard and pointer gestures affect local selection and favorites. Session and power barriers retire the grid, and safe mode disables access. A timed-out request loses publication rights while its physical Shell call may continue. The Inspector retains its independent PID recovery path. [D169–D174](experiments/PHASE_06_01_OWNER_MANDATE.md) · [ADR 0021](adr/0021-application-catalog.md).
+
+## 07.2 · Owned AppBar and Windows recovery
+
+The optional reservation requires an active standard-user console session, a recognized Explorer and a verified local journal. The owner thread lowers and hides the AppBar before withdrawal. The independent verifier compares all work areas, including secondary monitors. The recoverer serializes requests and may terminate only the recorded GWinNOME owner with explicit escalation, matching identity and confirmation. The Inspector, floating Top Bar and native desktop routes remain available as applicable. [Independent recovery](experiments/PHASE_07_02_RECOVERY.md).

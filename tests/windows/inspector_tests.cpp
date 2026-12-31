@@ -1569,6 +1569,7 @@ int wmain(int argc, wchar_t** argv) {
         }
         else if (test == L"overview-interaction") overview_interaction(exe);
         else if (test == L"fixture-recovery") fixture_recovery(exe);
+        else if (test == L"appbar-off") appbar_off(exe);
         else if (test == L"fixture-pilot") physical_fixture_pilot(exe);
         else if (test == L"overview-preview-lifecycle") preview_lifecycle(exe);
         else if (test == L"overview-preview-resources") preview_resources(exe);

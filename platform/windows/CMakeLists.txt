@@ -1,6 +1,6 @@
-add_library(gwin-platform-windows STATIC observation.cpp workspaces.cpp
+add_library(gwin-platform-windows STATIC observation.cpp workspaces.cpp appbar_journal.cpp
     previews/source_resolver.cpp previews/dwm_thumbnail.cpp)
-target_link_libraries(gwin-platform-windows PUBLIC gwin-core PRIVATE dwmapi wtsapi32 ole32 uuid)
+target_link_libraries(gwin-platform-windows PUBLIC gwin-core PRIVATE dwmapi wtsapi32 ole32 uuid shcore advapi32 shell32)
 target_compile_definitions(gwin-platform-windows PUBLIC UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 add_library(gwin-app-source STATIC application_source.cpp organization_store.cpp indexed_search.cpp)
 target_link_libraries(gwin-app-source PUBLIC gwin-catalog PRIVATE gwin-platform-windows shell32 ole32 uuid normaliz shlwapi)

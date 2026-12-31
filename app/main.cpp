@@ -1,6 +1,7 @@
 #include "interaction_diagnostics.hpp"
 #include "platform/windows/activation_pilot.hpp"
 #include "platform/windows/observation.hpp"
+#include "platform/windows/shell_companion.hpp"
 #include "platform/windows/workspaces.hpp"
 #include "ui/activities_overview/overview_controller.hpp"
 #include "ui/top_bar.hpp"
@@ -8,6 +9,7 @@
 
 #include <commdlg.h>
 #include <shellapi.h>
+#include <windowsx.h>
 #include <wtsapi32.h>
 #include <string_view>
 
@@ -26,6 +28,7 @@ constexpr UINT_PTR workspace_timer = 2;
 constexpr UINT_PTR shutdown_timer = 3;
 constexpr UINT_PTR interaction_timer = 4;
 constexpr UINT_PTR confirmation_timer = 5;
+constexpr UINT_PTR appbar_intent_timer = 6;
 Tick now() { return std::chrono::steady_clock::now(); }
 long long ns(Tick start) {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(now() - start).count();
@@ -44,6 +47,7 @@ struct App {
     ui::OverviewController overview{this, overview_intent, fallback, experimental_previews, fixture_previews,
                                     overview_creation_fault, experimental_interaction, experimental_activation, state, previews};
     ui::TopBar bar{this, bar_action};
+    appbar::ShellCompanion shell;
     windows::EventSource events;
     windows::SessionWatch watch;
     windows::InventoryReader reader;
@@ -107,6 +111,12 @@ struct App {
                      kind == Kind::show || kind == Kind::hide || kind == Kind::reorder || kind == Kind::destroy)
                 app.bar.validate_foreground(key);
         }
+        if (app.shell.status() == appbar::Status::active) {
+            if (kind == Kind::desktop || !app.state.readable()) app.shell.withdraw();
+            else if ((kind == Kind::foreground || kind == Kind::location || kind == Kind::state) &&
+                     !ui::TopBar::clear_foreground(kind == Kind::foreground ? 0 : key))
+                app.shell.withdraw(appbar::Cause::fullscreen);
+        }
         if (app.experimental_activation) {
             app.pilot.admitted(app.state, key, kind);
             if (kind == Kind::foreground && app.pilot.pending_confirmation()) app.confirm_activation(key);
@@ -135,11 +145,60 @@ struct App {
             snapshot.workspaces != Capability::available;
     }
     void show_bar() {
+        if (shell.status() == appbar::Status::active) { shell.focus_bar(); return; }
+        if (shell.busy()) return;
         const auto snapshot = state.snapshot();
         const auto* monitor = bar_monitor(*snapshot);
         if (!monitor || !readable()) { bar.close(); return; }
         if (bar.window()) bar.focus(view.window());
         else bar.open(view.window(), *monitor, view.spanish(), bar_limited(*snapshot));
+    }
+    void shell_status(bool reserve_available) {
+        using appbar::Status;
+        using appbar::TrayStatus;
+        const auto status = shell.status();
+        const auto tray = shell.tray_status();
+        const bool es = view.spanish();
+        const bool cancel = status == Status::active || status == Status::starting;
+        const auto action = cancel ? (es ? L"&Retirar reserva" : L"&Withdraw reservation") :
+                                     (es ? L"&Reservar borde superior" : L"&Reserve top edge");
+        const auto tray_action = tray == TrayStatus::pending ? (es ? L"Actualizando icono…" : L"Updating tray icon…") :
+            shell.tray_requested() ? (es ? L"&Quitar icono" : L"&Remove tray icon") :
+                                          (es ? L"&Icono de bandeja" : L"&Tray icon");
+        if (status != Status::starting) KillTimer(view.window(), appbar_intent_timer);
+        std::wstring detail = appbar::label(status, es);
+        if (tray == TrayStatus::unavailable)
+            detail += es ? L" · Icono no disponible" : L" · Tray icon unavailable";
+        view.shell_controls(!stopping && (cancel || (reserve_available && !shell.busy())),
+            !stopping && !safe && standard && tray != TrayStatus::pending, action, tray_action, detail.c_str());
+    }
+    void open_inspector() {
+        if (IsIconic(view.window())) ShowWindow(view.window(), SW_RESTORE);
+        SetForegroundWindow(view.window());
+    }
+    void tray_action(UINT event, LPARAM position) {
+        if (shell.tray_status() != appbar::TrayStatus::on || !readable()) return;
+        if (event != WM_CONTEXTMENU) { open_inspector(); return; }
+        const auto menu = CreatePopupMenu();
+        if (!menu) return;
+        const bool es = view.spanish();
+        AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, appbar::label(shell.status(), es));
+        AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(menu, MF_STRING, 1, es ? L"Abrir Inspector" : L"Open Inspector");
+        AppendMenuW(menu, MF_STRING | (shell.busy() ? 0 : MF_GRAYED), 2,
+                    es ? L"Retirar reserva" : L"Withdraw reservation");
+        AppendMenuW(menu, MF_STRING, 3, es ? L"Quitar icono" : L"Remove icon");
+        POINT at{GET_X_LPARAM(position), GET_Y_LPARAM(position)};
+        if (at.x == -1 && at.y == -1) GetCursorPos(&at);
+        SetForegroundWindow(view.window());
+        const auto selected = TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON,
+                                               at.x, at.y, view.window(), nullptr);
+        DestroyMenu(menu);
+        PostMessageW(view.window(), WM_NULL, 0, 0);
+        if (selected == 1) open_inspector();
+        else if (selected == 2) shell.withdraw();
+        else if (selected == 3) shell.remove_tray();
+        if (selected != 1) shell.return_tray_focus();
     }
     interaction::Context interaction_context(const Snapshot& snapshot) const {
         return interaction::context(snapshot, overview.opening(), interaction_log.power,
@@ -394,6 +453,8 @@ struct App {
         revoke_interaction(Origin::safe_mode, Reason::session);
         overview.revoke();
         bar.close();
+        shell.withdraw();
+        shell.remove_tray();
         if (!readable()) open_at_start = false;
         safe = true;
         if (experimental_activation) pilot.stop();
@@ -420,6 +481,8 @@ struct App {
             else bar.update(*primary, es, bar_limited(*s));
         }
         view.top_bar_available(primary != nullptr);
+        shell.language(es);
+        shell_status(primary != nullptr && !locked && !suspended && !display_off);
         if (experimental_interaction) {
             validate_interaction(*s, start);
             if (interaction_log.evaluated_opening == overview.opening())
@@ -429,11 +492,15 @@ struct App {
         auto title = ui::summary(*s, es);
         auto body = view.view() == View::diagnostics ? diagnostics() : ui::project(*s, view.view(), es);
         if (shutdown_wait) {
-            title = es ? L"Salida pendiente del proveedor STA" : L"Exit is waiting for the STA provider";
+            title = shell.thread() ? (es ? L"Salida pendiente de la integración con Explorer" :
+                L"Exit is waiting for Explorer integration") :
+                (es ? L"Salida pendiente del proveedor STA" : L"Exit is waiting for the STA provider");
             body = std::wstring(es ? L"PID de GWinNOME " : L"GWinNOME PID ") +
                 std::to_wstring(GetCurrentProcessId()) +
                 (es ? L". Si sigue bloqueado, verifica gwinnome.exe y este PID en Administrador de tareas."
                     : L". If it stays blocked, verify gwinnome.exe and this PID in Task Manager.");
+            if (shell.thread()) body += es ? L" Abre gwinnome.exe --recover desde Administrador de tareas." :
+                                           L" Run gwinnome.exe --recover from Task Manager.";
         }
         view.display(std::move(title), std::move(body), purge);
         presentation_time = std::chrono::duration_cast<std::chrono::microseconds>(now() - start);
@@ -474,15 +541,17 @@ struct App {
         revoke_interaction(origin, why == Session::suspended ? Reason::power : Reason::session, detail);
         open_at_start = false;
         bar.close();
+        shell.withdraw();
         overview.revoke();
         workspaces.invalidate();
         state.session_barrier(why, now());
         render(true);
     }
-    void topology_changed() {
+    void topology_changed(bool invalidate_reservation = true) {
         revoke_interaction(Origin::topology, Reason::topology);
         open_at_start = false;
         bar.close();
+        if (invalidate_reservation) shell.withdraw(appbar::Cause::display);
         overview.revoke();
         state.mark_topology(now());
         render();
@@ -508,6 +577,8 @@ struct App {
         if (stopping) return;
         stopping = true;
         bar.close();
+        shell.stop();
+        KillTimer(view.window(), appbar_intent_timer);
         revoke_interaction(Origin::shutdown, Reason::session);
         open_at_start = false;
         overview.revoke();
@@ -529,7 +600,7 @@ struct App {
         }
     }
     bool workers_live() {
-        return workspaces.thread_handle() || overview.applications().source().thread_handle();
+        return shell.thread() || workspaces.thread_handle() || overview.applications().source().thread_handle();
     }
     void finish_worker_shutdown() {
         if (!workers_live()) {
@@ -690,6 +761,21 @@ struct App {
         case UiIntent::view: render(true); break;
         case UiIntent::activities: open_overview(); break;
         case UiIntent::top_bar: show_bar(); break;
+        case UiIntent::reserve_bar:
+            if (shell.busy()) shell.withdraw();
+            else if (bar_monitor(*state.snapshot()) && readable()) {
+                bar.close();
+                shell.reserve(view.window(), view.spanish());
+                if (shell.status() == appbar::Status::starting &&
+                    !SetTimer(view.window(), appbar_intent_timer, static_cast<UINT>(appbar::negotiation_window), nullptr))
+                    shell.withdraw();
+            }
+            render();
+            break;
+        case UiIntent::tray:
+            if (!safe && readable()) shell.tray(view.window(), view.spanish());
+            render();
+            break;
         case UiIntent::export_diagnostics:
             if (authorize(Intent::export_diagnostics) == Decision::local) save_diagnostics();
             break;
@@ -706,6 +792,22 @@ struct App {
             return;
         }
         switch (msg) {
+        case appbar::ShellCompanion::changed:
+            render();
+            break;
+        case appbar::ShellCompanion::bar_activities: case appbar::ShellCompanion::bar_inspector: {
+            const auto origin = reinterpret_cast<HWND>(l);
+            if (shell.admits(origin, w) && readable()) {
+                if (msg == appbar::ShellCompanion::bar_activities) {
+                    if (state.pending()) reconcile();
+                    open_overview(origin);
+                } else open_inspector();
+            }
+            break;
+        }
+        case appbar::ShellCompanion::tray_action:
+            tray_action(static_cast<UINT>(w), l);
+            break;
         case WM_APP:
             posted = false;
             if (state.pending()) {
@@ -714,6 +816,11 @@ struct App {
             }
             break;
         case WM_TIMER:
+            if (w == appbar_intent_timer) {
+                KillTimer(view.window(), appbar_intent_timer);
+                if (shell.status() == appbar::Status::starting) shell.withdraw(appbar::Cause::negotiation);
+                break;
+            }
             if (w == ui::ApplicationGrid::deadline_timer) { overview.applications().catalog_timer(); break; }
             if (w == ui::ApplicationGrid::launch_timer) { overview.applications().launch_tick(); break; }
 #ifdef GWIN_ACTIVATION_TEST
@@ -746,8 +853,9 @@ struct App {
             }
             break;
         case WM_SETTINGCHANGE:
-            if (w != SPI_SETWORKAREA && w != SPI_SETLOGICALDPIOVERRIDE) break;
-            [[fallthrough]];
+            if (w == SPI_SETWORKAREA) topology_changed(false);
+            else if (w == SPI_SETLOGICALDPIOVERRIDE) topology_changed();
+            break;
         case WM_DPICHANGED: case WM_DISPLAYCHANGE:
             topology_changed();
             break;
@@ -763,6 +871,26 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     int count{};
     const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) return 1;
+    if (count >= 2 && std::wstring_view(args[1]) == L"--recover") {
+        bool es = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
+        bool terminate{}, valid = true;
+        for (int i = 2; i < count; ++i) {
+            const std::wstring_view option(args[i]);
+            if (option == L"--es") es = true;
+            else if (option == L"--en") es = false;
+            else if (option == L"--terminate-owner") terminate = true;
+            else valid = false;
+        }
+        LocalFree(args);
+        return valid ? appbar::recover(es, terminate) : 3;
+    }
+    if (count >= 2 && std::wstring_view(args[1]) == L"--verify-appbar") {
+        wchar_t* end{};
+        const auto generation = count == 3 ? wcstoull(args[2], &end, 10) : 0;
+        const bool valid = generation && end && !*end;
+        LocalFree(args);
+        return valid ? appbar::verify_record(generation) : 3;
+    }
     if (count == 2 && std::wstring_view(args[1]) == L"--private-pilot-fixtures") {
         LocalFree(args);
         return Pilot::fixture_process(instance);
@@ -851,9 +979,14 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
 #endif
     for (;;) {
-        std::array<HANDLE, 6 + windows::ControlledLaunch::worker_slots> watched{};
+        std::array<HANDLE, 7 + windows::ControlledLaunch::worker_slots> watched{};
         DWORD handles{};
         DWORD workspace_exit = MAXDWORD, workspace_ready = MAXDWORD, catalog_exit = MAXDWORD, catalog_ready = MAXDWORD;
+        DWORD shell_exit = MAXDWORD;
+        if (const auto thread = app.shell.thread()) {
+            shell_exit = handles;
+            watched[handles++] = thread;
+        }
         if (const auto thread = app.workspaces.thread_handle()) {
             workspace_exit = handles;
             watched[handles++] = thread;
@@ -910,7 +1043,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
             DispatchMessageW(&message);
         }
         // Drain admitted native invalidations before considering a result.
-        if (signal == workspace_exit && workspace_exit != MAXDWORD) app.worker_exit();
+        if (signal == shell_exit && shell_exit != MAXDWORD) {
+            app.shell.reap();
+            if (app.stopping) app.finish_worker_shutdown();
+            else app.render();
+        } else if (signal == workspace_exit && workspace_exit != MAXDWORD) app.worker_exit();
         else if (signal == workspace_ready && workspace_ready != MAXDWORD && !app.stopping) app.completion();
         else if (signal == catalog_exit && catalog_exit != MAXDWORD) {
             const bool retired = catalog.retiring();

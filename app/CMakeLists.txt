@@ -39,7 +39,7 @@ if(WIN32)
         ../ui/activities_overview/application_grid.cpp ../ui/activities_overview/application_organization.cpp
         ../ui/activities_overview/application_library.cpp ../ui/activities_overview/favorites_dash.cpp
         ../ui/activities_overview/search_groups.cpp ../ui/activities_overview/organization_gestures.cpp
-        ../platform/windows/controlled_launch.cpp)
+        ../platform/windows/controlled_launch.cpp ../platform/windows/shell_companion.cpp)
     execute_process(COMMAND git rev-parse --short=12 HEAD WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         OUTPUT_VARIABLE gwin_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
     if(NOT gwin_revision)

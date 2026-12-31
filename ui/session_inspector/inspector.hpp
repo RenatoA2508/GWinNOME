@@ -7,7 +7,7 @@
 namespace gwin::ui {
 
 enum class View { windows, monitors, capabilities, diagnostics };
-enum class Intent { refresh, language, safe_mode, close, export_diagnostics, view, activities, top_bar };
+enum class Intent { refresh, language, safe_mode, close, export_diagnostics, view, activities, top_bar, reserve_bar, tray };
 using Dispatch = void (*)(void*, Intent);
 using SystemMessage = void (*)(void*, UINT, WPARAM, LPARAM);
 
@@ -26,6 +26,8 @@ public:
     void safe_mode();
     void activities_available(bool available);
     void top_bar_available(bool available);
+    void shell_controls(bool reserve, bool tray, const wchar_t* reserve_action,
+                        const wchar_t* tray_action, const wchar_t* status);
     void display(std::wstring summary, std::wstring body, bool purge = false);
 
 private:
@@ -42,8 +44,8 @@ private:
     SystemMessage system_;
     bool spanish_, safe_;
     View view_{View::windows};
-    HWND host_{}, summary_{}, text_{};
-    std::array<HWND, 11> buttons_{};
+    HWND host_{}, summary_{}, text_{}, shell_status_{};
+    std::array<HWND, 13> buttons_{};
     HFONT font_{};
     workspace::Cards cards_;
     std::wstring status_;

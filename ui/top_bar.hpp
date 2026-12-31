@@ -6,17 +6,25 @@
 
 namespace gwin::ui {
 
-enum class BarAction { activities, inspector };
+enum class BarAction { activities, inspector, close };
 
 class TopBar {
 public:
     using Dispatch = void (*)(void*, BarAction, HWND);
-    TopBar(void* owner, Dispatch dispatch) : owner_(owner), dispatch_(dispatch) {}
+    using NativeMessage = void (*)(void*, UINT, WPARAM, LPARAM);
+    TopBar(void* owner, Dispatch dispatch, NativeMessage native = nullptr)
+        : owner_(owner), dispatch_(dispatch), native_(native) {}
     ~TopBar() { close(); }
     TopBar(const TopBar&) = delete;
     TopBar& operator=(const TopBar&) = delete;
 
     bool open(HWND inspector, const MonitorView&, bool spanish, bool limited);
+    bool prepare_reserved(Rect placement, unsigned dpi, bool spanish);
+    bool show_reserved(Rect placement);
+    void hide_reserved();
+    void focus_reserved();
+    void language(bool spanish, bool limited);
+    static bool clear_foreground(NativeKey key = 0);
     void close();
     void focus(HWND inspector);
     void update(const MonitorView&, bool spanish, bool limited);
@@ -29,12 +37,16 @@ private:
     static LRESULT CALLBACK procedure(HWND, UINT, WPARAM, LPARAM);
     LRESULT message(UINT, WPARAM, LPARAM);
     bool create_controls();
+    void layout_controls(unsigned dpi);
+    bool create_window(HWND parent);
+    void request_close();
     void labels();
     bool clock();
     bool placement_current() const;
 
     void* owner_;
     Dispatch dispatch_;
+    NativeMessage native_;
     HWND window_{}, activities_{}, clock_{}, status_{}, inspector_{}, close_{};
     HFONT font_{};
     HBRUSH background_{};

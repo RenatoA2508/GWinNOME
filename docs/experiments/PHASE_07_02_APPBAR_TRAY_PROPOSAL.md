@@ -1,6 +1,6 @@
 # 07.2 · Propuesta de AppBar y Native Tray
 
-Propuesta para un mandato posterior. [ADR 0018](../adr/0018-reversible-explorer-integration.md) conserva el alcance experimental de 01D y [su validación final](PHASE_01D_FINAL_VALIDATION.md). El modo sin reserva de 07.1 queda disponible como recuperación.
+Antecedente de diseño. [D260–D266](PHASE_07_02_OWNER_MANDATE.md) autorizaron posteriormente la integración registrada en [ADR 0029 Proposed](../adr/0029-integrated-appbar-and-native-tray.md). [ADR 0018](../adr/0018-reversible-explorer-integration.md) conserva el alcance experimental de 01D y [su validación final](PHASE_01D_FINAL_VALIDATION.md). El modo sin reserva de 07.1 queda disponible como recuperación.
 
 ## Ruta mínima de reutilización
 

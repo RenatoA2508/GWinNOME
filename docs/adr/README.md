@@ -67,3 +67,5 @@ experimental de 03. Windows conserva la autoridad sobre escritorios reales.
 [ADR 0027 · Local search and grid interaction](0027-local-search-and-grid-interaction.md) · Accepted within the [06.4 closure](../experiments/PHASE_06_04_CLOSURE.md).
 
 [ADR 0028 · Companion Top Bar and Dash](0028-companion-top-bar-and-dash.md) · Accepted under D259 within the [accredited 07.1 and 07.1-B scope](../experiments/PHASE_07_01_CLOSURE.md).
+
+[ADR 0029 · Integrated AppBar and Native Tray](0029-integrated-appbar-and-native-tray.md) · Proposed under [D260–D266](../experiments/PHASE_07_02_OWNER_MANDATE.md).

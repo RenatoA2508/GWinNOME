@@ -1,4 +1,5 @@
 #include "inspector.hpp"
+#include "platform/windows/shell_companion.hpp"
 #include <algorithm>
 
 namespace gwin::ui {
@@ -47,9 +48,10 @@ bool Inspector::controls() {
     summary_ = make(L"STATIC", (safe_ ? SS_LEFT : SS_OWNERDRAW) | SS_NOPREFIX, 120);
     text_ = make(L"EDIT", WS_TABSTOP | WS_VSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL,
                  121, WS_EX_CLIENTEDGE);
+    shell_status_ = make(L"STATIC", SS_LEFT | SS_CENTERIMAGE | SS_NOPREFIX, 122);
     labels();
     update_font();
-    return summary_ && text_;
+    return summary_ && text_ && shell_status_;
 }
 
 void Inspector::update_font() {
@@ -63,6 +65,7 @@ void Inspector::update_font() {
     for (const auto button : buttons_) SendMessageW(button, WM_SETFONT, font, TRUE);
     SendMessageW(summary_, WM_SETFONT, font, TRUE);
     SendMessageW(text_, WM_SETFONT, font, TRUE);
+    SendMessageW(shell_status_, WM_SETFONT, font, TRUE);
     if (font_) DeleteObject(font_);
     font_ = next;
 }
@@ -73,7 +76,7 @@ void Inspector::labels() {
     constexpr const wchar_t* es[]{L"&Ventanas", L"&Monitores", L"&Capacidades", L"&Diagnóstico",
         L"&Actualizar (F5)", L"&English", L"Modo &seguro", L"E&xportar…", L"Sa&lir", L"Acti&vidades", L"&Barra superior"};
     SetWindowTextW(host_, spanish_ ? L"GWinNOME · Inspector de sesión" : L"GWinNOME · Session Inspector");
-    for (size_t i = 0; i < buttons_.size(); ++i) {
+    for (size_t i = 0; i < std::size(en); ++i) {
         SetWindowTextW(buttons_[i], (spanish_ ? es : en)[i]);
         if (i < 4) SendMessageW(buttons_[i], BM_SETCHECK, i == static_cast<size_t>(view_), 0);
     }
@@ -88,7 +91,7 @@ void Inspector::layout() {
     auto d = [dpi](int n) { return MulDiv(n, static_cast<int>(dpi), 96); };
     const int pad = d(12), gap = d(6), h = d(30);
     const int width = std::max(1L, rc.right - 2 * pad);
-    for (size_t i = 0; i < buttons_.size(); ++i) {
+    for (size_t i = 0; i < 11; ++i) {
         const bool top_row = i < 4 || i == 9;
         const int count = top_row ? 5 : 6;
         const int column = static_cast<int>(i == 9 ? 4 : i == 10 ? 5 : top_row ? i : i - 4);
@@ -96,7 +99,12 @@ void Inspector::layout() {
         MoveWindow(buttons_[i], pad + column * span, pad + (top_row ? 0 : h + gap),
                    span - gap, h, TRUE);
     }
-    const int top = pad + 2 * (h + gap);
+    const int shell_row = pad + 2 * (h + gap);
+    const int action_width = (width + gap) / 4;
+    MoveWindow(buttons_[11], pad, shell_row, action_width - gap, h, TRUE);
+    MoveWindow(buttons_[12], pad + action_width, shell_row, action_width - gap, h, TRUE);
+    MoveWindow(shell_status_, pad + 2 * action_width, shell_row, width - 2 * action_width, h, TRUE);
+    const int top = shell_row + h + gap;
     MoveWindow(summary_, pad, top, width, d(28), TRUE);
     MoveWindow(text_, pad, top + d(31), width, std::max(1L, rc.bottom - top - d(31) - pad), TRUE);
 }
@@ -116,6 +124,22 @@ void Inspector::activities_available(bool available) {
 void Inspector::top_bar_available(bool available) {
     if (!available && GetFocus() == buttons_[10]) SetFocus(buttons_[4]);
     if (available != (IsWindowEnabled(buttons_[10]) != FALSE)) EnableWindow(buttons_[10], available);
+}
+
+void Inspector::shell_controls(bool reserve, bool tray, const wchar_t* reserve_action,
+                               const wchar_t* tray_action, const wchar_t* status) {
+    auto button = [&](HWND child, bool enabled, const wchar_t* text) {
+        wchar_t old[96]{};
+        GetWindowTextW(child, old, static_cast<int>(std::size(old)));
+        if (std::wstring_view(old) != text) SetWindowTextW(child, text);
+        if (!enabled && GetFocus() == child) SetFocus(buttons_[4]);
+        if (enabled != (IsWindowEnabled(child) != FALSE)) EnableWindow(child, enabled);
+    };
+    button(buttons_[11], reserve, reserve_action);
+    button(buttons_[12], tray, tray_action);
+    wchar_t old[96]{};
+    GetWindowTextW(shell_status_, old, static_cast<int>(std::size(old)));
+    if (std::wstring_view(old) != status) SetWindowTextW(shell_status_, status);
 }
 
 void Inspector::safe_mode() {
@@ -203,7 +227,8 @@ LRESULT Inspector::message(UINT msg, WPARAM w, LPARAM l) {
             send(Intent::view);
         } else {
             constexpr Intent intents[]{Intent::refresh, Intent::language, Intent::safe_mode,
-                                       Intent::export_diagnostics, Intent::close, Intent::activities, Intent::top_bar};
+                                       Intent::export_diagnostics, Intent::close, Intent::activities, Intent::top_bar,
+                                       Intent::reserve_bar, Intent::tray};
             send(intents[index - 4]);
         }
         return 0;
@@ -212,6 +237,8 @@ LRESULT Inspector::message(UINT msg, WPARAM w, LPARAM l) {
     case WM_DESTROY: cards_.release(); PostQuitMessage(0); return 0;
     case WM_WTSSESSION_CHANGE: case WM_POWERBROADCAST: case WM_DISPLAYCHANGE:
     case WM_SETTINGCHANGE: case WM_TIMER: case WM_ACTIVATEAPP: case WM_APP:
+    case appbar::ShellCompanion::changed: case appbar::ShellCompanion::bar_activities:
+    case appbar::ShellCompanion::bar_inspector: case appbar::ShellCompanion::tray_action:
         system_(owner_, msg, w, l);
         if (msg == WM_POWERBROADCAST) return TRUE;
         break;

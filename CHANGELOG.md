@@ -1,5 +1,11 @@
 # Changelog
 
+## 07.2 · AppBar and Native Tray
+
+- Added an opt-in primary-monitor reservation using the existing Top Bar controls, with an isolated Shell owner and independent journal recovery.
+- Added a session-only notification icon using Explorer, with bilingual status, Inspector and release actions.
+- Added directed policy, Windows readback and safe-start coverage. Controlled mutation and G16 physical validation remain open.
+
 ## 2026-12-31 · 07.1 and 07.1-B closure
 
 - Recorded Renato’s physical G16 confirmation, independent audit, evidence hashes and acceptance with limitations. Accepted ADR 0028 in the accredited scope.

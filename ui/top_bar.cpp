@@ -52,16 +52,7 @@ bool TopBar::open(HWND parent, const MonitorView& monitor, bool spanish, bool li
     placement_ = {work.left + margin, work.top + margin, work.right - margin, work.top + margin + height};
     spanish_ = spanish;
     limited_ = limited;
-    const auto instance = GetModuleHandleW(nullptr);
-    WNDCLASSW type{};
-    type.lpfnWndProc = procedure;
-    type.hInstance = instance;
-    type.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    type.lpszClassName = class_name;
-    if (!RegisterClassW(&type) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return false;
-    const auto& box = placement_;
-    if (!CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_CONTROLPARENT, class_name, L"", WS_POPUP | WS_CLIPCHILDREN,
-        box.left, box.top, box.right - box.left, box.bottom - box.top, parent, nullptr, instance, this)) return false;
+    if (!create_window(parent)) return false;
     if (!placement_current() || !foreground_clear() ||
         !SetWindowPos(window_, HWND_TOP, 0, 0, 0, 0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW) || !clock()) {
@@ -70,6 +61,51 @@ bool TopBar::open(HWND parent, const MonitorView& monitor, bool spanish, bool li
     }
     return true;
 }
+
+bool TopBar::create_window(HWND parent) {
+    const auto instance = GetModuleHandleW(nullptr);
+    WNDCLASSW type{};
+    type.lpfnWndProc = procedure;
+    type.hInstance = instance;
+    type.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    type.lpszClassName = class_name;
+    if (!RegisterClassW(&type) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return false;
+    const auto& box = placement_;
+    return CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_CONTROLPARENT, class_name, L"", WS_POPUP | WS_CLIPCHILDREN,
+        box.left, box.top, box.right - box.left, box.bottom - box.top, parent, nullptr, instance, this) != nullptr;
+}
+
+bool TopBar::prepare_reserved(Rect placement, unsigned dpi, bool spanish) {
+    if (window_ || !native_ || placement.right - placement.left < MulDiv(760, dpi, 96)) return false;
+    placement_ = placement;
+    spanish_ = spanish;
+    if (!create_window(nullptr) || GetDpiForWindow(window_) != dpi) {
+        close();
+        return false;
+    }
+    return true;
+}
+
+bool TopBar::show_reserved(Rect placement) {
+    const auto dpi = window_ ? GetDpiForWindow(window_) : 0;
+    if (!dpi || placement.right - placement.left < MulDiv(760, dpi, 96)) return false;
+    placement_ = placement;
+    layout_controls(dpi);
+    return SetWindowPos(window_, HWND_TOPMOST, placement.left, placement.top,
+        placement.right - placement.left, placement.bottom - placement.top, SWP_NOACTIVATE | SWP_SHOWWINDOW) && clock();
+}
+
+void TopBar::hide_reserved() {
+    if (window_) SetWindowPos(window_, HWND_BOTTOM, 0, 0, 0, 0,
+        SWP_HIDEWINDOW | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+}
+
+void TopBar::focus_reserved() {
+    if (window_ && IsWindowVisible(window_) && SetForegroundWindow(window_) && GetForegroundWindow() == window_)
+        SetFocus(activities_);
+}
+
+bool TopBar::clear_foreground(NativeKey key) { return foreground_clear(key); }
 
 bool TopBar::placement_current() const {
     MONITORINFO info{sizeof(info)};
@@ -84,6 +120,11 @@ void TopBar::close() {
     if (window_) DestroyWindow(window_);
 }
 
+void TopBar::request_close() {
+    if (native_) dispatch_(owner_, BarAction::close, window_);
+    else close();
+}
+
 void TopBar::focus(HWND inspector) {
     if (window_ && GetForegroundWindow() == inspector && foreground_clear() && placement_current()) {
         SetActiveWindow(window_);
@@ -94,12 +135,16 @@ void TopBar::focus(HWND inspector) {
 void TopBar::update(const MonitorView& monitor, bool spanish, bool limited) {
     if (!window_) return;
     if (monitor != monitor_ || !placement_current()) { close(); return; }
-    if (spanish != spanish_ || limited != limited_) {
+    language(spanish, limited);
+}
+
+void TopBar::language(bool spanish, bool limited) {
+    if (window_ && (spanish != spanish_ || limited != limited_)) {
         const bool language = spanish != spanish_;
         spanish_ = spanish;
         limited_ = limited;
         labels();
-        if (language && !clock()) close();
+        if (language && !clock()) request_close();
     }
 }
 
@@ -114,24 +159,33 @@ bool TopBar::create_controls() {
     if (SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi))
         font_ = CreateFontIndirectW(&metrics.lfMessageFont);
     background_ = CreateSolidBrush(RGB(24, 35, 46));
-    const auto px = [dpi](int value) { return MulDiv(value, dpi, 96); };
-    const int width = placement_.right - placement_.left;
-    const auto control = [&](const wchar_t* cls, DWORD style, INT_PTR id, int x, int w) {
-        const auto child = CreateWindowExW(0, cls, L"", WS_CHILD | WS_VISIBLE | style, x,
-            px(6), w, px(30), window_, reinterpret_cast<HMENU>(id), GetModuleHandleW(nullptr), nullptr);
+    const auto control = [&](const wchar_t* cls, DWORD style, INT_PTR id) {
+        const auto child = CreateWindowExW(0, cls, L"", WS_CHILD | WS_VISIBLE | style, 0,
+            0, 0, 0, window_, reinterpret_cast<HMENU>(id), GetModuleHandleW(nullptr), nullptr);
         if (child) SendMessageW(child, WM_SETFONT,
             font_ ? reinterpret_cast<WPARAM>(font_) : reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), FALSE);
         return child;
     };
-    activities_ = control(L"BUTTON", WS_TABSTOP, 401, px(8), px(110));
-    status_ = control(L"STATIC", SS_NOPREFIX | SS_CENTERIMAGE | SS_ENDELLIPSIS, 402, px(130), px(163));
-    clock_ = control(L"STATIC", SS_NOPREFIX | SS_CENTERIMAGE | SS_CENTER | SS_ENDELLIPSIS, 403,
-        px(298), width - px(524));
-    inspector_ = control(L"BUTTON", WS_TABSTOP, 404, width - px(221), px(128));
-    close_ = control(L"BUTTON", WS_TABSTOP, 405, width - px(86), px(78));
+    activities_ = control(L"BUTTON", WS_TABSTOP, 401);
+    status_ = control(L"STATIC", SS_NOPREFIX | SS_CENTERIMAGE | SS_ENDELLIPSIS, 402);
+    clock_ = control(L"STATIC", SS_NOPREFIX | SS_CENTERIMAGE | SS_CENTER | SS_ENDELLIPSIS, 403);
+    inspector_ = control(L"BUTTON", WS_TABSTOP, 404);
+    close_ = control(L"BUTTON", WS_TABSTOP, 405);
     if (!activities_ || !status_ || !clock_ || !inspector_ || !close_) return false;
+    layout_controls(dpi);
     labels();
     return true;
+}
+
+void TopBar::layout_controls(unsigned dpi) {
+    const auto px = [dpi](int value) { return MulDiv(value, dpi, 96); };
+    const int width = placement_.right - placement_.left;
+    const auto move = [&](HWND child, int x, int w) { MoveWindow(child, x, px(6), w, px(30), TRUE); };
+    move(activities_, px(8), px(110));
+    move(status_, px(130), px(163));
+    move(clock_, px(298), width - px(524));
+    move(inspector_, width - px(221), px(128));
+    move(close_, width - px(86), px(78));
 }
 
 void TopBar::labels() {
@@ -139,7 +193,8 @@ void TopBar::labels() {
     SetWindowTextW(activities_, spanish_ ? L"Actividades" : L"Activities");
     SetWindowTextW(inspector_, spanish_ ? L"Inspector de sesión" : L"Session Inspector");
     SetWindowTextW(close_, spanish_ ? L"Cerrar barra" : L"Close bar");
-    SetWindowTextW(status_, limited_ ? (spanish_ ? L"Observación limitada" : L"Limited observation") :
+    SetWindowTextW(status_, native_ ? (spanish_ ? L"Borde reservado" : L"Reserved edge") :
+        limited_ ? (spanish_ ? L"Observación limitada" : L"Limited observation") :
         (spanish_ ? L"Observación activa" : L"Observation active"));
 }
 
@@ -161,7 +216,7 @@ bool TopBar::clock() {
 
 bool TopBar::keyboard(MSG& msg) {
     if (!window_ || (msg.hwnd != window_ && !IsChild(window_, msg.hwnd))) return false;
-    if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE) { close(); return true; }
+    if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE) { request_close(); return true; }
     if (msg.message == WM_KEYDOWN && msg.wParam == VK_RETURN && !(msg.lParam & (1LL << 30)) &&
         (msg.hwnd == activities_ || msg.hwnd == inspector_ || msg.hwnd == close_)) {
         SendMessageW(msg.hwnd, BM_CLICK, 0, 0);
@@ -188,27 +243,28 @@ LRESULT CALLBACK TopBar::procedure(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
 }
 
 LRESULT TopBar::message(UINT msg, WPARAM w, LPARAM l) {
+    if (native_) native_(owner_, msg, w, l);
     switch (msg) {
     case WM_CREATE: return create_controls() ? 0 : -1;
-    case WM_CLOSE: close(); return 0;
-    case WM_DPICHANGED: case WM_DISPLAYCHANGE: close(); return 0;
+    case WM_CLOSE: request_close(); return 0;
+    case WM_DPICHANGED: case WM_DISPLAYCHANGE: if (!native_) close(); return 0;
     case WM_SETTINGCHANGE:
-        if (w == SPI_SETWORKAREA || w == SPI_SETLOGICALDPIOVERRIDE) { close(); return 0; }
+        if (w == SPI_SETWORKAREA || w == SPI_SETLOGICALDPIOVERRIDE) { if (!native_) close(); return 0; }
         InvalidateRect(window_, nullptr, TRUE);
         [[fallthrough]];
     case WM_TIMECHANGE:
-        if (!clock()) close();
+        if (!clock()) request_close();
         return 0;
     case WM_SYSCOLORCHANGE:
         RedrawWindow(window_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
         break;
     case WM_TIMER:
-        if (w == clock_timer && !clock()) close();
+        if (w == clock_timer && !clock()) request_close();
         return 0;
     case WM_COMMAND: {
         const auto child = reinterpret_cast<HWND>(l);
         if (!child || HIWORD(w) != BN_CLICKED || GetForegroundWindow() != window_) break;
-        if (child == close_) close();
+        if (child == close_) request_close();
         else if (child == activities_) dispatch_(owner_, BarAction::activities, window_);
         else if (child == inspector_) dispatch_(owner_, BarAction::inspector, window_);
         return 0;

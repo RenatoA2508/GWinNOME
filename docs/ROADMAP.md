@@ -33,6 +33,8 @@ Each row requires the prerequisites as well as authorization for that phase. Rec
 
 ## Current gate
 
+- **07.2 · AppBar and Native Tray.** [D260–D266](experiments/PHASE_07_02_OWNER_MANDATE.md) autorizan la integración. [Handoff](experiments/GWinNOME-FASE-07-02-HANDOFF.md) · [Validación dirigida](experiments/PHASE_07_02_RESULTS.md). Pendientes campaña controlada, auditoría independiente, recorrido físico y aprobación. Fase 08 conserva su puerta propia.
+
 - **07.1 y 07.1-B.** [ACCEPTED WITH LIMITATIONS](experiments/PHASE_07_01_CLOSURE.md) bajo D258. D259 acepta ADR 0028 dentro del alcance acreditado. [Handoff](experiments/GWinNOME-FASE-07-01-HANDOFF.md).
 
 As of 2026-12-13, Phase 00 is complete and [01A is accepted with exceptions](experiments/PHASE_01A_CLOSURE.md). [D01–D19](experiments/PHASE_01B_OWNER_APPROVAL.md) record the initial authorization and [R2](experiments/PHASE_01B_R2_PLAN.md). D20–D27 resolve the [historical proposal](experiments/PHASE_01B_CLOSURE_PROPOSAL.md).
