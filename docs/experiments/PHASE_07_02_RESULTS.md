@@ -1,6 +1,6 @@
 # 07.2 · Validación proporcional y custodia
 
-[Mandato](PHASE_07_02_OWNER_MANDATE.md) · [ADR 0029 Proposed](../adr/0029-integrated-appbar-and-native-tray.md) · [Guía G16](PHASE_07_02_MANUAL.md) · [Rescate](PHASE_07_02_RECOVERY.md)
+[Mandato](PHASE_07_02_OWNER_MANDATE.md) · [Cierre con limitaciones](PHASE_07_02_CLOSURE.md) · [ADR 0029 Accepted](../adr/0029-integrated-appbar-and-native-tray.md) · [Rescate](PHASE_07_02_RECOVERY.md)
 
 ## Entorno y alcance
 
@@ -69,20 +69,24 @@ Se verificaron las 13 entradas del ZIP contra sus originales saneados, incluidas
 
 ## Matriz
 
+Dictamen definitivo bajo D267–D269. Renato confirma expresamente la opción C del recorrido manual. La Top Bar con reserva permaneció visible al seleccionar y maximizar Bloc de notas. La confirmación es física y visual. Los intentos interrumpidos y sus resultados instrumentados conservan su clasificación. [Aprobación del propietario](PHASE_07_OWNER_APPROVAL.md).
+
 | Caso | Resultado de este incremento |
 |---|---|
 | Arranque ordinario y seguro | `appbar.windows.off` verifica controles, estado ES/EN y área útil igual a la base. La preparación física rechaza la cuenta habitual antes de iniciar el ejecutable. |
-| Negociación y área útil maximizada | `appbar.geometry` comprueba la política geométrica. La auditoría independiente acredita el alta real de 42 DIP en Unicode-R1, el avance del borde útil primario y el área secundaria intacta. Maximización pendiente del oráculo físico. |
-| Retirada y restitución | `appbar.windows.recovery-readback` comprueba lecturas reales de la base y exclusión por sesión. `appbar.restoration` reinicia el intervalo tras discrepancias. La auditoría independiente acredita la restitución exacta después del rescate de Unicode-R1, con código 0 y 291 ms entre lecturas. Retirada ordinaria desde una reserva activa pendiente. |
+| Negociación y área útil maximizada | **Alta real acreditada** de 42 DIP con avance del borde útil primario y área secundaria intacta. **Confirmada por Renato** la permanencia de la Top Bar al seleccionar y maximizar Bloc de notas. La medición instrumental del marco maximizado de Semi-R2 sigue interrumpida. |
+| Retirada y restitución | **Acreditada** la restitución exacta tras recuperación independiente, con código 0 y 291 ms entre lecturas en Unicode-R1 y 295 ms en Semi-R2. `appbar.windows.recovery-readback` y `appbar.restoration` conservan la cobertura dirigida. **Pendiente** la retirada ordinaria instrumentada desde una reserva activa. |
 | Cancelación durante negociación | `appbar.cancellation` verifica el rechazo de generaciones retiradas y prioridad de cancelación y parada. Cancelación dentro de una llamada real a Explorer pendiente. |
 | Journal y recuperación cooperativa | `appbar.windows.journal` verifica etapas, lectura después de escritura y corrupción. `appbar.windows.cooperative` comprueba exclusión de recuperadores, solicitud, confirmación y restitución con un propietario de prueba y la base real. |
-| Caída inesperada y propietario bloqueado | Pendientes con reserva real, incluida terminación confirmada y restitución posterior. |
-| Reinicio de Explorer | Pendiente en entorno desechable. La muerte del proceso anterior y la nueva identidad constituyen la corroboración operativa. |
-| Fullscreen | Regresión de la barra flotante con ventana propia. Cesión y retirada de reserva real pendientes. |
-| DPI, monitores y sesión | Política geométrica y correlación de sesión comprobadas. Cambios físicos y Modern Standby pendientes de evidencia específica. |
-| Inicio, barra, bandeja, Win+B y ciclo de vida del icono | Pendientes de recorrido físico en el entorno autorizado. |
+| Caída inesperada y propietario bloqueado | **Pendientes** la recuperación integrada con reserva real, la terminación confirmada y la restitución posterior en esos escenarios. |
+| Reinicio de Explorer con reserva activa | **Pendiente** corroborar el reemplazo de Explorer y la restitución con reserva activa. |
+| Fullscreen real | Regresión de la barra flotante con ventana propia. **Pendiente** validar cesión y retirada de una reserva real en fullscreen. |
+| Retirada preventiva durante transiciones de primer plano | **REVIEW.** Semi-R2 quedó interrumpido y el diario conservó `fullscreen`. El disparador individual sigue indeterminado. La confirmación de la opción C corresponde al recorrido manual posterior. |
+| DPI, monitores y sesión | Política geométrica y correlación de sesión comprobadas. **Sin acreditar** cambios físicos de DPI y Modern Standby. |
+| Inicio, barra, bandeja, Win+B y ciclo de vida del icono | **Pendientes** los escenarios físicos de Native Tray y acceso nativo que carecen de confirmación. |
 | Overview, Dash, Grid y autoridad de lanzamiento | Regresiones dirigidas de interacción, lanzamiento con sustituto, persistencia, búsqueda y edición de texto. |
 | ES/EN, teclado y accesibilidad | Arranque y etiquetas ES/EN, control de reserva identificable y navegable en modo ordinario, regresiones de teclado de Top Bar y Dash. Narrador, recorrido del icono con teclado y DPI mixto pendientes. |
+| Estabilidad prolongada | **Sin acreditar.** Se conservan las muestras breves y la cobertura dirigida en su alcance. |
 
 ## Reproducción
 

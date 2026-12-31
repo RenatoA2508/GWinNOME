@@ -1,6 +1,6 @@
 # Architecture proposal
 
-07.2 adds an on-demand HWND owner for Shell negotiation and a separate verification invocation for work-area restoration. The integrated Inspector retains the UI and Core writer. Only owner-local Top Bar and icon operations cross the Shell boundary. [ADR 0029 Proposed](adr/0029-integrated-appbar-and-native-tray.md) · [Recovery](experiments/PHASE_07_02_RECOVERY.md).
+07.2 adds an on-demand HWND owner for Shell negotiation and a separate verification invocation for work-area restoration. The integrated Inspector retains the UI and Core writer. Only owner-local Top Bar and icon operations cross the Shell boundary. [ADR 0029 Accepted within the accredited scope](adr/0029-integrated-appbar-and-native-tray.md) · [Recovery](experiments/PHASE_07_02_RECOVERY.md).
 
 07.1 adds a primary-monitor companion Top Bar and a favorites Dash on the Activities entry surface. The Inspector opens the bar explicitly. The Activities controller shares one observational catalog, organization and icon cache between Grid and Dash. The UI thread keeps its single writer and retires work at the end of the visit. [Design](experiments/PHASE_07_01_DESIGN.md) · [ADR 0028 Accepted](adr/0028-companion-top-bar-and-dash.md).
 

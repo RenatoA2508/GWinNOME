@@ -1,6 +1,6 @@
 # ADR 0029 · Integrated AppBar and Native Tray
 
-**Status** Proposed under [D260–D266](../experiments/PHASE_07_02_OWNER_MANDATE.md). Acceptance requires independent review, controlled physical validation and Renato’s approval.
+**Status** Accepted under D268 in the [accredited 07.2 scope](../experiments/PHASE_07_02_CLOSURE.md). Operational acceptance covers the opt-in primary reservation, verified journal and independent restoration, observed maximization and floating fallback. The design details below retain their validation limits.
 
 `gwinnome.exe` starts with the floating Top Bar available from the Inspector. A separate Inspector command requests a 42 DIP upper AppBar on the primary monitor. The AppBar HWND and its existing native Top Bar controls belong to a lazily started message-pumping thread. A bounded mailbox carries one generation of reservation intent, with withdrawal and stop taking priority. The Inspector exchanges posted messages and bounded values with this thread. The three-second admission deadline revokes intent. A native call can still return after the deadline and trigger withdrawal.
 

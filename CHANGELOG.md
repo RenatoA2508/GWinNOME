@@ -1,10 +1,14 @@
 # Changelog
 
+## Phase 07 closure
+
+- Recorded acceptance with limitations for 07.2 and Phase 07, including the owner confirmation of maximization, the 42 DIP reservation and verified restoration. ADR 0029 is Accepted in the accredited scope. D270 authorizes Phase 08 planning only.
+
 ## 07.2 · AppBar and Native Tray
 
 - Added an opt-in primary-monitor reservation using the existing Top Bar controls, with an isolated Shell owner and independent journal recovery.
 - Added a session-only notification icon using Explorer, with bilingual status, Inspector and release actions.
-- Added directed policy, Windows readback and safe-start coverage. Controlled mutation and G16 physical validation remain open.
+- Added directed policy, Windows readback and safe-start coverage.
 
 ## 2026-12-31 · 07.1 and 07.1-B closure
 
