@@ -11,7 +11,7 @@ El intento `fisico-20261231-135551-574` de la revisión `302d79a` confirmó el a
 | Principal, 96 DPI | `(0, 0, 1920, 1032)` |
 | Secundario, 120 DPI | `(-1920, 0, 0, 1140)` |
 
-El segundo intento, `fisico-20261231-140003-299`, quedó en `preflight`. Su ZIP registra la detención antes de la base y del rescate previo. Se trata por separado.
+El segundo intento, `fisico-20261231-140003-299`, quedó en `preflight`. El registro original indica «Cierra las otras instancias de GWinNOME de esta cuenta». Su copia del diario es idéntica a la del primer intento. No hubo una segunda negociación.
 
 | Intento | SHA-256 del ZIP | SHA-256 del manifiesto |
 |---|---|---|
@@ -20,12 +20,14 @@ El segundo intento, `fisico-20261231-140003-299`, quedó en `preflight`. Su ZIP 
 
 Ambos ZIP se cotejaron entrada por entrada y se copiaron, junto con sus manifiestos, a `out/phase072/physical-attempts`. Los originales y los diarios privados permanecen en el perfil de la cuenta de prueba.
 
-## Alcance del diagnóstico
+## Causa confirmada
 
-En `302d79a`, el código 2 significa que `finalize_recovery` encontró el diario ausente. El código 0 posterior exige un registro válido y restitución cotejada con su base. La petición del primer intento llegó a la escritura del diario preparado, situada después de los controles iniciales de intención, sesión, Explorer, primer plano y geometría, y antes de `ABM_NEW`. El resumen físico conserva el timeout del observador sin muestrear los estados intermedios del Inspector ni el área útil durante esos 9,5 s. El código 0 acredita la base posterior al rescate. La concesión y la maximización siguen pendientes.
+Se verificaron las siete huellas de la exportación privada y el checksum interno del diario. Los dos registros originales coincidieron byte a byte con los de sus ZIP. La generación 1 superó la admisión y llegó al retorno de `ABM_SETPOS` con el rectángulo pedido `(0, 0, 1920, 42)`. El registro final contiene `verified` y `cancel`. Se escribió 314,42 ms después del timeout del asistente, en el intervalo de la retirada cooperativa solicitada en su limpieza. La retirada se corroboró con el código 0 del recuperador y las dos lecturas de base. La maximización y la observación completa de la reserva activa siguen pendientes.
 
-Windows denegó desde la sesión habitual la lectura directa de los registros originales y del diario. Se preparó una transferencia de solo lectura, bajo la identidad de prueba, con huella de origen y destino y acceso restringido. Se validó la estructura binaria del diario v1 contra la cabecera compilada con MSVC x64 y se comprobó un lector fuera de línea con bytes sintéticos y una alteración controlada. El diario real y sus huellas quedan fuera del repositorio.
+El falso negativo está en el asistente. `Reserve-AppBar` exige que el control 122 contenga «Reserva activa». `PhysicalNative.ControlText` llama a `SendMessageTimeout` con el juego de caracteres predeterminado ANSI y decodifica el búfer como UTF-16 mediante `Marshal.PtrToStringUni`. Se verificó que el ayudante de la carpeta compartida coincide con el archivado. Con el mismo ejecutable auditado, Windows PowerShell 5.1 y el Inspector iniciado en modo seguro, el lector original volvió a interpretar bytes ANSI como UTF-16. La llamada explícita a `SendMessageTimeoutW` leyó correctamente «Reserva desactivada» en el mismo control. Todas las áreas útiles permanecieron iguales durante la comprobación. [Resolución de nombres y caracteres en P/Invoke](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/specifying-a-character-set) · [SendMessageTimeoutW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendmessagetimeoutw) · [WM_GETTEXT](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-gettext).
 
-La discriminación mínima requiere correlacionar hora de escritura, generación, etapa, causa y rectángulo guardado por `Owner::reserve`, junto con el mensaje original. Un rectángulo concedido válido sitúa el recorrido al menos en el retorno de `ABM_SETPOS`. La causa conserva una familia de salidas y puede agrupar más de una condición. En una eventual comprobación dirigida, distinguir estado del Inspector, geometría observada y motivo del propietario antes de invocar rescate. Cualquier cambio de producto requiere autorización. No se repitió la campaña.
+## Corrección mínima propuesta
 
-Consulta de los símbolos `ShellCompanion::Owner::reserve`, `withdraw` y `finalize_recovery` en `302d79a`. Consultas de contrato del 31 de diciembre de 2026. [ABM_QUERYPOS](https://learn.microsoft.com/en-us/windows/win32/shell/abm-querypos) · [ABM_SETPOS](https://learn.microsoft.com/en-us/windows/win32/shell/abm-setpos).
+Vincular explícitamente `PhysicalNative.ControlText` a `SendMessageTimeoutW` con `ExactSpelling=true` y mantener el búfer UTF-16. Con autorización, validar el lector corregido y repetir en la cuenta desechable únicamente alta, área útil y maximización, seguidas de retirada y dos lecturas de restitución. Cerrar por la vía normal el Inspector que dejó abierto el intento anterior, tras comprobar la restitución. La implementación de AppBar y el lanzador archivado permanecen intactos.
+
+Los originales permanecen en el perfil de prueba y la copia en la carpeta de acceso restringido. Los dos registros saneados del diagnóstico y su manifiesto están en `out/phase072/diagnostico-observador/GWinNOME-07.2-diagnostico-saneado.zip`. Se cotejaron las tres entradas. SHA-256 del ZIP `934e48ec5bc60d868332d7c9069aa23fccc7e62c1341f59b1b73a7f6138f71f7`. SHA-256 del manifiesto `ae9582965aa1a3ef1f011d7a01a3ab344d3b75c45902b7f9b28f32ec4f75cead`.
