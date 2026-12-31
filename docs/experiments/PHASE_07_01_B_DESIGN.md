@@ -1,6 +1,6 @@
 # 07.1-B · Dash integrado
 
-[Mandato D253–D257](PHASE_07_01_B_OWNER_MANDATE.md) · [ADR 0028 Proposed](../adr/0028-companion-top-bar-and-dash.md)
+[Mandato D253–D257](PHASE_07_01_B_OWNER_MANDATE.md) · [ADR 0028 Accepted](../adr/0028-companion-top-bar-and-dash.md)
 
 ## Lanzamiento y autoridad
 

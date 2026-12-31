@@ -1,8 +1,6 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-- **[07.1-B · Dash Functional and UX Refinement](experiments/PHASE_07_01_B_OWNER_MANDATE.md).** D253–D257 autorizan el Dash centrado, la reorganización persistente y el lanzamiento directo bajo la autoridad acreditada de 06.2. [Resultados](experiments/PHASE_07_01_B_RESULTS.md) · [Guía G16](experiments/PHASE_07_01_B_MANUAL.md) · [Handoff](experiments/GWinNOME-FASE-07-01-HANDOFF.md).
-
-- **[07.1 · Integrated Top Bar and Dash](experiments/GWinNOME-FASE-07-01-HANDOFF.md).** D245–D252 autorizan esta entrega en `main`. Barra superior reversible y Dash integrado con favoritos y catálogo compartidos. [Mandato](experiments/PHASE_07_01_OWNER_MANDATE.md) · [Resultados](experiments/PHASE_07_01_RESULTS.md) · [Guía G16](experiments/PHASE_07_01_MANUAL.md) · [ADR 0028 Proposed](adr/0028-companion-top-bar-and-dash.md). Pendientes la auditoría y la aprobación física. 07.2 y Fase 08 conservan su puerta propia.
+- **[07.1 y 07.1-B · ACCEPTED WITH LIMITATIONS](experiments/PHASE_07_01_CLOSURE.md).** D258–D259 formalizan el cierre y aceptan ADR 0028 para el alcance acreditado. [Handoff](experiments/GWinNOME-FASE-07-01-HANDOFF.md) · [Resultados](experiments/PHASE_07_01_B_RESULTS.md).
 
 **30 de diciembre de 2026 · 06.1 y 06.1-B ACCEPTED WITH LIMITATIONS · 06.2-A ACCEPTED WITH LIMITATIONS · 06.2-B ACCEPTED WITH LIMITATIONS · 06.2-C ACCEPTED WITH LIMITATIONS · 06.2-D y 06.2 ACCEPTED WITH LIMITATIONS · 06.3 ACCEPTED WITH LIMITATIONS · 06.4 y Fase 06 ACCEPTED WITH LIMITATIONS · Fase 05 — ACCEPTED WITH LIMITATIONS**
 

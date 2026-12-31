@@ -1,6 +1,6 @@
 # ADR 0028 · Companion Top Bar and Dash
 
-**Status** Proposed. [D245–D252](../experiments/PHASE_07_01_OWNER_MANDATE.md) and [D253–D257](../experiments/PHASE_07_01_B_OWNER_MANDATE.md) authorize the 07.1 implementation and directed verification. Acceptance requires independent review and Renato’s express decision.
+**Status** Accepted under D259 within the [accredited 07.1 and 07.1-B scope](../experiments/PHASE_07_01_CLOSURE.md), 2026-12-31.
 
 A non-reserving primary-monitor popup opens from the Session Inspector and hands explicit local navigation to the existing Activities controller. The existing session and observation channels retire the popup when its conditions cease to hold. The Activities entry host projects a compact, centered page from the same ordered organization, catalog snapshot and icon cache as Application Grid. D254 admits Dash as a launch surface under the existing 06.2 provider, registry and single-use dispatch permit. A gesture binds to the current generation, exact identity and focused surface. The Grid remains separately accessible. The two surfaces share favorite ordering and persistence, with keyboard and pointer reordering distinct from launch gestures.
 

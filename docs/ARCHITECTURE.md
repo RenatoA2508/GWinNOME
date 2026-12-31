@@ -1,6 +1,6 @@
 # Architecture proposal
 
-07.1 adds a primary-monitor companion Top Bar and a favorites Dash on the Activities entry surface. The Inspector opens the bar explicitly. The Activities controller shares one observational catalog, organization and icon cache between Grid and Dash. The UI thread keeps its single writer and retires work at the end of the visit. [Design](experiments/PHASE_07_01_DESIGN.md) · [ADR 0028 Proposed](adr/0028-companion-top-bar-and-dash.md).
+07.1 adds a primary-monitor companion Top Bar and a favorites Dash on the Activities entry surface. The Inspector opens the bar explicitly. The Activities controller shares one observational catalog, organization and icon cache between Grid and Dash. The UI thread keeps its single writer and retires work at the end of the visit. [Design](experiments/PHASE_07_01_DESIGN.md) · [ADR 0028 Accepted](adr/0028-companion-top-bar-and-dash.md).
 
 06.4 reuses the Application Grid for Overview search and publishes observational filesystem and settings groups separately. A generation-gated Windows Search worker runs independently of the catalog and launch provider. [Design](experiments/PHASE_06_04_DESIGN.md).
 

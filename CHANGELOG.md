@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 · 07.1 and 07.1-B closure
+
+- Recorded Renato’s physical G16 confirmation, independent audit, evidence hashes and acceptance with limitations. Accepted ADR 0028 in the accredited scope.
+
 ## 07.1-B · Dash Functional and UX Refinement
 
 - Centered the compact Dash, retained native accessible names and tooltips, and added pointer and keyboard favorites reordering with the existing organization store.
@@ -10,7 +14,7 @@
 - Bound Application Grid control updates to the active native window. Added a repeated Grid and Overview lifetime regression and restored the owner-confirmed mapping of D245–D252. [Directed correction](docs/experiments/PHASE_07_01_RESULTS.md#corrección-dirigida-de-ciclo-de-vida).
 - Added a reversible, non-reserving primary-monitor Top Bar with Activities, localized date and clock, observational status, Session Inspector and local close.
 - Added Dash in Activities Overview using ordered persistent favorites and the shared catalog and icon cache. Favorite navigation selects the exact app in Application Grid.
-- Added directed native and portable coverage and documented the proposed future AppBar and Native Tray integration. Phase 07.1 is pending independent audit and physical review.
+- Added directed native and portable coverage and documented the proposed future AppBar and Native Tray integration.
 
 ## 2026-12-30 · 06.4 Search Expansion and Consolidation
 
