@@ -715,6 +715,7 @@ struct App {
             break;
         case WM_TIMER:
             if (w == ui::ApplicationGrid::deadline_timer) { overview.applications().catalog_timer(); break; }
+            if (w == ui::ApplicationGrid::launch_timer) { overview.applications().launch_tick(); break; }
 #ifdef GWIN_ACTIVATION_TEST
             if (w == check_timer && !check_case.empty()) {
                 run_activation_check();

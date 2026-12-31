@@ -1545,6 +1545,9 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"companion-top-bar") companion_top_bar(exe);
         else if (test == L"companion-top-bar-barriers") companion_barriers(exe);
         else if (test == L"companion-dash-lifetime") companion_dash_lifetime(exe);
+        else if (test == L"companion-dash-edit") companion_dash_edition(exe);
+        else if (test == L"companion-dash-launch" || test == L"companion-dash-launch-stale")
+            companion_dash_launch(exe, test.ends_with(L"stale"));
         else if (test.starts_with(L"companion-dash")) companion_dash(exe, test);
         else if (test == L"launch-gesture") launch_gesture(exe);
         else if (test == L"launch-revocation") launch_revocation(exe);

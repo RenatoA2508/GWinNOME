@@ -118,6 +118,11 @@ bool Organization::order(bool favorites, std::vector<Identity> visible, std::siz
 }
 
 bool Organization::relocate(bool favorites, std::vector<Identity> visible, std::size_t from, std::size_t to) {
+    return relocate(favorites, std::move(visible), from, to, false);
+}
+
+bool Organization::relocate(bool favorites, std::vector<Identity> visible, std::size_t from, std::size_t to,
+                            bool preserve_other_slots) {
     if (from >= visible.size() || to >= visible.size() || from == to) return false;
     if (from < to) std::rotate(visible.begin() + from, visible.begin() + from + 1, visible.begin() + to + 1);
     else std::rotate(visible.begin() + to, visible.begin() + from, visible.begin() + from + 1);
@@ -125,6 +130,14 @@ bool Organization::relocate(bool favorites, std::vector<Identity> visible, std::
     auto next = ids;
     const std::set<Identity> active(visible.begin(), visible.end());
     if (active.size() != visible.size()) return false;
+    if (preserve_other_slots) {
+        auto replacement = visible.begin();
+        for (auto& id : next)
+            if (active.contains(id)) id = *replacement++;
+        if (replacement != visible.end()) return false;
+        ids = std::move(next);
+        return true;
+    }
     std::erase_if(next, [&](const Identity& id) { return active.contains(id); });
     for (const auto& id : visible)
         if (!append(next, id)) return false;

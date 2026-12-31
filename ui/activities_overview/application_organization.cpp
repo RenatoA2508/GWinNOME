@@ -1,4 +1,5 @@
 #include "application_grid.hpp"
+#include "favorites_dash.hpp"
 #include "edit_field.hpp"
 
 #include <array>
@@ -229,6 +230,23 @@ void ApplicationGrid::organization_changed(bool folders) {
     changed_(owner_);
 }
 
+bool ApplicationGrid::move_favorite(catalog::Generation generation, const catalog::Identity& from,
+                                    const catalog::Identity& to) {
+    if (!dash_ || GetForegroundWindow() != dash_->surface() || !windows::readable_session()) return false;
+    const auto favorites = library_.favorites();
+    if (!favorites.snapshot || favorites.snapshot->generation != generation) return false;
+    std::vector<catalog::Identity> order;
+    order.reserve(favorites.rows.size());
+    for (const auto row : favorites.rows) order.push_back(favorites.snapshot->entries[row].identity);
+    const auto source = std::ranges::find(order, from), target = std::ranges::find(order, to);
+    if (source == order.end() || target == order.end()) return false;
+    const auto i = static_cast<std::size_t>(source - order.begin()), j = static_cast<std::size_t>(target - order.begin());
+    dash_selection_changed();
+    if (!library_.organization.relocate(true, std::move(order), i, j, true)) return false;
+    organization_changed();
+    return true;
+}
+
 void ApplicationGrid::organization_update() {
     auto result = library_.store.take();
     if (!result) return;
@@ -247,6 +265,7 @@ void ApplicationGrid::organization_update() {
         organization_saving_ = false;
         organization_save_us_ = result->elapsed_us;
         status();
+        if (dash_) launch_status();
     }
 }
 

@@ -239,20 +239,12 @@ void companion_dash(std::wstring_view exe, std::wstring_view mode) {
               << " dash_idle_gdi=" << settled.gdi << " dash_idle_user=" << settled.user
               << " dash_idle_threads=" << settled.threads << '\n';
     companion_focus(host);
-    if (mode == L"companion-dash-stale") {
-        ComPtr<IUIAutomation> automation;
-        CHECK(SUCCEEDED(CoCreateInstance(CLSID_CUIAutomation, nullptr, CLSCTX_INPROC_SERVER,
-            IID_PPV_ARGS(automation.GetAddressOf()))));
-        ComPtr<IUIAutomationElement> view, row;
-        ComPtr<IUIAutomationTreeWalker> walker;
-        CHECK(SUCCEEDED(automation->ElementFromHandle(list, view.GetAddressOf())));
-        CHECK(SUCCEEDED(automation->get_ControlViewWalker(walker.GetAddressOf())));
-        CHECK(SUCCEEDED(walker->GetFirstChildElement(view.Get(), row.GetAddressOf())) && row);
-        RECT bounds{};
-        CHECK(SUCCEEDED(row->get_CurrentBoundingRectangle(&bounds)) && bounds.right > bounds.left);
-        companion_click(list, {(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2}, 2);
-    } else overview_key(list, VK_RETURN);
-    auto grid = find_catalog(app, host);
+    overview_key(list, VK_RETURN);
+    CHECK(includes(text(GetDlgItem(host, 244)), L"Experimental launch disabled") && IsWindowEnabled(host));
+    auto grid = open_catalog(app, host);
+    launch_filter(grid, L"calculator");
+    CHECK(wait_for([&] { return SendMessageW(GetDlgItem(grid, 313), LVM_GETITEMCOUNT, 0, 0) == 1; }));
+    overview_key(GetDlgItem(grid, 312), VK_RETURN);
     CHECK(wait_for([&] { return includes(text(GetDlgItem(grid, 314)), L"Remove favorite"); }));
     CHECK(!IsWindowEnabled(GetDlgItem(grid, 318)));
     click_own(grid, 314);
@@ -267,7 +259,7 @@ void companion_dash(std::wstring_view exe, std::wstring_view mode) {
     CHECK(!IsWindowEnabled(GetDlgItem(grid, 318)));
     CHECK(includes(text(GetDlgItem(grid, 319)), L"Experimental launch disabled"));
     app.exit();
-    std::cout << "ordered_favorite_navigation=1 identity_removed_from_dash=1 launch_disabled=1\n";
+    std::cout << "independent_grid=1 identity_removed_from_dash=1 launch_disabled=1\n";
 }
 
 void companion_dash_lifetime(std::wstring_view exe) {
@@ -323,8 +315,8 @@ void companion_dash_lifetime(std::wstring_view exe) {
 
         companion_focus(host);
         overview_key(dash, VK_RETURN);
-        current = find_catalog(app, host);
-        CHECK(wait_for([&] { return text(GetDlgItem(current, 314)) == L"Remove favorite"; }));
+        CHECK(includes(text(GetDlgItem(host, 244)), L"Experimental launch disabled") && IsWindowEnabled(host));
+        current = open_catalog(app, host);
         CHECK(!IsWindowEnabled(GetDlgItem(current, 318)));
         close_grid(current);
         close_overview(host);
@@ -332,4 +324,242 @@ void companion_dash_lifetime(std::wstring_view exe) {
     }
     app.exit();
     std::cout << "grid_closures=7 overview_closures=4 dash_only_timeout=1 refreshes=3 persisted_favorites_unchanged=1\n";
+}
+
+struct DashItem { std::wstring name; POINT point; };
+
+std::vector<DashItem> companion_items(HWND list) {
+    ComPtr<IUIAutomation> automation;
+    ComPtr<IUIAutomationElement> view, row;
+    ComPtr<IUIAutomationTreeWalker> walker;
+    CHECK(SUCCEEDED(CoCreateInstance(CLSID_CUIAutomation, nullptr, CLSCTX_INPROC_SERVER,
+        IID_PPV_ARGS(automation.GetAddressOf()))));
+    CHECK(SUCCEEDED(automation->ElementFromHandle(list, view.GetAddressOf())));
+    CHECK(SUCCEEDED(automation->get_ControlViewWalker(walker.GetAddressOf())));
+    CHECK(SUCCEEDED(walker->GetFirstChildElement(view.Get(), row.GetAddressOf())));
+    std::vector<DashItem> items;
+    while (row) {
+        CONTROLTYPEID type{};
+        CHECK(SUCCEEDED(row->get_CurrentControlType(&type)));
+        if (type == UIA_ListItemControlTypeId) {
+            BSTR raw{};
+            RECT bounds{};
+            CHECK(SUCCEEDED(row->get_CurrentName(&raw)));
+            const std::unique_ptr<wchar_t, decltype(&SysFreeString)> name(raw, SysFreeString);
+            CHECK(name && *name && SUCCEEDED(row->get_CurrentBoundingRectangle(&bounds)) && bounds.right > bounds.left);
+            items.push_back({name.get(), {(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2}});
+        }
+        ComPtr<IUIAutomationElement> next;
+        CHECK(SUCCEEDED(walker->GetNextSiblingElement(row.Get(), next.GetAddressOf())));
+        row = std::move(next);
+    }
+    return items;
+}
+
+void companion_keys(std::initializer_list<WORD> press) {
+    std::vector<INPUT> events;
+    for (const auto key : press) {
+        INPUT event{};
+        event.type = INPUT_KEYBOARD;
+        event.ki.wVk = key;
+        events.push_back(event);
+    }
+    for (auto key = std::rbegin(press); key != std::rend(press); ++key) {
+        INPUT event{};
+        event.type = INPUT_KEYBOARD;
+        event.ki.wVk = *key;
+        event.ki.dwFlags = KEYEVENTF_KEYUP;
+        events.push_back(event);
+    }
+    CHECK(SendInput(static_cast<UINT>(events.size()), events.data(), sizeof(INPUT)) == events.size());
+}
+
+void check_dash_center(HWND host, HWND list) {
+    RECT content{}, favorites{}, apps{};
+    CHECK(GetClientRect(host, &content) && GetWindowRect(list, &favorites) && GetWindowRect(GetDlgItem(host, 237), &apps));
+    POINT origin{};
+    CHECK(ClientToScreen(host, &origin));
+    CHECK(std::abs(favorites.left + apps.right - 2 * origin.x - content.right) <= 2);
+    CHECK(favorites.right < apps.left && favorites.right - favorites.left < content.right / 2);
+    CHECK(SendMessageW(list, LVM_GETEXTENDEDLISTVIEWSTYLE, 0, 0) & LVS_EX_HIDELABELS);
+    CHECK(SendMessageW(list, LVM_GETEXTENDEDLISTVIEWSTYLE, 0, 0) & LVS_EX_INFOTIP);
+}
+
+void companion_drag(HWND host, HWND list, POINT from, POINT to, bool cancel, std::optional<POINT> release_at = {}) {
+    POINT original{};
+    CHECK(GetCursorPos(&original) && WindowFromPoint(from) == list && WindowFromPoint(to) == list);
+    struct Restore { POINT point; ~Restore() { SetCursorPos(point.x, point.y); } } restore{original};
+    INPUT mouse{};
+    mouse.type = INPUT_MOUSE;
+    mouse.mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+    CHECK(SetCursorPos(from.x, from.y) && SendInput(1, &mouse, sizeof(mouse)) == 1);
+    struct Release { INPUT& event; ~Release() { if (event.mi.dwFlags != MOUSEEVENTF_LEFTUP) {
+        event.mi.dwFlags = MOUSEEVENTF_LEFTUP; SendInput(1, &event, sizeof(event));
+    } } } release{mouse};
+    Sleep(80);
+    CHECK(SetCursorPos(to.x, to.y));
+    CHECK(wait_for([&] {
+        GUITHREADINFO info{sizeof(info)};
+        return GetGUIThreadInfo(GetWindowThreadProcessId(host, nullptr), &info) && info.hwndCapture == host &&
+            IsWindowVisible(GetDlgItem(host, 245));
+    }));
+    if (cancel) companion_keys({VK_ESCAPE});
+    if (release_at) {
+        const auto target = WindowFromPoint(*release_at);
+        CHECK(target != list && (target == host || IsChild(host, target)));
+        CHECK(SetCursorPos(release_at->x, release_at->y));
+    }
+    Sleep(100);
+    mouse.mi.dwFlags = MOUSEEVENTF_LEFTUP;
+    CHECK(SendInput(1, &mouse, sizeof(mouse)) == 1);
+}
+
+void companion_dash_edition(std::wstring_view exe) {
+    const auto path = companion_organization();
+    const auto observed = [&](bool swapped) {
+        std::ifstream input(path, std::ios::binary);
+        std::string version, first, missing, second;
+        return std::getline(input, version) && std::getline(input, first) && std::getline(input, missing) &&
+            std::getline(input, second) && missing == "F\tA\tGWinNOME.Test.Missing" &&
+            first.starts_with(swapped ? "F\tA\tMicrosoft.WindowsNotepad" : "F\tA\tMicrosoft.WindowsCalculator") &&
+            second.starts_with(swapped ? "F\tA\tMicrosoft.WindowsCalculator" : "F\tA\tMicrosoft.WindowsNotepad");
+    };
+    std::wstring first_name, second_name;
+    {
+        Child app(exe, L"--en --package-check");
+        app.ready();
+        app.click(103);
+        const auto host = open_overview(app), list = GetDlgItem(host, 241);
+        CHECK(wait_for([&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0) == 2; }));
+        companion_focus(host);
+        check_dash_center(host, list);
+        auto items = companion_items(list);
+        CHECK(items.size() == 2 && items[0].point.x < items[1].point.x && items[0].point.y == items[1].point.y);
+        first_name = items[0].name;
+        second_name = items[1].name;
+        accessible_button(GetDlgItem(host, 237), L"Applications");
+
+        RECT deck{};
+        CHECK(GetWindowRect(list, &deck));
+        const POINT end{deck.right - 2, items[1].point.y};
+        companion_drag(host, list, items[0].point, end, true);
+        CHECK(IsWindow(host) && observed(false) && companion_items(list)[0].name == first_name);
+        std::cout << "dash_drag_escape=1\n";
+        companion_drag(host, list, items[0].point, end, false, POINT{end.x, deck.top - 3});
+        CHECK(observed(false) && companion_items(list)[0].name == first_name);
+        std::cout << "dash_drop_outside=1\n";
+        companion_drag(host, list, items[0].point, end, false);
+        CHECK(wait_for([&] { return observed(true); }));
+        CHECK(companion_items(list)[0].name == second_name);
+        std::cout << "dash_drag_commit=1\n";
+
+        companion_click(list, companion_items(list)[1].point);
+        companion_keys({VK_CONTROL, VK_LEFT});
+        CHECK(wait_for([&] { return observed(false); }));
+        std::cout << "dash_key_left=1\n";
+        companion_keys({VK_CONTROL, VK_RIGHT});
+        CHECK(wait_for([&] { return observed(true); }));
+        CHECK(app.contains(L"gesture=0 report=0 requests=0"));
+
+        app.click(105);
+        CHECK(wait_for([&] { return text(GetDlgItem(host, 237)) == L"Aplicaciones"; }));
+        accessible_button(GetDlgItem(host, 237), L"Aplicaciones");
+        app.click(105);
+        const auto grid = open_catalog(app, host);
+        const auto combo = GetDlgItem(grid, 320);
+        CHECK(SendMessageW(combo, CB_GETITEMDATA, 1, 0) == -2);
+        CHECK(SendMessageW(combo, CB_SETCURSEL, 1, 0) == 1);
+        CHECK(PostMessageW(grid, WM_COMMAND, MAKEWPARAM(320, CBN_SELCHANGE), reinterpret_cast<LPARAM>(combo)));
+        const auto tiles = GetDlgItem(grid, 313);
+        CHECK(wait_for([&] { return SendMessageW(tiles, LVM_GETITEMCOUNT, 0, 0) == 2; }));
+        const auto grid_items = companion_items(tiles);
+        CHECK(grid_items.size() == 2 && includes(grid_items[0].name, second_name) && includes(grid_items[1].name, first_name));
+        app.exit();
+    }
+    Child restarted(exe, L"--en");
+    restarted.ready();
+    const auto host = open_overview(restarted), list = GetDlgItem(host, 241);
+    CHECK(wait_for([&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0) == 2; }));
+    CHECK(companion_items(list)[0].name == second_name);
+    RECT window{};
+    CHECK(GetWindowRect(host, &window));
+    CHECK(SetWindowPos(host, nullptr, 0, 0, (window.right - window.left) * 3 / 4, window.bottom - window.top,
+        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE));
+    check_dash_center(host, list);
+    restarted.exit();
+    std::cout << "drag_cancel=1 drag_saved=1 keyboard_saved=1 grid_synced=1 restart_order=1 native_labels_hidden=1\n";
+}
+
+void companion_dash_launch(std::wstring_view exe, bool stale) {
+    const auto path = companion_organization();
+    {
+        std::ofstream store(path, std::ios::binary | std::ios::app);
+        store << "F\tA\tMicrosoft.Windows.Explorer\nF\tA\tMicrosoft.WindowsAlarms_8wekyb3d8bbwe!App\n";
+        CHECK(store.good());
+    }
+    Child app(exe, stale ? L"--en --package-check-stale" : L"--en --package-check");
+    app.ready();
+    app.click(103);
+    const auto host = open_overview(app), list = GetDlgItem(host, 241), feedback = GetDlgItem(host, 244);
+    CHECK(wait_for([&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0) == 4; }));
+    companion_focus(host);
+    check_dash_center(host, list);
+    const auto items = companion_items(list);
+    CHECK(items.size() == 4);
+    companion_click(list, items[0].point);
+    CHECK(wait_for([&] { return includes(text(feedback), L"Authorized"); }));
+    overview_key(list, VK_RETURN);
+    CHECK(PostMessageW(list, WM_KEYUP, VK_RETURN, 0));
+    CHECK(app.contains(L"gesture=0 report=0 requests=0"));
+    companion_keys({VK_RETURN});
+    if (stale) {
+        CHECK(app.contains(L"gesture=1 report=1 requests=0 returns=0"));
+        CHECK(wait_for([&] { return includes(text(feedback), L"Open denied"); }));
+    } else {
+        CHECK(app.contains(L"gesture=1 report=1 requests=1 returns=0"));
+        CHECK(wait_for([&] { return includes(text(feedback), L"Error"); }));
+        Sleep(GetDoubleClickTime() + 10);
+        companion_click(list, items[1].point, 2);
+        CHECK(app.contains(L"gesture=2 report=2 requests=1 returns=0"));
+        CHECK(IsWindowEnabled(host));
+        companion_click(list, items[2].point);
+        CHECK(wait_for([&] { return includes(text(feedback), L"no approved launch target"); }));
+        companion_keys({VK_RETURN});
+        companion_click(list, items[3].point);
+        CHECK(wait_for([&] { return includes(text(feedback), L"Press F9"); }));
+        companion_keys({VK_RETURN});
+        CHECK(app.contains(L"gesture=2 report=2 requests=1"));
+        companion_keys({VK_F9});
+        CHECK(wait_for([&] { return includes(text(feedback), L"Authorized"); }));
+        const auto grid = open_catalog(app, host);
+        overview_key(GetDlgItem(grid, 313), VK_ESCAPE);
+        CHECK(wait_for([&] { return !IsWindow(grid) && SendMessageW(list, LVM_GETITEMCOUNT, 0, 0) == 4; }));
+        companion_focus(host);
+        companion_click(list, companion_items(list)[3].point);
+        CHECK(wait_for([&] { return includes(text(feedback), L"Press F9"); }));
+        RECT bounds{};
+        CHECK(GetWindowRect(host, &bounds));
+        CHECK(SetWindowPos(host, nullptr, 0, 0, MulDiv(500, GetDpiForWindow(host), 96), bounds.bottom - bounds.top,
+            SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE));
+        CHECK(wait_for([&] { return IsWindowVisible(GetDlgItem(host, 243)); }));
+        click_own(host, 243);
+        CHECK(wait_for([&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0) == 1; }));
+        CHECK(companion_items(list)[0].name == items[3].name);
+        click_own(host, 242);
+        CHECK(wait_for([&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0) == 3; }));
+        companion_click(list, companion_items(list)[0].point);
+        CHECK(wait_for([&] { return includes(text(feedback), L"Authorized"); }));
+        INPUT chord[4]{};
+        for (int i = 0; i < 4; ++i) {
+            chord[i].type = INPUT_KEYBOARD;
+            chord[i].ki.wVk = i < 2 ? VK_RETURN : VK_ESCAPE;
+            if (i % 2) chord[i].ki.dwFlags = KEYEVENTF_KEYUP;
+        }
+        CHECK(SendInput(4, chord, sizeof(INPUT)) == 4);
+        CHECK(wait_for([&] { return app.overviews().empty(); }));
+        CHECK(app.contains(L"gesture=3 report=3 requests=0 returns=0"));
+    }
+    if (stale) CHECK(IsWindowEnabled(host));
+    app.exit();
+    std::cout << "dash_direct=1 stale=" << stale << " native_open_calls=0\n";
 }

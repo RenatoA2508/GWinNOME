@@ -8,6 +8,8 @@
 
 namespace gwin::ui {
 
+class FavoritesDash;
+
 class ApplicationGrid {
 public:
     using Back = void (*)(void*);
@@ -15,15 +17,20 @@ public:
         : library_(library), owner_(owner), back_(back), changed_(changed) {}
     ~ApplicationGrid() { close(); }
 
-    bool open(HWND parent, bool spanish, std::wstring_view query = {},
-              const std::optional<catalog::Identity>& favorite = {});
+    bool open(HWND parent, bool spanish, std::wstring_view query = {});
     void close();
-    void begin_overview(HWND anchor);
+    void begin_overview(HWND anchor, FavoritesDash&);
     void end_overview();
+    void leave_dash();
+    void dash_selection_changed();
+    bool dash_input(const MSG& msg);
+    bool move_favorite(catalog::Generation, const catalog::Identity&, const catalog::Identity&);
     void dash_icons(int pixels, std::vector<std::size_t> slots);
     bool watching_catalog() const { return anchor_ != nullptr; }
     static constexpr UINT_PTR deadline_timer = 7;
+    static constexpr UINT_PTR launch_timer = 8;
     void catalog_timer();
+    void launch_tick();
     bool keyboard(MSG&);
     void language(bool spanish);
     void complete(windows::CatalogResult);
@@ -86,6 +93,7 @@ private:
     std::vector<catalog::Identity> visible_identities() const;
     bool visible_selection() const;
     launch::Context launch_context() const;
+    HWND launch_surface() const;
     void launch_status();
     bool launch_input(const MSG&);
     void launch_request();
@@ -110,6 +118,7 @@ private:
     void* owner_;
     Back back_, changed_;
     HWND anchor_{};
+    FavoritesDash* dash_{};
     std::vector<std::size_t> dash_slots_;
     int dash_pixels_{};
     HWND window_{}, back_button_{}, refresh_button_{}, search_label_{}, search_{}, list_{}, status_{},
@@ -160,6 +169,7 @@ private:
     std::uint64_t surface_epoch_{}, selection_epoch_{}, gesture_{};
     Tick permit_deadline_{}, outcome_deadline_{};
     WPARAM launch_press_{};
+    POINT dash_press_origin_{};
     long long issue_us_{}, consume_us_{};
 };
 

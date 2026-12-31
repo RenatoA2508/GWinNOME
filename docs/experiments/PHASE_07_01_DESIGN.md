@@ -1,5 +1,7 @@
 # 07.1 · Diseño de Top Bar y Dash
 
+Este documento recoge la primera entrega. [07.1-B](PHASE_07_01_B_DESIGN.md) describe la interacción vigente del Dash y la ampliación autorizada por D254.
+
 [Mandato D245–D252](PHASE_07_01_OWNER_MANDATE.md) · [ADR 0028 Proposed](../adr/0028-companion-top-bar-and-dash.md) · [Validación](PHASE_07_01_RESULTS.md)
 
 ## Top Bar

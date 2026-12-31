@@ -84,7 +84,7 @@ bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spa
     metrics_.ready = elapsed(start);
     entry_->sync_previews();
     if (!visible()) return false;
-    if (entry_->dash_) grid_.begin_overview(inspector);
+    if (entry_->dash_) grid_.begin_overview(inspector, *entry_->dash_);
     for (const auto& host : hosts_) UpdateWindow(host->host_);
     return visible();
 }
@@ -158,16 +158,16 @@ void OverviewController::sync_dash() {
     grid_.dash_icons(dash.icon_pixels(), std::move(slots));
 }
 
-void OverviewController::open_applications(OverviewHost& host, std::wstring_view query,
-                                            const std::optional<catalog::Identity>& favorite) {
+void OverviewController::open_applications(OverviewHost& host, std::wstring_view query) {
     const auto snapshot = state_.snapshot();
     if (grid_host_ || snapshot->safe || !host.available() || !windows::readable_session()) return;
+    grid_.leave_dash();
     grid_host_ = &host;
     if (interaction_ || pilot_) notify(OverviewIntent::applications);
     if (preview_host_) preview_host_->clear_previews();
     if (!visible()) return;
     for (const auto& surface : hosts_) EnableWindow(surface->host_, FALSE);
-    if (!grid_.open(host.host_, host.spanish_, query, favorite)) { back_from_applications(); return; }
+    if (!grid_.open(host.host_, host.spanish_, query)) { back_from_applications(); return; }
     if (!query.empty()) SetWindowTextW(host.search_, L"");
 }
 
@@ -180,7 +180,7 @@ void OverviewController::back_from_applications() {
     for (const auto& surface : hosts_) EnableWindow(surface->host_, TRUE);
     grid_.close();
     grid_host_ = nullptr;
-    if (visible() && entry_->dash_) grid_.begin_overview(GetWindow(host.host_, GW_OWNER));
+    if (visible() && entry_->dash_) grid_.begin_overview(GetWindow(host.host_, GW_OWNER), *entry_->dash_);
     if (restore_focus && visible()) {
         SetActiveWindow(host.host_);
         if (GetActiveWindow() == host.host_) SetFocus(focus);

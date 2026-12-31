@@ -1,5 +1,10 @@
 # Changelog
 
+## 07.1-B · Dash Functional and UX Refinement
+
+- Centered the compact Dash, retained native accessible names and tooltips, and added pointer and keyboard favorites reordering with the existing organization store.
+- Added direct launch gestures from Dash under the existing experimental 06.2 authority, shared permit and explicit review rules. Applications continues to open the Grid separately.
+
 ## 2026-12-30 · 07.1 Integrated Top Bar and Dash
 
 - Bound Application Grid control updates to the active native window. Added a repeated Grid and Overview lifetime regression and restored the owner-confirmed mapping of D245–D252. [Directed correction](docs/experiments/PHASE_07_01_RESULTS.md#corrección-dirigida-de-ciclo-de-vida).

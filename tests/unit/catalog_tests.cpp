@@ -102,6 +102,12 @@ void dash() {
     CHECK(!model.select(expired, rows.front()) && model.select(current, rows.front()));
     model.clear_selection();
     CHECK(!model.selection() && favorite_rows(*model.snapshot(), order) == rows);
+    Organization preferences;
+    CHECK(preferences.toggle(order[0]) && preferences.toggle(order[1]) && preferences.toggle(order[3]));
+    CHECK(preferences.relocate(true, {order[0], order[3]}, 0, 1, true));
+    CHECK((preferences.favorites() == std::vector<Identity>{order[3], order[1], order[0]}));
+    CHECK(!preferences.relocate(true, {order[3], order[2]}, 0, 1, true));
+    CHECK((preferences.favorites() == std::vector<Identity>{order[3], order[1], order[0]}));
 }
 
 void organization() {

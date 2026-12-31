@@ -11,6 +11,7 @@ constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233,
     evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237, search_id = 238;
 constexpr UINT show_search = WM_APP + 19;
+constexpr UINT dash_capture = WM_APP + 20;
 constexpr UINT_PTR preview_timer = 1;
 constexpr UINT preview_refresh = WM_APP + 1;
 
@@ -150,7 +151,7 @@ bool OverviewHost::controls() {
         if (!assessment_) return false;
     }
     if (!status_ || !previous_ || !next_ || !exit_ || !applications_ || !search_ || !search_label_) return false;
-    if (dash_ && !dash_->create(host_)) return false;
+    if (dash_ && !dash_->create(host_, applications_)) return false;
     initialize_edit_field(search_, catalog::query_limit);
     if (!SetWindowSubclass(search_, search_control, 1, reinterpret_cast<DWORD_PTR>(this))) return false;
     const bool enabled = !owner_.state_.snapshot()->safe;
@@ -266,12 +267,11 @@ bool OverviewHost::layout(size_t number) {
         MoveWindow(search_label_, std::max(0L, search_left - pixel(59)), pixel(10), pixel(54), pixel(22), TRUE);
         MoveWindow(search_, search_left, pixel(5), search_width, pixel(26), TRUE);
         const auto dash_top = std::max(0L, client.bottom - pixel(reserved));
-        MoveWindow(applications_, std::max(0L, client.right - pixel(134)), dash_ ? dash_top + pixel(40) : pixel(5),
-                   pixel(122), pixel(30), TRUE);
         if (dash_) {
+            owner_.grid_.dash_selection_changed();
             dash_->layout(client.right, dash_top, dpi_);
             if (visible()) owner_.sync_dash();
-        }
+        } else MoveWindow(applications_, std::max(0L, client.right - pixel(134)), pixel(5), pixel(122), pixel(30), TRUE);
         MoveWindow(previous_, pixel(12), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(next_, pixel(152), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(exit_, right, bottom, pixel(153), pixel(30), TRUE);
@@ -468,6 +468,27 @@ void OverviewHost::turn_page(bool next) {
 
 bool OverviewHost::keyboard(MSG& message) {
     if (!visible() || (message.hwnd != host_ && !IsChild(host_, message.hwnd))) return false;
+    if (dash_ && !owner_.grid_host_) {
+        if (dash_->dragging() && message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE) {
+            dash_->cancel_drag();
+            return true;
+        }
+        if (dash_->keyboard_target(message.hwnd)) {
+            if (message.message == WM_LBUTTONDBLCLK && dash_->recent_drag()) {
+                auto down = message;
+                down.message = WM_LBUTTONDOWN;
+                DispatchMessageW(&down);
+                return true;
+            }
+            if (message.message == WM_KEYDOWN && GetKeyState(VK_CONTROL) < 0 &&
+                (message.wParam == VK_LEFT || message.wParam == VK_RIGHT)) {
+                if (const auto move = dash_->key_move(owner_.library_, message.wParam == VK_LEFT ? -1 : 1))
+                    owner_.grid_.move_favorite(move->generation, move->from, move->to);
+                return true;
+            }
+        }
+        if (owner_.grid_.dash_input(message)) return true;
+    }
     if (message.message == WM_CHAR && message.hwnd != search_ && message.wParam > 32 && message.wParam < 0xd800 &&
         message.wParam != 127 && IsWindowEnabled(search_) && GetForegroundWindow() == host_ &&
         GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_MENU) >= 0) {
@@ -513,11 +534,6 @@ bool OverviewHost::keyboard(MSG& message) {
             break;
         case VK_RETURN:
             if (it != buttons_.end()) { owner_.select(*this, slot); return true; }
-            if (dash_ && dash_->keyboard_target(message.hwnd)) {
-                if (!(message.lParam & (1LL << 30)) && GetForegroundWindow() == host_)
-                    if (const auto favorite = dash_->selected(owner_.library_)) owner_.open_applications(*this, {}, favorite);
-                return true;
-            }
             if (message.hwnd == applications_) {
                 if (!(message.lParam & (1LL << 30))) owner_.open_applications(*this);
                 return true;
@@ -591,7 +607,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     switch (msg) {
     case WM_DESTROY:
         destroying_ = true;
-        if (dash_) dash_->detach();
+        if (dash_) { owner_.grid_.leave_dash(); dash_->detach(); }
         dash_.reset();
         return 0;
     case WM_CREATE:
@@ -602,7 +618,10 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         else if (visible()) relayout(page_.number);
         return 0;
     case WM_ACTIVATE:
-        if (LOWORD(w) == WA_INACTIVE) clear_previews();
+        if (LOWORD(w) == WA_INACTIVE) {
+            if (dash_) { dash_->cancel_drag(); owner_.grid_.dash_selection_changed(); }
+            clear_previews();
+        }
         else if (preview_layout_) PostMessageW(host_, preview_refresh, 0, 0);
         return 0;
     case preview_refresh: sync_previews(); return 0;
@@ -612,8 +631,37 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     case WM_SHOWWINDOW:
         if (!w) clear_previews();
         return 0;
+    case dash_capture:
+        if (dash_ && dash_->dragging()) {
+            POINT cursor{};
+            if (GetKeyState(VK_LBUTTON) < 0 && GetForegroundWindow() == host_ && GetCursorPos(&cursor)) {
+                SetCapture(host_);
+                if (GetCapture() == host_) dash_->drag_over(cursor);
+                else dash_->cancel_drag();
+            }
+            else dash_->cancel_drag();
+        }
+        return 0;
+    case WM_CAPTURECHANGED: case WM_CANCELMODE:
+        if (dash_) dash_->cancel_drag();
+        break;
+    case WM_MOUSEMOVE:
+        if (dash_ && dash_->dragging()) {
+            POINT point{GET_X_LPARAM(l), GET_Y_LPARAM(l)};
+            if (ClientToScreen(host_, &point)) dash_->drag_over(point);
+            return 0;
+        }
+        break;
     case WM_LBUTTONUP: {
         const auto x = GET_X_LPARAM(l), y = GET_Y_LPARAM(l);
+        if (dash_ && dash_->dragging()) {
+            POINT point{x, y};
+            if (ClientToScreen(host_, &point)) {
+                if (const auto move = dash_->drop(owner_.library_, point))
+                    owner_.grid_.move_favorite(move->generation, move->from, move->to);
+            } else dash_->cancel_drag();
+            return 0;
+        }
         const int edge = MulDiv(5, dpi_, 96);
         for (size_t i = 0; i < page_.slots.size(); ++i) {
             const auto& box = buttons_[i].content;
@@ -656,6 +704,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     }
     case WM_DRAWITEM: {
         const auto& item = *reinterpret_cast<DRAWITEMSTRUCT*>(l);
+        if (dash_ && dash_->draw_insertion(item)) return TRUE;
         if (w < first_card || w >= first_card + buttons_.size()) break;
         const auto& button = buttons_[w - first_card];
         if (item.hwndItem != button.window || !button.window) break;
@@ -683,7 +732,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         if (HIWORD(w) != BN_CLICKED || !l || !visible() || owner_.grid_host_) break;
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
-        if (dash_ && dash_->page(button)) owner_.sync_dash();
+        if (dash_ && dash_->page(button)) { owner_.grid_.dash_selection_changed(); owner_.sync_dash(); }
         else if (id == exit_id && button == exit_) owner_.close();
         else if (id == applications_id && button == applications_) owner_.open_applications(*this);
         else if (id == evaluate_id && button == evaluate_) owner_.notify(OverviewIntent::evaluate);
@@ -697,13 +746,26 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
                  button == buttons_[id - first_card].window) owner_.select(*this, id - first_card);
         return 0;
     }
-    case WM_NOTIFY:
-        if (dash_ && l && available() && !owner_.grid_host_ && GetForegroundWindow() == host_ &&
-            dash_->invoke(*reinterpret_cast<const NMHDR*>(l))) {
-            if (const auto favorite = dash_->selected(owner_.library_)) owner_.open_applications(*this, {}, favorite);
-            return 0;
+    case WM_NOTIFY: {
+        const auto* event = reinterpret_cast<const NMHDR*>(l);
+        if (!dash_ || !event || !dash_->keyboard_target(event->hwndFrom)) break;
+        if (event->code == LVN_GETINFOTIPW) {
+            dash_->info_tip(*reinterpret_cast<NMLVGETINFOTIPW*>(l));
+        } else if (!dash_->updating()) {
+            if (event->code == LVN_ITEMCHANGED) {
+                const auto& item = *reinterpret_cast<const NMLISTVIEW*>(l);
+                if ((item.uChanged & LVIF_STATE) && ((item.uOldState ^ item.uNewState) & (LVIS_SELECTED | LVIS_FOCUSED)))
+                    owner_.grid_.dash_selection_changed();
+            } else if (event->code == NM_KILLFOCUS) {
+                owner_.grid_.dash_selection_changed();
+            } else if (event->code == LVN_BEGINDRAG && available() && GetForegroundWindow() == host_ &&
+                       dash_->begin_drag(reinterpret_cast<const NMLISTVIEW*>(l)->iItem)) {
+                owner_.grid_.dash_selection_changed();
+                if (!PostMessageW(host_, dash_capture, 0, 0)) dash_->cancel_drag();
+            }
         }
-        break;
+        return 0;
+    }
     case show_search: {
         search_posted_ = false;
         if (composing_ || owner_.grid_host_ || !visible() || GetFocus() != search_) return 0;

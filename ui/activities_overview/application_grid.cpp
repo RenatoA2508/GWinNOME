@@ -1,5 +1,6 @@
 #include "application_grid.hpp"
 #include "edit_field.hpp"
+#include "favorites_dash.hpp"
 
 #include <oleacc.h>
 #include <shellapi.h>
@@ -17,15 +18,13 @@ constexpr int back_id = 310, refresh_id = 311, search_id = 312, list_id = 313, f
               previous_id = 315, next_id = 316, status_id = 317, open_id = 318, launch_status_id = 319;
 constexpr UINT apply_search = WM_APP + 1;
 constexpr UINT take_drag_capture = WM_APP + 2;
-constexpr UINT_PTR launch_timer = 2;
 constexpr std::size_t max_page = 32, icon_cache_limit = 64;
 constexpr int cell_width = 145, cell_height = 95;
 using Clock = std::chrono::steady_clock;
 
 }
 
-bool ApplicationGrid::open(HWND parent, bool spanish, std::wstring_view query,
-                           const std::optional<catalog::Identity>& favorite) {
+bool ApplicationGrid::open(HWND parent, bool spanish, std::wstring_view query) {
     if (window_) return false;
     ++surface_epoch_;
     const INITCOMMONCONTROLSEX common{sizeof(common), ICC_LISTVIEW_CLASSES};
@@ -48,23 +47,9 @@ bool ApplicationGrid::open(HWND parent, bool spanish, std::wstring_view query,
         bounds.bottom - bounds.top, parent, nullptr, instance, this);
     if (!created) return false;
     load_organization();
-    bool selected{};
-    if (const auto& snapshot = library_.model.snapshot(); favorite && snapshot && !library_.model.pending() &&
-        !library_.unavailable && snapshot->coverage != catalog::Coverage::unavailable) {
-        const auto found = std::ranges::find(snapshot->entries, *favorite, &catalog::Entry::identity);
-        if (found != snapshot->entries.end()) {
-            favorites_view_ = true;
-            selected = library_.model.select(snapshot->generation,
-                static_cast<std::size_t>(found - snapshot->entries.begin()));
-        }
-    }
     language(spanish);
     ShowWindow(window_, SW_SHOWNORMAL);
-    if (selected) {
-        organization_lists();
-        search(true);
-    }
-    SetFocus(selected ? list_ : search_);
+    SetFocus(search_);
     if (overview_search_) {
         const std::wstring initial(query);
         SetWindowTextW(search_, initial.c_str());
@@ -86,7 +71,7 @@ void ApplicationGrid::retire_visit() {
     withdraw_index();
     overview_search_ = false;
     launch_outcome_ = {};
-    KillTimer(window_, launch_timer);
+    if (anchor_) KillTimer(anchor_, launch_timer);
     if (library_.model.pending() || library_.organization.favorites().empty()) library_.model.close();
     reset_catalog_work();
     if (library_.organization.favorites().empty()) {
@@ -123,13 +108,17 @@ void ApplicationGrid::load_organization() {
     }
 }
 
-void ApplicationGrid::begin_overview(HWND anchor) {
+void ApplicationGrid::begin_overview(HWND anchor, FavoritesDash& dash) {
     anchor_ = anchor;
+    dash_ = &dash;
+    ++surface_epoch_;
+    ++selection_epoch_;
     load_organization();
     refresh_dash();
 }
 
 void ApplicationGrid::end_overview() {
+    leave_dash();
     close();
     reset_catalog_work();
     anchor_ = nullptr;
@@ -140,6 +129,27 @@ void ApplicationGrid::end_overview() {
     library_.unavailable = false;
     dash_slots_.clear();
     dash_pixels_ = 0;
+}
+
+void ApplicationGrid::leave_dash() {
+    if (!dash_) return;
+    dash_->cancel_drag();
+    dash_ = nullptr;
+    revoke_launch();
+    launcher_.clear_reviews();
+    launch_outcome_ = {};
+    if (anchor_) KillTimer(anchor_, launch_timer);
+}
+
+void ApplicationGrid::dash_selection_changed() {
+    if (!dash_) return;
+    ++selection_epoch_;
+    revoke_launch();
+    launch_status();
+}
+
+bool ApplicationGrid::dash_input(const MSG& msg) {
+    return dash_ && !dash_->dragging() && launch_input(msg);
 }
 
 void ApplicationGrid::reset_catalog_work() {
@@ -160,6 +170,7 @@ void ApplicationGrid::dash_icons(int pixels, std::vector<std::size_t> slots) {
     dash_pixels_ = pixels;
     dash_slots_ = std::move(slots);
     if (!window()) schedule();
+    launch_status();
 }
 
 HWND ApplicationGrid::control(const wchar_t* type, DWORD style, int id, DWORD extended) {
@@ -461,6 +472,12 @@ void ApplicationGrid::refresh() {
         revoke_launch();
         if (!launcher_.busy()) launch_outcome_ = {};
     }
+    if (dash_) {
+        dash_->cancel_drag();
+        revoke_launch();
+        launcher_.clear_reviews();
+        if (!launcher_.busy()) launch_outcome_ = {};
+    }
     refresh_queued_ = library_.model.request();
     library_.unavailable = false;
     deadline_ = Clock::now() + std::chrono::seconds(3);
@@ -554,7 +571,8 @@ void ApplicationGrid::complete(windows::CatalogResult result) {
         if (!library_.unavailable) {
             library_.icons.clear();
             icons_blocked_ = false;
-            if (window()) launcher_.discover(library_.model.snapshot()->generation);
+            if (window() || (dash_ && !library_.organization.favorites().empty()))
+                launcher_.discover(library_.model.snapshot()->generation);
         }
         search(true);
     } else {
@@ -624,9 +642,14 @@ void ApplicationGrid::update_icons() {
     }
 }
 
+HWND ApplicationGrid::launch_surface() const {
+    return dash_ ? dash_->surface() : window();
+}
+
 launch::Context ApplicationGrid::launch_context() const {
     const auto& snapshot = library_.model.snapshot();
-    const auto item = row_index(ListView_GetNextItem(list_, -1, LVNI_SELECTED));
+    const auto favorite = dash_ ? dash_->selected(library_) : std::nullopt;
+    const auto item = window() ? row_index(ListView_GetNextItem(list_, -1, LVNI_SELECTED)) : std::nullopt;
     DWORD session{};
     ProcessIdToSessionId(GetCurrentProcessId(), &session);
     const auto generation = snapshot ? snapshot->generation : 0;
@@ -634,25 +657,31 @@ launch::Context ApplicationGrid::launch_context() const {
         if (identity == windows::launch_fixture_identity) return launch::fixture_target;
         return identity.kind == catalog::IdentityKind::app_model ? launcher_.lookup(identity.value) : launch::Target{};
     };
-    const auto selection = library_.model.selection() ? target(*library_.model.selection()) : launch::Target{};
+    const auto& identity = dash_ ? favorite : library_.model.selection();
+    const auto selection = identity ? target(*identity) : launch::Target{};
+    const bool qualified = launcher_.eligible(selection, generation);
     return {
         generation, surface_epoch_, selection_epoch_, session, selection,
-        snapshot && item ? target(snapshot->entries[*item].identity) : launch::Target{},
-        search_posted_, library_.model.pending() || library_.unavailable, false, false, launcher_.eligible(selection, generation),
-        launcher_.commercial() && launcher_.eligible(selection, generation) ? generation : 0,
+        dash_ ? selection : snapshot && item ? target(snapshot->entries[*item].identity) : launch::Target{},
+        !dash_ && search_posted_, library_.model.pending() || library_.unavailable, false, false,
+        qualified && (!dash_ || dash_->focused()),
+        launcher_.commercial() && qualified ? generation : 0,
         selection.backend
     };
 }
 
 void ApplicationGrid::launch_status() {
-    if (!window() || !launch_status_) return;
+    if (!dash_ && (!window() || !launch_status_)) return;
     using launch::Stage;
     const auto context = launch_context();
     const bool enable = context.eligible() && !launcher_.busy();
     if (enable && launcher_.commercial() && launch_outcome_.stage == Stage::denied) launch_outcome_ = {};
-    if (!enable && GetFocus() == open_button_) SetFocus(list_);
-    EnableWindow(open_button_, enable);
-    auto label = [&](const wchar_t* es, const wchar_t* en) { return spanish_ ? es : en; };
+    if (!dash_) {
+        if (!enable && GetFocus() == open_button_) SetFocus(list_);
+        EnableWindow(open_button_, enable);
+    }
+    const bool spanish = dash_ ? dash_->spanish() : spanish_;
+    auto label = [&](const wchar_t* es, const wchar_t* en) { return spanish ? es : en; };
     const wchar_t* value{};
     const bool different_row = launcher_.commercial() && !launcher_.busy() && launch_report_.target.slot &&
         launch_report_.target != context.selected;
@@ -695,14 +724,24 @@ void ApplicationGrid::launch_status() {
             case Availability::unavailable:
                 value = label(L"Resolución temporalmente indisponible.", L"Resolution temporarily unavailable."); break;
             case Availability::eligible:
-                value = launcher_.reviewable(context.selected, context.generation) ?
+                value = dash_ ? label(L"Autorizada. Intro o doble clic para abrir.", L"Authorized. Enter or double-click to open.") :
+                    launcher_.reviewable(context.selected, context.generation) ?
                     label(L"Autorizada. Abrir o F9 para retirar.", L"Approved. Open or press F9 to withdraw.") :
                     label(L"Aplicación autorizada. Pulsa Abrir.", L"Application authorized. Press Open."); break;
             default: value = label(L"La selección no tiene un destino acreditado.",
                                    L"The selection has no approved launch target.");
             }
-        } else if (!enable) value = label(L"Selecciona el fixture visible para abrirlo.", L"Select the visible fixture to open it.");
+        } else if (dash_) value = label(L"La favorita no tiene un destino acreditado.", L"This favorite has no approved launch target.");
+        else if (!enable) value = label(L"Selecciona el fixture visible para abrirlo.", L"Select the visible fixture to open it.");
         else value = label(L"Fixture autorizado. Pulsa Abrir.", L"Fixture authorized. Press Open.");
+    }
+    if (dash_) {
+        std::wstring feedback(value);
+        using Storage = windows::OrganizationStore::Status;
+        if (!organization_saving_ && (organization_status_ == Storage::failed || organization_status_ == Storage::blocked))
+            feedback += label(L"  ·  Orden sin guardar", L"  ·  Order not saved");
+        dash_->feedback(feedback.c_str());
+        return;
     }
     wchar_t previous[128]{};
     GetWindowTextW(launch_status_, previous, ARRAYSIZE(previous));
@@ -713,7 +752,14 @@ void ApplicationGrid::launch_status() {
 }
 
 bool ApplicationGrid::launch_input(const MSG& msg) {
-    const bool card = msg.hwnd == list_ && launcher_.commercial();
+    const auto list = dash_ ? dash_->list_window() : list_;
+    const bool card = msg.hwnd == list && (dash_ || launcher_.commercial());
+    const auto dash_moved = [&] {
+        const auto dpi = GetDpiForWindow(list);
+        return std::abs(msg.pt.x - dash_press_origin_.x) >= GetSystemMetricsForDpi(SM_CXDRAG, dpi) ||
+            std::abs(msg.pt.y - dash_press_origin_.y) >= GetSystemMetricsForDpi(SM_CYDRAG, dpi);
+    };
+    if (dash_ && launch_press_ == VK_LBUTTON + 0x100 && msg.message == WM_MOUSEMOVE && dash_moved()) launch_press_ = 0;
     if (msg.hwnd != open_button_ && !card) {
         if (msg.message == WM_KEYDOWN || msg.message == WM_LBUTTONDOWN) launch_press_ = 0;
         return false;
@@ -734,27 +780,31 @@ bool ApplicationGrid::launch_input(const MSG& msg) {
         (mouse ? input.deviceType == IMDT_MOUSE : input.deviceType == IMDT_KEYBOARD);
     bool in_control = mouse ? WindowFromPoint(msg.pt) == msg.hwnd : GetFocus() == msg.hwnd;
     if (card && in_control) {
-        const int selected = ListView_GetNextItem(list_, -1, LVNI_SELECTED);
+        const int selected = ListView_GetNextItem(list, -1, LVNI_SELECTED);
         if (mouse) {
             LVHITTESTINFO hit{};
             hit.pt = msg.pt;
-            in_control = ScreenToClient(list_, &hit.pt) &&
-                ListView_HitTest(list_, &hit) == selected && (hit.flags & LVHT_ONITEM);
+            in_control = ScreenToClient(list, &hit.pt) &&
+                ListView_HitTest(list, &hit) == selected && (hit.flags & LVHT_ONITEM);
         } else {
-            in_control = selected >= 0 && selected == static_cast<int>(ListView_GetNextItem(list_, -1, LVNI_FOCUSED));
+            in_control = selected >= 0 && selected == static_cast<int>(ListView_GetNextItem(list, -1, LVNI_FOCUSED));
         }
     }
-    const auto context = review ? launch_context() : launch::Context{};
+    const auto context = review || dash_ ? launch_context() : launch::Context{};
     const bool allowed = review ? context.selected == context.visible && !context.query_pending &&
         !context.catalog_pending && launcher_.reviewable(context.selected, context.generation) :
-        IsWindowEnabled(open_button_) != FALSE;
-    const bool valid = explicit_input && in_control && allowed && GetForegroundWindow() == window_;
+        dash_ ? context.eligible() && !launcher_.busy() : IsWindowEnabled(open_button_) != FALSE;
+    const bool valid = explicit_input && in_control && allowed && GetForegroundWindow() == launch_surface();
     const WPARAM action = (mouse ? VK_LBUTTON : msg.wParam) + (card ? 0x100 : 0);
     const bool down = msg.message == WM_KEYDOWN || msg.message == WM_LBUTTONDOWN || msg.message == WM_LBUTTONDBLCLK;
-    if (card && !valid && launch_press_ != action) return false;
+    if (dash_ && mouse && !down && launch_press_ != action) return false;
+    if (card && !valid && launch_press_ != action) return dash_ && (key || msg.message == WM_LBUTTONDBLCLK);
     if (down) {
-        if (!key || !(msg.lParam & (1LL << 30))) launch_press_ = valid ? action : 0;
-    } else if (std::exchange(launch_press_, 0) == action && valid) {
+        if (!key || !(msg.lParam & (1LL << 30))) {
+            launch_press_ = valid ? action : 0;
+            if (dash_ && mouse) dash_press_origin_ = msg.pt;
+        }
+    } else if (std::exchange(launch_press_, 0) == action && valid && (!dash_ || !mouse || !dash_moved())) {
         if (key && !card) SendMessageW(open_button_, BM_SETSTATE, FALSE, 0);
         if (review) {
             if (windows::readable_session()) {
@@ -775,7 +825,8 @@ void ApplicationGrid::launch_request() {
     if (std::exchange(search_posted_, false)) search();
     auto context = launch_context();
     context.locked = !windows::readable_session();
-    context.qualified = context.qualified && GetForegroundWindow() == window_;
+    const auto surface = launch_surface();
+    context.qualified = context.qualified && surface && GetForegroundWindow() == surface;
     const auto since = Clock::now();
     permit_deadline_ = since + std::chrono::seconds(2);
     outcome_deadline_ = {};
@@ -785,10 +836,10 @@ void ApplicationGrid::launch_request() {
     const auto issued = launch_gate_.issue(gesture_, context, permit_deadline_, since);
     issue_us_ = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - since).count();
     if (!issued) launch_outcome_.admit(gesture_, launch::Stage::denied);
-    else if (!SetTimer(window_, launch_timer, 2000, nullptr) ||
-             !launcher_.start(context.selected, context.generation, gesture_, window_, context.session, permit_deadline_)) {
+    else if (!anchor_ || !SetTimer(anchor_, launch_timer, 2000, nullptr) ||
+             !launcher_.start(context.selected, context.generation, gesture_, surface, context.session, permit_deadline_)) {
         launch_gate_.revoke();
-        KillTimer(window_, launch_timer);
+        if (anchor_) KillTimer(anchor_, launch_timer);
         launch_outcome_.admit(gesture_, launch::Stage::error);
     }
     launch_status();
@@ -797,27 +848,42 @@ void ApplicationGrid::launch_request() {
 void ApplicationGrid::revoke_launch() {
     launch_press_ = 0;
     launch_gate_.revoke();
-    if (launcher_.revoke() && launch_outcome_.admit(launch_outcome_.request, launch::Stage::revoked))
-        KillTimer(window_, launch_timer);
+    if (launcher_.revoke() && launch_outcome_.admit(launch_outcome_.request, launch::Stage::revoked) && anchor_)
+        KillTimer(anchor_, launch_timer);
+}
+
+void ApplicationGrid::launch_tick() {
+    if (!anchor_ || !launch_surface() || !launcher_.busy()) { if (anchor_) KillTimer(anchor_, launch_timer); return; }
+    if (launch_outcome_.stage == launch::Stage::pending && Clock::now() >= permit_deadline_) revoke_launch();
+    if (outcome_deadline_ != Tick{}) {
+        const auto left = std::chrono::ceil<std::chrono::milliseconds>(outcome_deadline_ - Clock::now()).count();
+        if (left <= 0 || !SetTimer(anchor_, launch_timer, static_cast<UINT>(left), nullptr)) {
+            launch_outcome_.admit(launch_outcome_.request, launch::Stage::unknown);
+            KillTimer(anchor_, launch_timer);
+        }
+    }
+    launch_status();
 }
 
 void ApplicationGrid::launch_update(std::size_t slot, bool messages_drained) {
     using Stage = launch::Stage;
     using Update = windows::LaunchReport::Update;
     const auto update = launcher_.report(slot);
-    if (window() && library_.model.snapshot() && !library_.model.pending() && !library_.unavailable)
+    if ((window() || (dash_ && !library_.organization.favorites().empty())) && library_.model.snapshot() &&
+        !library_.model.pending() && !library_.unavailable)
         launcher_.discover(library_.model.snapshot()->generation);
     if (!update.gesture) { launch_status(); return; }
     launch_report_ = update;
     const auto& report = launch_report_;
-    if (!window() || !report.gesture || report.gesture != launch_outcome_.request) {
+    const auto surface = launch_surface();
+    if (!surface || !anchor_ || report.gesture != launch_outcome_.request) {
         launch_status();
         return;
     }
     if (report.update == Update::ready) {
         auto context = launch_context();
         context.locked = !windows::readable_session();
-        context.qualified = context.qualified && messages_drained && GetForegroundWindow() == window_;
+        context.qualified = context.qualified && messages_drained && GetForegroundWindow() == surface;
         const auto before = Clock::now();
         const bool consumed = launch_gate_.consume(report.gesture, context, before);
         consume_us_ = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - before).count();
@@ -826,7 +892,7 @@ void ApplicationGrid::launch_update(std::size_t slot, bool messages_drained) {
     if (report.dispatches && launch_outcome_.admit(report.gesture, Stage::dispatched)) {
         outcome_deadline_ = report.dispatched_at + std::chrono::seconds(3);
         const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(outcome_deadline_ - Clock::now()).count();
-        if (remaining <= 0 || !SetTimer(window_, launch_timer, static_cast<UINT>(remaining), nullptr))
+        if (remaining <= 0 || !SetTimer(anchor_, launch_timer, static_cast<UINT>(remaining), nullptr))
             launch_outcome_.admit(report.gesture, Stage::unknown);
     }
     if (report.returns) launch_outcome_.admit(report.gesture, Stage::returned);
@@ -840,7 +906,7 @@ void ApplicationGrid::launch_update(std::size_t slot, bool messages_drained) {
     }
     if (report.finished) {
         launch_gate_.revoke();
-        KillTimer(window_, launch_timer);
+        KillTimer(anchor_, launch_timer);
     }
     launch_status();
 }
@@ -1084,18 +1150,6 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
         return 0;
     case WM_TIMER:
         if (w == index_timer) submit_index();
-        if (w == launch_timer && launcher_.busy()) {
-            if (launch_outcome_.stage == launch::Stage::pending && Clock::now() >= permit_deadline_)
-                revoke_launch();
-            if (outcome_deadline_ != Tick{}) {
-                const auto left = std::chrono::ceil<std::chrono::milliseconds>(outcome_deadline_ - Clock::now()).count();
-                if (left <= 0 || !SetTimer(window_, launch_timer, static_cast<UINT>(left), nullptr)) {
-                    launch_outcome_.admit(launch_outcome_.request, launch::Stage::unknown);
-                    KillTimer(window_, launch_timer);
-                }
-            }
-            launch_status();
-        }
         return 0;
     case WM_ACTIVATE:
         if (LOWORD(w) == WA_INACTIVE) { cancel_drag(); revoke_launch(); }

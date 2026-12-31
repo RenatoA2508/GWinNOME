@@ -1,6 +1,6 @@
 # GWinNOME
 
-**[07.1 · Integrated Top Bar and Dash](docs/experiments/GWinNOME-FASE-07-01-HANDOFF.md)** adds an opt-in Top Bar from Session Inspector and ordered favorites in Activities Overview. Use Enter or double-click to select a favorite in Application Grid. The Top Bar opens without reserving desktop space. [G16 walkthrough](docs/experiments/PHASE_07_01_MANUAL.md).
+**[07.1 · Integrated Top Bar and Dash](docs/experiments/GWinNOME-FASE-07-01-HANDOFF.md)** adds an opt-in Top Bar from Session Inspector and ordered favorites in Activities Overview. The centered Dash supports drag or Ctrl+arrow reordering and direct launch in the qualified 06.2 opt-in mode. The Top Bar opens without reserving desktop space. [G16 walkthrough](docs/experiments/PHASE_07_01_B_MANUAL.md).
 
 **[06.4 · Search Expansion and Consolidation](docs/experiments/GWinNOME-FASE-06-04-HANDOFF.md)** adds direct Activities search, indexed files and settings topics, visible folders and internal drag. [06.4 and Phase 06 are Accepted with Limitations](docs/experiments/PHASE_06_CLOSURE.md). [G16 walkthrough](docs/experiments/PHASE_06_04_MANUAL.md).
 
