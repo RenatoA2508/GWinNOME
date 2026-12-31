@@ -6,4 +6,4 @@ A non-reserving primary-monitor popup opens from the Session Inspector and hands
 
 Alternatives considered were a topmost overlay, which could obstruct native controls, an AppBar reservation, which requires independently verified recovery, and a separate favorite provider or launcher, which would duplicate identity, persistence and lifecycle rules. The selected design trades guaranteed visibility for normal window stacking and uses the existing per-visit lifetime and event loop.
 
-[Technical design](../experiments/PHASE_07_01_DESIGN.md) · [Results and remaining validation](../experiments/PHASE_07_01_RESULTS.md) · [AppBar and Native Tray proposal](../experiments/PHASE_07_02_APPBAR_TRAY_PROPOSAL.md).
+[Technical design](../experiments/PHASE_07_01_DESIGN.md) · [Directed window-lifetime correction](../experiments/PHASE_07_01_RESULTS.md#corrección-dirigida-de-ciclo-de-vida) · [AppBar and Native Tray proposal](../experiments/PHASE_07_02_APPBAR_TRAY_PROPOSAL.md).

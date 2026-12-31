@@ -2,6 +2,7 @@
 
 ## 2026-12-30 · 07.1 Integrated Top Bar and Dash
 
+- Bound Application Grid control updates to the active native window. Added a repeated Grid and Overview lifetime regression and restored the owner-confirmed mapping of D245–D252. [Directed correction](docs/experiments/PHASE_07_01_RESULTS.md#corrección-dirigida-de-ciclo-de-vida).
 - Added a reversible, non-reserving primary-monitor Top Bar with Activities, localized date and clock, observational status, Session Inspector and local close.
 - Added Dash in Activities Overview using ordered persistent favorites and the shared catalog and icon cache. Favorite navigation selects the exact app in Application Grid.
 - Added directed native and portable coverage and documented the proposed future AppBar and Native Tray integration. Phase 07.1 is pending independent audit and physical review.

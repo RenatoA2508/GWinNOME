@@ -4,6 +4,10 @@
 
 namespace gwin::ui {
 
+FavoritesDash::~FavoritesDash() {
+    if (images_) ImageList_Destroy(images_);
+}
+
 bool FavoritesDash::create(HWND parent) {
     parent_ = parent;
     const INITCOMMONCONTROLSEX common{sizeof(common), ICC_LISTVIEW_CLASSES};
@@ -20,6 +24,12 @@ bool FavoritesDash::create(HWND parent) {
     if (!status_ || !list_ || !previous_ || !next_) return false;
     ListView_SetExtendedListViewStyle(list_, LVS_EX_DOUBLEBUFFER | LVS_EX_LABELTIP);
     return true;
+}
+
+void FavoritesDash::detach() {
+    clear_images();
+    parent_ = list_ = status_ = previous_ = next_ = nullptr;
+    pixels_ = 0;
 }
 
 void FavoritesDash::font(HFONT font) {
@@ -117,7 +127,7 @@ std::vector<std::size_t> FavoritesDash::update(const ApplicationLibrary& library
 
 void FavoritesDash::clear_images() {
     if (!images_) return;
-    if (IsWindow(list_)) ListView_SetImageList(list_, nullptr, LVSIL_NORMAL);
+    if (list_) ListView_SetImageList(list_, nullptr, LVSIL_NORMAL);
     ImageList_Destroy(std::exchange(images_, nullptr));
 }
 

@@ -180,7 +180,7 @@ LRESULT CALLBACK TopBar::procedure(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
     if (msg == WM_NCDESTROY && self) {
         if (self->font_) DeleteObject(std::exchange(self->font_, nullptr));
         if (self->background_) DeleteObject(std::exchange(self->background_, nullptr));
-        self->window_ = nullptr;
+        self->window_ = self->activities_ = self->clock_ = self->status_ = self->inspector_ = self->close_ = nullptr;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
         return DefWindowProcW(hwnd, msg, w, l);
     }
@@ -207,7 +207,7 @@ LRESULT TopBar::message(UINT msg, WPARAM w, LPARAM l) {
         return 0;
     case WM_COMMAND: {
         const auto child = reinterpret_cast<HWND>(l);
-        if (HIWORD(w) != BN_CLICKED || GetForegroundWindow() != window_) break;
+        if (!child || HIWORD(w) != BN_CLICKED || GetForegroundWindow() != window_) break;
         if (child == close_) close();
         else if (child == activities_) dispatch_(owner_, BarAction::activities, window_);
         else if (child == inspector_) dispatch_(owner_, BarAction::inspector, window_);

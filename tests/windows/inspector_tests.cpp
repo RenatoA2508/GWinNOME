@@ -20,6 +20,7 @@
 #include <iostream>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <stdexcept>
 #include <string_view>
 
@@ -1543,6 +1544,7 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"catalog-recovery") catalog_recovery(exe);
         else if (test == L"companion-top-bar") companion_top_bar(exe);
         else if (test == L"companion-top-bar-barriers") companion_barriers(exe);
+        else if (test == L"companion-dash-lifetime") companion_dash_lifetime(exe);
         else if (test.starts_with(L"companion-dash")) companion_dash(exe, test);
         else if (test == L"launch-gesture") launch_gesture(exe);
         else if (test == L"launch-revocation") launch_revocation(exe);

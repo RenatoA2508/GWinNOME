@@ -42,7 +42,7 @@ public:
     void index_test_mode(windows::IndexedSearch::TestMode mode) { indexed_.test_mode(mode); }
     std::wstring search_diagnostics() const;
 
-    HWND window() const { return window_; }
+    HWND window() const { return destroying_ ? nullptr : window_; }
     windows::ApplicationSource& source() { return library_.source; }
     std::size_t icon_cache_bytes() const;
 
@@ -51,6 +51,8 @@ private:
     LRESULT message(UINT, WPARAM, LPARAM);
     HWND control(const wchar_t*, DWORD, int, DWORD extended = 0);
     bool create_controls();
+    void retire_visit();
+    void clear_controls();
     void layout();
     void font();
     void search(bool reveal_selection = false);
@@ -121,7 +123,7 @@ private:
     HICON folder_icon_{};
     UINT dpi_{96};
     int icon_pixels_{};
-    bool spanish_{}, rendering_{}, search_posted_{}, icons_blocked_{};
+    bool spanish_{}, rendering_{}, search_posted_{}, icons_blocked_{}, destroying_{};
     catalog::Generation refresh_queued_{};
     std::size_t per_page_{1}, page_{};
     std::uint64_t serial_{}, active_{};

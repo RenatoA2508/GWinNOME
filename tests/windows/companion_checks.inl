@@ -269,3 +269,67 @@ void companion_dash(std::wstring_view exe, std::wstring_view mode) {
     app.exit();
     std::cout << "ordered_favorite_navigation=1 identity_removed_from_dash=1 launch_disabled=1\n";
 }
+
+void companion_dash_lifetime(std::wstring_view exe) {
+    const auto file = companion_organization();
+    const auto saved_favorites = [&] {
+        std::ifstream input(file, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(input), {});
+    };
+    const auto original = saved_favorites();
+    CHECK(!original.empty());
+    Child app(exe, L"--en --simulate-catalog-slow");
+    app.ready();
+
+    const auto close_grid = [&](HWND grid) {
+        const auto status = GetDlgItem(grid, 317), apps = GetDlgItem(grid, 313), search = GetDlgItem(grid, 312);
+        CHECK(status && apps && search);
+        overview_key(apps, VK_ESCAPE);
+        CHECK(wait_for([&] { return !IsWindow(grid) && !IsWindow(status) && !IsWindow(apps) && !IsWindow(search); }));
+    };
+    const auto close_overview = [&](HWND host) {
+        const auto dash = GetDlgItem(host, 241);
+        CHECK(dash);
+        overview_key(GetDlgItem(host, 232), VK_ESCAPE);
+        CHECK(wait_for([&] { return app.overviews().empty() && !IsWindow(dash); }));
+    };
+    const auto two_favorites = [](HWND host) {
+        const auto list = GetDlgItem(host, 241);
+        CHECK(list && wait_for([&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0) == 2; }));
+        return list;
+    };
+
+    auto host = open_overview(app);
+    const auto grid = open_catalog(app, host);
+    CHECK(wait_for([&] { return includes(catalog_status(grid), L"Loading applications"); }));
+    close_grid(grid);
+    CHECK(wait_for([&] { return includes(text(GetDlgItem(host, 240)), L"Unavailable"); }));
+    CHECK(!IsWindowVisible(GetDlgItem(host, 241)));
+    close_overview(host);
+
+    for (int visit = 0; visit < 3; ++visit) {
+        host = open_overview(app);
+        const auto dash = two_favorites(host);
+        auto current = open_catalog(app, host);
+        const auto refresh = GetDlgItem(current, 311);
+        CHECK(refresh);
+        CHECK(wait_for([&] {
+            return !includes(catalog_status(current), L"Loading applications") &&
+                SendMessageW(GetDlgItem(current, 313), LVM_GETITEMCOUNT, 0, 0) > 2;
+        }));
+        CHECK(PostMessageW(current, WM_COMMAND, MAKEWPARAM(311, BN_CLICKED), reinterpret_cast<LPARAM>(refresh)));
+        close_grid(current);
+        CHECK(two_favorites(host) == dash);
+
+        companion_focus(host);
+        overview_key(dash, VK_RETURN);
+        current = find_catalog(app, host);
+        CHECK(wait_for([&] { return text(GetDlgItem(current, 314)) == L"Remove favorite"; }));
+        CHECK(!IsWindowEnabled(GetDlgItem(current, 318)));
+        close_grid(current);
+        close_overview(host);
+        CHECK(saved_favorites() == original);
+    }
+    app.exit();
+    std::cout << "grid_closures=7 overview_closures=4 dash_only_timeout=1 refreshes=3 persisted_favorites_unchanged=1\n";
+}

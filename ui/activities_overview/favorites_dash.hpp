@@ -7,8 +7,12 @@ namespace gwin::ui {
 class FavoritesDash {
 public:
     static constexpr int height = 110;
-    ~FavoritesDash() { clear_images(); }
+    FavoritesDash() = default;
+    ~FavoritesDash();
+    FavoritesDash(const FavoritesDash&) = delete;
+    FavoritesDash& operator=(const FavoritesDash&) = delete;
     bool create(HWND parent);
+    void detach();
     void font(HFONT);
     void layout(int width, int top, UINT dpi);
     std::vector<std::size_t> update(const ApplicationLibrary&, bool spanish);

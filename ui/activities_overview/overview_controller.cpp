@@ -151,7 +151,7 @@ bool OverviewController::keyboard(MSG& message) {
 }
 
 void OverviewController::sync_dash() {
-    if (!visible() || retiring_ || grid_host_ || !entry_ || !entry_->dash_) return;
+    if (!visible() || retiring_ || grid_host_ || !entry_ || !entry_->visible() || !entry_->dash_) return;
     auto& dash = *entry_->dash_;
     if (!dash.icon_pixels()) return;
     auto slots = dash.update(library_, entry_->spanish_);

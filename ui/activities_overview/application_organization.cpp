@@ -238,7 +238,7 @@ void ApplicationGrid::organization_update() {
         library_.organization_loading = false;
         library_.organization_readable = result->status != windows::OrganizationStore::Status::blocked;
         organization_load_us_ = result->elapsed_us;
-        if (window_) {
+        if (window()) {
             organization_lists();
             search(true);
         }
@@ -246,7 +246,7 @@ void ApplicationGrid::organization_update() {
     } else {
         organization_saving_ = false;
         organization_save_us_ = result->elapsed_us;
-        if (window_) status();
+        status();
     }
 }
 

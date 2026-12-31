@@ -2,7 +2,45 @@
 
 Estado de entrega para auditoría independiente y recorrido físico del propietario. [Mandato](PHASE_07_01_OWNER_MANDATE.md) · [Diseño](PHASE_07_01_DESIGN.md) · [Guía G16](PHASE_07_01_MANUAL.md).
 
-## Entorno y pasadas iniciales
+## Corrección dirigida de ciclo de vida
+
+Renato informó que la auditoría independiente sobre `744bec85239963d78aa1dcfd030a42a391451276` obtuvo 16/16 pruebas portables y un dictamen arquitectónico favorable con una observación. `ApplicationGrid::status()` podía intentar escribir en el HWND de una etiqueta ya destruida cuando el Dash iniciaba otro catálogo o expiraba su plazo. Se verificaron también las entradas del catálogo e iconos, organización, índice y reporte de lanzamiento, además de las rutas de destrucción de Overview, Dash y Top Bar. La [tabla original de decisiones](PHASE_07_01_OWNER_MANDATE.md) se restituyó a partir del texto proporcionado por Renato.
+
+El caso nuevo `companion.windows.dash-lifetime` incluye un plazo vencido atendido por Dash con Grid cerrado. Después recorre aperturas de ambos desde la organización persistente, solicita actualizaciones desde el Grid, vuelve al Dash y abre un favorito con el permiso de lanzamiento deshabilitado. Comprueba la destrucción de los controles observados y la conservación byte a byte del archivo de favoritas. El banco utiliza el retraso de catálogo preexistente, ventanas propias y un archivo aislado de preferencias. La prueba no fuerza el reciclaje de valores HWND. El oráculo de ciclo de vida combina la observación nativa con el retiro de referencias comprobado en el código.
+
+```powershell
+. .\scripts\Enter-GWinNOMEDev.ps1
+cmake -S . -B out/phase071-lifetime -G 'Visual Studio 17 2022' -A x64 -DGWIN_CONTROLLED_LAUNCH=OFF
+foreach ($config in 'Release','Debug') {
+    cmake --build out/phase071-lifetime --config $config --target gwinnome gwinnome-activation-check gwin-core-native-tests
+    ctest --test-dir out/phase071-lifetime -C $config -R '^(companion\.windows\.(top-bar|top-bar-barriers|dash|dash-unavailable|dash-stale|dash-lifetime)|catalog\.windows\.(search-slow|organization|recovery)|overview\.windows\.rollback)$' -V
+}
+```
+
+La corrección se verificó en la ASUS ROG Strix G16 con Windows 11 x64 `26300.10251`, sesión estándar interactiva, MSVC 19.44.35230 y SDK 10.0.26100.0. El binario informa la base `744bec8` de la compilación local. Los subárboles de la corrección compilados son `ui` en `8a3bc59ad9ad5e53702f82e7d8be81af4c25fc9c` y `tests` en `bd08adee8fcc3cbdaccf915eeaa639a69f258966`.
+
+| Comprobación Windows x64 | Release | Debug |
+|---|---:|---:|
+| Primera ejecución del caso nuevo | 1/1 | — |
+| Subconjunto dirigido con `companion.windows.dash-lifetime` | 10/10 | 10/10 |
+| `launch.windows.revocation` con el build vinculado existente de 06.2 | 1/1 | 1/1 |
+
+El caso nuevo registró siete cierres de Grid, cuatro cierres de Overview, un vencimiento con solo Dash y tres actualizaciones solicitadas del catálogo por configuración. La comprobación de revocación se limita al banco de prueba existente. La corrección solo ejecutó pruebas Windows. Los resultados portables y las campañas históricas proceden de la entrega anterior o de su auditoría independiente.
+
+### Evidencia actualizada
+
+El archivo `out/phase071-lifetime/GWinNOME-07.1-registros-saneados-actualizados.zip` contiene 44 entradas verificadas. `07.1-inicial/` conserva el contenido cotejado del ZIP anterior y `07.1-correccion/` reúne los registros nuevos y su manifiesto. Se sustituyeron las rutas locales del repositorio y del perfil en las copias nuevas. Los registros originales y binarios permanecen en sus respectivos directorios bajo `out/`.
+
+| Archivo relativo a `out/phase071-lifetime` | SHA-256 |
+|---|---|
+| `GWinNOME-07.1-registros-saneados-actualizados.zip` | `cc72cc77191bf6c60fd0a5152b973d6e919e210742edc520dc60fcecdce4baae` |
+| `evidence-archive/SHA256SUMS` | `2fa577b4b3c4af0df75cceeffc4221c1ba8f135533058e01f44ad5d9299cce6a` |
+| `app/Release/gwinnome.exe` | `dc8ff102d046360a4e9f63f844025076ffac7bfd15acb82b6dd538b932828b72` |
+| `app/Debug/gwinnome.exe` | `89672d5f77ce9c23a279d3df1aa8f820d0ea0a287846f11abbc2c5eb831f56b7` |
+
+## Evidencia de la entrega anterior
+
+### Entorno y pasadas iniciales
 
 ASUS ROG Strix G16 G614PM, Windows 11 x64 build `26300.10251`, sesión estándar interactiva. Visual Studio Build Tools 2022 17.14.47, MSVC 19.44.35230, SDK 10.0.26100.0. Rama `main`, base oficial `9c9c2d0`. La revisión de código de la entrega es `6d42ef60f6c678353e98edfa34cc98c90923b15a`.
 
@@ -18,7 +56,7 @@ En Ubuntu 24.04.4 LTS bajo WSL2, GCC 13.3.0 ejecutó **16/16** casos de catálog
 
 ## Reproducción dirigida
 
-Compilar según la [guía física](PHASE_07_01_MANUAL.md) y generar también el banco portable del catálogo en Release si aún no existe.
+Estos comandos identifican la batería de entrega anterior bajo `out/phase071`. Para la corrección dirigida y la compilación de recorrido, usar los comandos al inicio de este informe y la [guía física](PHASE_07_01_MANUAL.md).
 
 ```powershell
 cmake --build out/phase071 --config Release --target gwinnome-activation-check gwin-core-native-tests gwin-catalog-tests

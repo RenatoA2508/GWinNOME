@@ -108,7 +108,7 @@ bool OverviewHost::placement_current() const {
         ((info.dwFlags & MONITORINFOF_PRIMARY) != 0) == display_.primary;
 }
 
-bool OverviewHost::visible() const { return host_ && owner_.visible(); }
+bool OverviewHost::visible() const { return host_ && !destroying_ && owner_.visible(); }
 bool OverviewHost::available() const { return visible() && IsWindowVisible(host_) && !IsIconic(host_); }
 
 void OverviewHost::destroy() {
@@ -564,6 +564,7 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
     }
     if (message == WM_NCDESTROY && self) {
+        self->dash_.reset();
         self->renderer_.release();
         if (self->font_) DeleteObject(self->font_);
         if (self->background_) DeleteObject(self->background_);
@@ -571,6 +572,7 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
         self->background_ = nullptr;
         self->host_ = self->status_ = self->previous_ = self->next_ = self->exit_ = nullptr;
         self->evaluate_ = self->assessment_ = self->activate_ = nullptr;
+        self->applications_ = self->search_label_ = self->search_ = nullptr;
         self->buttons_ = {};
         self->page_ = {};
         self->client_ = {};
@@ -587,7 +589,11 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
 
 LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     switch (msg) {
-    case WM_DESTROY: dash_.reset(); return 0;
+    case WM_DESTROY:
+        destroying_ = true;
+        if (dash_) dash_->detach();
+        dash_.reset();
+        return 0;
     case WM_CREATE:
         if (!controls()) return -1;
         return layout(0) && !creation_fault_ ? 0 : -1;

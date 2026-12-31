@@ -75,7 +75,11 @@ bool ApplicationGrid::open(HWND parent, bool spanish, std::wstring_view query,
 }
 
 void ApplicationGrid::close() {
-    if (!window_) return;
+    if (const auto hwnd = window()) DestroyWindow(hwnd);
+}
+
+void ApplicationGrid::retire_visit() {
+    destroying_ = true;
     revoke_launch();
     cancel_drag();
     launcher_.clear_reviews();
@@ -96,8 +100,20 @@ void ApplicationGrid::close() {
     open_folder_ = 0;
     favorites_view_ = organization_open_ = searching_ = organization_invalid_ = false;
     clear_images();
+}
+
+void ApplicationGrid::clear_controls() {
+    window_ = back_button_ = refresh_button_ = search_label_ = search_ = list_ = status_ = nullptr;
+    favorite_ = previous_ = next_ = open_button_ = launch_status_ = nullptr;
+    view_label_ = view_ = organize_ = folder_label_ = folder_name_ = folder_add_ = nullptr;
+    folder_rename_ = folder_delete_ = destination_label_ = destination_ = move_app_ = nullptr;
+    move_up_ = move_down_ = folder_up_ = folder_down_ = forget_ = reset_ = nullptr;
+    apps_group_ = file_group_ = files_ = settings_group_ = settings_ = nullptr;
+    if (const auto font = std::exchange(font_, nullptr)) DeleteObject(font);
+    if (const auto images = std::exchange(images_, nullptr)) ImageList_Destroy(images);
     if (const auto icon = std::exchange(folder_icon_, nullptr)) DestroyIcon(icon);
-    DestroyWindow(window_);
+    icon_pixels_ = 0;
+    destroying_ = false;
 }
 
 void ApplicationGrid::load_organization() {
@@ -135,7 +151,7 @@ void ApplicationGrid::reset_catalog_work() {
 }
 
 void ApplicationGrid::refresh_dash() {
-    if (anchor_ && !window_ && !library_.model.snapshot() && !library_.unavailable &&
+    if (anchor_ && !window() && !library_.model.snapshot() && !library_.unavailable &&
         library_.organization_readable && !library_.organization.favorites().empty()) refresh();
     else changed_(owner_);
 }
@@ -143,7 +159,7 @@ void ApplicationGrid::refresh_dash() {
 void ApplicationGrid::dash_icons(int pixels, std::vector<std::size_t> slots) {
     dash_pixels_ = pixels;
     dash_slots_ = std::move(slots);
-    if (!window_) schedule();
+    if (!window()) schedule();
 }
 
 HWND ApplicationGrid::control(const wchar_t* type, DWORD style, int id, DWORD extended) {
@@ -191,7 +207,7 @@ void ApplicationGrid::font() {
 
 void ApplicationGrid::language(bool spanish) {
     spanish_ = spanish;
-    if (!window_) return;
+    if (!window()) return;
     SetWindowTextW(window_, overview_search_ ? (spanish ? L"Búsqueda de actividades" : L"Activities Search") :
         (spanish ? L"Aplicaciones" : L"Applications"));
     update_back_label();
@@ -250,7 +266,7 @@ void ApplicationGrid::layout() {
 }
 
 void ApplicationGrid::search(bool reveal_selection) {
-    if (!window_) return;
+    if (!window()) return;
     const auto start = Clock::now();
     std::array<wchar_t, catalog::query_limit + 1> query{};
     GetWindowTextW(search_, query.data(), static_cast<int>(query.size()));
@@ -397,7 +413,7 @@ void ApplicationGrid::update_actions() {
 }
 
 void ApplicationGrid::status() {
-    if (!status_) return;
+    if (!window() || !status_) return;
     const auto& visible = library_.model.snapshot();
     std::wstring value;
     if (library_.model.pending()) value = spanish_ ? L"Cargando aplicaciones…" : L"Loading applications…";
@@ -439,12 +455,13 @@ void ApplicationGrid::status() {
 }
 
 void ApplicationGrid::refresh() {
-    cancel_drag();
+    if (window()) cancel_drag();
     if (refresh_queued_ || (active_ && !active_icons_)) return;
-    revoke_launch();
-    if (!launcher_.busy()) launch_outcome_ = {};
+    if (window()) {
+        revoke_launch();
+        if (!launcher_.busy()) launch_outcome_ = {};
+    }
     refresh_queued_ = library_.model.request();
-    launch_status();
     library_.unavailable = false;
     deadline_ = Clock::now() + std::chrono::seconds(3);
     if (!SetTimer(anchor_, deadline_timer, 3000, nullptr)) {
@@ -452,6 +469,7 @@ void ApplicationGrid::refresh() {
         return;
     }
     status();
+    launch_status();
     changed_(owner_);
     schedule();
 }
@@ -464,14 +482,15 @@ void ApplicationGrid::schedule() {
         return;
     }
     const auto& snapshot = library_.model.snapshot();
-    const auto pixels = window_ ? icon_pixels_ : dash_pixels_;
-    if (library_.unavailable || icons_blocked_ || !snapshot || !pixels || (window_ && !images_)) return;
+    const bool grid_active = window() != nullptr;
+    const auto pixels = grid_active ? icon_pixels_ : dash_pixels_;
+    if (library_.unavailable || icons_blocked_ || !snapshot || !pixels || (grid_active && !images_)) return;
     if (pixels != library_.icon_pixels) {
         library_.icons.clear();
         library_.icon_pixels = pixels;
     }
     std::vector<std::size_t> slots;
-    if (!window_) {
+    if (!grid_active) {
         for (const auto slot : dash_slots_)
             if (!library_.icon(slot, pixels)) slots.push_back(slot);
     } else for (int item = 0; item < ListView_GetItemCount(list_); ++item) {
@@ -514,7 +533,7 @@ void ApplicationGrid::timeout() {
     active_ = 0;
     refresh_queued_ = 0;
     status();
-    if (window_) launch_status();
+    launch_status();
     changed_(owner_);
 }
 
@@ -535,20 +554,20 @@ void ApplicationGrid::complete(windows::CatalogResult result) {
         if (!library_.unavailable) {
             library_.icons.clear();
             icons_blocked_ = false;
-            if (window_) launcher_.discover(library_.model.snapshot()->generation);
+            if (window()) launcher_.discover(library_.model.snapshot()->generation);
         }
         search(true);
     } else {
         const auto& snapshot = library_.model.snapshot();
         if (!refresh_queued_ && (result.expired || Clock::now() >= result.job.deadline)) icons_blocked_ = true;
         else if (!refresh_queued_ && snapshot && result.job.generation == snapshot->generation &&
-                 result.job.pixels == (window_ ? icon_pixels_ : dash_pixels_)) {
+                 result.job.pixels == (window() ? icon_pixels_ : dash_pixels_)) {
             for (const auto slot : result.job.slots) {
                 const auto found = std::ranges::find(result.icons, slot, &windows::AppIcon::slot);
                 if (library_.icons.size() == icon_cache_limit) library_.icons.pop_front();
                 library_.icons.push_back(found == result.icons.end() ? windows::AppIcon{slot, 0, 0, {}} : std::move(*found));
             }
-            if (window_) update_icons();
+            if (window()) update_icons();
         }
     }
     changed_(owner_);
@@ -568,7 +587,7 @@ std::size_t ApplicationGrid::icon_cache_bytes() const {
 
 void ApplicationGrid::clear_images() {
     if (!images_) return;
-    ListView_SetImageList(list_, nullptr, LVSIL_NORMAL);
+    if (list_) ListView_SetImageList(list_, nullptr, LVSIL_NORMAL);
     ImageList_Destroy(images_);
     images_ = nullptr;
 }
@@ -626,7 +645,7 @@ launch::Context ApplicationGrid::launch_context() const {
 }
 
 void ApplicationGrid::launch_status() {
-    if (!window_ || !launch_status_) return;
+    if (!window() || !launch_status_) return;
     using launch::Stage;
     const auto context = launch_context();
     const bool enable = context.eligible() && !launcher_.busy();
@@ -786,12 +805,12 @@ void ApplicationGrid::launch_update(std::size_t slot, bool messages_drained) {
     using Stage = launch::Stage;
     using Update = windows::LaunchReport::Update;
     const auto update = launcher_.report(slot);
-    if (window_ && library_.model.snapshot() && !library_.model.pending() && !library_.unavailable)
+    if (window() && library_.model.snapshot() && !library_.model.pending() && !library_.unavailable)
         launcher_.discover(library_.model.snapshot()->generation);
     if (!update.gesture) { launch_status(); return; }
     launch_report_ = update;
     const auto& report = launch_report_;
-    if (!window_ || !report.gesture || report.gesture != launch_outcome_.request) {
+    if (!window() || !report.gesture || report.gesture != launch_outcome_.request) {
         launch_status();
         return;
     }
@@ -867,7 +886,7 @@ std::wstring ApplicationGrid::launch_diagnostics(bool spanish) const {
 }
 
 bool ApplicationGrid::keyboard(MSG& msg) {
-    if (!window_ || (msg.hwnd != window_ && !IsChild(window_, msg.hwnd))) return false;
+    if (!window() || (msg.hwnd != window_ && !IsChild(window_, msg.hwnd))) return false;
     if (drag_ && msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE) { cancel_drag(); return true; }
     if (msg.hwnd == list_ && msg.message == WM_LBUTTONDBLCLK &&
         Clock::now() - drag_finished_ < std::chrono::milliseconds(GetDoubleClickTime())) {
@@ -947,17 +966,16 @@ LRESULT CALLBACK ApplicationGrid::procedure(HWND hwnd, UINT msg, WPARAM w, LPARA
         self->window_ = hwnd;
     }
     if (!self) return DefWindowProcW(hwnd, msg, w, l);
+    if (msg == WM_DESTROY) {
+        self->retire_visit();
+        return 0;
+    }
     if (msg == WM_NCDESTROY) {
-        if (self->font_) DeleteObject(self->font_);
-        if (self->images_) ImageList_Destroy(self->images_);
-        self->font_ = nullptr;
-        self->images_ = nullptr;
-        self->window_ = self->list_ = nullptr;
-        self->icon_pixels_ = 0;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+        self->clear_controls();
         return DefWindowProcW(hwnd, msg, w, l);
     }
-    return self->message(msg, w, l);
+    return self->destroying_ ? DefWindowProcW(hwnd, msg, w, l) : self->message(msg, w, l);
 }
 
 LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {

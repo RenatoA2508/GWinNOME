@@ -85,7 +85,7 @@ void ApplicationGrid::submit_index() {
 
 void ApplicationGrid::index_update() {
     auto result = indexed_.take();
-    if (!result || !window_ || !overview_search_ || search_posted_ ||
+    if (!result || !window() || !overview_search_ || search_posted_ ||
         !index_generation_.accepts(result->generation)) return;
     ++index_received_;
     index_pending_ = false;
@@ -96,7 +96,7 @@ void ApplicationGrid::index_update() {
 }
 
 void ApplicationGrid::render_search_groups() {
-    if (!settings_ || !overview_search_) return;
+    if (!window() || !settings_ || !overview_search_) return;
     auto label = [&](const wchar_t* es, const wchar_t* en) { return spanish_ ? es : en; };
     SetWindowTextW(apps_group_, label(L"Aplicaciones", L"Applications"));
     SetWindowTextW(file_group_, label(L"Archivos indexados", L"Indexed files"));
