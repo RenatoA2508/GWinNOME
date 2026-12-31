@@ -6,9 +6,11 @@
 
 ASUS ROG Strix G16 G614PM, Windows x64 `26300.10251`, sesión de consola sin elevación, MSVC 19.44.35230.0 y SDK 10.0.26100.0. El build reutiliza el vínculo G16 de 06.2. WSL2 Ubuntu usa GCC 13.3.0 y C++20. Se conservaron las pruebas existentes de Top Bar, Dash, Grid y admisión de lanzamiento que cubren las superficies afectadas. Los casos de lanzamiento utilizan el sustituto acreditado.
 
-La sesión disponible era la habitual y el ejecutable de Windows Sandbox no estaba disponible. Las pruebas de este expediente preservaron la configuración de Explorer y el área útil. La verificación de lectura empleó la geometría real de la sesión sin solicitar una reserva. La prueba cooperativa empleó eventos privados y un diario temporal aislados.
+En la verificación dirigida inicial, la sesión disponible era la habitual y el ejecutable de Windows Sandbox no estaba disponible. Aquellas pruebas preservaron la configuración de Explorer y el área útil. La verificación de lectura empleó la geometría real de la sesión sin solicitar una reserva. La prueba cooperativa empleó eventos privados y un diario temporal aislados.
 
 Renato comunicó un dictamen favorable de la auditoría independiente de `302d79a` y la reproducción de 3/3 con GCC 14.2 y C++20. La [campaña física dirigida](PHASE_07_02_PHYSICAL_CAMPAIGN.md) quedó preparada para la cuenta estándar de 01D. En la sesión habitual se verificaron el hash del binario, la lectura estable y el rechazo inmediato de la ejecución activa. El recorrido físico requiere el cambio de cuenta y la confirmación de rescate por el operador.
+
+En la cuenta de prueba se confirmó el acceso al rescate. El primer recorrido se detuvo en la observación de alta y el recuperador posterior devolvió 0. Dos lecturas externas confirmaron las áreas útiles originales en ambos monitores. La causa interna sigue pendiente del diario privado. [Detención y custodia](PHASE_07_02_PHYSICAL_FINDINGS.md).
 
 La copia de preparación está en `out/phase072/physical-kit/GWinNOME-07.2-preparacion-fisica.zip`. Se cotejaron sus cinco entradas y las cuatro huellas de archivos. SHA-256 del ZIP `976f24b4597e6e3e98530d518ca52cdd4c8b5eb0a2a9ef9c15617ea7f18a8d1c`. SHA-256 del manifiesto `e2053493f7dc8953e290fef7e44ffb903e2fe1bec02dd396f20989a35e2c0aee`. El lector de resultados físicos verificó tres entradas de un ensayo sintético, clasificó la ejecución incompleta y rechazó una huella externa alterada.
 
@@ -37,8 +39,8 @@ Se verificaron las 13 entradas del ZIP contra sus originales saneados, incluidas
 | Caso | Resultado de este incremento |
 |---|---|
 | Arranque ordinario y seguro | `appbar.windows.off` verifica controles, estado ES/EN y área útil igual a la base. La preparación física rechaza la cuenta habitual antes de iniciar el ejecutable. |
-| Negociación y área útil maximizada | `appbar.geometry` comprueba banda de 42 DIP, borde útil, rectángulo negociado y exclusión de secundarios en el modelo. Alta real y maximización pendientes en entorno desechable. |
-| Retirada y restitución | `appbar.windows.recovery-readback` comprueba dos lecturas reales de la base separadas al menos 250 ms y exclusión por sesión. `appbar.restoration` verifica el reinicio de intervalo si aparece una observación discrepante. Baja de una reserva real pendiente. |
+| Negociación y área útil maximizada | `appbar.geometry` comprueba banda de 42 DIP, borde útil, rectángulo negociado y exclusión de secundarios en el modelo. El recorrido real se detuvo sin observar alta activa. Maximización pendiente. |
+| Retirada y restitución | `appbar.windows.recovery-readback` comprueba dos lecturas reales de la base separadas al menos 250 ms y exclusión por sesión. `appbar.restoration` verifica el reinicio de intervalo si aparece una observación discrepante. Tras el intento físico fallido, el rescate devolvió 0 y las dos áreas útiles coincidieron exactamente con la base. Retirada ordinaria desde una reserva activa pendiente. |
 | Cancelación durante negociación | `appbar.cancellation` verifica el rechazo de generaciones retiradas y prioridad de cancelación y parada. Cancelación dentro de una llamada real a Explorer pendiente. |
 | Journal y recuperación cooperativa | `appbar.windows.journal` verifica etapas, lectura después de escritura y corrupción. `appbar.windows.cooperative` comprueba exclusión de recuperadores, solicitud, confirmación y restitución con un propietario de prueba y la base real. |
 | Caída inesperada y propietario bloqueado | Pendientes con reserva real, incluida terminación confirmada y restitución posterior. |
