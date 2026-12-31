@@ -59,6 +59,7 @@ public:
     bool start(HWND);
     void stop();
     unsigned error() const { return error_; }
+    bool observes_display() const { return power_ != nullptr; }
 
 private:
     HWND window_{};

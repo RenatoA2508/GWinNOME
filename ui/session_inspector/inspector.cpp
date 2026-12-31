@@ -69,9 +69,9 @@ void Inspector::update_font() {
 
 void Inspector::labels() {
     constexpr const wchar_t* en[]{L"&Windows", L"&Monitors", L"&Capabilities", L"&Diagnostics",
-        L"&Refresh (F5)", L"&Español", L"&Safe mode", L"E&xport…", L"C&lose", L"&Activities"};
+        L"&Refresh (F5)", L"&Español", L"&Safe mode", L"E&xport…", L"C&lose", L"&Activities", L"&Top Bar"};
     constexpr const wchar_t* es[]{L"&Ventanas", L"&Monitores", L"&Capacidades", L"&Diagnóstico",
-        L"&Actualizar (F5)", L"&English", L"Modo &seguro", L"E&xportar…", L"Sa&lir", L"Acti&vidades"};
+        L"&Actualizar (F5)", L"&English", L"Modo &seguro", L"E&xportar…", L"Sa&lir", L"Acti&vidades", L"&Barra superior"};
     SetWindowTextW(host_, spanish_ ? L"GWinNOME · Inspector de sesión" : L"GWinNOME · Session Inspector");
     for (size_t i = 0; i < buttons_.size(); ++i) {
         SetWindowTextW(buttons_[i], (spanish_ ? es : en)[i]);
@@ -90,8 +90,8 @@ void Inspector::layout() {
     const int width = std::max(1L, rc.right - 2 * pad);
     for (size_t i = 0; i < buttons_.size(); ++i) {
         const bool top_row = i < 4 || i == 9;
-        const int count = 5;
-        const int column = static_cast<int>(i == 9 ? 4 : top_row ? i : i - 4);
+        const int count = top_row ? 5 : 6;
+        const int column = static_cast<int>(i == 9 ? 4 : i == 10 ? 5 : top_row ? i : i - 4);
         const int span = (width + gap) / count;
         MoveWindow(buttons_[i], pad + column * span, pad + (top_row ? 0 : h + gap),
                    span - gap, h, TRUE);
@@ -111,6 +111,11 @@ void Inspector::activities_available(bool available) {
         if (!available && GetFocus() == buttons_[9]) SetFocus(buttons_[4]);
         EnableWindow(buttons_[9], available);
     }
+}
+
+void Inspector::top_bar_available(bool available) {
+    if (!available && GetFocus() == buttons_[10]) SetFocus(buttons_[4]);
+    if (available != (IsWindowEnabled(buttons_[10]) != FALSE)) EnableWindow(buttons_[10], available);
 }
 
 void Inspector::safe_mode() {
@@ -198,7 +203,7 @@ LRESULT Inspector::message(UINT msg, WPARAM w, LPARAM l) {
             send(Intent::view);
         } else {
             constexpr Intent intents[]{Intent::refresh, Intent::language, Intent::safe_mode,
-                                       Intent::export_diagnostics, Intent::close, Intent::activities};
+                                       Intent::export_diagnostics, Intent::close, Intent::activities, Intent::top_bar};
             send(intents[index - 4]);
         }
         return 0;

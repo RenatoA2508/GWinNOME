@@ -6,7 +6,7 @@
 namespace gwin::ui {
 
 std::size_t ApplicationGrid::folder_count() const {
-    return searching_ || overview_search_ || favorites_view_ || open_folder_ ? 0 : organization_.folders().size();
+    return searching_ || overview_search_ || favorites_view_ || open_folder_ ? 0 : library_.organization.folders().size();
 }
 
 std::size_t ApplicationGrid::tile_count() const { return folder_count() + matches_.size(); }
@@ -21,11 +21,11 @@ std::optional<std::size_t> ApplicationGrid::match_position(int item) const {
 catalog::FolderId ApplicationGrid::folder_tile(int item) const {
     if (item < 0 || static_cast<std::size_t>(item) >= per_page_) return 0;
     const auto at = page_ * per_page_ + static_cast<std::size_t>(item);
-    return at < folder_count() ? organization_.folders()[at].id : 0;
+    return at < folder_count() ? library_.organization.folders()[at].id : 0;
 }
 
 void ApplicationGrid::update_back_label() {
-    const auto* group = organization_.folder(open_folder_);
+    const auto* group = library_.organization.folder(open_folder_);
     SetWindowTextW(back_button_, group && !searching_ ? (spanish_ ? L"Volver a cuadrícula" : L"Back to grid") :
         (spanish_ ? L"Volver a actividades" : L"Back to Activities"));
     if (!overview_search_) {
@@ -36,11 +36,11 @@ void ApplicationGrid::update_back_label() {
 }
 
 void ApplicationGrid::show_folder(catalog::FolderId folder) {
-    if (folder && !organization_.folder(folder)) return;
+    if (folder && !library_.organization.folder(folder)) return;
     open_folder_ = folder;
     favorites_view_ = false;
     organization_invalid_ = false;
-    const auto* group = organization_.folder(folder);
+    const auto* group = library_.organization.folder(folder);
     SetWindowTextW(folder_name_, group ? group->name.c_str() : L"");
     organization_lists();
     search();
@@ -49,7 +49,7 @@ void ApplicationGrid::show_folder(catalog::FolderId folder) {
 
 std::vector<catalog::Identity> ApplicationGrid::visible_identities() const {
     std::vector<catalog::Identity> result;
-    if (const auto& snapshot = model_.snapshot()) {
+    if (const auto& snapshot = library_.model.snapshot()) {
         result.reserve(matches_.size());
         for (const auto row : matches_) result.push_back(snapshot->entries[row].identity);
     }
@@ -66,9 +66,9 @@ int ApplicationGrid::hit_tile(POINT screen) const {
 
 void ApplicationGrid::begin_drag(int item) {
     const auto index = row_index(item);
-    const auto& snapshot = model_.snapshot();
-    if (!index || !snapshot || organization_loading_ || overview_search_ || searching_ || search_posted_ ||
-        model_.pending() || unavailable_ || GetForegroundWindow() != window_) return;
+    const auto& snapshot = library_.model.snapshot();
+    if (!index || !snapshot || library_.organization_loading || overview_search_ || searching_ || search_posted_ ||
+        library_.model.pending() || library_.unavailable || GetForegroundWindow() != window_) return;
     const auto& id = snapshot->entries[*index].identity;
     if (id.kind == catalog::IdentityKind::launch_fixture) return;
     launch_press_ = 0;
@@ -101,8 +101,8 @@ void ApplicationGrid::finish_drag(POINT point) {
     drag_finished_ = started;
     if (drop_item_ >= 0) ListView_SetItemState(list_, std::exchange(drop_item_, -1), 0, LVIS_DROPHILITED);
     if (GetCapture() == window_) ReleaseCapture();
-    const auto& snapshot = model_.snapshot();
-    if (!drag || !snapshot || drag->generation != snapshot->generation || model_.pending() || unavailable_ ||
+    const auto& snapshot = library_.model.snapshot();
+    if (!drag || !snapshot || drag->generation != snapshot->generation || library_.model.pending() || library_.unavailable ||
         search_posted_ || searching_ || GetForegroundWindow() != window_) {
         ++drag_cancellations_;
         return;
@@ -114,10 +114,10 @@ void ApplicationGrid::finish_drag(POINT point) {
     const auto folder = folder_tile(item);
     bool changed{};
     if (folder || (open_folder_ && WindowFromPoint(point) == back_button_))
-        changed = organization_.move_to(drag->item, folder);
+        changed = library_.organization.move_to(drag->item, folder);
     else if (const auto target = match_position(item)) {
         const auto from = static_cast<std::size_t>(source - visible.begin());
-        changed = organization_.relocate(favorites_view_, std::move(visible), from, *target);
+        changed = library_.organization.relocate(favorites_view_, std::move(visible), from, *target);
     }
     if (changed) {
         ++drag_commits_;
@@ -128,7 +128,7 @@ void ApplicationGrid::finish_drag(POINT point) {
 }
 
 void ApplicationGrid::organization_menu(POINT point) {
-    if (overview_search_ || organization_loading_) return;
+    if (overview_search_ || library_.organization_loading) return;
     int item = hit_tile(point);
     if (point.x == -1 && point.y == -1) {
         item = ListView_GetNextItem(list_, -1, LVNI_FOCUSED);
@@ -137,8 +137,8 @@ void ApplicationGrid::organization_menu(POINT point) {
         point = {bounds.left, bounds.bottom};
         ClientToScreen(list_, &point);
     }
-    const auto& snapshot = model_.snapshot();
-    if (!snapshot || item < 0 || search_posted_ || model_.pending()) return;
+    const auto& snapshot = library_.model.snapshot();
+    if (!snapshot || item < 0 || search_posted_ || library_.model.pending()) return;
     const auto generation = snapshot->generation;
     const auto folder = folder_tile(item);
     const auto row = row_index(item);
@@ -153,14 +153,14 @@ void ApplicationGrid::organization_menu(POINT point) {
         add(1, L"Abrir carpeta", L"Open folder");
         add(2, L"Organizar carpeta", L"Organize folder");
     } else {
-        const auto& favorites = organization_.favorites();
+        const auto& favorites = library_.organization.favorites();
         if (std::ranges::find(favorites, *id) == favorites.end()) add(3, L"Marcar favorita", L"Add favorite");
         else add(3, L"Quitar de favoritos", L"Remove favorite");
-        if (organization_.membership(*id)) add(4, L"Mover fuera de carpetas", L"Move outside folders");
-        if (!organization_.folders().empty()) {
+        if (library_.organization.membership(*id)) add(4, L"Mover fuera de carpetas", L"Move outside folders");
+        if (!library_.organization.folders().empty()) {
             const auto rooms = CreatePopupMenu();
             if (rooms) {
-                for (const auto& group : organization_.folders())
+                for (const auto& group : library_.organization.folders())
                     AppendMenuW(rooms, MF_STRING, 100 + group.id, group.name.c_str());
                 if (!AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(rooms),
                     spanish_ ? L"Mover a carpeta" : L"Move to folder")) DestroyMenu(rooms);
@@ -170,14 +170,14 @@ void ApplicationGrid::organization_menu(POINT point) {
     const auto command = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON,
         point.x, point.y, 0, window_, nullptr);
     DestroyMenu(menu);
-    if (!command || !window_ || !model_.snapshot() || generation != model_.snapshot()->generation ||
-        search_posted_ || model_.pending()) return;
+    if (!command || !window_ || !library_.model.snapshot() || generation != library_.model.snapshot()->generation ||
+        search_posted_ || library_.model.pending()) return;
     if (command == 1 || command == 2) {
         show_folder(folder);
         if (command == 2 && !organization_open_) SendMessageW(organize_, BM_CLICK, 0, 0);
     } else if (id) {
-        const auto changed = command == 3 ? organization_.toggle(*id) :
-            organization_.move_to(*id, command == 4 ? 0 : static_cast<catalog::FolderId>(command - 100));
+        const auto changed = command == 3 ? library_.organization.toggle(*id) :
+            library_.organization.move_to(*id, command == 4 ? 0 : static_cast<catalog::FolderId>(command - 100));
         if (changed) organization_changed();
     }
 }

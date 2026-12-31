@@ -17,7 +17,7 @@ OverviewController::~OverviewController() {
     destroy();
 }
 
-bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spanish) {
+bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spanish, HWND origin) {
     if (retiring_) return false;
     if (visible()) {
         if (const auto grid = grid_.window()) {
@@ -32,7 +32,7 @@ bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spa
     }
     if (model_.lifecycle() != Lifecycle::closed) return false;
     MONITORINFO info{sizeof(info)};
-    const auto native = MonitorFromWindow(inspector, MONITOR_DEFAULTTONULL);
+    const auto native = MonitorFromWindow(origin ? origin : inspector, MONITOR_DEFAULTTONULL);
     if (!native || !GetMonitorInfoW(native, &info)) return false;
     const auto display = std::ranges::find_if(snapshot.displays, [&](const MonitorView& d) {
         return d.bounds == rectangle(info.rcMonitor) && d.work == rectangle(info.rcWork);
@@ -57,7 +57,10 @@ bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spa
         if (fail) creation_fault_ = false;
         auto& host = hosts_.emplace_back(std::make_unique<OverviewHost>(
             *this, monitor, fallback, experimental_previews_ && !fallback, spanish, start, fail));
-        if (monitor.identity == entry_id) entry_ = host.get();
+        if (monitor.identity == entry_id) {
+            entry_ = host.get();
+            if (!snapshot.safe) host->dash_.emplace();
+        }
         if (!host->create(inspector)) {
             metrics_.rolled_back = true;
             revoke();
@@ -81,6 +84,7 @@ bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spa
     metrics_.ready = elapsed(start);
     entry_->sync_previews();
     if (!visible()) return false;
+    if (entry_->dash_) grid_.begin_overview(inspector);
     for (const auto& host : hosts_) UpdateWindow(host->host_);
     return visible();
 }
@@ -121,7 +125,7 @@ void OverviewController::destroy() {
     if (retiring_ || model_.lifecycle() == Lifecycle::closed) return;
     retiring_ = true;
     const auto start = now();
-    grid_.close();
+    grid_.end_overview();
     grid_host_ = nullptr;
     if (preview_host_) unbind_previews(*preview_host_);
     for (const auto& host : hosts_) host->destroy();
@@ -146,7 +150,16 @@ bool OverviewController::keyboard(MSG& message) {
     return false;
 }
 
-void OverviewController::open_applications(OverviewHost& host, std::wstring_view query) {
+void OverviewController::sync_dash() {
+    if (!visible() || retiring_ || grid_host_ || !entry_ || !entry_->dash_) return;
+    auto& dash = *entry_->dash_;
+    if (!dash.icon_pixels()) return;
+    auto slots = dash.update(library_, entry_->spanish_);
+    grid_.dash_icons(dash.icon_pixels(), std::move(slots));
+}
+
+void OverviewController::open_applications(OverviewHost& host, std::wstring_view query,
+                                            const std::optional<catalog::Identity>& favorite) {
     const auto snapshot = state_.snapshot();
     if (grid_host_ || snapshot->safe || !host.available() || !windows::readable_session()) return;
     grid_host_ = &host;
@@ -154,7 +167,7 @@ void OverviewController::open_applications(OverviewHost& host, std::wstring_view
     if (preview_host_) preview_host_->clear_previews();
     if (!visible()) return;
     for (const auto& surface : hosts_) EnableWindow(surface->host_, FALSE);
-    if (!grid_.open(host.host_, host.spanish_, query)) { back_from_applications(); return; }
+    if (!grid_.open(host.host_, host.spanish_, query, favorite)) { back_from_applications(); return; }
     if (!query.empty()) SetWindowTextW(host.search_, L"");
 }
 
@@ -167,6 +180,7 @@ void OverviewController::back_from_applications() {
     for (const auto& surface : hosts_) EnableWindow(surface->host_, TRUE);
     grid_.close();
     grid_host_ = nullptr;
+    if (visible() && entry_->dash_) grid_.begin_overview(GetWindow(host.host_, GW_OWNER));
     if (restore_focus && visible()) {
         SetActiveWindow(host.host_);
         if (GetActiveWindow() == host.host_) SetFocus(focus);

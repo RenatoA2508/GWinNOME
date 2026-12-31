@@ -225,9 +225,9 @@ bool ApplicationSource::submit(CatalogJob job, CatalogFault fault) {
     return busy_;
 }
 
-void ApplicationSource::invalidate() {
+void ApplicationSource::invalidate(bool clear_locators) {
     wanted_.store(0);
-    purge_.store(true);
+    if (clear_locators) purge_.store(true);
     if (wake_) SetEvent(wake_.get());
 }
 
@@ -287,6 +287,8 @@ void ApplicationSource::run(CatalogFault fault) {
             }
             if (SUCCEEDED(apartment.code) && fault != CatalogFault::unavailable && !cancelled() && readable_session()) {
                 if (result.job.pixels) source.icons(result, cancelled);
+                else if (fault == CatalogFault::empty)
+                    result.snapshot = catalog::prepare(result.job.generation, catalog::Coverage::complete, {});
                 else source.enumerate(result, cancelled);
             }
         } catch (...) {

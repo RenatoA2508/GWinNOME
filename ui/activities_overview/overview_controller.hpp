@@ -25,7 +25,7 @@ public:
     OverviewController(const OverviewController&) = delete;
     OverviewController& operator=(const OverviewController&) = delete;
 
-    bool open(HWND inspector, const Snapshot&, bool spanish);
+    bool open(HWND inspector, const Snapshot&, bool spanish, HWND origin = nullptr);
     void update(const Snapshot&, bool spanish);
     void revoke();
     bool keyboard(MSG&);
@@ -45,7 +45,9 @@ private:
     void close();
     void destroy();
     void surface_lost();
-    void open_applications(OverviewHost&, std::wstring_view query = {});
+    void open_applications(OverviewHost&, std::wstring_view query = {},
+                           const std::optional<catalog::Identity>& favorite = {});
+    void sync_dash();
     void back_from_applications();
     void topology_changed();
     void select(OverviewHost&, size_t);
@@ -66,8 +68,11 @@ private:
     std::vector<std::unique_ptr<OverviewHost>> hosts_;
     OverviewHost* entry_{};
     OverviewHost* grid_host_{};
-    ApplicationGrid grid_{this, [](void* controller) {
+    ApplicationLibrary library_;
+    ApplicationGrid grid_{library_, this, [](void* controller) {
         static_cast<OverviewController*>(controller)->back_from_applications();
+    }, [](void* controller) {
+        static_cast<OverviewController*>(controller)->sync_dash();
     }};
     OverviewHost* preview_host_{};
     Id previous_destination_{};

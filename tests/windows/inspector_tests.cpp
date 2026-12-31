@@ -549,6 +549,7 @@ void overview_integration(std::wstring_view exe) {
 #include "catalog_checks.inl"
 #include "launch_checks.inl"
 #include "search_checks.inl"
+#include "companion_checks.inl"
 
 void overview_recovery(std::wstring_view exe) {
     auto source = fixture(nullptr, true);
@@ -1540,6 +1541,9 @@ int wmain(int argc, wchar_t** argv) {
         }
         else if (test == L"catalog-organization-drag") catalog_organization_drag(exe);
         else if (test == L"catalog-recovery") catalog_recovery(exe);
+        else if (test == L"companion-top-bar") companion_top_bar(exe);
+        else if (test == L"companion-top-bar-barriers") companion_barriers(exe);
+        else if (test.starts_with(L"companion-dash")) companion_dash(exe, test);
         else if (test == L"launch-gesture") launch_gesture(exe);
         else if (test == L"launch-revocation") launch_revocation(exe);
         else if (test == L"launch-target") launch_target(exe);

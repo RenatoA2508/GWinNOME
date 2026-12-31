@@ -43,4 +43,7 @@ private:
     std::vector<Folder> folders_;
 };
 
+// Indices refer only to this publication. Partial catalogs can supply known rows.
+std::vector<std::size_t> favorite_rows(const Snapshot&, std::span<const Identity> order);
+
 } // namespace gwin::catalog

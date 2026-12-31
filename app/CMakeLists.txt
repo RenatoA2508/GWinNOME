@@ -34,9 +34,10 @@ if(WIN32)
         add_custom_target(gwin-launch-pin DEPENDS "${gwin_launch_pin}")
     endif()
     set(gwin_app_sources main.cpp interaction_diagnostics.cpp ../platform/windows/activation_pilot.cpp ../ui/session_inspector/inspector.cpp
-        ../ui/session_inspector/projection.cpp ../ui/rendering/cards.cpp
+        ../ui/session_inspector/projection.cpp ../ui/rendering/cards.cpp ../ui/top_bar.cpp
         ../ui/activities_overview/overview_host.cpp ../ui/activities_overview/overview_controller.cpp
         ../ui/activities_overview/application_grid.cpp ../ui/activities_overview/application_organization.cpp
+        ../ui/activities_overview/application_library.cpp ../ui/activities_overview/favorites_dash.cpp
         ../ui/activities_overview/search_groups.cpp ../ui/activities_overview/organization_gestures.cpp
         ../platform/windows/controlled_launch.cpp)
     execute_process(COMMAND git rev-parse --short=12 HEAD WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}

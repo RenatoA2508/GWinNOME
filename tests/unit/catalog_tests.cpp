@@ -83,6 +83,27 @@ void generations() {
     CHECK(!model.publish(prepare(sixth, Coverage::complete, {})));
 }
 
+void dash() {
+    const std::vector<Identity> order{{IdentityKind::shell_item, L"same"}, {IdentityKind::app_model, L"retired"},
+        {IdentityKind::launch_fixture, L"fixture"}, {IdentityKind::app_model, L"same"}};
+    Model model;
+    const auto expired = model.request();
+    model.close();
+    const auto current = model.request();
+    CHECK(!model.publish(prepare(expired, Coverage::complete, {row(L"retired", L"Old", L"old", 8)})));
+    CHECK(model.publish(prepare(current, Coverage::partial, {row(L"same", L"A", L"a", 0),
+        row(L"same", L"Z", L"z", 1, IdentityKind::shell_item),
+        row(L"fixture", L"Fixture", L"fixture", 2, IdentityKind::launch_fixture)})));
+    const auto rows = favorite_rows(*model.snapshot(), order);
+    CHECK(rows.size() == 2 && model.snapshot()->entries[rows[0]].identity == order[0] &&
+        model.snapshot()->entries[rows[1]].identity == order[3]);
+    CHECK(favorite_rows(*prepare(current, Coverage::complete, {}), order).empty());
+    CHECK(favorite_rows(*prepare(current, Coverage::unavailable, {}), order).empty());
+    CHECK(!model.select(expired, rows.front()) && model.select(current, rows.front()));
+    model.clear_selection();
+    CHECK(!model.selection() && favorite_rows(*model.snapshot(), order) == rows);
+}
+
 void organization() {
     Model model;
     Organization preferences;
@@ -312,6 +333,7 @@ int main(int argc, char** argv) {
         if (test == "identities") identities();
         else if (test == "generations") generations();
         else if (test == "organization") organization();
+        else if (test == "dash") dash();
         else if (test == "ranking") ranking();
         else if (test == "local-search") local_search();
         else if (test == "launch-permit") launch_permit();

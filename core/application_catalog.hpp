@@ -70,6 +70,7 @@ public:
     bool publish(std::shared_ptr<const Snapshot>);
     void cancel();
     void close();
+    void clear_selection() { selection_.reset(); }
     bool select(Generation, std::size_t);
 
     bool pending() const { return pending_ != 0; }

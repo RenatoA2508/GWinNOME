@@ -1,23 +1,29 @@
 #pragma once
 
-#include "platform/windows/application_source.hpp"
+#include "application_library.hpp"
 #include "platform/windows/controlled_launch.hpp"
-#include "platform/windows/organization_store.hpp"
 #include "platform/windows/indexed_search.hpp"
 
 #include <commctrl.h>
-#include <deque>
 
 namespace gwin::ui {
 
 class ApplicationGrid {
 public:
     using Back = void (*)(void*);
-    ApplicationGrid(void* owner, Back back) : owner_(owner), back_(back) {}
+    ApplicationGrid(ApplicationLibrary& library, void* owner, Back back, Back changed)
+        : library_(library), owner_(owner), back_(back), changed_(changed) {}
     ~ApplicationGrid() { close(); }
 
-    bool open(HWND parent, bool spanish, std::wstring_view query = {});
+    bool open(HWND parent, bool spanish, std::wstring_view query = {},
+              const std::optional<catalog::Identity>& favorite = {});
     void close();
+    void begin_overview(HWND anchor);
+    void end_overview();
+    void dash_icons(int pixels, std::vector<std::size_t> slots);
+    bool watching_catalog() const { return anchor_ != nullptr; }
+    static constexpr UINT_PTR deadline_timer = 7;
+    void catalog_timer();
     bool keyboard(MSG&);
     void language(bool spanish);
     void complete(windows::CatalogResult);
@@ -27,7 +33,7 @@ public:
     HANDLE launch_event(std::size_t slot) const { return launcher_.event(slot); }
     void launch_update(std::size_t slot, bool messages_drained);
     std::wstring launch_diagnostics(bool spanish) const;
-    HANDLE organization_event() const { return store_.event(); }
+    HANDLE organization_event() const { return library_.store.event(); }
     void organization_update();
     std::wstring organization_diagnostics() const;
     bool overview_search() const { return overview_search_; }
@@ -37,7 +43,7 @@ public:
     std::wstring search_diagnostics() const;
 
     HWND window() const { return window_; }
-    windows::ApplicationSource& source() { return source_; }
+    windows::ApplicationSource& source() { return library_.source; }
     std::size_t icon_cache_bytes() const;
 
 private:
@@ -54,12 +60,14 @@ private:
     void status();
     void update_actions();
     void refresh();
+    void load_organization();
+    void refresh_dash();
+    void reset_catalog_work();
     void schedule();
     bool submit(catalog::Generation, int, std::vector<std::size_t> slots = {});
     void timeout();
     void clear_images();
     void update_icons();
-    int add_image(const windows::AppIcon&);
     std::optional<std::size_t> row_index(int item) const;
     std::optional<std::size_t> match_position(int item) const;
     std::size_t tile_count() const;
@@ -96,8 +104,12 @@ private:
     void submit_index();
     static constexpr UINT_PTR index_timer = 4;
 
+    ApplicationLibrary& library_;
     void* owner_;
-    Back back_;
+    Back back_, changed_;
+    HWND anchor_{};
+    std::vector<std::size_t> dash_slots_;
+    int dash_pixels_{};
     HWND window_{}, back_button_{}, refresh_button_{}, search_label_{}, search_{}, list_{}, status_{},
         favorite_{}, previous_{}, next_{}, open_button_{}, launch_status_{};
     HWND view_label_{}, view_{}, organize_{}, folder_label_{}, folder_name_{}, folder_add_{},
@@ -109,17 +121,14 @@ private:
     HICON folder_icon_{};
     UINT dpi_{96};
     int icon_pixels_{};
-    bool spanish_{}, rendering_{}, search_posted_{}, unavailable_{}, icons_blocked_{};
+    bool spanish_{}, rendering_{}, search_posted_{}, icons_blocked_{};
     catalog::Generation refresh_queued_{};
     std::size_t per_page_{1}, page_{};
     std::uint64_t serial_{}, active_{};
     Tick deadline_{};
     bool active_icons_{};
-    catalog::Model model_;
-    catalog::Organization organization_;
-    windows::OrganizationStore store_;
     catalog::FolderId open_folder_{};
-    bool favorites_view_{}, organization_open_{}, organization_loading_{true}, organization_saving_{}, searching_{};
+    bool favorites_view_{}, organization_open_{}, organization_saving_{}, searching_{};
     std::optional<windows::OrganizationStore::Status> organization_status_;
     bool organization_invalid_{}, fixture_favorite_{};
     long long organization_load_us_{}, organization_save_us_{}, projection_us_{};
@@ -141,8 +150,6 @@ private:
     int drop_item_{-1};
     long long drag_update_us_{};
     std::uint64_t drag_commits_{}, drag_cancellations_{}, drag_notifications_{};
-    std::deque<windows::AppIcon> cache_;
-    windows::ApplicationSource source_;
     windows::CatalogFault fault_{};
     windows::ControlledLaunch launcher_;
     launch::Gate launch_gate_;

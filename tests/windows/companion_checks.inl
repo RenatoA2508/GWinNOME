@@ -1,0 +1,271 @@
+HWND top_bar(const Child& app) {
+    HWND candidate{};
+    while ((candidate = FindWindowExW(nullptr, candidate, L"GWinNOME.TopBar", nullptr))) {
+        DWORD pid{};
+        GetWindowThreadProcessId(candidate, &pid);
+        if (pid == app.pid() && IsWindowVisible(candidate)) return candidate;
+    }
+    return nullptr;
+}
+
+HWND show_top_bar(const Child& app) {
+    CHECK(wait_for([&] { return IsWindowEnabled(GetDlgItem(app.window(), 110)); }));
+    app.click(110);
+    CHECK(wait_for([&] { return top_bar(app) != nullptr; }));
+    return top_bar(app);
+}
+
+std::vector<MonitorReading> work_areas() {
+    Scan scan;
+    scan.topology_read = true;
+    const auto result = windows::InventoryReader{}.read(scan);
+    CHECK(result.monitors_complete && !result.monitors.empty());
+    return result.monitors;
+}
+
+void companion_click(HWND expected, POINT point, unsigned count = 1) {
+    POINT original{};
+    CHECK(GetCursorPos(&original) && SetCursorPos(point.x, point.y));
+    struct RestoreCursor { POINT point; ~RestoreCursor() { SetCursorPos(point.x, point.y); } } restore{original};
+    const auto target = WindowFromPoint(point);
+    CHECK(target == expected || IsChild(expected, target));
+    INPUT clicks[4]{};
+    for (unsigned i = 0; i < count * 2; ++i) {
+        clicks[i].type = INPUT_MOUSE;
+        clicks[i].mi.dwFlags = i % 2 ? MOUSEEVENTF_LEFTUP : MOUSEEVENTF_LEFTDOWN;
+    }
+    CHECK(SendInput(count * 2, clicks, sizeof(INPUT)) == count * 2);
+    Sleep(100);
+}
+
+void companion_focus(HWND window) {
+    if (GetForegroundWindow() == window) return;
+    SetForegroundWindow(window);
+    if (wait_for([&] { return GetForegroundWindow() == window; }, 150ms)) return;
+    // Test fixtures and child surfaces can be raised for the input, preserving native foreground rules.
+    constexpr UINT order_only = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+    CHECK(SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0, order_only));
+    struct RestoreOrder {
+        HWND window;
+        ~RestoreOrder() { SetWindowPos(window, HWND_NOTOPMOST, 0, 0, 0, 0, order_only); }
+    } restore{window};
+    RECT bounds{};
+    const auto clock = GetDlgItem(window, 403);
+    CHECK(GetWindowRect(clock ? clock : window, &bounds));
+    const POINT point{(bounds.left + bounds.right) / 2,
+        clock ? (bounds.top + bounds.bottom) / 2 : bounds.top + MulDiv(16, GetDpiForWindow(window), 96)};
+    companion_click(window, point);
+    CHECK(wait_for([&] { return GetForegroundWindow() == window; }, 1500ms));
+}
+
+void companion_top_bar(std::wstring_view exe) {
+    const auto baseline = work_areas();
+    {
+        Child app(exe, L"--en --safe-mode");
+        CHECK(!top_bar(app));
+        app.click(110);
+        CHECK(!IsWindowEnabled(GetDlgItem(app.window(), 110)) && !top_bar(app));
+        app.exit();
+    }
+    Child app(exe, L"--en");
+    app.ready();
+    CHECK(!top_bar(app));
+    auto foreground = fixture(nullptr, true);
+    companion_focus(foreground.get());
+    Sleep(1250);
+    const auto idle = sample(app);
+    const auto start = Clock::now();
+    const auto bar = show_top_bar(app);
+    CHECK(GetForegroundWindow() == foreground.get());
+    CHECK((GetWindowLongPtrW(bar, GWL_EXSTYLE) & WS_EX_TOPMOST) == 0 && work_areas() == baseline);
+    const auto primary = std::ranges::find(baseline, true, &MonitorReading::primary);
+    RECT actual{};
+    CHECK(primary != baseline.end() && GetWindowRect(bar, &actual) && actual.top > primary->work.top &&
+        actual.bottom < primary->work.bottom && actual.left > primary->work.left && actual.right < primary->work.right);
+    CHECK(!text(GetDlgItem(bar, 403)).empty());
+    accessible_button(GetDlgItem(bar, 401), L"Activities");
+    accessible_button(GetDlgItem(bar, 404), L"Session Inspector");
+    std::cout << "explicit_bar_ms=" << ms(start) << " foreground_preserved=1 work_areas_unchanged=1\n";
+    const auto shown = sample(app);
+    Sleep(1100);
+    const auto first = sample(app);
+    Sleep(850);
+    const auto second = sample(app);
+    std::cout << "bar_private_delta_bytes=" << static_cast<long long>(shown.bytes) - static_cast<long long>(idle.bytes)
+              << " bar_gdi_delta=" << static_cast<long long>(shown.gdi) - idle.gdi
+              << " bar_user_delta=" << static_cast<long long>(shown.user) - idle.user
+              << " bar_handle_delta=" << static_cast<long long>(shown.handles) - idle.handles
+              << " idle_cpu_100ns=" << second.cpu - first.cpu << " idle_sample_ms=850"
+              << " threads_before=" << idle.threads << " threads_with_bar=" << second.threads
+              << " idle_handle_delta=" << static_cast<long long>(second.handles) - first.handles << '\n';
+    app.click(103);
+    CHECK(app.contains(L"top_bar_visible=1"));
+    const auto before_clock = counter(app.body(), L"clock_updates=");
+    CHECK(SendMessageW(bar, WM_TIMECHANGE, 0, 0) == 0);
+    app.click(103);
+    CHECK(wait_for([&] { return counter(app.body(), L"clock_updates=") > before_clock; }));
+    app.click(105);
+    CHECK(wait_for([&] { return text(GetDlgItem(bar, 401)) == L"Actividades"; }));
+    accessible_button(GetDlgItem(bar, 405), L"Cerrar barra");
+    companion_focus(app.window());
+    app.click(110);
+    CHECK(wait_for([&] { return GetForegroundWindow() == bar; }));
+    overview_key(GetDlgItem(bar, 401), VK_TAB);
+    CHECK(wait_for([&] {
+        GUITHREADINFO input{sizeof(input)};
+        return GetGUIThreadInfo(GetWindowThreadProcessId(bar, nullptr), &input) && input.hwndFocus == GetDlgItem(bar, 404);
+    }));
+    overview_key(GetDlgItem(bar, 404), VK_RETURN);
+    CHECK(wait_for([&] { return GetForegroundWindow() == app.window(); }));
+    app.click(110);
+    CHECK(wait_for([&] { return GetForegroundWindow() == bar; }));
+    overview_key(GetDlgItem(bar, 401), VK_RETURN);
+    HWND host{};
+    CHECK(wait_for([&] {
+        host = GetForegroundWindow();
+        return host && GetWindow(host, GW_OWNER) == app.window() && GetDlgItem(host, 232);
+    }));
+    CHECK(MonitorFromWindow(host, MONITOR_DEFAULTTONULL) == MonitorFromWindow(bar, MONITOR_DEFAULTTONULL));
+    accessible_button(GetDlgItem(host, 237), L"Aplicaciones");
+    overview_key(GetDlgItem(host, 232), VK_ESCAPE);
+    CHECK(wait_for([&] { return app.overviews().empty(); }));
+    companion_focus(bar);
+    overview_key(GetDlgItem(bar, 401), VK_ESCAPE);
+    CHECK(wait_for([&] { return !IsWindow(bar); }));
+    CHECK(work_areas() == baseline);
+    app.exit();
+}
+
+void companion_barriers(std::wstring_view exe) {
+    const auto baseline = work_areas();
+    const auto shell = GetShellWindow();
+    CHECK(shell);
+    Child app(exe, L"--en");
+    app.ready();
+    auto window = fixture(nullptr, true);
+    companion_focus(window.get());
+    auto bar = show_top_bar(app);
+    MONITORINFO screen{sizeof(screen)};
+    CHECK(GetMonitorInfoW(MonitorFromWindow(window.get(), MONITOR_DEFAULTTONEAREST), &screen));
+    SetWindowLongPtrW(window.get(), GWL_STYLE, WS_POPUP | WS_VISIBLE);
+    const auto& r = screen.rcMonitor;
+    CHECK(SetWindowPos(window.get(), HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_FRAMECHANGED));
+    CHECK(wait_for([&] { return !IsWindow(bar); }));
+    CHECK(GetForegroundWindow() == window.get());
+    app.click(110);
+    Sleep(150);
+    CHECK(!top_bar(app));
+    CHECK(SetWindowPos(window.get(), HWND_TOP, r.left + 35, r.top + 35, 360, 230, SWP_FRAMECHANGED));
+    Sleep(150);
+    CHECK(!top_bar(app));
+
+    bar = show_top_bar(app);
+    CHECK(PostMessageW(app.window(), WM_DISPLAYCHANGE, 0, 0));
+    CHECK(wait_for([&] { return !IsWindow(bar); }));
+    bar = show_top_bar(app);
+    CHECK(PostMessageW(app.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK, 0));
+    CHECK(wait_for([&] { return !IsWindow(bar) && !IsWindowEnabled(GetDlgItem(app.window(), 110)); }));
+    CHECK(PostMessageW(app.window(), WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK, 0));
+    bar = show_top_bar(app);
+    CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMSUSPEND, 0));
+    CHECK(wait_for([&] { return !IsWindow(bar) && !IsWindowEnabled(GetDlgItem(app.window(), 110)); }));
+    CHECK(PostMessageW(app.window(), WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0));
+    bar = show_top_bar(app);
+    app.independent_terminate();
+    CHECK(!IsWindow(bar) && !IsWindow(app.window()) && GetShellWindow() == shell && work_areas() == baseline);
+    std::cout << "fullscreen_native=1 topology_synthetic=1 session_synthetic=1 power_synthetic=1 external_work_areas_equal=1\n";
+}
+
+std::filesystem::path companion_organization() {
+    PWSTR known{};
+    CHECK(SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_DEFAULT, nullptr, &known)));
+    const std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> local(known, CoTaskMemFree);
+    std::array<wchar_t, 32> key{};
+    CHECK(GetEnvironmentVariableW(L"GWIN_ORGANIZATION_TEST", key.data(), static_cast<DWORD>(key.size())));
+    const auto dir = std::filesystem::path(local.get()) / L"GWinNOME" / (L"organization-test-" + std::wstring(key.data()));
+    CHECK(std::filesystem::create_directories(dir));
+    const auto file = dir / L"organization.v1";
+    std::ofstream stored(file, std::ios::binary);
+    stored << "gwin-organization-1\nF\tA\tMicrosoft.WindowsCalculator_8wekyb3d8bbwe!App\n"
+           << "F\tA\tGWinNOME.Test.Missing\nF\tA\tMicrosoft.WindowsNotepad_8wekyb3d8bbwe!App\n";
+    CHECK(stored.good());
+    return file;
+}
+
+void companion_dash(std::wstring_view exe, std::wstring_view mode) {
+    const auto file = companion_organization();
+    if (mode == L"companion-dash-organization-blocked") {
+        std::ofstream future(file, std::ios::binary | std::ios::trunc);
+        future << "gwin-organization-999\n";
+        CHECK(future.good());
+    }
+    const auto args = mode == L"companion-dash-unavailable" ? L"--en --simulate-catalog-unavailable" :
+        mode == L"companion-dash-stale" ? L"--en --simulate-catalog-slow" :
+        mode == L"companion-dash-empty" ? L"--en --catalog-check-empty" : L"--en";
+    Child app(exe, args);
+    app.ready();
+    auto host = open_overview(app);
+    auto list = GetDlgItem(host, 241);
+    CHECK(list);
+    const auto count = [&] { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0); };
+    if (mode == L"companion-dash-unavailable" || mode == L"companion-dash-empty" ||
+        mode == L"companion-dash-organization-blocked") {
+        const auto status = mode == L"companion-dash-empty" ? L"No apps yet" : L"Unavailable";
+        CHECK(wait_for([&] { return includes(text(GetDlgItem(host, 240)), status); }));
+        CHECK(count() == 0 && !IsWindowVisible(list));
+        open_catalog(app, host);
+        app.exit();
+        return;
+    }
+    if (mode == L"companion-dash-stale") {
+        CHECK(wait_for([&] { return includes(text(GetDlgItem(host, 240)), L"Loading"); }));
+        CHECK(wait_for([&] { return includes(text(GetDlgItem(host, 240)), L"Unavailable"); }));
+        CHECK(count() == 0);
+        overview_key(GetDlgItem(host, 232), VK_ESCAPE);
+        CHECK(wait_for([&] { return app.overviews().empty(); }));
+        host = open_overview(app);
+        list = GetDlgItem(host, 241);
+    }
+    CHECK(wait_for([&] { return count() == 2; }, 5500ms));
+    app.click(103);
+    CHECK(wait_for([&] {
+        return counter(app.body(), L"Application icon cache (bytes)  ") > static_cast<long long>(sizeof(windows::AppIcon) * 2);
+    }));
+    const auto quiet = sample(app);
+    Sleep(650);
+    const auto settled = sample(app);
+    std::cout << "dash_visible=2 icon_cache_bytes=" << counter(app.body(), L"Application icon cache (bytes)  ")
+              << " idle_cpu_100ns=" << settled.cpu - quiet.cpu << " idle_sample_ms=650"
+              << " dash_idle_gdi=" << settled.gdi << " dash_idle_user=" << settled.user
+              << " dash_idle_threads=" << settled.threads << '\n';
+    companion_focus(host);
+    if (mode == L"companion-dash-stale") {
+        ComPtr<IUIAutomation> automation;
+        CHECK(SUCCEEDED(CoCreateInstance(CLSID_CUIAutomation, nullptr, CLSCTX_INPROC_SERVER,
+            IID_PPV_ARGS(automation.GetAddressOf()))));
+        ComPtr<IUIAutomationElement> view, row;
+        ComPtr<IUIAutomationTreeWalker> walker;
+        CHECK(SUCCEEDED(automation->ElementFromHandle(list, view.GetAddressOf())));
+        CHECK(SUCCEEDED(automation->get_ControlViewWalker(walker.GetAddressOf())));
+        CHECK(SUCCEEDED(walker->GetFirstChildElement(view.Get(), row.GetAddressOf())) && row);
+        RECT bounds{};
+        CHECK(SUCCEEDED(row->get_CurrentBoundingRectangle(&bounds)) && bounds.right > bounds.left);
+        companion_click(list, {(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2}, 2);
+    } else overview_key(list, VK_RETURN);
+    auto grid = find_catalog(app, host);
+    CHECK(wait_for([&] { return includes(text(GetDlgItem(grid, 314)), L"Remove favorite"); }));
+    CHECK(!IsWindowEnabled(GetDlgItem(grid, 318)));
+    click_own(grid, 314);
+    CHECK(wait_for([&] {
+        std::ifstream saved(file, std::ios::binary);
+        std::string header, first;
+        return std::getline(saved, header) && std::getline(saved, first) && first == "F\tA\tGWinNOME.Test.Missing";
+    }));
+    overview_key(GetDlgItem(grid, 313), VK_ESCAPE);
+    CHECK(wait_for([&] { return !IsWindow(grid) && count() == 1; }));
+    grid = open_catalog(app, host);
+    CHECK(!IsWindowEnabled(GetDlgItem(grid, 318)));
+    CHECK(includes(text(GetDlgItem(grid, 319)), L"Experimental launch disabled"));
+    app.exit();
+    std::cout << "ordered_favorite_navigation=1 identity_removed_from_dash=1 launch_disabled=1\n";
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include "overview_layout.hpp"
+#include "favorites_dash.hpp"
 #include "platform/windows/previews/dwm_thumbnail.hpp"
 #include "ui/rendering/cards.hpp"
 
@@ -78,6 +79,7 @@ private:
     std::wstring status_text_, assessment_text_;
     overview::Page page_;
     std::array<Button, overview::page_limit> buttons_{};
+    std::optional<FavoritesDash> dash_;
     workspace::Cards renderer_;
     Tick started_{};
     OverviewHostMetrics metrics_;

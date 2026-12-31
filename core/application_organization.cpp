@@ -3,6 +3,17 @@
 #include <algorithm>
 
 namespace gwin::catalog {
+
+std::vector<std::size_t> favorite_rows(const Snapshot& snapshot, std::span<const Identity> order) {
+    std::vector<std::size_t> rows;
+    if (snapshot.coverage == Coverage::unavailable) return rows;
+    for (const auto& identity : order) {
+        if (identity.kind == IdentityKind::launch_fixture) continue;
+        const auto found = std::ranges::find(snapshot.entries, identity, &Entry::identity);
+        if (found != snapshot.entries.end()) rows.push_back(static_cast<std::size_t>(found - snapshot.entries.begin()));
+    }
+    return rows;
+}
 namespace {
 constexpr std::wstring_view version = L"gwin-organization-1";
 

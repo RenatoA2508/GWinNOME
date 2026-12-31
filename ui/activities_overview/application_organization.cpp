@@ -71,7 +71,7 @@ void ApplicationGrid::organization_lists() {
         add(view ? (spanish_ ? L"Aplicaciones sin carpeta" : L"Apps outside folders") :
             (spanish_ ? L"Fuera de carpetas" : L"Outside folders"), 0);
         if (view) add(spanish_ ? L"Favoritos" : L"Favorites", favorites_choice);
-        for (const auto& group : organization_.folders()) add(group.name.c_str(), group.id);
+        for (const auto& group : library_.organization.folders()) add(group.name.c_str(), group.id);
         if (SendMessageW(combo, CB_GETCURSEL, 0, 0) == CB_ERR) SendMessageW(combo, CB_SETCURSEL, 0, 0);
     };
     fill(view_, favorites_view_ ? favorites_choice : static_cast<INT_PTR>(open_folder_), true);
@@ -111,15 +111,15 @@ void ApplicationGrid::layout_organization(int width, int height) {
 
 void ApplicationGrid::organization_actions(bool selected) {
     if (!reset_) return;
-    const bool editable = !organization_loading_ && organization_open_;
-    const auto& snapshot = model_.snapshot();
-    const auto& selection = model_.selection();
+    const bool editable = !library_.organization_loading && organization_open_;
+    const auto& snapshot = library_.model.snapshot();
+    const auto& selection = library_.model.selection();
     const bool app = editable && selected && selection->kind != catalog::IdentityKind::launch_fixture;
     const auto position = match_position(ListView_GetNextItem(list_, -1, LVNI_SELECTED));
-    const auto folder = std::ranges::find(organization_.folders(), open_folder_, &catalog::Folder::id);
-    const auto& folders = organization_.folders();
+    const auto folder = std::ranges::find(library_.organization.folders(), open_folder_, &catalog::Folder::id);
+    const auto& folders = library_.organization.folders();
     const auto target = static_cast<catalog::FolderId>(choice(destination_));
-    const bool moving = app && target != organization_.membership(*selection);
+    const bool moving = app && target != library_.organization.membership(*selection);
     const auto enable = [&](HWND child, bool active) {
         if (!active && GetFocus() == child) SetFocus(organize_);
         EnableWindow(child, active);
@@ -133,7 +133,7 @@ void ApplicationGrid::organization_actions(bool selected) {
     enable(move_down_, app && !searching_ && position && *position + 1 < matches_.size());
     enable(folder_up_, editable && folder != folders.end() && folder != folders.begin());
     enable(folder_down_, editable && folder != folders.end() && folder + 1 != folders.end());
-    enable(forget_, editable && snapshot && snapshot->coverage == catalog::Coverage::complete && !model_.pending() && !unavailable_);
+    enable(forget_, editable && snapshot && snapshot->coverage == catalog::Coverage::complete && !library_.model.pending() && !library_.unavailable);
     enable(reset_, editable);
 }
 
@@ -144,7 +144,7 @@ bool ApplicationGrid::organization_command(HWND child, unsigned notice) {
         return std::wstring(name.data());
     };
     auto show_name = [&] {
-        const auto* group = organization_.folder(open_folder_);
+        const auto* group = library_.organization.folder(open_folder_);
         SetWindowTextW(folder_name_, group ? group->name.c_str() : L"");
     };
     if (notice == CBN_SELCHANGE && child == view_) {
@@ -169,30 +169,30 @@ bool ApplicationGrid::organization_command(HWND child, unsigned notice) {
         organization_actions(visible_selection());
         return true;
     }
-    if (organization_loading_ || !organization_open_) return false;
+    if (library_.organization_loading || !organization_open_) return false;
     bool changed{}, folders{};
     if (child == folder_add_) {
-        changed = folders = organization_.name_folder(0, folder_name());
+        changed = folders = library_.organization.name_folder(0, folder_name());
         if (changed) {
-            open_folder_ = organization_.folders().back().id;
+            open_folder_ = library_.organization.folders().back().id;
             favorites_view_ = false;
         }
     } else if (child == folder_rename_) {
-        changed = folders = organization_.name_folder(open_folder_, folder_name());
+        changed = folders = library_.organization.name_folder(open_folder_, folder_name());
     } else if (child == folder_delete_) {
-        changed = folders = organization_.remove_folder(open_folder_);
+        changed = folders = library_.organization.remove_folder(open_folder_);
         if (changed) open_folder_ = 0;
     } else if (child == move_app_) {
         if (!search_posted_ && visible_selection())
-            changed = organization_.move_to(*model_.selection(), static_cast<catalog::FolderId>(choice(destination_)));
+            changed = library_.organization.move_to(*library_.model.selection(), static_cast<catalog::FolderId>(choice(destination_)));
     } else if (child == move_up_ || child == move_down_) {
         if (!searching_ && !search_posted_ && visible_selection()) {
             const auto position = match_position(ListView_GetNextItem(list_, -1, LVNI_SELECTED));
-            if (position) changed = organization_.order(favorites_view_, visible_identities(), *position,
+            if (position) changed = library_.organization.order(favorites_view_, visible_identities(), *position,
                 child == move_up_ ? -1 : 1);
         }
     } else if (child == folder_up_ || child == folder_down_) {
-        changed = folders = organization_.move_folder(open_folder_, child == folder_up_ ? -1 : 1);
+        changed = folders = library_.organization.move_folder(open_folder_, child == folder_up_ ? -1 : 1);
     } else if (child == forget_ || child == reset_) {
         const auto prompt = child == reset_ ?
             (spanish_ ? L"¿Restablecer favoritos, carpetas y orden de GWinNOME?" :
@@ -203,11 +203,11 @@ bool ApplicationGrid::organization_command(HWND child, unsigned notice) {
             !window_) return true;
         if (child == reset_) {
             changed = folders = true;
-            organization_ = {};
+            library_.organization = {};
             favorites_view_ = false;
             open_folder_ = 0;
-        } else if (model_.snapshot() && !model_.pending() && !unavailable_) {
-            changed = organization_.forget_absent(*model_.snapshot());
+        } else if (library_.model.snapshot() && !library_.model.pending() && !library_.unavailable) {
+            changed = library_.organization.forget_absent(*library_.model.snapshot());
         }
     } else return false;
     if (changed) {
@@ -222,24 +222,27 @@ bool ApplicationGrid::organization_command(HWND child, unsigned notice) {
 
 void ApplicationGrid::organization_changed(bool folders) {
     organization_invalid_ = false;
-    organization_saving_ = store_.save(organization_);
+    organization_saving_ = library_.store.save(library_.organization);
     if (!organization_saving_) organization_status_ = windows::OrganizationStore::Status::failed;
     if (folders) organization_lists();
     search(true);
+    changed_(owner_);
 }
 
 void ApplicationGrid::organization_update() {
-    auto result = store_.take();
+    auto result = library_.store.take();
     if (!result) return;
     organization_status_ = result->status;
     if (result->loaded) {
-        organization_ = std::move(*result->loaded);
-        organization_loading_ = false;
+        library_.organization = std::move(*result->loaded);
+        library_.organization_loading = false;
+        library_.organization_readable = result->status != windows::OrganizationStore::Status::blocked;
         organization_load_us_ = result->elapsed_us;
         if (window_) {
             organization_lists();
             search(true);
         }
+        refresh_dash();
     } else {
         organization_saving_ = false;
         organization_save_us_ = result->elapsed_us;
@@ -248,7 +251,7 @@ void ApplicationGrid::organization_update() {
 }
 
 std::wstring ApplicationGrid::organization_diagnostics() const {
-    if (!store_.event()) return {};
+    if (!library_.store.event()) return {};
     return L"organization_load_us=" + std::to_wstring(organization_load_us_) +
         L" organization_save_us=" + std::to_wstring(organization_save_us_) +
         L" organization_projection_us=" + std::to_wstring(projection_us_) +

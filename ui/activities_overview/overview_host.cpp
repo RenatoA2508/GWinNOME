@@ -150,6 +150,7 @@ bool OverviewHost::controls() {
         if (!assessment_) return false;
     }
     if (!status_ || !previous_ || !next_ || !exit_ || !applications_ || !search_ || !search_label_) return false;
+    if (dash_ && !dash_->create(host_)) return false;
     initialize_edit_field(search_, catalog::query_limit);
     if (!SetWindowSubclass(search_, search_control, 1, reinterpret_cast<DWORD_PTR>(this))) return false;
     const bool enabled = !owner_.state_.snapshot()->safe;
@@ -170,6 +171,7 @@ void OverviewHost::font() {
     if (!font_) return;
     for (const auto control : {status_, previous_, next_, evaluate_, assessment_, activate_, applications_, exit_, search_label_, search_})
         if (control) SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font_), FALSE);
+    if (dash_) dash_->font(font_);
 }
 
 void OverviewHost::labels() {
@@ -181,6 +183,7 @@ void OverviewHost::labels() {
     SetWindowTextW(exit_, spanish_ ? L"Salir de actividades" : L"Exit Activities");
     SetWindowTextW(applications_, spanish_ ? L"Aplicaciones" : L"Applications");
     SetWindowTextW(search_label_, spanish_ ? L"Buscar" : L"Search");
+    if (dash_ && visible()) owner_.sync_dash();
 }
 
 bool OverviewHost::layout(size_t number) {
@@ -191,14 +194,15 @@ bool OverviewHost::layout(size_t number) {
     const auto pixel = [this](double n) { return static_cast<int>(std::lround(n * dpi_ / 96.0)); };
     const auto start = std::chrono::steady_clock::now();
     const auto cards = owner_.model_.cards(display_.identity);
-    page_ = overview::layout(cards, {0, 32, dip(client.right), dip(client.bottom) - (activate_ ? 114 : 80)}, number);
+    const int reserved = (activate_ ? 114 : 80) + (dash_ ? FavoritesDash::height : 0);
+    page_ = overview::layout(cards, {0, 32, dip(client.right), dip(client.bottom) - reserved}, number);
     if (owner_.model_.lifecycle() == Lifecycle::opening) metrics_.layout = elapsed(start);
     metrics_.visible = page_.slots.size();
 
     const auto prior_focus = GetFocus();
     std::optional<Token> focused_card;
     bool restore_focus{};
-    bool reorder{};
+    bool reorder = client_.right == 0;
     for (size_t i = 0; i < buttons_.size(); ++i) {
         auto& button = buttons_[i];
         const auto* slot = i < page_.slots.size() ? &page_.slots[i] : nullptr;
@@ -261,7 +265,13 @@ bool OverviewHost::layout(size_t number) {
         MoveWindow(status_, pixel(12), pixel(10), std::max(1L, search_left - pixel(80)), pixel(22), TRUE);
         MoveWindow(search_label_, std::max(0L, search_left - pixel(59)), pixel(10), pixel(54), pixel(22), TRUE);
         MoveWindow(search_, search_left, pixel(5), search_width, pixel(26), TRUE);
-        MoveWindow(applications_, std::max(0L, client.right - pixel(134)), pixel(5), pixel(122), pixel(26), TRUE);
+        const auto dash_top = std::max(0L, client.bottom - pixel(reserved));
+        MoveWindow(applications_, std::max(0L, client.right - pixel(134)), dash_ ? dash_top + pixel(40) : pixel(5),
+                   pixel(122), pixel(30), TRUE);
+        if (dash_) {
+            dash_->layout(client.right, dash_top, dpi_);
+            if (visible()) owner_.sync_dash();
+        }
         MoveWindow(previous_, pixel(12), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(next_, pixel(152), bottom, pixel(132), pixel(30), TRUE);
         MoveWindow(exit_, right, bottom, pixel(153), pixel(30), TRUE);
@@ -278,8 +288,11 @@ bool OverviewHost::layout(size_t number) {
         // Stable native tab order even when an incompatible token replaces one control.
         for (const auto& button : buttons_) if (button.window)
             SetWindowPos(button.window, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        for (auto control : {previous_, next_, evaluate_, activate_, applications_, search_label_, search_, exit_})
+        for (auto control : {previous_, next_, evaluate_, activate_, search_label_, search_})
             if (control) SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        if (dash_) dash_->tab_order();
+        for (auto control : {applications_, exit_})
+            SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
     const bool paged = page_.count > 1;
     if ((prior_focus == previous_ && (!paged || page_.number == 0)) ||
@@ -501,6 +514,11 @@ bool OverviewHost::keyboard(MSG& message) {
             break;
         case VK_RETURN:
             if (it != buttons_.end()) { owner_.select(*this, slot); return true; }
+            if (dash_ && dash_->keyboard_target(message.hwnd)) {
+                if (!(message.lParam & (1LL << 30)) && GetForegroundWindow() == host_)
+                    if (const auto favorite = dash_->selected(owner_.library_)) owner_.open_applications(*this, {}, favorite);
+                return true;
+            }
             if (message.hwnd == applications_) {
                 if (!(message.lParam & (1LL << 30))) owner_.open_applications(*this);
                 return true;
@@ -570,6 +588,7 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
 
 LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     switch (msg) {
+    case WM_DESTROY: dash_.reset(); return 0;
     case WM_CREATE:
         if (!controls()) return -1;
         return layout(0) && !creation_fault_ ? 0 : -1;
@@ -603,7 +622,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     }
     case WM_GETMINMAXINFO: {
         auto& minimum = reinterpret_cast<MINMAXINFO*>(l)->ptMinTrackSize;
-        minimum = {MulDiv(480, dpi_, 96), MulDiv(270, dpi_, 96)};
+        minimum = {MulDiv(480, dpi_, 96), MulDiv(dash_ ? 365 : 270, dpi_, 96)};
         return 0;
     }
     case WM_ERASEBKGND: {
@@ -659,7 +678,8 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         if (HIWORD(w) != BN_CLICKED || !l || !visible() || owner_.grid_host_) break;
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
-        if (id == exit_id && button == exit_) owner_.close();
+        if (dash_ && dash_->page(button)) owner_.sync_dash();
+        else if (id == exit_id && button == exit_) owner_.close();
         else if (id == applications_id && button == applications_) owner_.open_applications(*this);
         else if (id == evaluate_id && button == evaluate_) owner_.notify(OverviewIntent::evaluate);
         else if (id == activate_id && button == activate_) {
@@ -672,6 +692,13 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
                  button == buttons_[id - first_card].window) owner_.select(*this, id - first_card);
         return 0;
     }
+    case WM_NOTIFY:
+        if (dash_ && l && available() && !owner_.grid_host_ && GetForegroundWindow() == host_ &&
+            dash_->invoke(*reinterpret_cast<const NMHDR*>(l))) {
+            if (const auto favorite = dash_->selected(owner_.library_)) owner_.open_applications(*this, {}, favorite);
+            return 0;
+        }
+        break;
     case show_search: {
         search_posted_ = false;
         if (composing_ || owner_.grid_host_ || !visible() || GetFocus() != search_) return 0;

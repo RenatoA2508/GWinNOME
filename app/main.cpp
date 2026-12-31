@@ -3,6 +3,7 @@
 #include "platform/windows/observation.hpp"
 #include "platform/windows/workspaces.hpp"
 #include "ui/activities_overview/overview_controller.hpp"
+#include "ui/top_bar.hpp"
 #include "ui/session_inspector/projection.hpp"
 
 #include <commdlg.h>
@@ -42,6 +43,7 @@ struct App {
     windows::DwmPreviews previews{fixture_previews, preview_fault};
     ui::OverviewController overview{this, overview_intent, fallback, experimental_previews, fixture_previews,
                                     overview_creation_fault, experimental_interaction, experimental_activation, state, previews};
+    ui::TopBar bar{this, bar_action};
     windows::EventSource events;
     windows::SessionWatch watch;
     windows::InventoryReader reader;
@@ -58,6 +60,15 @@ struct App {
     static void route(void* owner, UiIntent intent) { static_cast<App*>(owner)->handle(intent); }
     static void system_message(void* owner, UINT msg, WPARAM w, LPARAM l) {
         static_cast<App*>(owner)->system(msg, w, l);
+    }
+    static void bar_action(void* owner, ui::BarAction action, HWND origin) {
+        auto& app = *static_cast<App*>(owner);
+        if (!app.bar_monitor(*app.state.snapshot()) || !app.readable()) { app.bar.close(); return; }
+        if (action == ui::BarAction::activities) app.open_overview(origin);
+        else {
+            if (IsIconic(app.view.window())) ShowWindow(app.view.window(), SW_RESTORE);
+            SetActiveWindow(app.view.window());
+        }
     }
     static void overview_intent(void* owner, ui::OverviewIntent intent, HWND host) {
         auto& app = *static_cast<App*>(owner);
@@ -89,6 +100,13 @@ struct App {
     static void admit(void* owner, NativeKey key, Kind kind) {
         auto& app = *static_cast<App*>(owner);
         app.state.admit(key, kind, now());
+        if (app.bar.window()) {
+            if (kind == Kind::desktop || !app.state.readable()) app.bar.close();
+            else if (kind == Kind::foreground) app.bar.validate_foreground();
+            else if (kind == Kind::location || kind == Kind::moveEnd || kind == Kind::state ||
+                     kind == Kind::show || kind == Kind::hide || kind == Kind::reorder || kind == Kind::destroy)
+                app.bar.validate_foreground(key);
+        }
         if (app.experimental_activation) {
             app.pilot.admitted(app.state, key, kind);
             if (kind == Kind::foreground && app.pilot.pending_confirmation()) app.confirm_activation(key);
@@ -103,6 +121,25 @@ struct App {
 
     bool readable() const {
         return standard && subscribed && !locked && !suspended && !display_off && windows::readable_session();
+    }
+    const MonitorView* bar_monitor(const Snapshot& snapshot) const {
+        if (safe || stopping || !watch.observes_display() || snapshot.events != Capability::available ||
+            snapshot.monitor_freshness != Freshness::current || !overview::can_open(snapshot)) return nullptr;
+        const auto primary = std::ranges::find(snapshot.displays, true, &MonitorView::primary);
+        if (primary == snapshot.displays.end() || !primary->dpi || !*primary->dpi ||
+            std::ranges::count(snapshot.displays, true, &MonitorView::primary) != 1) return nullptr;
+        return &*primary;
+    }
+    bool bar_limited(const Snapshot& snapshot) const {
+        return snapshot.session != Session::active || snapshot.freshness != Freshness::current ||
+            snapshot.workspaces != Capability::available;
+    }
+    void show_bar() {
+        const auto snapshot = state.snapshot();
+        const auto* monitor = bar_monitor(*snapshot);
+        if (!monitor || !readable()) { bar.close(); return; }
+        if (bar.window()) bar.focus(view.window());
+        else bar.open(view.window(), *monitor, view.spanish(), bar_limited(*snapshot));
     }
     interaction::Context interaction_context(const Snapshot& snapshot) const {
         return interaction::context(snapshot, overview.opening(), interaction_log.power,
@@ -279,6 +316,7 @@ struct App {
         } else if (signal == PBT_APMRESUMEAUTOMATIC || signal == PBT_APMRESUMESUSPEND) {
             revoke_interaction(Origin::power_resume, Reason::power, static_cast<unsigned>(signal));
             open_at_start = false;
+            bar.close();
             overview.revoke();
             // An On delivered after suspend may precede the resume notification.
             // Resume alone is not evidence that the display is on.
@@ -355,6 +393,7 @@ struct App {
     void enter_safe() {
         revoke_interaction(Origin::safe_mode, Reason::session);
         overview.revoke();
+        bar.close();
         if (!readable()) open_at_start = false;
         safe = true;
         if (experimental_activation) pilot.stop();
@@ -375,6 +414,12 @@ struct App {
         const auto s = state.snapshot();
         const bool es = view.spanish();
         overview.update(*s, es);
+        const auto* primary = bar_monitor(*s);
+        if (bar.window()) {
+            if (!primary || !readable()) bar.close();
+            else bar.update(*primary, es, bar_limited(*s));
+        }
+        view.top_bar_available(primary != nullptr);
         if (experimental_interaction) {
             validate_interaction(*s, start);
             if (interaction_log.evaluated_opening == overview.opening())
@@ -428,6 +473,7 @@ struct App {
     void barrier(Session why, Origin origin = Origin::session_barrier, unsigned detail = 0) {
         revoke_interaction(origin, why == Session::suspended ? Reason::power : Reason::session, detail);
         open_at_start = false;
+        bar.close();
         overview.revoke();
         workspaces.invalidate();
         state.session_barrier(why, now());
@@ -436,15 +482,16 @@ struct App {
     void topology_changed() {
         revoke_interaction(Origin::topology, Reason::topology);
         open_at_start = false;
+        bar.close();
         overview.revoke();
         state.mark_topology(now());
         render();
         wake();
     }
-    void open_overview() {
+    void open_overview(HWND origin = nullptr) {
         if (readable() && state.readable()) {
             const bool already_visible = overview.visible();
-            if (overview.open(view.window(), *state.snapshot(), view.spanish()) && !already_visible)
+            if (overview.open(view.window(), *state.snapshot(), view.spanish(), origin) && !already_visible)
                 overview.assessment({});
         }
     }
@@ -460,6 +507,7 @@ struct App {
     void close() {
         if (stopping) return;
         stopping = true;
+        bar.close();
         revoke_interaction(Origin::shutdown, Reason::session);
         open_at_start = false;
         overview.revoke();
@@ -532,7 +580,9 @@ struct App {
             L" · MSVC " GWIN_COMPILER_VERSION L" · SDK " GWIN_SDK_VERSION L"\r\nPID ";
         header += std::to_wstring(GetCurrentProcessId());
         header += view.accelerated() ? L"\r\nRenderer  D2D/DirectWrite\r\n" : L"\r\nRenderer  Win32\r\n";
-        if (overview.applications().window())
+        header += L"top_bar_visible=" + std::to_wstring(bar.window() != nullptr) + L" clock_updates=" +
+            std::to_wstring(bar.clock_updates()) + L"\r\n";
+        if (overview.visible())
             header += (es ? L"Caché de iconos de aplicaciones (bytes)  " : L"Application icon cache (bytes)  ") +
                 std::to_wstring(overview.applications().icon_cache_bytes()) + L"\r\n";
         header += (es ? L"Inicio hasta interfaz (µs)  " : L"Start to UI (µs)  ") +
@@ -639,6 +689,7 @@ struct App {
             break;
         case UiIntent::view: render(true); break;
         case UiIntent::activities: open_overview(); break;
+        case UiIntent::top_bar: show_bar(); break;
         case UiIntent::export_diagnostics:
             if (authorize(Intent::export_diagnostics) == Decision::local) save_diagnostics();
             break;
@@ -663,6 +714,7 @@ struct App {
             }
             break;
         case WM_TIMER:
+            if (w == ui::ApplicationGrid::deadline_timer) { overview.applications().catalog_timer(); break; }
 #ifdef GWIN_ACTIVATION_TEST
             if (w == check_timer && !check_case.empty()) {
                 run_activation_check();
@@ -745,6 +797,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (arg == L"--index-check-slow") index_mode = windows::IndexedSearch::TestMode::slow;
         if (arg == L"--index-check-denied") index_mode = windows::IndexedSearch::TestMode::denied;
         if (arg == L"--index-check-unavailable") index_mode = windows::IndexedSearch::TestMode::unavailable;
+        if (arg == L"--catalog-check-empty") catalog_fault = windows::CatalogFault::empty;
 #else
         if (arg == L"--experimental-controlled-launch") launch_mode = windows::LaunchMode::fixture;
         if (arg == L"--experimental-win32-launch") launch_mode = windows::LaunchMode::win32;
@@ -851,7 +904,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 app.close(); // Maintain the pump while the worker owns STA resources.
                 continue;
             }
-            if (app.overview.keyboard(message) || app.view.keyboard(message)) continue;
+            if (app.bar.keyboard(message) || app.overview.keyboard(message) || app.view.keyboard(message)) continue;
             TranslateMessage(&message);
             DispatchMessageW(&message);
         }
@@ -865,8 +918,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
             else grid.source_exited(retired);
         } else if (signal == catalog_ready && catalog_ready != MAXDWORD && !app.stopping) {
             if (auto result = catalog.take()) {
-                if (grid.window() && !app.readable()) app.barrier(Session::blocked);
-                else grid.complete(std::move(*result));
+                if (grid.watching_catalog() && !app.readable()) app.barrier(Session::blocked);
+                else {
+                    grid.complete(std::move(*result));
+                    app.render_diagnostics();
+                }
             }
         } else if (!app.stopping && signal != MAXDWORD && signal == organization_ready) {
             grid.organization_update();

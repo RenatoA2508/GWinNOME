@@ -13,7 +13,7 @@ namespace gwin::windows {
 // accents for ES/EN search, preserving other scripts and the original label.
 std::wstring application_search_key(std::wstring_view);
 
-enum class CatalogFault { none, unavailable, slow_once };
+enum class CatalogFault { none, unavailable, slow_once, empty };
 constexpr std::size_t icon_batch_limit = 8;
 constexpr int icon_pixel_limit = 96;
 inline const catalog::Identity launch_fixture_identity{catalog::IdentityKind::launch_fixture, L"GWinNOME.062A.Fixture"};
@@ -50,7 +50,7 @@ public:
     ApplicationSource& operator=(const ApplicationSource&) = delete;
 
     bool submit(CatalogJob, CatalogFault);
-    void invalidate();
+    void invalidate(bool clear_locators = true);
     void park();
     void stop();
     void reap();
