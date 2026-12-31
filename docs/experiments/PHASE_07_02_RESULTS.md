@@ -29,6 +29,14 @@ El lote se detuvo en `alta-maximizacion-retirada`, después del alta y antes de 
 
 Los recibos originales saneados están en `C:\Users\Public\Documents\GWinNOME-07.2\Unicode-R1\Entrega`. Se verificaron las tres entradas de cada ZIP y se preservaron ambos recibos en el consolidado `out/phase072/consolidado/evidencia-072-20261231-142613-895`. Allí, `ultimo-intento` contiene la copia cotejada de `casos.jsonl`, `resumen.json` y su manifiesto. El consolidado tiene 27 entradas verificadas, SHA-256 `858e943299569a4bb97dbaed51082530ab104b566d42195014f77eb5bb7614a5` y manifiesto SHA-256 `a9321bf684a86076469c04336af957ba8bde2462ff495b05264c8471d599d44d`.
 
+## Acreditación y preparación final
+
+Renato comunicó que la auditoría independiente confirmó la integridad del consolidado y acreditó la reserva AppBar real de 42 DIP y la restitución exacta de ambos monitores. Por D79, D103 y D137, el [recorrido semiautomático](PHASE_07_02_PHYSICAL_CAMPAIGN.md#último-recorrido-semiautomático) toma esos resultados como evidencia de partida. La maximización y el foco en fullscreen requieren intervención explícita, con `IsZoomed`, rectángulos DWM, primer plano y área útil como oráculos según el caso.
+
+Se comprobó la preparación de Semi-R2 con el hash del Release auditado, compilación del ayudante en Windows PowerShell 5.1, dos lecturas estables, rechazo de ejecución activa fuera de GWinLab y pruebas sintéticas de reanudación. Se aceptaron recibos parciales y completos por bloque con sus oráculos. Se rechazaron una reanudación sin recibo previo y un bloque sin oráculos. No se abrió GWinNOME ni se solicitó una reserva durante la preparación.
+
+El paquete `out/phase072/consolidado/semi-r2-20261231-143632-298` conserva el expediente acreditado como ZIP íntegro y el asistente semiautomático con su preflight. Se cotejaron 12 entradas. SHA-256 del ZIP `48cf5daeab76a93a148f9f4390abdaf628f72256d096e7cfc01426a8bce2fc24` y del manifiesto `98d9b1e00aa9114196fa17cbcb9d25486a75b32f439dc2e1c0e5557c66fe9d97`. Al preparar el paquete todavía no había recibos de Semi-R2.
+
 ## Resultados y custodia SHA-256
 
 | Banco | Resultado |
@@ -54,8 +62,8 @@ Se verificaron las 13 entradas del ZIP contra sus originales saneados, incluidas
 | Caso | Resultado de este incremento |
 |---|---|
 | Arranque ordinario y seguro | `appbar.windows.off` verifica controles, estado ES/EN y área útil igual a la base. La preparación física rechaza la cuenta habitual antes de iniciar el ejecutable. |
-| Negociación y área útil maximizada | `appbar.geometry` comprueba la política geométrica. Unicode-R1 confirma alta real de 42 DIP, el avance correspondiente del borde útil primario y el área secundaria intacta. Maximización pendiente de oráculo físico. |
-| Retirada y restitución | `appbar.windows.recovery-readback` comprueba lecturas reales de la base y exclusión por sesión. `appbar.restoration` reinicia el intervalo tras discrepancias. En Unicode-R1, el rescate de la reserva activa devolvió 0 y las dos áreas útiles coincidieron exactamente con la base con 291 ms entre lecturas. Retirada ordinaria desde una reserva activa pendiente. |
+| Negociación y área útil maximizada | `appbar.geometry` comprueba la política geométrica. La auditoría independiente acredita el alta real de 42 DIP en Unicode-R1, el avance del borde útil primario y el área secundaria intacta. Maximización pendiente del oráculo físico. |
+| Retirada y restitución | `appbar.windows.recovery-readback` comprueba lecturas reales de la base y exclusión por sesión. `appbar.restoration` reinicia el intervalo tras discrepancias. La auditoría independiente acredita la restitución exacta después del rescate de Unicode-R1, con código 0 y 291 ms entre lecturas. Retirada ordinaria desde una reserva activa pendiente. |
 | Cancelación durante negociación | `appbar.cancellation` verifica el rechazo de generaciones retiradas y prioridad de cancelación y parada. Cancelación dentro de una llamada real a Explorer pendiente. |
 | Journal y recuperación cooperativa | `appbar.windows.journal` verifica etapas, lectura después de escritura y corrupción. `appbar.windows.cooperative` comprueba exclusión de recuperadores, solicitud, confirmación y restitución con un propietario de prueba y la base real. |
 | Caída inesperada y propietario bloqueado | Pendientes con reserva real, incluida terminación confirmada y restitución posterior. |

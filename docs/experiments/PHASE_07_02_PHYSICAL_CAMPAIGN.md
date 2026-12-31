@@ -4,14 +4,28 @@
 
 La auditoría independiente comunicada por Renato fue favorable para `302d79a` y reprodujo 3/3 con GCC 14.2 y C++20. El lote usa el ejecutable Release acreditado, con SHA-256 `96ede92550ce70a823ab511558bce291930b4315150163c8fa5924e5000d731c`. Reutiliza únicamente las verificaciones relevantes de 01D. D79, D103, D137 y D44 siguen vigentes.
 
-## Iniciar desde la cuenta de prueba
+## Último recorrido semiautomático
+
+Renato comunicó la acreditación independiente de la reserva real de 42 DIP y la restitución exacta de ambos monitores. La copia Semi-R2 usa el mismo ejecutable. Las reservas nuevas son condiciones para ejercer los casos pendientes. [Resultados y auditoría](PHASE_07_02_RESULTS.md#resultados-físicos-de-unicode-r1).
+
+1. En la cuenta estándar desechable, abrir `C:\Users\Public\Documents\GWinNOME-07.2\Semi-R2\Iniciar-07.2.cmd` sin elevación. Mantener disponible el Administrador de tareas. La consola muestra la comprobación de rescate y la ruta exacta a utilizar.
+2. Seleccionar el Inspector con Alt+Tab y pulsar **Reservar borde superior** cuando se indique. Seleccionar la ventana de prueba **Maximizar** y maximizarla con su botón. El asistente exige `IsZoomed`, mide el marco visible DWM con la reserva activa y coteja el área útil. Volver al Inspector y pulsar **Retirar reserva**. El bloque pasa con la confirmación del Inspector y dos lecturas exactas de la base separadas al menos 250 ms.
+3. Seleccionar con Alt+Tab la ventana de prueba **Fullscreen (F11)** y pulsar **F11** en ella. Dejarla en primer plano durante la medición. El asistente comprueba el rectángulo visible, la retirada y restitución, y la ausencia de reactivación tras cerrar la ventana.
+4. Aceptar los diálogos del recuperador. En la prueba de bloqueo, el límite esperado de la solicitud cooperativa debe observarse primero. Corroborar el PID de la instancia propia y confirmar la terminación cuando lo indique la consola. El asistente exige el código del rescate, la salida del propietario y la restitución antes de continuar.
+5. Activar el icono desde el Inspector. Confirmar acceso por **Win+B**, menú e Inspector y observar el área nativa. Reiniciar manualmente Explorer desde el Administrador de tareas cuando se indique. Repetir la comprobación del icono y retirarlo desde su menú. La consola verifica identidades de Explorer, área útil y ausencia de reposición de la reserva.
+
+Cada bloque conserva su recibo. Ante una detención, restituir el área útil con la ruta independiente y conservar el recibo parcial. La reanudación con `-Desde fullscreen`, `-Desde caida`, `-Desde bloqueo` o `-Desde explorer-bandeja` en el lanzador solo se admite si se verifican los recibos y los oráculos de los bloques precedentes. Los recibos de este recorrido quedan en `C:\Users\Public\Documents\GWinNOME-07.2\Semi-R2\Entrega`. Los originales quedan en `%LOCALAPPDATA%\GWinNOME-072-validacion`.
+
+## Recorrido Unicode-R1 anterior
+
+### Iniciar desde la cuenta de prueba
 
 1. Cambiar a la cuenta estándar desechable de 01D en la consola de la G16. Cerrar normalmente el Inspector que quedó abierto en el intento anterior. La cuenta preparada está habilitada y su carpeta compartida de entrega tiene permiso de escritura. El lanzador comprueba que no haya otra instancia de GWinNOME en la sesión y verifica el ejecutable, la identidad de cuenta y la consola activa.
 2. Abrir `C:\Users\Public\Documents\GWinNOME-07.2\Unicode-R1\Iniciar-07.2.cmd` sin elevación. El asistente muestra la orden para **Ctrl+Mayús+Esc → Ejecutar nueva tarea**. Comprobar el diálogo de rescate, cerrar ese diálogo y confirmar Inicio, barra y Win+B. Dejar Administrador de tareas accesible. El lote coteja también el código de salida del rescate y dos lecturas de la base.
 3. El primer bloque realiza alta, maximización y retirada con restitución. Si Windows impide el cambio automático de foco, pulsar **Reservar borde superior** cuando el asistente lo solicite. El bloque posterior se habilita con los tres resultados satisfactorios. El operador comprueba Win+B y el icono, autoriza el rescate por el PID mostrado y reinicia manualmente el Explorer de la cuenta de prueba mediante Administrador de tareas. El asistente observa el proceso antiguo y la nueva identidad. Se debe detener el lote ante pérdida de acceso nativo, aviso de conflicto o restitución incierta.
 4. Al terminar o detenerse, volver a la sesión habitual. Los nuevos registros aparecen en `C:\Users\Public\Documents\GWinNOME-07.2\Unicode-R1\Entrega`, separados de los intentos originales. Cada ejecución crea una subcarpeta distinta. Conservar el intento parcial si algo falla.
 
-## Oráculos y custodia
+### Oráculos y custodia
 
 | Bloque | Comprobación |
 |---|---|
