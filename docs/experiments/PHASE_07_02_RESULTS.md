@@ -16,6 +16,19 @@ El ZIP consolidado de preparación está en `out/phase072/consolidado/evidencia-
 
 La copia de preparación está en `out/phase072/physical-kit/GWinNOME-07.2-preparacion-fisica.zip`. Se cotejaron sus cinco entradas y las cuatro huellas de archivos. SHA-256 del ZIP `976f24b4597e6e3e98530d518ca52cdd4c8b5eb0a2a9ef9c15617ea7f18a8d1c`. SHA-256 del manifiesto `e2053493f7dc8953e290fef7e44ffb903e2fe1bec02dd396f20989a35e2c0aee`. El lector de resultados físicos verificó tres entradas de un ensayo sintético, clasificó la ejecución incompleta y rechazó una huella externa alterada.
 
+## Resultados físicos de Unicode-R1
+
+El recibo `fisico-20261231-142325-898` quedó en preflight antes de registrar el control de instancias. El intento posterior, `fisico-20261231-142337-680`, registró cero instancias, rescate previo satisfactorio y **alta AppBar real**. El Inspector confirmó la reserva activa y el asistente midió el rectángulo `(0, 0, 1920, 42)`. El área útil primaria pasó a `(0, 42, 1920, 1032)` y la secundaria conservó `(-1920, 0, 0, 1140)`.
+
+El lote se detuvo en `alta-maximizacion-retirada`, después del alta y antes de registrar la maximización. Los 4,61 s entre el alta y la detención son compatibles con la espera de foco de 4,5 s de la ventana de prueba. La causa exacta requiere el mensaje original, que permanece en el perfil privado de GWinLab. El rescate posterior devolvió 0. Dos lecturas separadas 291 ms confirmaron la restitución exacta de ambos monitores y el asistente confirmó la salida del propietario. La puerta `paso_appbar` quedó pendiente. No se abrieron los casos posteriores de caída, bloqueo, fullscreen, Explorer y bandeja.
+
+| Recibo Unicode-R1 | SHA-256 del ZIP | SHA-256 del manifiesto |
+|---|---|---|
+| Preflight, `fisico-20261231-142325-898` | `01ca8a943488b115030a19c7b6de75b785e70badccbdfc7a0468369768e71c65` | `403d6b2f1d6c68824087523def192a2d99af910843d28aaeb3847095f322fa04` |
+| Alta real, `fisico-20261231-142337-680` | `68ca2fe1b316e3e0db60d7833712b38690c28bfcd30892caa6fafaec9883f494` | `2f965f5e02052c406c7d9fea9077f4b3927951a3dbbc1657f511d053de0d55b9` |
+
+Los recibos originales saneados están en `C:\Users\Public\Documents\GWinNOME-07.2\Unicode-R1\Entrega`. Se verificaron las tres entradas de cada ZIP y se preservaron ambos recibos en el consolidado `out/phase072/consolidado/evidencia-072-20261231-142613-895`. Allí, `ultimo-intento` contiene la copia cotejada de `casos.jsonl`, `resumen.json` y su manifiesto. El consolidado tiene 27 entradas verificadas, SHA-256 `858e943299569a4bb97dbaed51082530ab104b566d42195014f77eb5bb7614a5` y manifiesto SHA-256 `a9321bf684a86076469c04336af957ba8bde2462ff495b05264c8471d599d44d`.
+
 ## Resultados y custodia SHA-256
 
 | Banco | Resultado |
@@ -41,8 +54,8 @@ Se verificaron las 13 entradas del ZIP contra sus originales saneados, incluidas
 | Caso | Resultado de este incremento |
 |---|---|
 | Arranque ordinario y seguro | `appbar.windows.off` verifica controles, estado ES/EN y área útil igual a la base. La preparación física rechaza la cuenta habitual antes de iniciar el ejecutable. |
-| Negociación y área útil maximizada | `appbar.geometry` comprueba banda de 42 DIP, borde útil, rectángulo negociado y exclusión de secundarios en el modelo. El diario real registró `(0, 0, 1920, 42)` al retornar de `ABM_SETPOS`. El asistente produjo un falso negativo reproducido en su lector. La verificación del área útil con la reserva activa y la maximización siguen pendientes. |
-| Retirada y restitución | `appbar.windows.recovery-readback` comprueba dos lecturas reales de la base separadas al menos 250 ms y exclusión por sesión. `appbar.restoration` verifica el reinicio de intervalo si aparece una observación discrepante. Tras el intento físico fallido, el rescate devolvió 0 y las dos áreas útiles coincidieron exactamente con la base. Retirada ordinaria desde una reserva activa pendiente. |
+| Negociación y área útil maximizada | `appbar.geometry` comprueba la política geométrica. Unicode-R1 confirma alta real de 42 DIP, el avance correspondiente del borde útil primario y el área secundaria intacta. Maximización pendiente de oráculo físico. |
+| Retirada y restitución | `appbar.windows.recovery-readback` comprueba lecturas reales de la base y exclusión por sesión. `appbar.restoration` reinicia el intervalo tras discrepancias. En Unicode-R1, el rescate de la reserva activa devolvió 0 y las dos áreas útiles coincidieron exactamente con la base con 291 ms entre lecturas. Retirada ordinaria desde una reserva activa pendiente. |
 | Cancelación durante negociación | `appbar.cancellation` verifica el rechazo de generaciones retiradas y prioridad de cancelación y parada. Cancelación dentro de una llamada real a Explorer pendiente. |
 | Journal y recuperación cooperativa | `appbar.windows.journal` verifica etapas, lectura después de escritura y corrupción. `appbar.windows.cooperative` comprueba exclusión de recuperadores, solicitud, confirmación y restitución con un propietario de prueba y la base real. |
 | Caída inesperada y propietario bloqueado | Pendientes con reserva real, incluida terminación confirmada y restitución posterior. |
