@@ -2,6 +2,8 @@
 
 [Mandato D260–D266](PHASE_07_02_OWNER_MANDATE.md) · [Matriz](PHASE_07_02_RESULTS.md) · [Rescate](PHASE_07_02_RECOVERY.md)
 
+**Referencia histórica.** Los recibos de Unicode-R1 y Semi-R2 se conservan como evidencia. Continuar con el [recorrido manual directo por casos independientes](PHASE_07_02_MANUAL_DIRECT.md).
+
 La auditoría independiente comunicada por Renato fue favorable para `302d79a` y reprodujo 3/3 con GCC 14.2 y C++20. El lote usa el ejecutable Release acreditado, con SHA-256 `96ede92550ce70a823ab511558bce291930b4315150163c8fa5924e5000d731c`. Reutiliza únicamente las verificaciones relevantes de 01D. D79, D103, D137 y D44 siguen vigentes.
 
 ## Último recorrido semiautomático

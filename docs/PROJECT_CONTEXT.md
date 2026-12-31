@@ -1,6 +1,6 @@
 # GWinNOME · Continuidad para ChatGPT y Codex
 
-- **[07.2 · AppBar and Native Tray](experiments/GWinNOME-FASE-07-02-HANDOFF.md).** D260–D266 autorizan la reserva superior explícita y el icono propio de Explorer. [ADR 0029 Proposed](adr/0029-integrated-appbar-and-native-tray.md) · [Recuperación independiente](experiments/PHASE_07_02_RECOVERY.md) · [Resultados](experiments/PHASE_07_02_RESULTS.md). 07.2 permanece abierta para campaña controlada, auditoría y aprobación de Renato.
+- **[07.2 · AppBar and Native Tray](experiments/GWinNOME-FASE-07-02-HANDOFF.md).** D260–D266 autorizan la reserva superior explícita y el icono propio de Explorer. La auditoría acredita la reserva de 42 DIP y la restitución multimonitor. [Recorrido manual](experiments/PHASE_07_02_MANUAL_DIRECT.md) · [ADR 0029 Proposed](adr/0029-integrated-appbar-and-native-tray.md) · [Resultados](experiments/PHASE_07_02_RESULTS.md). 07.2 permanece abierta para los oráculos críticos y la aprobación de Renato.
 
 - **[07.1 y 07.1-B · ACCEPTED WITH LIMITATIONS](experiments/PHASE_07_01_CLOSURE.md).** D258–D259 formalizan el cierre y aceptan ADR 0028 para el alcance acreditado. [Handoff](experiments/GWinNOME-FASE-07-01-HANDOFF.md) · [Resultados](experiments/PHASE_07_01_B_RESULTS.md).
 

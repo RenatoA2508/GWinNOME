@@ -37,6 +37,16 @@ Se comprobó la preparación de Semi-R2 con el hash del Release auditado, compil
 
 El paquete `out/phase072/consolidado/semi-r2-20261231-143632-298` conserva el expediente acreditado como ZIP íntegro y el asistente semiautomático con su preflight. Se cotejaron 12 entradas. SHA-256 del ZIP `48cf5daeab76a93a148f9f4390abdaf628f72256d096e7cfc01426a8bce2fc24` y del manifiesto `98d9b1e00aa9114196fa17cbcb9d25486a75b32f439dc2e1c0e5557c66fe9d97`. Al preparar el paquete todavía no había recibos de Semi-R2.
 
+## Último recibo y transición a recorrido manual
+
+El intento `fisico-20261231-143911-402` confirmó otra reserva de 42 DIP con primario útil `(0, 42, 1920, 1032)` y secundario útil `(-1920, 0, 0, 1140)`. El asistente detectó la ventana de prueba maximizada y se detuvo en `medir-marco-maximizado`, antes de acreditar que el marco respetaba el área reservada. El rescate devolvió 0, las dos áreas útiles coincidieron con la base en observaciones separadas 295 ms y el propietario salió. Renato comunicó que la auditoría independiente verificó el último ZIP y volvió a acreditar la reserva y la restitución.
+
+La transición mediante Alt+Tab carece de un disparador propio en `302d79a`. Un evento de primer plano o de geometría puede activar la protección si `foreground_clear` observa cobertura del monitor o una lectura ambigua. Explorer también puede enviar `ABN_FULLSCREENAPP`. Ambas rutas guardan `fullscreen`. Un cambio de DPI, pantalla o área útil puede guardar `display`. El temporizador de admisión actúa en `Status::starting` y el recibo ya mostraba reserva activa. La familia de retirada del último intento está pendiente de la lectura del diario privado. [GetForegroundWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getforegroundwindow) · [ABN_FULLSCREENAPP](https://learn.microsoft.com/en-us/windows/win32/shell/abn-fullscreenapp).
+
+El recibo original está en `C:\Users\Public\Documents\GWinNOME-07.2\Semi-R2\Entrega\fisico-20261231-143911-402`. Se cotejaron sus tres entradas. SHA-256 del ZIP `ad6712e4c100b977c7ff4b9b56bf4284e558bb82b9881864b68a34a2428d8878` y del manifiesto `4f46a7cd139d12e1b4b7890be922c55eda2dc3a30af7d7711632220a6df56330`. El consolidado que lo incorpora está en `out/phase072/consolidado/semi-r2-20261231-144436-326`. Se cotejaron 15 entradas, ZIP `1310f18172106cb1e12a02e726ce0fbddf06f595080501fe9e5f79737678e709`, manifiesto `518b37cea9a848dfc4cc1ae0f08955c116555d53b13c54ad18f054fb3a242a3b`.
+
+El [recorrido manual directo](PHASE_07_02_MANUAL_DIRECT.md) sustituye las campañas secuenciales. Reutiliza la reserva y restitución acreditadas, y registra cada comprobación pendiente por separado.
+
 ## Resultados y custodia SHA-256
 
 | Banco | Resultado |
