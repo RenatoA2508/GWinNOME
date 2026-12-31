@@ -8,6 +8,10 @@ ASUS ROG Strix G16 G614PM, Windows x64 `26300.10251`, sesión de consola sin ele
 
 La sesión disponible era la habitual y el ejecutable de Windows Sandbox no estaba disponible. Las pruebas de este expediente preservaron la configuración de Explorer y el área útil. La verificación de lectura empleó la geometría real de la sesión sin solicitar una reserva. La prueba cooperativa empleó eventos privados y un diario temporal aislados.
 
+Renato comunicó un dictamen favorable de la auditoría independiente de `302d79a` y la reproducción de 3/3 con GCC 14.2 y C++20. La [campaña física dirigida](PHASE_07_02_PHYSICAL_CAMPAIGN.md) quedó preparada para la cuenta estándar de 01D. En la sesión habitual se verificaron el hash del binario, la lectura estable y el rechazo inmediato de la ejecución activa. El recorrido físico requiere el cambio de cuenta y la confirmación de rescate por el operador.
+
+La copia de preparación está en `out/phase072/physical-kit/GWinNOME-07.2-preparacion-fisica.zip`. Se cotejaron sus cinco entradas y las cuatro huellas de archivos. SHA-256 del ZIP `976f24b4597e6e3e98530d518ca52cdd4c8b5eb0a2a9ef9c15617ea7f18a8d1c`. SHA-256 del manifiesto `e2053493f7dc8953e290fef7e44ffb903e2fe1bec02dd396f20989a35e2c0aee`. El lector de resultados físicos verificó tres entradas de un ensayo sintético, clasificó la ejecución incompleta y rechazó una huella externa alterada.
+
 ## Resultados y custodia SHA-256
 
 | Banco | Resultado |
@@ -15,6 +19,7 @@ La sesión disponible era la habitual y el ejecutable de Windows Sandbox no esta
 | Windows x64 Release | 19/19 |
 | Windows x64 Debug | 19/19 |
 | WSL2 GCC 13.3.0, C++20 | 3/3 |
+| Auditoría independiente GCC 14.2, C++20 | 3/3, resultado comunicado por Renato |
 
 El árbol de código para la compilación es `f181495278cdcbbaf3029e2c962e5855f204abd7` sobre el cierre documental `cc65fc36242cc014f9b62e5fd6e4d05efdc60f29`. Se eliminó un objeto intermedio de Debug que conservaba la firma anterior de la comprobación de generación mediante una compilación limpia. El manifiesto embebido de ambos `gwinnome.exe` se comprobó con Common Controls 6.0 AMD64, `PerMonitorV2`, `asInvoker` y `uiAccess=false`.
 
@@ -31,7 +36,7 @@ Se verificaron las 13 entradas del ZIP contra sus originales saneados, incluidas
 
 | Caso | Resultado de este incremento |
 |---|---|
-| Arranque ordinario y seguro | `appbar.windows.off` verifica controles, estado ES/EN y área útil igual a la base. |
+| Arranque ordinario y seguro | `appbar.windows.off` verifica controles, estado ES/EN y área útil igual a la base. La preparación física rechaza la cuenta habitual antes de iniciar el ejecutable. |
 | Negociación y área útil maximizada | `appbar.geometry` comprueba banda de 42 DIP, borde útil, rectángulo negociado y exclusión de secundarios en el modelo. Alta real y maximización pendientes en entorno desechable. |
 | Retirada y restitución | `appbar.windows.recovery-readback` comprueba dos lecturas reales de la base separadas al menos 250 ms y exclusión por sesión. `appbar.restoration` verifica el reinicio de intervalo si aparece una observación discrepante. Baja de una reserva real pendiente. |
 | Cancelación durante negociación | `appbar.cancellation` verifica el rechazo de generaciones retiradas y prioridad de cancelación y parada. Cancelación dentro de una llamada real a Explorer pendiente. |

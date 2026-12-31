@@ -1,6 +1,6 @@
 # GWinNOME
 
-**[07.2 · AppBar and Native Tray](docs/experiments/GWinNOME-FASE-07-02-HANDOFF.md)** adds an explicit primary-monitor reservation and an optional native tray icon in Session Inspector. Ordinary startup uses no reservation. Independent recovery runs with `gwinnome.exe --recover`. The increment remains open for controlled G16 validation and independent audit. [Recovery guide](docs/experiments/PHASE_07_02_RECOVERY.md).
+**[07.2 · AppBar and Native Tray](docs/experiments/GWinNOME-FASE-07-02-HANDOFF.md)** adds an explicit primary-monitor reservation and an optional native tray icon in Session Inspector. Ordinary startup uses no reservation. Independent recovery runs with `gwinnome.exe --recover`. The independent audit was favorable. Controlled G16 validation and owner acceptance remain open. [Physical campaign](docs/experiments/PHASE_07_02_PHYSICAL_CAMPAIGN.md) · [Recovery guide](docs/experiments/PHASE_07_02_RECOVERY.md).
 
 **[07.1 · Integrated Top Bar and Dash](docs/experiments/GWinNOME-FASE-07-01-HANDOFF.md)** is [Accepted with Limitations](docs/experiments/PHASE_07_01_CLOSURE.md), including 07.1-B. It adds an opt-in Top Bar from Session Inspector and ordered favorites in Activities Overview. The centered Dash supports drag or Ctrl+arrow reordering and direct launch in the qualified 06.2 opt-in mode. The Top Bar opens without reserving desktop space. [G16 walkthrough](docs/experiments/PHASE_07_01_B_MANUAL.md).
 
