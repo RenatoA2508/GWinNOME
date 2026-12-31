@@ -2,10 +2,12 @@
 
 Accepted records reflect explicit owner instructions. Proposed records guide experiments and require owner approval before becoming project commitments. Rejected records retain the reason an alternative was declined. Superseded records link the replacement and preserve the original decision history.
 
+Use the [owner decision index](../DECISIONS.md) for the mandate behind each approval and the [agent handoff](../AGENT_HANDOFF.md) for current authorization.
+
 | ID | Topic | Status |
 |---|---|---|
 | 0001 | [Primary implementation language](0001-language.md) | Accepted |
-| 0002 | [C++ language standard](0002-standard.md) | Accepted (01A–03 and Core) |
+| 0002 | [C++ language standard](0002-standard.md) | Accepted · 01A–03, Core under D109 and Phase 05 extension under D144 |
 | 0003 | [Presentation framework](0003-graphics-framework.md) | Proposed |
 | 0004 | [Retained graphics composition](0004-composition.md) | Proposed |
 | 0005 | [Preview transport](0005-previews.md) | Accepted · eligible sources in [tested 01A scope](../experiments/PHASE_01A_CLOSURE.md) |
@@ -14,8 +16,8 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0008 | [Concurrency and event ownership](0008-concurrency.md) | Proposed · [01B trial authorized](../experiments/PHASE_01B_OWNER_APPROVAL.md), [initial results](../experiments/PHASE_01B_RESULTS.md) · [R2](../experiments/PHASE_01B_R2_RESULTS.md) |
 | 0009 | [Companion before alternate shell](0009-windows-integration.md) | Accepted |
 | 0010 | [Undocumented Windows contracts](0010-private-apis.md) | Accepted |
-| 0011 | [Build system](0011-build.md) | Accepted (01A–03 and Core) |
-| 0012 | [Dependency sourcing](0012-dependencies.md) | Accepted (01A–03 and Core) |
+| 0011 | [Build system](0011-build.md) | Accepted · 01A–03, Core under D109 and Phase 05 extension under D144 |
+| 0012 | [Dependency sourcing](0012-dependencies.md) | Accepted · 01A–03, Core under D109 and Phase 05 extension under D144 |
 | 0013 | [Extensibility boundary](0013-extensions.md) | Proposed |
 | 0014 | [Publication license](0014-licensing.md) | Proposed |
 | 0015 | [Performance budgets](0015-performance.md) | Proposed |
@@ -24,7 +26,15 @@ Accepted records reflect explicit owner instructions. Proposed records guide exp
 | 0018 | [Reversible Explorer Integration](0018-reversible-explorer-integration.md) | Accepted · validated [01D experimental architecture](../experiments/PHASE_01D_CLOSURE.md) only |
 | 0019 | [Core integration boundaries](0019-core-integration.md) | Accepted · integrated observational architecture validated in [Phase 04](../experiments/PHASE_04_CLOSURE.md) |
 | 0020 | [Activities Overview integration](0020-activities-overview.md) | Accepted · accredited Phase 05 and private D168 boundary only |
-| 0021 | [Current-user application catalog](0021-application-catalog.md) | Accepted under D176 · accredited integrated observational catalog |
+| 0021 | [Current-user application catalog](0021-application-catalog.md) | Accepted under D176, with the accredited search extension in D188 |
+| 0022 | [Controlled fixture launch](0022-controlled-fixture-launch.md) | Accepted · 06.2-A under D196 |
+| 0023 | [Controlled direct Win32 launch](0023-controlled-win32-launch.md) | Accepted · accredited 06.2-B scope under D199 |
+| 0024 | [Controlled packaged application launch](0024-controlled-packaged-launch.md) | Accepted · accredited 06.2-C scope under D209 |
+| 0025 | [Declarative launch registry and bounded providers](0025-declarative-launch-registry.md) | Accepted · accredited 06.2-D scope under D220 |
+| 0026 | [Local application organization](0026-local-application-organization.md) | Accepted · accredited 06.3 scope under D232 |
+| 0027 | [Local search and grid interaction](0027-local-search-and-grid-interaction.md) | Accepted · accredited 06.4 scope under D242 |
+| 0028 | [Companion Top Bar and Dash](0028-companion-top-bar-and-dash.md) | Accepted · accredited 07.1 and 07.1-B scope under D259 |
+| 0029 | [Integrated AppBar and Native Tray](0029-integrated-appbar-and-native-tray.md) | Accepted · accredited 07.2 scope under D268 |
 
 [Phase 02 formal closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental graphics priorities and maintains the status and scope in this index.
 

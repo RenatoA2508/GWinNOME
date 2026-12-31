@@ -1,5 +1,10 @@
 # Changelog
 
+## Universal agent continuity
+
+- Consolidated the repository protocol, owner decisions D01–D270, agent handoff, development standards and evidence policy.
+- Linked current authorization and recovery to their original records and documented the onboarding audit. Phase 08 remains scoped to analysis, design and planning under D270.
+
 ## Phase 07 closure
 
 - Recorded acceptance with limitations for 07.2 and Phase 07, including the owner confirmation of maximization, the 42 DIP reservation and verified restoration. ADR 0029 is Accepted in the accredited scope. D270 authorizes Phase 08 planning only.

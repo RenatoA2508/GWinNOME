@@ -1,5 +1,7 @@
 # Security, recovery and ownership of side effects
 
+Use the [handoff recovery procedure](AGENT_HANDOFF.md#riesgos-y-recuperación) to identify the applicable integrated route. Follow the [evidence policy](EVIDENCE_POLICY.md) for private logs, journals and audited results.
+
 06.4 restricts Windows Search to filename metadata from the local profile scope. Files and settings topics provide no launch target. Diagnostics retain counts and durations. Drag gestures invalidate old launch admission and update only the organization model. [Design](experiments/PHASE_06_04_DESIGN.md).
 
 06.3 stores organizational preferences under LocalAppData with bounded validation and a previous valid backup. It rejects concurrent changes at replacement and blocks writes to an unknown version. Launch approval, catalog generation and one-shot dispatch remain independent. [Design](experiments/PHASE_06_03_DESIGN.md).

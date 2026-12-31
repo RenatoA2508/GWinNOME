@@ -1,0 +1,34 @@
+# Estándares de desarrollo de GWinNOME
+
+Aplicar estos estándares dentro del mandato vigente y del alcance de los [ADR aceptados](adr/README.md). Consultar [AGENTS.md](../AGENTS.md) para determinar la autorización, y [DECISIONS.md](DECISIONS.md) para localizar sus fuentes.
+
+## Método de entrega
+
+- D79 prioriza incrementos integrados y utilizables, regresiones pertinentes, validación compacta y recuperación independiente. Acotar un bloqueo a la capacidad afectada. D103 limita la repetición o ampliación de investigaciones de Fase 03 a necesidades demostradas de un incremento autorizado. D137 extiende la disciplina de reutilizar evidencia pertinente y medir de nuevo por una necesidad demostrada. [D79](experiments/PHASE_02_OWNER_APPROVAL.md) · [D103](experiments/PHASE_03_OWNER_APPROVAL.md) · [D137](experiments/PHASE_04_OWNER_APPROVAL.md).
+- Revisar el código, sus consumidores, los ADR, riesgos y pruebas antes de cambiar nada. Reutilizar modelos, adaptadores y superficies acreditados. Justificar abstracciones, dependencias y concurrencia por un límite real o un uso comprobable. Para cambiar el stack, aportar evidencia y obtener aprobación. Para cada dependencia, evaluar huella, mantenimiento, licencia y alternativas del SDK.
+- Preservar las funciones, idiomas, accesibilidad y cambios del propietario. Comprobar las rutas normales, datos de revisiones anteriores, fallos parciales, reintentos y concurrencia aplicables. Actualizar documentación, CHANGELOG y handoff ante cambios materiales. Registrar decisiones arquitectónicas significativas en un ADR con estado, alternativas, evidencia y validación pendiente.
+
+## Plataforma, arquitectura y recursos
+
+- Windows 11 x86-64, C++20, MSVC x64, Windows SDK, CMake y CTest en el alcance aprobado por D109 y D144. Separar dominio portable, adaptadores Windows, aplicación y presentación. Los detalles propuestos de renderer, arquitectura general de procesos y backend de escritorios siguen en sus ADR. [Arquitectura](ARCHITECTURE.md) · [Stack y alcance](adr/README.md).
+- Mantener el escritor lógico único del estado integrado, mensajes tipados y snapshots inmutables con revisión, vigencia e incertidumbre. Usar eventos, invalidación y reconciliación acotada. Ante pérdidas o ambigüedad, tratar la continuidad como incierta y reconciliar con una lectura autoritativa. Evitar el sondeo permanente.
+- Usar RAII y propiedad explícita de HWND, handles, recursos gráficos y objetos COM. Crear recursos a demanda donde aplique. Mantener colas, presupuestos y vida útil acotados. Respetar el hilo propietario y el apartamento COM. El vencimiento lógico retira el derecho a publicar o despachar. Documentar aparte si una llamada nativa ya iniciada puede terminar o cancelarse.
+- Medir arranque, primera respuesta, reposo, recursos y estabilidad según el incremento y los [presupuestos](PERFORMANCE.md). Atribuir coste al proceso, DWM, GPU u otros procesos cuando corresponda. Registrar hardware, build, configuración, condiciones y comparación. Preservar umbrales y distinguir los presupuestos experimentales de los objetivos de producto propuestos en ADR 0015. Optimizar donde la medición lo justifique.
+
+## Identidad, autoridad y recuperación
+
+- Separar observación, selección local, intención, autorización, despacho, retorno y efecto. Los identificadores de Core y de catálogo tienen carácter observacional (D22, D153, D172). Verificar identidad, generación, sesión y frescura antes de usar un resultado. Una lectura satisfactoria y una operación nativa posterior siguen siendo pasos distintos.
+- Las capacidades operativas requieren mandato, destino y gesto explícitos, contexto apto y revalidación. Cuando se haya aprobado un permiso consumible, vincularlo a una sola intención y revocarlo al caducar, perder foco o cambiar los datos que lo habilitaron. Retirar recursos frente a bloqueo, invalidación de topología o barreras de sesión y energía aplicables. Exigir una nueva acción del usuario tras la revocación. Preservar D44 y D166 y la excepción estricta de D168, así como D154, D158 y el alcance 06.2/D254. [Seguridad](SECURITY.md) · [Decisiones](DECISIONS.md#decisiones-de-consulta-frecuente).
+- Operar en Nivel 1 y como usuario estándar. Conservar Explorer, DWM, Task View y las rutas nativas de salida. Respetar UAC, Defender, escritorios seguros, procesos protegidos, afinidad de captura, sesión e integridad. Preferir API documentadas y comprobar capacidad y permiso en ejecución. Cualquier excepción para una API no documentada exige decisión expresa, adaptador aislado, calificación por revisión, desactivación ante incertidumbre, alternativa y recuperación comprobada. [ADR 0009](adr/0009-windows-integration.md) · [ADR 0010](adr/0010-private-apis.md).
+- Toda mutación externa autorizada requiere restitución independiente, verificable y segura tras fallos. Conservar modo seguro y salida nativa. Ante conflicto, revocar capacidad, preservar la evidencia y seguir la guía del componente. [Recuperación integrada](experiments/PHASE_07_02_RECOVERY.md) · [Riesgos](RISKS.md).
+
+## Experiencia, accesibilidad e independencia
+
+- Entregar ES/EN y el recorrido principal por teclado, con foco comprensible, nombres accesibles, salida convencional y equivalentes para acciones de puntero. Mantener el texto editable con controles nativos donde ya se usan y comprobar UI Automation, Narrador, contraste, DPI y pantallas con evidencia adecuada al cambio. [Requisitos](REQUIREMENTS.md) · [Diseño](DESIGN_SYSTEM.md).
+- Implementar de forma independiente. Consultar referencias para entender comportamiento y contratos. Antes de reutilizar código, activos o fuentes, revisar la licencia exacta, los avisos y los derechos de redistribución. Documentar URL, revisión, ruta o símbolo y fecha de consulta. Conservar separado el texto MIT vigente en el repositorio de los términos y activos de una futura publicación. [Licencia](LICENSING.md) · [Procedencia](SOURCES.md).
+
+## Validación y cierre
+
+Fijar los oráculos y el alcance antes de probar. Combinar pruebas del modelo portable, integración Windows Release/Debug y observación física cuando el mandato o el riesgo lo requiera. Antes de un piloto real de fixtures o lanzamiento, cumplir las pruebas dirigidas previas en ambas configuraciones y todas las condiciones del mandato correspondiente. Una comprobación documental puede reutilizar pruebas existentes. Registrar cómo se verificó el alcance del diff y qué ejecuciones se omitieron.
+
+Entregar resultados con revisión, matriz, huellas, guía de uso y recuperación según el mandato. Distinguir limitaciones previstas, resultados negativos y riesgos residuales. Cuando el mandato exige auditoría independiente, conservar su dictamen separado de la prueba original y de la aprobación expresa de Renato. La aceptación de una fase o ADR conserva el alcance de su expediente. [Pruebas](TESTING.md) · [Evidencia y auditoría](EVIDENCE_POLICY.md).

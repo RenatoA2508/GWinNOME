@@ -1,5 +1,7 @@
 # Development environment proposal
 
+This page preserves the Phase 00 toolchain and packaging proposals. For the active setup and approved standards, see the [agent handoff](AGENT_HANDOFF.md#compilar-y-comprobar) and [development standards](DEVELOPMENT_STANDARDS.md).
+
 The Phase 01A Windows guide records the installed toolchain, PowerShell setup and verified build commands. The matrix below preserves the broader Phase 00 proposal. [Windows x64 setup and results (español)](WINDOWS_DEVELOPMENT.md)
 
 Phase 00 was researched from Fedora 44 Workstation x86-64, with read-only local RPM queries and static inspection of upstream source in a temporary directory. No Windows desktop, Windows toolchain execution, built prototype, installed profiling tools or physical input/GPU tests formed part of this work. Windows findings are contracts and test plans.

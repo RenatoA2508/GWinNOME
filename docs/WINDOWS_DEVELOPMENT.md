@@ -1,4 +1,6 @@
-# Entorno de desarrollo Windows x64 · 01A y 01B
+# Entorno de desarrollo Windows x64
+
+Los [comandos de incorporación](AGENT_HANDOFF.md#compilar-y-comprobar) describen la compilación ordinaria actual. Esta guía conserva la preparación de herramientas y las rutas específicas de cada experimento. Los pilotos y las pruebas físicas siguen sus propios mandatos.
 
 ## 07.1 · Top Bar y Dash
 

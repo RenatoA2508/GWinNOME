@@ -1,5 +1,9 @@
 # Verification strategy
 
+Use the [agent handoff](AGENT_HANDOFF.md#compilar-y-comprobar) for current build and test commands and the [evidence policy](EVIDENCE_POLICY.md) for classifications, custody and independent audit. The matrix below also retains Phase 00 coverage plans. Execution and acceptance depend on the applicable mandate and recorded oracles.
+
+07.1 and 07.2 use directed tests of the companion surfaces, isolated AppBar policy and Windows recovery, with physical cases documented separately. [07.1-B matrix](experiments/PHASE_07_01_B_RESULTS.md) · [07.2 matrix and reproduction](experiments/PHASE_07_02_RESULTS.md).
+
 06.4 uses controlled fixtures for Windows Search and native tests for status classification, query withdrawal, internal drag, restart and the existing launch gate. The physical walkthrough is a separate owner gate. [Results](experiments/PHASE_06_04_RESULTS.md).
 
 06.3 verifies text input, organization, restart and corruption recovery through the native bank and uses a fresh isolated preferences directory per automated case. [Results](experiments/PHASE_06_03_RESULTS.md) · [Supervised walkthrough](experiments/PHASE_06_03_MANUAL.md).

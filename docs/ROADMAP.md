@@ -1,6 +1,6 @@
 # Incremental delivery and evidence gates
 
-Phases 02–05 are closed with limitations. [Phase 05 consolidated closure](experiments/PHASE_05_CLOSURE.md). D130–D138 record Phase 04 acceptance after independent ChatGPT audit and explicit owner approval. D139–D164 approve the Phase 05 design and the owner accepted 05.1–05.4 with limitations and authorized 05.5-A separately. Prioritize runnable features and demos, reuse established evidence, integrate in increments, and validate with risk-proportionate automation and compact manual checks. Preserve reproducible regression evidence and independent recovery. Isolate functionality with outstanding safety gates and optimize against measured needs. D79, D103 and D137 remain in force. [Owner-approved method](experiments/PHASE_02_CLOSURE.md#método-para-trabajo-futuro-autorizado) · [05.1 mandate](experiments/PHASE_05_OWNER_APPROVAL.md).
+Use the [agent handoff](AGENT_HANDOFF.md#estado-y-siguiente-tarea-autorizada) to locate the current gate and the [owner decision index](DECISIONS.md) to find the relevant mandate. D79, D103 and D137 guide integrated delivery, evidence reuse, proportionate validation and independent recovery. See [development standards](DEVELOPMENT_STANDARDS.md).
 
 Each row requires the prerequisites as well as authorization for that phase. Recovery, en/es resource IDs, UIA and performance counters start with the first relevant component. Phases 10–12 complete coverage; delaying those foundations until then would make early experiments unsafe or misleading.
 
@@ -33,16 +33,4 @@ Each row requires the prerequisites as well as authorization for that phase. Rec
 
 ## Current gate
 
-- **Fase 07.** [ACCEPTED WITH LIMITATIONS](experiments/PHASE_07_CLOSURE.md) bajo D269. D267 cierra 07.2 y D268 acepta ADR 0029 en su alcance acreditado. [D270](experiments/PHASE_07_OWNER_APPROVAL.md) autoriza exclusivamente análisis, diseño y planificación de Fase 08. La implementación requiere nueva aprobación expresa.
-
-- **07.1 y 07.1-B.** [ACCEPTED WITH LIMITATIONS](experiments/PHASE_07_01_CLOSURE.md) bajo D258. D259 acepta ADR 0028 dentro del alcance acreditado. [Handoff](experiments/GWinNOME-FASE-07-01-HANDOFF.md).
-
-As of 2026-12-13, Phase 00 is complete and [01A is accepted with exceptions](experiments/PHASE_01A_CLOSURE.md). [D01–D19](experiments/PHASE_01B_OWNER_APPROVAL.md) record the initial authorization and [R2](experiments/PHASE_01B_R2_PLAN.md). D20–D27 resolve the [historical proposal](experiments/PHASE_01B_CLOSURE_PROPOSAL.md).
-
-- [Phase 01B — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01B_CLOSURE.md). No third iteration.
-- **[01C — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01C_CLOSURE.md).** D44 requires validation of the internal Modern Standby barrier before operations on real windows use these mechanisms. [Handoff](experiments/GWinNOME-FASE-01C-HANDOFF.md).
-- **[01D — ACCEPTED WITH LIMITATIONS](experiments/PHASE_01D_CLOSURE.md)**, 2026-12-27. [Handoff](experiments/GWinNOME-FASE-01D-HANDOFF.md).
-- **[02 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_02_CLOSURE.md)**, 2026-12-28. [Handoff](experiments/GWinNOME-FASE-02-HANDOFF.md).
-- **[03 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_03_CLOSURE.md)**, 2026-12-28. [Handoff](experiments/GWinNOME-FASE-03-HANDOFF.md).
-- **[04 — ACCEPTED WITH LIMITATIONS](experiments/PHASE_04_CLOSURE.md)**, 2026-12-28. D22 and D44 remain in force. [Handoff](experiments/GWinNOME-FASE-04-HANDOFF.md).
-- **05.5-A · ACCEPTED WITH LIMITATIONS.** [D168](experiments/PHASE_05_05_A_CLOSURE.md) defines the exact exception to D166. [05.5-B](experiments/PHASE_05_05_B_OWNER_MANDATE.md) completed the directed verification and [closed with limitations](experiments/PHASE_05_05_B_CLOSURE.md). [Closure](experiments/PHASE_05_04_CLOSURE.md) · [Mandate](experiments/PHASE_05_05_OWNER_MANDATE.md) · [05.5-A handoff](experiments/GWinNOME-FASE-05-05-A-HANDOFF.md).
+[Phase 07 closed with limitations](experiments/PHASE_07_CLOSURE.md) under D269. [D270](experiments/PHASE_07_OWNER_APPROVAL.md) authorizes only Phase 08 analysis, design and planning. Implementation requires new express owner approval. The [handoff](AGENT_HANDOFF.md#estado-y-siguiente-tarea-autorizada) gives the next authorized task and the links to the official records.

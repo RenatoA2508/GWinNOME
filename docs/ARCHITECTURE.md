@@ -1,4 +1,6 @@
-# Architecture proposal
+# Integrated architecture and design proposals
+
+The integrated portions below describe the accredited implementation through Phase 07. The broader design and historical experiments retain their scoped decisions. [Agent handoff](AGENT_HANDOFF.md#arquitectura-y-mapa-del-código) · [ADR index](adr/README.md).
 
 07.2 adds an on-demand HWND owner for Shell negotiation and a separate verification invocation for work-area restoration. The integrated Inspector retains the UI and Core writer. Only owner-local Top Bar and icon operations cross the Shell boundary. [ADR 0029 Accepted within the accredited scope](adr/0029-integrated-appbar-and-native-tray.md) · [Recovery](experiments/PHASE_07_02_RECOVERY.md).
 
@@ -48,7 +50,7 @@ App consumes the existing Core publication on the UI thread and forwards it to t
 
 `gwinnome.exe` runs as one process. The main UI thread owns the central registry and reduces observations into immutable snapshots. The optional STA contributes only correlated results by value. Dependencies run from app to portable core, Windows adapters and Inspector. The Inspector reads projected IDs and issues local typed intents. D132 accepts this integrated observational boundary under ADR 0019. Consumers of desktop membership must check `workspace_freshness` and applicable generations before using retained observations. The sections below preserve the broader architecture proposal and historical experiment designs. [Phase 04 closure](experiments/PHASE_04_CLOSURE.md) · [Phase 04 design](experiments/PHASE_04_DESIGN.md) · [ADR 0019](adr/0019-core-integration.md).
 
-The owner approved modular, event-driven C++ and companion-first integration. Process count, thread allocation, graphics technology and workspace backend remain proposals. Keep policy deterministic and platform side effects observable. Start with one interactive standard-user process. Separate recovery invocation is available from outside it; only persistent external mutations justify a short-lived independent guardian. DWM and Explorer remain OS-owned. [Decision records](adr/README.md)
+The owner approved modular, event-driven C++ and companion-first integration. The diagrams and contracts in the following sections preserve the broader design proposal. Product-wide decisions about process topology, thread allocation, graphics technology and workspace backend retain their own gates. The accepted integrated process, workers and recovery paths are described above. DWM and Explorer remain OS-owned. [Decision records](adr/README.md).
 
 ## Boundaries and dependency direction
 
