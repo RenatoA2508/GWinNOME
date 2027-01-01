@@ -1,5 +1,7 @@
 # Ranked risk register
 
+08.1 inherits the notification limits of the public membership provider. Mixed cloak causes, access barriers and contradictions can reduce the observed groups or cards. Events and F5 reconcile observations, with no promise of complete native topology. The compact G16 walkthrough covers voluntary Task View changes, mixed DPI and assistive controls. [08.1 design](experiments/PHASE_08_01_DESIGN.md)
+
 07.1 retires the non-reserving bar when the observed session or geometry becomes uncertain. Fullscreen detection depends on foreground events and DWM frame bounds. Narrator, mixed DPI, protected or exclusive fullscreen and physical power transitions require their own checks. Dash withholds rows during pending or failed publications and uses exact catalog identities when coverage is partial. [Results](experiments/PHASE_07_01_RESULTS.md).
 
 06.4 depends on Windows Search scope, freshness and provider progress. A stuck provider can retain its own worker while other providers, Escape and the Inspector stay available. Actual IME, drag across multiple displays and assistive-technology coverage remain review items. [Results](experiments/PHASE_06_04_RESULTS.md).

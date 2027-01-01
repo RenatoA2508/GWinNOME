@@ -1,6 +1,6 @@
 # Fase 08.1 · Diseño técnico
 
-El Workspace Manager integrado aplica la alternativa C evolucionada. Windows conserva la autoridad sobre escritorios reales. GWinNOME presenta pertenencias observadas y permite cambiar el filtro de Activities. El flujo vive en el Core, el proveedor STA y el coordinador de Activities existentes. [D271–D285](PHASE_08_01_OWNER_APPROVAL.md) · [ADR 0030](../adr/0030-workspaces-integrated-overview.md)
+El Workspace Manager integrado aplica la alternativa C evolucionada. Windows conserva la autoridad sobre escritorios reales. GWinNOME presenta pertenencias observadas y permite cambiar el filtro de Activities. El flujo vive en el Core, el proveedor STA y el coordinador de Activities existentes. [D271–D285](PHASE_08_01_OWNER_APPROVAL.md) · [ADR 0030](../adr/0030-integrated-workspace-overview.md)
 
 | Capa | Implementación |
 |---|---|

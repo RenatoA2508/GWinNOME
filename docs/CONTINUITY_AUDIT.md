@@ -1,5 +1,7 @@
 # Auditoría de continuidad documental
 
+Este expediente describe la auditoría previa al reinicio de 08.1. El [handoff vigente](AGENT_HANDOFF.md#estado-y-siguiente-tarea-autorizada) registra la aprobación posterior, el estado y las puertas.
+
 ## Alcance y hallazgos
 
 Renato autorizó reorganizar y ampliar la documentación para que cualquier agente pueda continuar el proyecto desde el repositorio. El encargo cubre documentación, verificación y un commit local en main. D270 mantiene la puerta de implementación de Fase 08.

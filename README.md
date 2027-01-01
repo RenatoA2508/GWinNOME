@@ -16,7 +16,7 @@ GWinNOME is an independent native C++ companion shell for real Windows 11 x86-64
 ## Start here
 
 - [Agent handoff](docs/AGENT_HANDOFF.md) covers the project state, module map, build and test commands, phase history and recovery.
-- [Repository protocol](AGENTS.md), [owner decision index](docs/DECISIONS.md) and [ADRs](docs/adr/README.md) identify authority and scope. D270 authorizes Phase 08 analysis, design and planning. Implementation requires further express approval from Renato.
+- The current handoff records the owner-approved 08.1 review gate. [Repository protocol](AGENTS.md) · [Owner decisions](docs/DECISIONS.md) · [Handoff](docs/AGENT_HANDOFF.md) · [ADR index](docs/adr/README.md)
 - [Development standards](docs/DEVELOPMENT_STANDARDS.md), [Windows setup](docs/WINDOWS_DEVELOPMENT.md), [testing](docs/TESTING.md) and [evidence policy](docs/EVIDENCE_POLICY.md) cover day-to-day development and verification.
 - [Project context](docs/PROJECT_CONTEXT.md) links the requirements, architecture, research dossier, roadmap and historical records.
 

@@ -1,5 +1,9 @@
 # Workspace policy and backend choice
 
+## Integrated overview · 08.1 in REVIEW
+
+D271–D285 ratify the evolved C architecture for the observational increment. Core publishes generation-checked groups from the two public membership queries. Activities uses one global visual selection across the existing hosts, with static cards for eligible other-desktop observations. The local presentation order is independent of Windows. Empty desktops and native topology are outside the observation. [Mandate](experiments/PHASE_08_01_OWNER_MANDATE.md) · [Design](experiments/PHASE_08_01_DESIGN.md) · [ADR 0030 Proposed](adr/0030-integrated-workspace-overview.md)
+
 05.1 consumes membership from correlated Core snapshots when ready/current or partial/degraded. Stale, withheld or unavailable readings become explicit uncertainty. Selection is local and remains independent of the workspace provider. [Overview design](experiments/PHASE_05_DESIGN.md).
 
 ## Core observation · Phase 04
@@ -32,4 +36,4 @@ Phase 03 accredits the pure policy and read-only observation. The transaction an
 
 ## Phase 03 result and historical comparison proposal
 
-The initial design proposed comparing public A, B on consenting fixtures and public C on identical traces, with broader switch, restart and restoration scenarios. Phase 03 used the owner-approved read-only scope and W01–W08 instead. The measured result is 2 PASS and 6 PASS WITH LIMITATIONS. GUID grouping remains partial and suspend recovery used F5. D79 and D103 govern any future investigation in an authorized increment. D22 and D44 continue to gate operations. At the Phase 03 closure, Phase 04 and later had yet to receive authorization. D105–D129 subsequently authorized Core, and D130–D138 formalized its closure. Phase 05 and later are unauthorized. [Phase 03 final validation](experiments/PHASE_03_VALIDATION.md) · [Phase 04 closure](experiments/PHASE_04_CLOSURE.md).
+The initial design proposed comparing public A, B on consenting fixtures and public C on identical traces, with broader switch, restart and restoration scenarios. Phase 03 used the owner-approved read-only scope and W01–W08 instead. The measured result is 2 PASS and 6 PASS WITH LIMITATIONS. GUID grouping remains partial and suspend recovery used F5. D79 and D103 govern any future investigation in an authorized increment. D22 and D44 continue to gate operations. At the Phase 03 closure, Phase 04 and later had yet to receive authorization. D105–D129 subsequently authorized Core, and D130–D138 formalized its closure. [Phase 03 final validation](experiments/PHASE_03_VALIDATION.md) · [Phase 04 closure](experiments/PHASE_04_CLOSURE.md) · [Current mandate](AGENT_HANDOFF.md#estado-y-siguiente-tarea-autorizada)

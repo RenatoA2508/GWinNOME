@@ -6,7 +6,7 @@ GWinNOME es un shell complementario nativo para aplicaciones reales de Windows 1
 
 **Última fase cerrada: 07, ACCEPTED WITH LIMITATIONS.** D258–D259 formalizan 07.1 y 07.1-B y el alcance aceptado de ADR 0028. D267–D269 cierran 07.2 y Fase 07 y aceptan ADR 0029 en el alcance acreditado. [Aprobación](experiments/PHASE_07_OWNER_APPROVAL.md) · [Cierre](experiments/PHASE_07_CLOSURE.md) · [Handoff de Fase 07](experiments/GWinNOME-FASE-07-HANDOFF.md).
 
-**Puerta vigente: D270.** Exclusivamente análisis, diseño y planificación de Fase 08. La siguiente tarea autorizada es reconstruir los requisitos de workspaces, observar qué contratos y componentes de 03 y 04 son reutilizables y preparar un diseño y plan de validación para revisión de Renato. El [diseño de workspaces](WORKSPACE_MANAGER.md) y el [roadmap](ROADMAP.md) aportan opciones y objetivos. El backend de producción, las operaciones reales sobre ventanas o escritorios y cualquier ampliación de autoridad requieren sus propias decisiones. Una nueva aprobación expresa de Renato es requisito para implementar Fase 08.
+**08.1 está en REVIEW.** Renato ratificó D271–D285 y autorizó el reinicio con Codex sobre el árbol de `d912b6b`. La reversión queda en `aee97e7` y el incremento se entrega localmente en `main`. La siguiente puerta es la auditoría independiente de ChatGPT y la aceptación expresa de Renato. ADR 0030 está Proposed. Los incrementos 08.2–08.4 y Fase 09 mantienen puertas independientes. [Aprobación](experiments/PHASE_08_01_OWNER_APPROVAL.md) · [Mandato](experiments/PHASE_08_01_OWNER_MANDATE.md) · [Handoff y revisión probada](experiments/GWinNOME-FASE-08-01-HANDOFF.md)
 
 | Fase | Estado y expediente |
 |---|---|
@@ -15,6 +15,7 @@ GWinNOME es un shell complementario nativo para aplicaciones reales de Windows 1
 | 01B, 01C, 01D | ACCEPTED WITH LIMITATIONS para cada experimento. [Eventos](experiments/PHASE_01B_CLOSURE.md) · [Entrada](experiments/PHASE_01C_CLOSURE.md) · [Explorer](experiments/PHASE_01D_CLOSURE.md). |
 | 02, 03, 04 | ACCEPTED WITH LIMITATIONS en sus alcances respectivos. [Composición](experiments/PHASE_02_CLOSURE.md) · [Workspace Explorer](experiments/PHASE_03_CLOSURE.md) · [Core observacional](experiments/PHASE_04_CLOSURE.md). |
 | 05, 06, 07 | ACCEPTED WITH LIMITATIONS. Los cierres consolidados enlazan los incrementos, resultados y revisiones. [05 Activities](experiments/PHASE_05_CLOSURE.md) · [06 Aplicaciones](experiments/PHASE_06_CLOSURE.md) · [07 Top Bar, Dash y AppBar](experiments/PHASE_07_CLOSURE.md). |
+| 08.1 | REVIEW. Selección visual de grupos observados y tarjetas estáticas de otros escritorios. [Validación WM01–WM10](experiments/PHASE_08_01_VALIDATION.md). |
 
 ## Qué verificar en cada sesión
 

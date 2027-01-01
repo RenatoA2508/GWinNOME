@@ -10,6 +10,7 @@ Para comenzar o reanudar trabajo, seguir [AGENTS.md](../AGENTS.md) y el [handoff
 | Diseño y mecanismos Windows | [Diseño visual](DESIGN_SYSTEM.md) · [Arquitectura](ARCHITECTURE.md) · [Stack](TECH_STACK.md) · [APIs](WINDOWS_APIS.md) · [Compatibilidad](COMPATIBILITY.md) · [Render](RENDERING.md) · [Workspaces](WORKSPACE_MANAGER.md) · [Extensiones](EXTENSIBILITY.md). |
 | Desarrollo y verificación | [Estándares](DEVELOPMENT_STANDARDS.md) · [Entorno Windows](WINDOWS_DEVELOPMENT.md) · [Estrategia de pruebas](TESTING.md) · [Rendimiento](PERFORMANCE.md) · [Evidencia y auditoría](EVIDENCE_POLICY.md). |
 | Seguridad, riesgos y distribución | [Seguridad y recuperación](SECURITY.md) · [Riesgos](RISKS.md) · [Licencias](LICENSING.md). |
+| 08.1 en REVIEW | [Aprobación D271–D285](experiments/PHASE_08_01_OWNER_APPROVAL.md) · [Reinicio y mandato](experiments/PHASE_08_01_OWNER_MANDATE.md) · [Diseño](experiments/PHASE_08_01_DESIGN.md) · [Handoff](experiments/GWinNOME-FASE-08-01-HANDOFF.md). |
 
 ## Expedientes históricos
 

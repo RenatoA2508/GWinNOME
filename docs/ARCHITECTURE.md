@@ -2,6 +2,8 @@
 
 The integrated portions below describe the accredited implementation through Phase 07. The broader design and historical experiments retain their scoped decisions. [Agent handoff](AGENT_HANDOFF.md#arquitectura-y-mapa-del-código) · [ADR index](adr/README.md).
 
+08.1 in REVIEW adds an observed-workspace filter to the existing global Activities model. The Core seals groups and membership with the current request scope. Each native host shows the same logical order and selection. Other-desktop cards use a separate static projection with no thumbnail relationship. [08.1 design](experiments/PHASE_08_01_DESIGN.md) · [ADR 0030 Proposed](adr/0030-integrated-workspace-overview.md)
+
 07.2 adds an on-demand HWND owner for Shell negotiation and a separate verification invocation for work-area restoration. The integrated Inspector retains the UI and Core writer. Only owner-local Top Bar and icon operations cross the Shell boundary. [ADR 0029 Accepted within the accredited scope](adr/0029-integrated-appbar-and-native-tray.md) · [Recovery](experiments/PHASE_07_02_RECOVERY.md).
 
 07.1 adds a primary-monitor companion Top Bar and a favorites Dash on the Activities entry surface. The Inspector opens the bar explicitly. The Activities controller shares one observational catalog, organization and icon cache between Grid and Dash. The UI thread keeps its single writer and retires work at the end of the visit. [Design](experiments/PHASE_07_01_DESIGN.md) · [ADR 0028 Accepted](adr/0028-companion-top-bar-and-dash.md).

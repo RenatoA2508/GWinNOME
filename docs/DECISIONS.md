@@ -1,6 +1,6 @@
 # Índice maestro de decisiones
 
-El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D270 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
+El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D285 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
 
 - **Vigente** identifica una regla, autorización o alcance acreditado aplicable en sus condiciones. **Experimental** restringe el alcance a su laboratorio o piloto. **Histórica** conserva una aprobación, mandato ejecutado o conclusión de fase. Ninguno de esos estados reabre un mandato cerrado.
 - **Abierta** identifica un seguimiento o validación pendiente. **Aprobada con condiciones** requiere cumplir la puerta documentada antes de operar.
@@ -10,7 +10,7 @@ El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. 
 
 | Tema | Fuente aplicable |
 |---|---|
-| Trabajo autorizado hoy | [D267–D270](experiments/PHASE_07_OWNER_APPROVAL.md). Fase 07 cerrada con limitaciones. D270 habilita análisis, diseño y planificación de 08. Implementación sujeta a aprobación expresa. |
+| Trabajo autorizado hoy | Fase 07 cerrada con limitaciones. D271–D285 autorizan exclusivamente 08.1 sobre la base restaurada bajo el [mandato de reinicio](experiments/PHASE_08_01_OWNER_MANDATE.md). |
 | Método y entrega | [D79](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026), [D103](experiments/PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026), [D137](experiments/PHASE_04_OWNER_APPROVAL.md), [D163–D164](experiments/PHASE_05_OWNER_APPROVAL.md). |
 | Repositorio, publicación y commits | [D12](experiments/PHASE_01B_OWNER_APPROVAL.md), [D128](experiments/PHASE_04_OWNER_APPROVAL.md), [D163–D164](experiments/PHASE_05_OWNER_APPROVAL.md). Trabajar localmente en `main`, con autorización independiente para cada publicación o cambio de visibilidad. |
 | Identidad, energía y autoridad externa | [D22](experiments/PHASE_01B_OWNER_APPROVAL.md), [D44](experiments/PHASE_01C_OWNER_APPROVAL.md), [D153–D158](experiments/PHASE_05_OWNER_APPROVAL.md), [D165–D167](experiments/PHASE_05_04_AUTHORITY.md#decisiones-del-propietario), [D168](experiments/PHASE_05_05_A_CLOSURE.md#d168--excepción-de-entrada-al-piloto) y [mandato 05.5-B](experiments/PHASE_05_05_B_OWNER_MANDATE.md). |
@@ -34,7 +34,7 @@ El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. 
 ## Propuestas pendientes y registros históricos
 
 - [ADR 0003, 0004, 0007, 0008, 0013, 0014 y 0015](adr/README.md) conservan estado Proposed. Las pruebas y arquitecturas parciales aceptadas en otros ADR conservan sus propios alcances.
-- La [política y el backend de workspaces de producción](WORKSPACE_MANAGER.md) requieren decisión expresa. D98 cubre la estrategia experimental de 03. D270 habilita diseñar Fase 08 y elevar las opciones a Renato.
+- D98 cubre la estrategia experimental de 03. D271–D285 delimitan la [presentación observacional integrada de 08.1](WORKSPACE_MANAGER.md). Otras capacidades del backend y la política dinámica real requieren sus puertas independientes.
 - La declaración de intención posterior sobre [visibilidad](experiments/PHASE_05_OWNER_APPROVAL.md#revisión-y-visibilidad) quedó pendiente de resolución. D12 sigue siendo la decisión escrita aplicable. La visibilidad efectiva y la autorización para cambiarla son comprobaciones distintas.
 - Las propuestas originales de [01B](experiments/PHASE_01B_CLOSURE_PROPOSAL.md), [06.2-A](experiments/PHASE_06_02_PROPOSAL.md) y [06.2-B](experiments/PHASE_06_02_B_PROPOSAL.md) reutilizan IDs provisionales. Para esos IDs rigen los expedientes aprobados que se enlazan abajo. Para D245–D252 rige la asignación restituida en el mandato 07.1. [Auditoría de continuidad](CONTINUITY_AUDIT.md).
 
@@ -525,4 +525,26 @@ Acredita organización y persistencia de 06.3. El cierre preserva UX, almacenami
 | [D267](experiments/PHASE_07_OWNER_APPROVAL.md) | Aceptar 07.2 con limitaciones dentro del alcance acreditado. | Histórica | D260–D266 |
 | [D268](experiments/PHASE_07_OWNER_APPROVAL.md) | Aceptar ADR 0029 exclusivamente dentro del alcance arquitectónico y operativo acreditado de 07.2. | Vigente | ADR 0029, D267 |
 | [D269](experiments/PHASE_07_OWNER_APPROVAL.md) | Cerrar la Fase 07 como ACCEPTED WITH LIMITATIONS, conservando el cierre previo de 07.1 y 07.1-B y ADR 0028 Accepted. | Histórica | D258–D259 y D267–D268 |
-| [D270](experiments/PHASE_07_OWNER_APPROVAL.md) | Autorizar exclusivamente el análisis, diseño y planificación de Fase 08. Su implementación requiere una aprobación posterior y expresa de Renato. | Vigente | D269 y próxima aprobación expresa |
+| [D270](experiments/PHASE_07_OWNER_APPROVAL.md) | Autorizar exclusivamente el análisis, diseño y planificación de Fase 08. Su implementación requiere una aprobación posterior y expresa de Renato. | Vigente | D269 y D271–D285 |
+
+### 08.1 · Integrated Workspace Overview
+
+[Aprobación literal D271–D285](experiments/PHASE_08_01_OWNER_APPROVAL.md) · [Mandato de reinicio](experiments/PHASE_08_01_OWNER_MANDATE.md).
+
+| ID y expediente de aprobación | Decisión | Estado de consulta | Relaciones |
+|---|---|---|---|
+| [D271](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Adoptar la alternativa C evolucionada como orientación arquitectónica integrada de Fase 08. | Vigente | D270 y mandato 08.1 |
+| [D272](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Mantener Windows como autoridad sobre escritorios virtuales reales y descartar la virtualización basada en ocultar o minimizar ventanas externas. | Vigente | D270 y mandato 08.1 |
+| [D273](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Implementar Workspace Manager dentro de gwinnome.exe, reutilizando Core y Activities Overview. | Vigente | D270 y mandato 08.1 |
+| [D274](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Separar identidad lógica, pertenencia observada, escritorio activo, selección, orden de presentación, generaciones y capacidades. | Vigente | D270 y mandato 08.1 |
+| [D275](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Limitar 08.1 a las dos consultas públicas acreditadas de IVirtualDesktopManager, sin mutaciones externas. | Vigente | D270 y mandato 08.1 |
+| [D276](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Incorporar navegación horizontal y tarjetas de ventanas de otros escritorios mediante proyección observacional segura. | Vigente | D270 y mandato 08.1 |
+| [D277](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Mantener un modelo global para todos los monitores, coordinado mediante los hosts existentes. | Vigente | D270 y mandato 08.1 |
+| [D278](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Conservar Explorer, DWM, Task View, atajos nativos y recuperación independiente. | Vigente | D270 y mandato 08.1 |
+| [D279](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Mantener D22 y D44 y todas las limitaciones operativas heredadas, sin extrapolar D168. | Vigente | D270 y mandato 08.1 |
+| [D280](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Reservar para 08.2 la calificación de nuevas capacidades de topología nativa, incluida cualquier propuesta de API no documentada bajo ADR 0010. | Vigente | D270 y mandato 08.1 |
+| [D281](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Condicionar la creación, eliminación, cambio y movimiento de ventanas a autorizaciones operativas independientes y verificadas. | Vigente | D270 y mandato 08.1 |
+| [D282](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Mantener la política dinámica real condicionada a capacidad de enumeración, ocupación, creación, eliminación y recuperación. | Vigente | D270 y mandato 08.1 |
+| [D283](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Aplicar D79, D103 y D137 mediante pruebas dirigidas, regresiones pertinentes y un recorrido físico compacto en G16. | Vigente | D270 y mandato 08.1 |
+| [D284](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Crear ADR 0030 en estado Proposed durante 08.1, sujeto a evidencia y aceptación expresa. | Vigente | D270 y mandato 08.1 |
+| [D285](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Limitar el primer mandato de implementación exclusivamente a 08.1, desarrollando sobre main, sin push ni inicio de 08.2 o Fase 09. | Vigente | D270 y mandato 08.1 |

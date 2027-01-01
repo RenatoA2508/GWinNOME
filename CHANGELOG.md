@@ -1,5 +1,11 @@
 # Changelog
 
+## 08.1 · Integrated Workspace Overview · REVIEW
+
+- Reverted the discarded increment to the approved base tree and implemented the visual workspace selector on the existing Activities hosts.
+- Added generation-checked grouping and static cards for corroborated other-desktop membership. Preserved the public query boundary and Windows Task View.
+- Added portable and Windows checks for grouping, degraded observations, accessible controls and local filter navigation. ADR 0030 is Proposed.
+
 ## Universal agent continuity
 
 - Consolidated the repository protocol, owner decisions D01–D270, agent handoff, development standards and evidence policy.
