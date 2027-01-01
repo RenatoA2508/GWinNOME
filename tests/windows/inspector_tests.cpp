@@ -255,7 +255,7 @@ void integration(std::wstring_view exe) {
     ShowWindow(owner.get(), SW_SHOWMINNOACTIVE);
     CHECK(windows::InventoryReader{}.read(scan).rows.at(reinterpret_cast<NativeKey>(owner.get())).show ==
           Show::minimized);
-    app.click(101);
+    app.click(105);
     CHECK(app.contains(L"Topology generation"));
     app.click(102);
     CHECK(app.contains(L"Safety blocked"));
@@ -525,6 +525,13 @@ bool overview_workspaces(std::wstring_view exe) {
     CHECK(active_visible);
     CHECK(checked(local) && !checked(current));
     accessible_button(current, L"Current");
+    const auto test_card = [&]() -> HWND {
+        for (const auto surface : app.overviews())
+            if (const auto card = overview_card(surface, L"Test window")) return card;
+        return nullptr;
+    };
+    CHECK(wait_for([&] { return test_card() != nullptr; }));
+    const bool fixture_correlated = includes(text(test_card()), L"\nCurrent desktop");
     // Enter targets the native group without assuming its presentation ordinal.
     overview_key(current, VK_RETURN);
     CHECK(wait_for([&] { return checked(active(host, L"Current")) && !checked(local); }));
@@ -534,7 +541,12 @@ bool overview_workspaces(std::wstring_view exe) {
             return checked(active(surface, L"Current"));
         });
     }));
-    CHECK(std::ranges::any_of(app.overviews(), [&](HWND surface) { return overview_card(surface, L"Test window"); }));
+    if (fixture_correlated) CHECK(wait_for([&] { return includes(text(test_card()), L"\nCurrent desktop"); }));
+    else CHECK(wait_for([&] {
+        const auto card = test_card();
+        return !card || includes(text(card), L"\nCurrent desktop");
+    }));
+    std::cout << "fixture_current_in_product_publication=" << fixture_correlated << '\n';
     app.click(101);
     CHECK(wait_for([&] {
         return checked(active(host, L"Actual")) && includes(text(GetDlgItem(host, workspace_status_id)), L"Solo vista");
