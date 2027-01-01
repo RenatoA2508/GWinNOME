@@ -1,6 +1,6 @@
 # 08.2-A · Revisión de contratos de topología
 
-**REVIEW.** La lectura privada queda sin calificar para 26300.10251. El registro de contratos del ejecutable carece de filas aprobadas. La revisión de fuentes siguiente es investigación de implementación. D295 exige dos corroboraciones independientes con evidencia trazable del mismo build, arquitectura, servidor Shell y ruta de llamada. [Mandato](PHASE_08_02_A_OWNER_MANDATE.md) · [ADR 0010](../adr/0010-private-apis.md)
+**REVIEW.** El estudio siguiente registra la selección original de contrato bajo D295. El piloto D301 usa la variante exacta de 26300.10251 y el dictamen independiente acotado al entorno desechable GWinLab. El registro está desactivado en la compilación predeterminada. [Mandato](PHASE_08_02_A_OWNER_MANDATE.md) · [ADR 0010](../adr/0010-private-apis.md) · [Dictamen D301](PHASE_08_02_A_D300_D301.md)
 
 La continuación de D298 añadió evidencia directa de módulos cargados, registro ProxyStubClsid32, PDB exactos y correspondencia estática de C01–C03. La G16 distingue el IID `53F5…` bajo la tabla con sufijo `2` del IID `4970…` bajo la tabla base. El nombre de la interfaz de referencia no identifica por sí solo la variante local. Quedan pendientes el servidor COM efectivamente obtenido y las dos corroboraciones independientes. [Expediente de G16, RVA y reproducción](PHASE_08_02_A_ABI_G16.md)
 

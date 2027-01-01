@@ -71,3 +71,7 @@ La G16 aportó módulos activos, metadatos COM y PDB públicos coincidentes. Se 
 ### Continuación D299 · adquisición
 
 Windows Release y Debug compilaron el ejecutable y el banco. El caso dirigido dio **1/1 PASS** en ambas configuraciones. Cada ensayo real adquirió la interfaz candidata en el hijo MTA, comprobó identidad canónica y liberó las referencias antes de salir con código 0. Se observaron Explorer y DWM activos y un servidor en otro proceso local. La atribución a una imagen e instancia exactas queda **REVIEW** y ambas revisiones independientes siguen pendientes. C01–C03, C05–C06 y el contraste con Task View quedan **NOT MEASURED**. [Resultados, comando y SHA-256 de D299](PHASE_08_02_A_D299.md)
+
+### Continuación D300–D301
+
+D300 constató la denegación de la sesión ETW bajo usuario estándar. El servidor concreto queda sin atribuir. D301 reemplazó los dos informes de D295 para el piloto C01–C03. La auditoría independiente fue favorable con limitaciones. Windows Release y Debug compilaron y pasaron **6/6** pruebas en cada configuración. El invocador real se rechazó fuera de GWinLab y devolvió 7 sin escritorio publicado. El Release está preparado en Documentos públicos de G16. C01–C03 y C05–C06 permanecen **NOT MEASURED** hasta ejecutar el piloto en GWinLab y contrastar Task View. [Auditoría, resultados y huellas](PHASE_08_02_A_D300_D301.md)

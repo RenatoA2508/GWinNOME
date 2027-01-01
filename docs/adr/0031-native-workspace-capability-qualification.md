@@ -1,8 +1,8 @@
 # ADR 0031 · Native Workspace Capability Qualification
 
-**Estado Proposed.** D293–D297 autorizan 08.2-A y el rol temporal. D295 exige ABI exacta y dos revisiones independientes para habilitar una lectura privada. El registro de contratos permanece vacío. [Mandato](../experiments/PHASE_08_02_A_OWNER_MANDATE.md) · [Revisión de contratos](../experiments/PHASE_08_02_A_CONTRACTS.md)
+**Estado Proposed.** D293–D297 autorizan 08.2-A y el rol temporal. D301 sustituye solo para el piloto C01–C03 los dos dictámenes externos de D295 por un protocolo reproducible con auditoría independiente y ensayo desechable. El contrato único se compila mediante opt-in y se limita a la consola estándar GWinLab de la G16 exacta. [Mandato](../experiments/PHASE_08_02_A_OWNER_MANDATE.md) · [Auditoría](../experiments/PHASE_08_02_A_D300_D301.md)
 
-El cotejo estático de la G16 26300.10251 correlaciona símbolos de la implementación y el proxy con los IID y slots candidatos de C01–C03. D299 confirmó adquisición, identidad y liberación en el cliente MTA y localidad de otro proceso de la misma máquina. Quedan pendientes la atribución del servidor y su contexto efectivo y ambas revisiones calificadas independientes. [Expediente de G16](../experiments/PHASE_08_02_A_ABI_G16.md)
+El cotejo estático de la G16 26300.10251 correlaciona símbolos de implementación y proxy con los IID y slots de C01–C03. D299 confirmó adquisición, identidad y liberación en el cliente MTA y localidad de otro proceso de la misma máquina. D300 recibió denegación de ETW con el token estándar. Atribución de servidor y apartamento interno son limitaciones residuales del piloto auditado. [Expediente de G16](../experiments/PHASE_08_02_A_ABI_G16.md)
 
 D299 autoriza el experimento de adquisición y liberación del servicio candidato, separado de la calificación de los métodos de lectura. Identidad canónica, localidad RPC y atribución del proceso servidor tienen oráculos distintos. [Protocolo y estado](../experiments/PHASE_08_02_A_D299.md)
 

@@ -32,3 +32,7 @@ El banco de menú prueba selección izquierda, ausencia de apertura diferida, cl
 ### Continuación D299
 
 El banco nuevo comprueba build y versiones exactas, HRESULT adversos, resultado satisfactorio con salida nula y bloqueo de la adquisición sin admisión. En G16 el ensayo verifica registro y huellas de archivos, inicialización y apartamento, activación, SID e IID, identidad canónica, metadatos locales del proxy, liberación y continuidad observada de Explorer y DWM. La atribución efectiva del servidor requiere una prueba adicional que relacione la solicitud con su instancia. La continuidad de Task View requiere observación humana. Se reutiliza el timeout del supervisor y la prueba anterior de proveedor público. A01–A09 siguen bajo D295. [Protocolo D299](PHASE_08_02_A_D299.md)
+
+### Continuación D300–D301
+
+El nuevo caso de política contrasta dos muestras y sus estados de salida. El control dirigido de adquisición protege la ruta compartida. Los casos de caducidad, contradicción y timeout cubren la lógica del supervisor tocada por D301. Se conserva el contraste del proveedor público real en la prueba de Activities. El intento real en la cuenta habitual exige rechazo con código 7 y ausencia de topología. La prueba física se hace una sola vez en GWinLab, con cambios manuales de Task View. [Dictamen y resultados](PHASE_08_02_A_D300_D301.md) · [Recorrido](PHASE_08_02_A_MANUAL.md#topología--piloto-d301)
