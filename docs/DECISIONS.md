@@ -1,6 +1,6 @@
 # Índice maestro de decisiones
 
-El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D292 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
+El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D297 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
 
 - **Vigente** identifica una regla, autorización o alcance acreditado aplicable en sus condiciones. **Experimental** restringe el alcance a su laboratorio o piloto. **Histórica** conserva una aprobación, mandato ejecutado o conclusión de fase. Ninguno de esos estados reabre un mandato cerrado.
 - **Abierta** identifica un seguimiento o validación pendiente. **Aprobada con condiciones** requiere cumplir la puerta documentada antes de operar.
@@ -560,3 +560,13 @@ Acredita organización y persistencia de 06.3. El cierre preserva UX, almacenami
 | [D290](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Implementar Quitar de favoritas desde el Dash y efectuar validación dirigida. | Vigente | ADR 0026, D248, D254–D255 |
 | [D291](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Conservar D22, D44 y las demás restricciones en sus alcances vigentes. | Vigente | D22, D44, D279 |
 | [D292](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Exigir autorización expresa posterior para nuevas mutaciones externas, contratos privados y avances de fase. | Vigente | ADR 0010, D281–D282 |
+
+### 08.2-A · Calificación de topología y menú contextual del Dash
+
+| ID y expediente de aprobación | Decisión | Estado de consulta | Relaciones |
+|---|---|---|---|
+| [D293](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Autorizar C01–C03 de solo lectura y contraste manual de C05–C06 en G16 26300.10251. | Aprobada con condiciones | D289, D295 |
+| [D294](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Autorizar el rol temporal explícito y aislado del mismo ejecutable. | Vigente | ADR 0010, ADR 0019 |
+| [D295](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Exigir ABI exacta y dos revisiones calificadas independientes antes de ejecutar un contrato privado. | Vigente | D292, ADR 0010 |
+| [D296](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Corregir la retirada de favoritas mediante menú contextual nativo de clic izquierdo. | Vigente | D290, ADR 0028 |
+| [D297](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Conservar D22, D44 y las puertas restantes, con 08.2-A en REVIEW y ADR 0031 Proposed. | Vigente | D291–D292 |
