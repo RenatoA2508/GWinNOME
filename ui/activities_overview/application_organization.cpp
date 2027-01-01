@@ -232,8 +232,8 @@ void ApplicationGrid::organization_changed(bool folders) {
 
 bool ApplicationGrid::set_favorite(catalog::Generation generation, const catalog::Identity& identity, bool favorite) {
     const auto& snapshot = library_.model.snapshot();
-    if (!library_.organization_readable || library_.organization_loading || library_.unavailable ||
-        library_.model.pending() || !snapshot || snapshot->generation != generation ||
+    if (!library_.organization_readable || library_.organization_loading ||
+        !snapshot || snapshot->generation != generation ||
         std::ranges::find(snapshot->entries, identity, &catalog::Entry::identity) == snapshot->entries.end())
         return false;
     const auto& favorites = library_.organization.favorites();

@@ -455,7 +455,7 @@ void companion_dash_edition(std::wstring_view exe) {
     };
     std::wstring first_name, second_name;
     {
-        Child app(exe, L"--en --package-check");
+        Child app(exe, L"--en");
         app.ready();
         app.click(103);
         const auto host = open_overview(app), list = GetDlgItem(host, 241);
@@ -488,7 +488,7 @@ void companion_dash_edition(std::wstring_view exe) {
         std::cout << "dash_key_left=1\n";
         companion_keys({VK_CONTROL, VK_RIGHT});
         CHECK(wait_for([&] { return observed(true); }));
-        CHECK(app.contains(L"gesture=0 report=0 requests=0"));
+        CHECK(wait_for([&] { return includes(text(GetDlgItem(host, 244)), L"Experimental launch disabled"); }));
 
         app.click(105);
         CHECK(wait_for([&] { return text(GetDlgItem(host, 237)) == L"Aplicaciones"; }));
@@ -517,6 +517,117 @@ void companion_dash_edition(std::wstring_view exe) {
     check_dash_center(host, list);
     restarted.exit();
     std::cout << "drag_cancel=1 drag_saved=1 keyboard_saved=1 grid_synced=1 restart_order=1 native_labels_hidden=1\n";
+}
+
+void companion_dash_remove(std::wstring_view exe) {
+    const auto file = companion_organization();
+    constexpr std::string_view header = "gwin-organization-1\n";
+    constexpr std::string_view calculator = "F\tA\tMicrosoft.WindowsCalculator_8wekyb3d8bbwe!App\n";
+    constexpr std::string_view notepad = "F\tA\tMicrosoft.WindowsNotepad_8wekyb3d8bbwe!App\n";
+    {
+        std::ofstream stored(file, std::ios::binary | std::ios::trunc);
+        stored << header << calculator << notepad;
+        CHECK(stored.good());
+    }
+    const auto saved = [&] {
+        std::ifstream input(file, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(input), {});
+    };
+    const auto item_count = [](HWND list) { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0); };
+    const auto focus = [](HWND host, HWND expected) {
+        GUITHREADINFO info{sizeof(info)};
+        return GetGUIThreadInfo(GetWindowThreadProcessId(host, nullptr), &info) && info.hwndFocus == expected;
+    };
+    const auto click_button = [](HWND button) {
+        RECT bounds{};
+        CHECK(GetWindowRect(button, &bounds));
+        companion_click(button, {(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2});
+    };
+    {
+        Child app(exe, L"--en");
+        app.ready();
+        const auto host = open_overview(app), list = GetDlgItem(host, 241), action = GetDlgItem(host, 246);
+        CHECK(list && action && wait_for([&] { return item_count(list) == 2; }));
+        const auto hosts = app.overviews().size();
+        companion_focus(host);
+        check_dash_center(host, list);
+        const auto items = companion_items(list);
+        CHECK(items.size() == 2);
+        companion_click(list, items[0].point);
+        CHECK(wait_for([&] { return IsWindowVisible(action); }));
+        accessible_button(action, L"Remove from favorites");
+        CHECK(item_count(list) == 2 && saved() == std::string(header) + std::string(calculator) + std::string(notepad));
+        RECT row{}, control{};
+        CHECK(GetWindowRect(list, &row) && GetWindowRect(action, &control) && row.bottom <= control.top);
+        click_button(action);
+        CHECK(wait_for([&] { return item_count(list) == 1 && focus(host, list) && !IsWindowVisible(action); }));
+        CHECK(companion_items(list)[0].name == items[1].name && hosts == app.overviews().size());
+        CHECK(wait_for([&] { return saved() == std::string(header) + std::string(notepad); }));
+        SendMessageW(host, WM_COMMAND, MAKEWPARAM(246, BN_CLICKED), reinterpret_cast<LPARAM>(action));
+        CHECK(item_count(list) == 1);
+
+        companion_click(list, companion_items(list)[0].point);
+        CHECK(wait_for([&] { return IsWindowVisible(action); }));
+        const auto grid = open_catalog(app, host);
+        launch_filter(grid, L"calculator");
+        CHECK(wait_for([&] { return item_count(GetDlgItem(grid, 313)) == 1; }));
+        overview_key(GetDlgItem(grid, 312), VK_RETURN);
+        CHECK(wait_for([&] { return text(GetDlgItem(grid, 314)) == L"Add favorite"; }));
+        CHECK(wait_for([&] { return !includes(catalog_status(grid), L"Loading applications"); }));
+        overview_key(GetDlgItem(grid, 313), VK_ESCAPE);
+        CHECK(wait_for([&] { return !IsWindow(grid) && item_count(list) == 1 && !IsWindowVisible(action); }));
+        companion_focus(host);
+        SendMessageW(host, WM_COMMAND, MAKEWPARAM(246, BN_CLICKED), reinterpret_cast<LPARAM>(action));
+        CHECK(item_count(list) == 1 && saved() == std::string(header) + std::string(notepad));
+        std::cout << "dash_hosts_preserved=" << hosts << " refreshed_target_rejected=1\n";
+        app.exit();
+    }
+    Child app(exe, L"--en");
+    app.ready();
+    app.click(105);
+    const auto host = open_overview(app), list = GetDlgItem(host, 241), action = GetDlgItem(host, 246);
+    CHECK(wait_for([&] { return item_count(list) == 1; }));
+    companion_focus(host);
+    const auto items = companion_items(list);
+    CHECK(items.size() == 1);
+    companion_click(list, items[0].point);
+    CHECK(wait_for([&] { return IsWindowVisible(action); }));
+    accessible_button(action, L"Quitar de favoritas");
+    companion_keys({VK_TAB});
+    CHECK(wait_for([&] { return focus(host, action); }));
+    companion_keys({VK_RETURN});
+    CHECK(wait_for([&] {
+        return item_count(list) == 0 && !IsWindowVisible(list) && !IsWindowVisible(action) &&
+            includes(text(GetDlgItem(host, 240)), L"Sin aplicaciones") && focus(host, GetDlgItem(host, 237));
+    }));
+    CHECK(wait_for([&] { return saved() == header; }));
+
+    const auto grid = open_catalog(app, host);
+    launch_filter(grid, L"calculator");
+    CHECK(wait_for([&] { return item_count(GetDlgItem(grid, 313)) == 1; }));
+    overview_key(GetDlgItem(grid, 312), VK_RETURN);
+    CHECK(wait_for([&] { return text(GetDlgItem(grid, 314)) == L"Marcar favorita"; }));
+    click_own(grid, 314);
+    CHECK(wait_for([&] { return saved() == std::string(header) + std::string(calculator); }));
+    overview_key(GetDlgItem(grid, 313), VK_ESCAPE);
+    CHECK(wait_for([&] { return !IsWindow(grid) && item_count(list) == 1; }));
+    companion_focus(host);
+    companion_click(list, companion_items(list)[0].point);
+    CHECK(wait_for([&] { return IsWindowVisible(action); }));
+    {
+        // Force a concurrent revision of the isolated test file after the store has loaded it.
+        std::ofstream edit(file, std::ios::binary | std::ios::app);
+        edit << notepad;
+        CHECK(edit.good());
+    }
+    click_button(action);
+    CHECK(wait_for([&] {
+        return item_count(list) == 0 && IsWindowVisible(GetDlgItem(host, 244)) &&
+            text(GetDlgItem(host, 244)) == L"Cambios de organización sin guardar";
+    }));
+    CHECK(saved() == std::string(header) + std::string(calculator) + std::string(notepad));
+    app.exit();
+    std::cout << "dash_remove=1 grid_synced=1 restart=1 empty_focus=1 saved_conflict=1 stale_action=1\n";
 }
 
 void companion_dash_launch(std::wstring_view exe, bool stale) {
