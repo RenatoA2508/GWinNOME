@@ -223,6 +223,55 @@ void providers() {
     CHECK(std::ranges::count(bounded.targets, last, &Target::token) == 1);
 }
 
+void workspace_groups() {
+    Replay e;
+    e.state.provider_enabled(true, 0, e.tick);
+    auto data = inventory();
+    data.rows.emplace(30, window(7));
+    data.rows.at(30).cloaked = true;
+    data.rows.at(30).shell_cloaked = true;
+    e.apply(data);
+    const auto publish = [&](bool swapped) {
+        const auto job = e.state.workspace_job(e.tick).value();
+        CHECK(e.s()->workspace_groups.empty());
+        CHECK(e.state.workspace_result({job.stamp, {{job.targets.at(0).token, reading(2, !swapped)},
+            {job.targets.at(1).token, reading(0, true)}, {job.targets.at(2).token, reading(3, swapped)}},
+            0, {}, true}, e.tick));
+        CHECK(e.s()->has_workspace_observation() && e.s()->provider == Provider::partial);
+        CHECK(e.s()->workspace_groups.size() == 2);
+        CHECK(e.s()->windows[1].membership == workspace::Membership::current && !e.s()->windows[1].workspace);
+        CHECK(e.s()->windows[2].shell_cloaked_placeholder);
+    };
+    publish(false);
+    const auto before = e.s();
+    CHECK(before->workspace_groups[0].active && !before->workspace_groups[1].active);
+    e.event(10, Kind::location);
+    auto delta = data;
+    delta.rows.erase(30);
+    e.apply(delta);
+    CHECK(e.s()->inventory > before->inventory && e.s()->has_workspace_observation());
+    CHECK(e.s()->workspace_groups[0].id == before->workspace_groups[0].id);
+
+    e.event(0, Kind::desktop);
+    e.apply(data);
+    CHECK(!e.s()->has_workspace_observation() && e.s()->workspace_groups.empty());
+    CHECK(!e.s()->windows[0].workspace && e.s()->windows[0].membership == workspace::Membership::unknown);
+    publish(true);
+    CHECK(e.s()->workspace_groups[0].id == before->workspace_groups[0].id);
+    CHECK(!e.s()->workspace_groups[0].active && e.s()->workspace_groups[1].active);
+
+    e.state.refresh();
+    e.apply(data);
+    const auto job = e.state.workspace_job(e.tick).value();
+    const auto token = job.targets.front().token;
+    CHECK(e.state.workspace_result({job.stamp, {{token, reading(2, true)}, {token, reading(3, false)}},
+        0, {}, true}, e.tick));
+    CHECK(e.s()->windows.front().membership == workspace::Membership::inconsistent);
+    CHECK(e.s()->workspace_groups.empty());
+    e.state.quarantine_workspace(e.tick);
+    CHECK(e.s()->workspace_groups.empty() && !e.s()->has_workspace_observation());
+}
+
 void churn() {
     Replay e;
     e.state.provider_enabled(true, 0, e.tick);
@@ -325,7 +374,8 @@ int main(int argc, char** argv) {
     const std::map<std::string_view, void (*)()> cases{
         {"replay", replay}, {"identity", identity}, {"admission", admission}, {"overflow", overflow},
         {"correlation", correlation}, {"snapshot", snapshot}, {"providers", providers},
-        {"authority", authority}, {"session", session}, {"topology", topology}, {"churn", churn}
+        {"authority", authority}, {"session", session}, {"topology", topology}, {"churn", churn},
+        {"workspace-groups", workspace_groups}
     };
     try {
         if (argc != 2) return 2;

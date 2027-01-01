@@ -4,7 +4,7 @@ namespace gwin {
 namespace {
 bool same_workspace_inputs(const Facts& a, const Facts& b) {
     return a.visible == b.visible && a.cloaked == b.cloaked && a.show == b.show &&
-        a.own == b.own && a.auxiliary == b.auxiliary;
+        a.own == b.own && a.auxiliary == b.auxiliary && a.shell_cloaked == b.shell_cloaked;
 }
 Eligibility eligibility(const Facts& f) {
     if (f.access != Access::known) return Eligibility::uncertain;
@@ -35,6 +35,7 @@ void State::subscriptions(bool events, bool session, unsigned event_error, unsig
 }
 
 void State::provider_enabled(bool available, std::int32_t error, Tick now) {
+    invalidate_membership();
     workspace_enabled_ = available && !status_.safe;
     status_.provider = workspace_enabled_ ? Provider::unknown :
         (status_.safe ? Provider::disabled : Provider::unavailable);
@@ -43,6 +44,7 @@ void State::provider_enabled(bool available, std::int32_t error, Tick now) {
 }
 
 void State::invalidate_membership(bool disable) {
+    status_.workspace_observation.reset();
     if (request_) {
         request_.reset();
         requested_targets_.clear();
@@ -70,6 +72,7 @@ void State::break_identity() {
     }
     membership_.clear();
     groups_.clear();
+    status_.workspace_observation.reset();
     status_.freshness = Freshness::stale;
 }
 
@@ -283,6 +286,8 @@ bool State::commit(const Scan& scan, Inventory inventory, Tick now, std::chrono:
     }
     focus_ = inventory.foreground;
     ++status_.inventory;
+    if (preserve && status_.workspace_observation)
+        status_.workspace_observation->inventory = status_.inventory;
     if (scan.full && inventory.complete) recovery_ = false;
     status_.freshness = inventory.complete && !recovery_ ? Freshness::current : Freshness::degraded;
     status_.session = status_.safe ? Session::safe :
@@ -339,29 +344,38 @@ bool State::workspace_result(WorkspaceResult result, Tick now) {
         return false;
     }
     request_.reset();
-    std::map<Id, workspace::Reading> accepted;
     std::vector<WorkspaceRow> rows;
     const auto eligible = std::exchange(requested_targets_, {});
     bool partial = scope_partial_ || result.partial || result.rows.size() != eligible.size();
+    std::map<Id, size_t> row_indices;
     for (const auto& value : result.rows) {
         const auto it = eligible.find(value.token.instance);
-        if (it == eligible.end() || it->second != value.token || accepted.contains(value.token.instance)) {
+        if (it == eligible.end() || it->second != value.token) {
             ++status_.counters.discarded;
             partial = true;
             continue;
         }
-        accepted.emplace(value.token.instance, value.reading);
-        rows.push_back(value);
+        const auto [index, unique] = row_indices.try_emplace(value.token.instance, rows.size());
+        if (unique) rows.push_back(value);
+        else {
+            rows[index->second].reading.inconsistent = true;
+            ++status_.counters.discarded;
+            partial = true;
+        }
     }
     workspace::check_coherence(rows);
+    std::map<Id, workspace::Reading> accepted;
     for (const auto& item : rows) {
         const auto& r = item.reading;
-        accepted[item.token.instance] = r;
+        accepted.emplace(item.token.instance, r);
         partial |= !r.guid || !r.current || r.denied || r.inconsistent;
     }
     if (result.available) {
         groups_.update(rows);
         membership_ = std::move(accepted);
+        status_.workspace_observation = result.stamp;
+        // A preserving delta can advance inventory while this job is in flight.
+        status_.workspace_observation->inventory = status_.inventory;
     } else {
         invalidate_membership();
     }
@@ -412,6 +426,8 @@ void State::publish(Tick now) {
 
     auto next = std::make_shared<Snapshot>(status_);
     if (readable_) {
+        const bool observed = next->has_workspace_observation();
+        std::map<workspace::WorkspaceId, bool> shown_groups;
         for (const auto& [key, row] : registry_) {
             const auto& f = row.facts;
             WindowView view{};
@@ -433,6 +449,8 @@ void State::publish(Tick now) {
                 if (focus_ && row.present) view.focused = focus_ == key;
                 view.owner_known = f.owner.has_value();
                 view.has_owner = f.owner.value_or(0) != 0;
+                view.shell_cloaked_placeholder = f.shell_cloaked && f.cloaked == true && f.visible == true &&
+                    !f.own && !f.auxiliary && f.owner == NativeKey{};
                 if (const auto it = registry_.find(f.owner.value_or(0));
                     row.present && it != registry_.end() && it->second.present &&
                     it->second.facts.access == Access::known && it->second.token.instance)
@@ -440,16 +458,21 @@ void State::publish(Tick now) {
                 if (const auto it = monitor_ids_.find(f.monitor_key); it != monitor_ids_.end() &&
                     status_.monitor_freshness == Freshness::current && row.present) view.monitor = it->second;
             }
-            if (const auto it = membership_.find(row.token.instance); it != membership_.end() && row.present) {
+            if (const auto it = membership_.find(row.token.instance); observed && row.present && it != membership_.end()) {
                 view.membership = it->second.membership();
                 if (it->second.guid && !it->second.inconsistent && !it->second.denied) {
                     view.guid_observed = true;
-                    if (const auto group = groups_.groups().find(*it->second.guid); group != groups_.groups().end())
+                    if (const auto group = groups_.groups().find(*it->second.guid);
+                        group != groups_.groups().end() &&
+                        (view.membership == workspace::Membership::current || view.membership == workspace::Membership::other)) {
                         view.workspace = group->second;
+                        shown_groups[group->second] |= view.membership == workspace::Membership::current;
+                    }
                 }
             }
             next->windows.push_back(view);
         }
+        for (const auto& [id, active] : shown_groups) next->workspace_groups.push_back({id, active});
         for (const auto& m : topology_)
             next->displays.push_back({monitor_ids_.at(m.key), m.bounds, m.work, m.dpi, m.primary});
         std::ranges::stable_sort(next->windows, {}, [](const WindowView& w) {

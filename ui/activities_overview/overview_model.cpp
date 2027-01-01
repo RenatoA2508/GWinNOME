@@ -19,17 +19,14 @@ bool intersects(const Rect& a, const Rect& b) {
     return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-Desktop desktop(const Snapshot& s, const WindowView& w) {
-    if (s.workspace_freshness == Freshness::stale || s.workspace_freshness == Freshness::withheld)
+Desktop desktop(bool observed, Freshness freshness, const WindowView& w) {
+    if (freshness == Freshness::stale || freshness == Freshness::withheld)
         return Desktop::stale;
-    const bool correlated =
-        (s.workspace_freshness == Freshness::current && s.provider == Provider::ready) ||
-        (s.workspace_freshness == Freshness::degraded && s.provider == Provider::partial);
-    if (!correlated || s.freshness != Freshness::current || w.freshness != Freshness::current)
+    if (!observed || w.freshness != Freshness::current)
         return Desktop::unknown;
     switch (w.membership) {
     case workspace::Membership::current: return Desktop::current;
-    case workspace::Membership::other: return Desktop::other;
+    case workspace::Membership::other: return w.workspace && w.guid_observed ? Desktop::other : Desktop::unknown;
     case workspace::Membership::denied: return Desktop::restricted;
     case workspace::Membership::inconsistent: return Desktop::inconsistent;
     default: return Desktop::unknown;
@@ -103,40 +100,90 @@ bool Model::update(const Snapshot& s) {
 
 void Model::project(const Snapshot& s) {
     revision_ = s.revision;
+    if (provider_ != s.provider_generation) preferred_group_ = {};
     provider_ = s.provider_generation;
+    workspace_provider_ = s.provider;
+    const bool observed = s.has_workspace_observation();
+    workspace_freshness_ = !observed && (s.provider == Provider::ready || s.provider == Provider::partial)
+        ? Freshness::stale : s.workspace_freshness;
+
+    std::map<Id, size_t> occurrence;
+    for (const auto& w : s.windows)
+        if (w.token.instance) ++occurrence[w.token.instance];
+    const auto identified = [&](const WindowView& w) {
+        return w.token.instance && w.token.epoch == s.epoch && w.token.generation &&
+            w.token.generation <= s.identity_generation && occurrence.at(w.token.instance) == 1;
+    };
+
+    groups_.clear();
+    groups_.push_back({{}, false});
+    GroupKey active;
+    if (observed) {
+        for (const auto& group : s.workspace_groups) {
+            const GroupKey key{GroupKind::observed, group.id};
+            groups_.push_back({key, group.active});
+            if (group.active) active = key;
+        }
+        if (!active.id && std::ranges::any_of(s.windows, [&](const WindowView& w) {
+            return identified(w) && w.access == Access::known && !w.guid_observed &&
+                desktop(observed, workspace_freshness_, w) == Desktop::current;
+        })) {
+            active = {GroupKind::current_without_id};
+            groups_.insert(groups_.begin() + 1, {active, true});
+        }
+    }
+    const auto next_group = std::ranges::find(groups_, preferred_group_, &Group::key) == groups_.end()
+        ? GroupKey{} : preferred_group_;
+    if (observed || s.provider == Provider::unavailable || s.provider == Provider::quarantined ||
+        s.provider == Provider::disabled) preferred_group_ = next_group;
+    if (selected_group_ != next_group) selection_.reset();
+    selected_group_ = next_group;
+
     cards_.clear();
     if (s.freshness == Freshness::current || s.freshness == Freshness::degraded) {
-        std::map<Id, size_t> occurrence;
-        for (const auto& w : s.windows)
-            if (w.token.instance) ++occurrence[w.token.instance];
         for (const auto& w : s.windows) {
-            if (show_protected_ && w.protected_preview && w.access == Access::restricted &&
+            if (selected_group_.kind == GroupKind::local && show_protected_ &&
+                w.protected_preview && w.access == Access::restricted &&
                 w.freshness == Freshness::current) {
                 Card card{};
                 card.visual = Visual::protected_window;
                 cards_[monitor_].push_back(card);
                 continue;
             }
-            if ((fixtures_only_ && !w.fixture) || !eligible(w) ||
+            if ((fixtures_only_ && !w.fixture) ||
                 (w.token.instance && occurrence.at(w.token.instance) > 1) ||
                 (w.freshness != Freshness::current && w.freshness != Freshness::degraded))
                 continue;
             const bool current = s.freshness == Freshness::current && w.freshness == Freshness::current &&
                 !s.awaiting_resync;
-            const bool identified = w.token.instance && w.token.epoch == s.epoch &&
-                w.token.generation && w.token.generation <= s.identity_generation;
-            auto observed = current && identified && w.monitor ? surface_for(*w.monitor) : Id{};
-            if (observed && w.show != Show::minimized && w.bounds) {
-                const auto display = std::ranges::find(displays_, observed, &MonitorView::identity);
-                if (!usable(*w.bounds) || !intersects(display->bounds, *w.bounds)) observed = 0;
+            const bool has_identity = identified(w);
+            const auto membership = has_identity ? desktop(observed, workspace_freshness_, w) : Desktop::unknown;
+            const bool other = membership == Desktop::other;
+            if (other) {
+                if (!w.workspace || selected_group_ != GroupKey{GroupKind::observed, *w.workspace} ||
+                    selected_group_ == active || !current || w.access != Access::known || w.protected_preview ||
+                    w.visible != true || !w.owner_known || w.has_owner ||
+                    !((w.shell_cloaked_placeholder && w.eligibility == Eligibility::cloaked && w.cloaked == true) ||
+                      (eligible(w) && w.eligibility == Eligibility::candidate)))
+                    continue;
+            } else if (!eligible(w) ||
+                (selected_group_.kind != GroupKind::local &&
+                    (membership != Desktop::current || selected_group_ != active ||
+                     (w.workspace && active.id != *w.workspace)))) continue;
+
+            auto surface = current && has_identity && w.monitor ? surface_for(*w.monitor) : Id{};
+            if (surface && w.show != Show::minimized && w.bounds) {
+                const auto display = std::ranges::find(displays_, surface, &MonitorView::identity);
+                if (!usable(*w.bounds) || !intersects(display->bounds, *w.bounds)) surface = 0;
             }
-            cards_[observed ? observed : monitor_].push_back({
-                identified ? w.token : Token{}, w.freshness, w.eligibility, w.show,
-                w.bounds, observed ? std::optional{observed} : std::nullopt, identified ? w.owner : std::nullopt,
+            cards_[surface ? surface : monitor_].push_back({
+                has_identity ? w.token : Token{}, w.freshness, w.eligibility, w.show,
+                other ? std::nullopt : w.bounds, surface ? std::optional{surface} : std::nullopt,
+                has_identity ? w.owner : std::nullopt,
                 w.has_owner, w.dialog_role == true, w.owner_disabled == true, w.enabled == false, w.fixture,
-                identified ? desktop(s, w) : Desktop::unknown, w.show == Show::minimized ? Visual::minimized :
-                    current && identified && w.show != Show::unknown ? Visual::placeholder : Visual::uncertain,
-                current && identified});
+                membership, w.show == Show::minimized ? Visual::minimized :
+                    current && has_identity && w.show != Show::unknown ? Visual::placeholder : Visual::uncertain,
+                current && has_identity && !other});
         }
     }
     bool selected = false;
@@ -172,10 +219,22 @@ bool Model::select(Token token, Id generation) {
     return false;
 }
 
+bool Model::select_group(GroupKey key, const Snapshot& s) {
+    if (lifecycle_ != Lifecycle::visible || s.revision != revision_ || key == selected_group_ ||
+        std::ranges::find(groups_, key, &Group::key) == groups_.end()) return false;
+    preferred_group_ = key;
+    project(s);
+    return true;
+}
+
 void Model::retire(Lifecycle next) {
     if (lifecycle_ != Lifecycle::opening && lifecycle_ != Lifecycle::visible) return;
     lifecycle_ = next;
     selection_.reset();
+    groups_.clear();
+    selected_group_ = preferred_group_ = {};
+    workspace_provider_ = {};
+    workspace_freshness_ = {};
     cards_.clear();
     topology_reading_.clear();
     displays_.clear();

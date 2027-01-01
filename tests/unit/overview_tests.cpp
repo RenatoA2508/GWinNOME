@@ -52,12 +52,12 @@ void projection() {
     s.windows[7].freshness = Freshness::stale;
     s.provider = Provider::partial;
     s.workspace_freshness = Freshness::degraded;
+    s.workspace_observation = RequestStamp{1, s.inventory, s.epoch, s.topology, s.provider_generation};
     s.windows[0].membership = workspace::Membership::current;
-    s.windows[1].membership = workspace::Membership::other;
     Model m;
     CHECK(m.open(s, 7) && m.show(m.generation()));
     CHECK(m.cards(7).size() == 3);
-    CHECK(m.cards(7)[0].token == s.windows[1].token && m.cards(7)[0].desktop == Desktop::other);
+    CHECK(m.cards(7)[0].token == s.windows[1].token && m.cards(7)[0].desktop == Desktop::unknown);
     CHECK(m.cards(7)[0].show == Show::maximized && m.cards(7)[0].monitor == 7);
     CHECK(m.cards(7)[1].owner == 2 && m.cards(7)[1].owner_disabled && m.cards(7)[1].dialog);
     CHECK(m.cards(7)[1].visual == Visual::minimized && m.cards(7)[1].desktop == Desktop::current);
@@ -84,6 +84,83 @@ void projection() {
         ++s.revision;
         CHECK(m.update(s) && m.cards(7)[0].desktop == Desktop::unknown);
     }
+}
+
+void workspaces() {
+    auto s = snapshot();
+    s.identity_generation = 200;
+    s.displays.push_back({8, {0, 0, 1680, 1050}, {0, 0, 1680, 1000}, 96, true});
+    s.provider = Provider::partial;
+    s.workspace_freshness = Freshness::degraded;
+    s.workspace_observation = RequestStamp{1, s.inventory, s.epoch, s.topology, s.provider_generation};
+    for (Id id = 1; id <= workspace_limit; ++id) s.workspace_groups.push_back({id, id == 1});
+    auto active = window(1);
+    active.membership = workspace::Membership::current;
+    active.workspace = 1;
+    active.guid_observed = true;
+    auto no_guid = window(2);
+    no_guid.membership = workspace::Membership::current;
+    auto other = window(3);
+    other.monitor = 8;
+    other.bounds = Rect{100, 30, 370, 350};
+    other.cloaked = true;
+    other.eligibility = Eligibility::cloaked;
+    other.owner_known = other.shell_cloaked_placeholder = other.guid_observed = true;
+    other.membership = workspace::Membership::other;
+    other.workspace = workspace_limit;
+    auto app_cloaked = other;
+    app_cloaked.token = window(4).token;
+    app_cloaked.shell_cloaked_placeholder = false;
+    auto hidden = other;
+    hidden.token = window(5).token;
+    hidden.visible = false;
+    auto owned = other;
+    owned.token = window(6).token;
+    owned.has_owner = true;
+    auto protected_window = other;
+    protected_window.token = window(7).token;
+    protected_window.protected_preview = true;
+    auto stale = other;
+    stale.token = window(8).token;
+    stale.token.epoch = 1;
+    auto no_other_id = other;
+    no_other_id.token = window(9).token;
+    no_other_id.workspace.reset();
+    auto unknown = window(10);
+    s.windows = {active, no_guid, other, app_cloaked, hidden, owned, protected_window, stale, no_other_id, unknown};
+
+    const GroupKey active_key{GroupKind::observed, 1};
+    const GroupKey other_key{GroupKind::observed, workspace_limit};
+    Model m;
+    CHECK(m.open(s, 7) && m.show(m.generation()));
+    CHECK(m.groups().size() == workspace_limit + 1);
+    CHECK(m.groups()[1].key == active_key && m.groups()[1].active);
+    CHECK(m.cards(7).size() == 3 && m.cards(8).empty());
+    CHECK(m.select(unknown.token, m.generation()));
+    CHECK(m.select_group(active_key, s) && !m.selection());
+    CHECK(m.cards(7).size() == 2 && m.select(no_guid.token, m.generation()));
+    CHECK(m.select_group(other_key, s) && !m.selection());
+    CHECK(m.cards(7).empty() && m.cards(8).size() == 1);
+    CHECK(m.cards(8).front().desktop == Desktop::other && !m.cards(8).front().bounds);
+    CHECK(!m.cards(8).front().selectable && !m.select(other.token, m.generation()));
+
+    ++s.revision;
+    ++s.inventory;
+    CHECK(m.update(s) && m.groups().size() == 1 && m.cards(8).empty());
+    CHECK(!m.select_group(other_key, s));
+    CHECK(m.workspace_freshness() == Freshness::stale);
+    ++s.revision;
+    s.workspace_observation->inventory = s.inventory;
+    CHECK(m.update(s) && m.selected_group() == other_key);
+
+    ++s.revision;
+    s.workspace_groups.erase(s.workspace_groups.begin());
+    s.windows.erase(s.windows.begin());
+    CHECK(m.update(s) && m.groups()[1].key.kind == GroupKind::current_without_id && m.groups()[1].active);
+    CHECK(m.select_group(m.groups()[1].key, s));
+    CHECK(m.cards(7).size() == 1 && m.cards(7).front().token == no_guid.token);
+    m.revoke();
+    CHECK(m.groups().empty() && m.cards(7).empty() && !m.selection() && m.selected_group() == GroupKey{});
 }
 
 void preview_policy() {
@@ -352,6 +429,7 @@ int main(int argc, char** argv) {
     try {
         const std::string_view test = argv[1];
         if (test == "projection") projection();
+        else if (test == "workspaces") workspaces();
         else if (test == "layout") geometries();
         else if (test == "navigation") navigation();
         else if (test == "lifecycle") lifecycle();

@@ -35,6 +35,7 @@ Use the [owner decision index](../DECISIONS.md) for the mandate behind each appr
 | 0027 | [Local search and grid interaction](0027-local-search-and-grid-interaction.md) | Accepted · accredited 06.4 scope under D242 |
 | 0028 | [Companion Top Bar and Dash](0028-companion-top-bar-and-dash.md) | Accepted · accredited 07.1 and 07.1-B scope under D259 |
 | 0029 | [Integrated AppBar and Native Tray](0029-integrated-appbar-and-native-tray.md) | Accepted · accredited 07.2 scope under D268 |
+| 0030 | [Integrated Workspace Overview](0030-integrated-workspace-overview.md) | Proposed under D284 |
 
 [Phase 02 formal closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental graphics priorities and maintains the status and scope in this index.
 
@@ -79,3 +80,5 @@ experimental de 03. Windows conserva la autoridad sobre escritorios reales.
 [ADR 0028 · Companion Top Bar and Dash](0028-companion-top-bar-and-dash.md) · Accepted under D259 within the [accredited 07.1 and 07.1-B scope](../experiments/PHASE_07_01_CLOSURE.md).
 
 [ADR 0029 · Integrated AppBar and Native Tray](0029-integrated-appbar-and-native-tray.md) · Accepted under D268 within the [accredited 07.2 scope](../experiments/PHASE_07_02_CLOSURE.md).
+
+[ADR 0030 · Integrated Workspace Overview](0030-integrated-workspace-overview.md) · Proposed under D284. [08.1 design](../experiments/PHASE_08_01_DESIGN.md) · [Owner mandate](../experiments/PHASE_08_01_OWNER_MANDATE.md)

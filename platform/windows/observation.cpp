@@ -68,7 +68,8 @@ std::optional<Facts> inspect(HWND hwnd, PSID user, DWORD level, DWORD session, b
         facts.access = Access::restricted;
         return facts;
     }
-    if (GetWindowDisplayAffinity(hwnd, &affinity) && affinity != WDA_NONE) {
+    const bool affinity_read = GetWindowDisplayAffinity(hwnd, &affinity) != FALSE;
+    if (affinity_read && affinity != WDA_NONE) {
         facts.access = Access::restricted;
         const auto style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
         DWORD cloak{};
@@ -104,8 +105,14 @@ std::optional<Facts> inspect(HWND hwnd, PSID user, DWORD level, DWORD session, b
         facts.auxiliary = name == L"Shell_TrayWnd" || name == L"Shell_SecondaryTrayWnd" ||
             name == L"WorkerW" || name == L"Progman";
     }
+    SetLastError(ERROR_SUCCESS);
     const auto style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    const bool style_read = style || !GetLastError();
     facts.auxiliary |= (style & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) != 0;
+    // DWM's shell flag alone does not identify a virtual desktop. The Core
+    // and Overview still require matching public membership before showing it.
+    facts.shell_cloaked = cloak == DWM_CLOAKED_SHELL && facts.cloaked == true &&
+        style_read && (affinity_read || !(style & WS_EX_LAYERED));
     facts.monitor_key = monitor_key(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL));
     if (const auto dpi = GetDpiForWindow(hwnd)) facts.dpi = dpi;
     DWORD post_pid{};

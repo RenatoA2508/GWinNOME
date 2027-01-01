@@ -91,12 +91,19 @@ bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spa
 
 void OverviewController::update(const Snapshot& snapshot, bool spanish) {
     if (!visible()) return;
+    const auto prior_group = model_.selected_group();
+    const auto prior_selection = model_.selection();
     const bool changed = model_.update(snapshot);
     if (model_.lifecycle() == Lifecycle::revoking) {
-        if (pilot_) notify(OverviewIntent::closed);
+        if (interaction_ || pilot_) notify(OverviewIntent::closed);
         destroy();
         return;
     }
+    const bool group_changed = prior_group != model_.selected_group();
+    if ((interaction_ || pilot_) && (group_changed || prior_selection != model_.selection()))
+        notify(OverviewIntent::selection_changed);
+    if (group_changed && preview_host_) preview_host_->clear_previews();
+    if (!visible()) return;
     const bool grid_language_changed = grid_host_ && grid_host_->spanish_ != spanish;
     for (const auto& host : hosts_) {
         const bool language_changed = spanish != host->spanish_;
@@ -104,7 +111,7 @@ void OverviewController::update(const Snapshot& snapshot, bool spanish) {
             host->spanish_ = spanish;
             host->labels();
         }
-        if ((changed || language_changed) && !host->relayout(host->page_.number)) return;
+        if ((changed || language_changed) && !host->relayout(group_changed ? 0 : host->page_.number)) return;
     }
     if (grid_language_changed) grid_.language(spanish);
 }
@@ -205,6 +212,16 @@ void OverviewController::select(OverviewHost& host, size_t slot) {
     if (GetActiveWindow() == host.host_) host.focus_card(slot);
     for (const auto& surface : hosts_)
         if (!surface->relayout(surface->page_.number)) return;
+}
+
+void OverviewController::select_workspace(OverviewHost& host, GroupKey group) {
+    if (grid_host_ || !model_.select_group(group, *state_.snapshot())) return;
+    if (interaction_ || pilot_) notify(OverviewIntent::selection_changed);
+    if (preview_host_) preview_host_->clear_previews();
+    if (!visible()) return;
+    for (const auto& surface : hosts_)
+        if (!surface->relayout(0)) return;
+    if (GetActiveWindow() == host.host_) host.focus_workspace();
 }
 
 bool OverviewController::activate(OverviewHost& from, OverviewHost& to) {

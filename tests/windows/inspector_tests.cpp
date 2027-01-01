@@ -466,6 +466,98 @@ HWND open_overview(const Child& app) {
     return host;
 }
 
+bool overview_workspaces(std::wstring_view exe) {
+    const auto shell = GetShellWindow();
+    CHECK(shell);
+    auto source = fixture(nullptr, true);
+    ComPtr<IVirtualDesktopManager> desktops;
+    BOOL on_current{};
+    HRESULT readback = CoCreateInstance(CLSID_VirtualDesktopManager, nullptr, CLSCTX_INPROC_SERVER,
+        IID_PPV_ARGS(desktops.GetAddressOf()));
+    const auto read_current = [&] {
+        readback = desktops->IsWindowOnCurrentVirtualDesktop(source.get(), &on_current);
+        return readback == S_OK && on_current;
+    };
+    if (!desktops || !wait_for(read_current, 2000ms)) {
+        std::cout << "SKIP: current desktop unverified for the fixture, HRESULT="
+                  << static_cast<std::int32_t>(readback) << " current=" << on_current << '\n';
+        return false;
+    }
+    RECT before{};
+    CHECK(GetWindowRect(source.get(), &before));
+    Child app(exe, L"--en --overview-fixtures-only");
+    app.ready();
+    auto host = open_overview(app);
+    const auto active = [](HWND surface, std::wstring_view name) -> HWND {
+        for (int id = 243; id < 248; ++id) {
+            const auto button = GetDlgItem(surface, id);
+            if (IsWindowVisible(button) && includes(text(button), name)) return button;
+        }
+        return nullptr;
+    };
+    const auto checked = [](HWND button) {
+        DWORD_PTR value{};
+        return button && SendMessageTimeoutW(button, BM_GETCHECK, 0, 0, SMTO_ABORTIFHUNG | SMTO_BLOCK, 750, &value)
+            && value == BST_CHECKED;
+    };
+    const auto local = GetDlgItem(host, 243);
+    CHECK(checked(local));
+    accessible_button(local, L"Local windows");
+    HWND current{};
+    const bool active_visible = wait_for([&] {
+        current = active(host, L"Current");
+        return current && includes(text(GetDlgItem(host, 240)), L"View only");
+    });
+    if (!active_visible) {
+        const auto strip = text(GetDlgItem(host, 240));
+        std::wcerr << L"Workspace strip: " << strip << L'\n';
+        if (includes(strip, L"Provider unavailable") || includes(strip, L"Provider quarantined") ||
+            (includes(strip, L"Current group unconfirmed") && includes(strip, L"Partial reading"))) {
+            click_own(host, 232);
+            CHECK(wait_for([&] { return !app.overview(); }));
+            app.exit();
+            std::cout << "SKIP: no corroborated current group in the product publication\n";
+            return false;
+        }
+    }
+    CHECK(active_visible);
+    CHECK(checked(local) && !checked(current));
+    accessible_button(current, L"Current");
+    // Enter targets the native group without assuming its presentation ordinal.
+    overview_key(current, VK_RETURN);
+    CHECK(wait_for([&] { return checked(active(host, L"Current")) && !checked(local); }));
+    CHECK(wait_for([&] {
+        const auto surfaces = app.overviews();
+        return !surfaces.empty() && std::ranges::all_of(surfaces, [&](HWND surface) {
+            return checked(active(surface, L"Current"));
+        });
+    }));
+    CHECK(std::ranges::any_of(app.overviews(), [&](HWND surface) { return overview_card(surface, L"Test window"); }));
+    app.click(101);
+    CHECK(wait_for([&] {
+        return checked(active(host, L"Actual")) && includes(text(GetDlgItem(host, 240)), L"Solo vista");
+    }));
+    accessible_button(active(host, L"Actual"), L"Actual");
+    click_own(host, 243);
+    CHECK(wait_for([&] { return checked(local); }));
+    app.click(103);
+    CHECK(app.contains(L"Revisión del inventario"));
+    const auto inventory = counter(app.body(), L"Revisión del inventario");
+    overview_key(local, VK_F5);
+    CHECK(wait_for([&] { return counter(app.body(), L"Revisión del inventario") > inventory; }));
+    RECT after{};
+    CHECK(read_current());
+    CHECK(GetWindowRect(source.get(), &after) && EqualRect(&before, &after));
+    overview_key(local, VK_ESCAPE);
+    CHECK(wait_for([&] { return !app.overview(); }));
+    host = open_overview(app);
+    CHECK(checked(GetDlgItem(host, 243)));
+    click_own(host, 232);
+    CHECK(wait_for([&] { return !app.overview(); }) && GetShellWindow() == shell);
+    app.exit();
+    return true;
+}
+
 void overview_integration(std::wstring_view exe) {
     const auto shell = GetShellWindow();
     CHECK(shell);
@@ -478,6 +570,7 @@ void overview_integration(std::wstring_view exe) {
     app.ready();
     accessible_button(GetDlgItem(app.window(), 109), L"Activities");
     auto host = open_overview(app);
+    CHECK(wait_for([&] { return includes(text(GetDlgItem(host, 240)), L"Provider unavailable"); }));
     HWND dependent{}, parent{};
     CHECK(wait_for([&] {
         dependent = overview_card(host, L"owner disabled");
@@ -602,6 +695,7 @@ void overview_recovery(std::wstring_view exe) {
     CHECK(slow.contains(L"Workspace STA  Quarantined"));
     CHECK(slow.contains(L"Activities renderer  Win32"));
     host = open_overview(slow);
+    CHECK(includes(text(GetDlgItem(host, 240)), L"Provider quarantined"));
     CHECK(overview_card(host, L"Test window"));
     click_own(host, 232);
     CHECK(wait_for([&] { return !slow.overview(); }));
@@ -1530,6 +1624,7 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"churn" || test == L"baseline-churn") churn(exe, test == L"baseline-churn");
         else if (test == L"recovery") recovery(exe);
         else if (test == L"overview-integration") overview_integration(exe);
+        else if (test == L"overview-workspaces") { if (!overview_workspaces(exe)) return 77; }
         else if (test == L"overview-recovery") overview_recovery(exe);
         else if (test == L"catalog-source") catalog_source();
         else if (test == L"catalog-ui") catalog_ui(exe);

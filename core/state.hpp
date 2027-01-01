@@ -57,7 +57,7 @@ struct Facts {
     std::optional<Rect> bounds;
     std::wstring monitor_key; // Platform device key, withheld from presentation.
     std::optional<unsigned> dpi;
-    bool auxiliary{}, own{}, fixture{}, protected_preview{};
+    bool auxiliary{}, own{}, fixture{}, protected_preview{}, shell_cloaked{};
 };
 
 struct MonitorReading {
@@ -93,7 +93,7 @@ struct WindowView {
     std::optional<Rect> bounds;
     std::optional<unsigned> dpi;
     workspace::Membership membership{};
-    bool guid_observed{}, fixture{}, protected_preview{};
+    bool guid_observed{}, fixture{}, protected_preview{}, shell_cloaked_placeholder{};
 };
 
 struct MonitorView {
@@ -116,6 +116,16 @@ struct Counters {
     std::array<Id, 4> access_reads{};
 };
 
+struct RequestStamp {
+    Id request{}, inventory{}, epoch{}, topology{}, provider{};
+    bool operator==(const RequestStamp&) const = default;
+};
+
+struct WorkspaceGroup {
+    workspace::WorkspaceId id{};
+    bool active{};
+};
+
 struct Snapshot {
     Id revision{}, epoch{1}, identity_generation{}, topology{1}, provider_generation{1};
     Id inventory{}, request{};
@@ -132,6 +142,17 @@ struct Snapshot {
     unsigned native_error{}, subscription_error{};
     std::int32_t provider_error{};
     bool safe{}, awaiting_resync{};
+    std::optional<RequestStamp> workspace_observation;
+    std::vector<WorkspaceGroup> workspace_groups;
+
+    bool has_workspace_observation() const {
+        return !safe && inventory && workspace_observation && workspace_observation->request &&
+            workspace_observation->inventory == inventory && workspace_observation->epoch == epoch &&
+            workspace_observation->topology == topology && workspace_observation->provider == provider_generation &&
+            !request && !awaiting_resync && freshness == Freshness::current &&
+            ((provider == Provider::ready && workspace_freshness == Freshness::current) ||
+             (provider == Provider::partial && workspace_freshness == Freshness::degraded));
+    }
 };
 
 struct Scan {
@@ -141,10 +162,6 @@ struct Scan {
     bool preserve_workspace{};
 };
 
-struct RequestStamp {
-    Id request{}, inventory{}, epoch{}, topology{}, provider{};
-    bool operator==(const RequestStamp&) const = default;
-};
 struct Target { NativeKey key{}; Token token; Fingerprint fingerprint; };
 struct WorkspaceJob { RequestStamp stamp; std::vector<Target> targets; Tick deadline; bool partial{}; };
 struct WorkspaceRow { Token token; workspace::Reading reading; };

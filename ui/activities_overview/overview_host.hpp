@@ -37,6 +37,13 @@ private:
         std::wstring accessible;
         bool enabled{};
     };
+    struct WorkspaceButton {
+        HWND window{};
+        std::optional<overview::GroupKey> key;
+        RECT bounds{};
+        std::wstring label;
+        bool checked{};
+    };
 
     static LRESULT CALLBACK procedure(HWND, UINT, WPARAM, LPARAM);
     static LRESULT CALLBACK search_control(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
@@ -51,6 +58,7 @@ private:
     void labels();
     void font();
     bool layout(size_t page);
+    void layout_workspaces(RECT);
     bool relayout(size_t page);
     void destroy();
     bool navigable(size_t slot) const;
@@ -59,6 +67,8 @@ private:
     HWND tab_edge(bool backwards) const;
     void focus_edge(bool backwards);
     void turn_page(bool next);
+    void focus_workspace();
+    void step_workspace(WPARAM key, std::optional<overview::GroupKey> from = {});
     void sync_previews(bool allow_new = true);
     void clear_previews();
     void paint_content(HDC);
@@ -70,6 +80,9 @@ private:
     windows::DwmPreviews::Statuses preview_status_{};
     HWND host_{}, status_{}, previous_{}, next_{}, exit_{}, evaluate_{}, assessment_{}, activate_{}, applications_{};
     HWND search_label_{}, search_{};
+    HWND workspace_status_{}, workspace_previous_{}, workspace_next_{};
+    std::array<WorkspaceButton, 5> workspaces_{};
+    std::wstring workspace_status_text_;
     bool composing_{}, search_posted_{};
     bool activation_input_{};
     HFONT font_{};

@@ -50,6 +50,7 @@ private:
     void back_from_applications();
     void topology_changed();
     void select(OverviewHost&, size_t);
+    void select_workspace(OverviewHost&, overview::GroupKey);
     void navigate(OverviewHost&, HWND, overview::Direction);
     bool tab(OverviewHost&, HWND, bool backwards);
     bool activate(OverviewHost& from, OverviewHost& to);
