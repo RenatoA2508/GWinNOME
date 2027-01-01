@@ -133,6 +133,7 @@ void ApplicationGrid::end_overview() {
 
 void ApplicationGrid::leave_dash() {
     if (!dash_) return;
+    dash_->cancel_context();
     dash_->cancel_drag();
     dash_ = nullptr;
     revoke_launch();
@@ -473,6 +474,7 @@ void ApplicationGrid::refresh() {
         if (!launcher_.busy()) launch_outcome_ = {};
     }
     if (dash_) {
+        dash_->cancel_context();
         dash_->cancel_drag();
         revoke_launch();
         launcher_.clear_reviews();

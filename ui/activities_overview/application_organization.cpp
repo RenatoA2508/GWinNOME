@@ -243,12 +243,12 @@ bool ApplicationGrid::set_favorite(catalog::Generation generation, const catalog
     return true;
 }
 
-bool ApplicationGrid::remove_dash_favorite() {
+bool ApplicationGrid::remove_dash_favorite(catalog::Generation generation, const catalog::Identity& identity) {
     if (!dash_ || GetForegroundWindow() != dash_->surface() || !windows::readable_session()) return false;
     const auto target = dash_->removal(library_);
-    if (!target) return false;
+    if (!target || target->generation != generation || target->identity != identity) return false;
     dash_selection_changed();
-    return set_favorite(target->generation, target->identity, false);
+    return set_favorite(generation, identity, false);
 }
 
 bool ApplicationGrid::move_favorite(catalog::Generation generation, const catalog::Identity& from,

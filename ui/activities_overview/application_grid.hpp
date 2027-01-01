@@ -25,7 +25,7 @@ public:
     void dash_selection_changed();
     bool dash_input(const MSG& msg);
     bool move_favorite(catalog::Generation, const catalog::Identity&, const catalog::Identity&);
-    bool remove_dash_favorite();
+    bool remove_dash_favorite(catalog::Generation, const catalog::Identity&);
     void dash_icons(int pixels, std::vector<std::size_t> slots);
     bool watching_catalog() const { return anchor_ != nullptr; }
     static constexpr UINT_PTR deadline_timer = 7;

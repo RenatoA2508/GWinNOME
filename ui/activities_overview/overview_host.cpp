@@ -1,5 +1,6 @@
 #include "overview_controller.hpp"
 #include "edit_field.hpp"
+#include "platform/windows/observation.hpp"
 
 #include <cmath>
 #include <windowsx.h>
@@ -10,7 +11,7 @@ using namespace overview;
 constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233,
     evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237, search_id = 238;
-// FavoritesDash shares this HWND and owns control IDs 240–246.
+// FavoritesDash shares this HWND and owns control IDs 240–245.
 constexpr int workspace_status_id = 260, workspace_previous_id = 261, workspace_next_id = 262,
     first_workspace = 263, empty_view_id = 268, workspace_strip_height = 56;
 constexpr UINT show_search = WM_APP + 19;
@@ -626,18 +627,58 @@ void OverviewHost::step_workspace(WPARAM key, std::optional<GroupKey> from) {
     else owner_.select_workspace(*this, group->key);
 }
 
+void OverviewHost::dash_context(FavoritesDash::Removal target) {
+    auto& owner = owner_;
+    const auto window = host_;
+    const auto generation = owner.model_.generation();
+    RECT anchor{};
+    if (owner.dash_menu_ || owner.grid_host_ || !available() || GetForegroundWindow() != window ||
+        !windows::readable_session() || !dash_->focused() || dash_->removal(owner.library_) != target ||
+        !dash_->removal_anchor(anchor)) return;
+    const auto menu = CreatePopupMenu();
+    if (!menu) return;
+    constexpr UINT remove_favorite = 1;
+    if (!AppendMenuW(menu, MF_STRING, remove_favorite, spanish_ ? L"Quitar de favoritos" : L"Remove from favorites")) {
+        DestroyMenu(menu);
+        return;
+    }
+    owner.grid_.dash_selection_changed();
+    owner.dash_menu_ = window;
+    TPMPARAMS placement{sizeof(placement), anchor};
+    const auto command = TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_WORKAREA,
+                                          anchor.left, anchor.bottom, window, &placement);
+    DestroyMenu(menu);
+    owner.dash_menu_ = nullptr;
+    if (owner.visible() && owner.model_.generation() == generation && command == remove_favorite)
+        owner.grid_.remove_dash_favorite(target.generation, target.identity);
+    owner.foreground_changed();
+}
+
 bool OverviewHost::keyboard(MSG& message) {
     if (!visible() || (message.hwnd != host_ && !IsChild(host_, message.hwnd))) return false;
     if (dash_ && !owner_.grid_host_) {
+        const auto key_down = message.message == WM_KEYDOWN || message.message == WM_SYSKEYDOWN;
+        if (key_down && message.wParam == VK_ESCAPE && dash_->cancel_context()) return true;
+        if (key_down || message.message == WM_LBUTTONDOWN || message.message == WM_LBUTTONDBLCLK)
+            dash_->cancel_context();
         if (dash_->dragging() && message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE) {
             dash_->cancel_drag();
             return true;
         }
         if (dash_->keyboard_target(message.hwnd)) {
+            if (message.message == WM_LBUTTONDOWN) dash_double_ = false;
             if (message.message == WM_LBUTTONDBLCLK && dash_->recent_drag()) {
+                dash_double_ = false;
                 auto down = message;
                 down.message = WM_LBUTTONDOWN;
                 DispatchMessageW(&down);
+                return true;
+            }
+            if (message.message == WM_LBUTTONDBLCLK) dash_double_ = true;
+            if (key_down && (message.wParam == VK_APPS ||
+                (message.wParam == VK_F10 && GetKeyState(VK_SHIFT) < 0))) {
+                if (!(message.lParam & (1LL << 30)))
+                    if (const auto target = dash_->removal(owner_.library_)) dash_context(*target);
                 return true;
             }
             if (message.message == WM_KEYDOWN && GetKeyState(VK_CONTROL) < 0 &&
@@ -704,10 +745,6 @@ bool OverviewHost::keyboard(MSG& message) {
             }
             break;
         case VK_RETURN:
-            if (dash_ && dash_->remove_button(message.hwnd)) {
-                if (!(message.lParam & (1LL << 30))) owner_.grid_.remove_dash_favorite();
-                return true;
-            }
             if (it != buttons_.end()) { owner_.select(*this, slot); return true; }
             if (message.hwnd == applications_) {
                 if (!(message.lParam & (1LL << 30))) owner_.open_applications(*this);
@@ -802,7 +839,11 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         return 0;
     case WM_ACTIVATE:
         if (LOWORD(w) == WA_INACTIVE) {
-            if (dash_) { dash_->cancel_drag(); owner_.grid_.dash_selection_changed(); }
+            if (dash_) {
+                dash_->cancel_context();
+                dash_->cancel_drag();
+                owner_.grid_.dash_selection_changed();
+            }
             clear_previews();
         }
         else if (preview_layout_) PostMessageW(host_, preview_refresh, 0, 0);
@@ -812,7 +853,16 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     case preview_refresh: sync_previews(); return 0;
     case WM_TIMER:
         if (w == preview_timer && checking_) sync_previews(false);
+        if (w == FavoritesDash::context_timer && dash_)
+            if (const auto target = dash_->take_context()) dash_context(*target);
         return 0;
+    case WM_CONTEXTMENU:
+        if (dash_ && dash_->keyboard_target(reinterpret_cast<HWND>(w)) && l == -1) {
+            dash_->cancel_context();
+            if (const auto target = dash_->removal(owner_.library_)) dash_context(*target);
+            return 0;
+        }
+        break;
     case WM_SHOWWINDOW:
         if (!w) clear_previews();
         return 0;
@@ -827,7 +877,10 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
             else dash_->cancel_drag();
         }
         return 0;
-    case WM_CAPTURECHANGED: case WM_CANCELMODE:
+    case WM_CANCELMODE:
+        if (dash_) dash_->cancel_context();
+        [[fallthrough]];
+    case WM_CAPTURECHANGED:
         if (dash_) dash_->cancel_drag();
         break;
     case WM_MOUSEMOVE:
@@ -918,8 +971,6 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
         if (dash_ && dash_->page(button)) { owner_.grid_.dash_selection_changed(); owner_.sync_dash(); }
-        else if (dash_ && dash_->remove_button(button) && IsWindowVisible(button))
-            owner_.grid_.remove_dash_favorite();
         else if (id == exit_id && button == exit_) owner_.close();
         else if (id == applications_id && button == applications_) owner_.open_applications(*this);
         else if (id == evaluate_id && button == evaluate_) owner_.notify(OverviewIntent::evaluate);
@@ -949,12 +1000,13 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
             if (event->code == LVN_ITEMCHANGED) {
                 const auto& item = *reinterpret_cast<const NMLISTVIEW*>(l);
                 if ((item.uChanged & LVIF_STATE) && ((item.uOldState ^ item.uNewState) & (LVIS_SELECTED | LVIS_FOCUSED))) {
-                    dash_->select_removal(owner_.library_);
+                    dash_->cancel_context();
                     owner_.grid_.dash_selection_changed();
                 }
-            } else if (event->code == NM_SETFOCUS || event->code == NM_CLICK) {
-                dash_->select_removal(owner_.library_);
+            } else if (event->code == NM_CLICK && !dash_double_) {
+                dash_->defer_context(owner_.library_, *reinterpret_cast<const NMITEMACTIVATE*>(l));
             } else if (event->code == NM_KILLFOCUS) {
+                dash_->cancel_context();
                 owner_.grid_.dash_selection_changed();
             } else if (event->code == LVN_BEGINDRAG && available() && GetForegroundWindow() == host_ &&
                        dash_->begin_drag(reinterpret_cast<const NMLISTVIEW*>(l)->iItem)) {

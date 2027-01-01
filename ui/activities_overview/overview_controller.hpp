@@ -71,6 +71,7 @@ private:
     std::vector<std::unique_ptr<OverviewHost>> hosts_;
     OverviewHost* entry_{};
     OverviewHost* grid_host_{};
+    HWND dash_menu_{};
     ApplicationLibrary library_;
     ApplicationGrid grid_{library_, this, [](void* controller) {
         static_cast<OverviewController*>(controller)->back_from_applications();

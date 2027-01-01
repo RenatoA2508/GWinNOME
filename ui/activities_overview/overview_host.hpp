@@ -54,6 +54,7 @@ private:
     bool available() const;
     bool visible() const;
     bool keyboard(MSG&);
+    void dash_context(FavoritesDash::Removal);
     bool controls();
     HWND make_control(const wchar_t* type, DWORD style, int id);
     void labels();
@@ -95,6 +96,7 @@ private:
     overview::Page page_;
     std::array<Button, overview::page_limit> buttons_{};
     std::optional<FavoritesDash> dash_;
+    bool dash_double_{};
     workspace::Cards renderer_;
     Tick started_{};
     OverviewHostMetrics metrics_;

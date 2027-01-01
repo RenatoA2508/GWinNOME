@@ -107,6 +107,7 @@ void OverviewController::check_foreground(Id generation) {
     if (generation != model_.generation()) return;
     foreground_check_pending_ = false;
     if (!visible() || retiring_) return;
+    if (dash_menu_) return; // TrackPopupMenuEx owns the temporary menu loop.
     const auto foreground = GetForegroundWindow();
     const auto observed = owns_foreground(foreground) ? Foreground::session :
         (foreground && IsWindowVisible(foreground) && !IsIconic(foreground)) ? Foreground::outside :
@@ -156,6 +157,7 @@ void OverviewController::close() {
 void OverviewController::destroy() {
     if (retiring_ || model_.lifecycle() == Lifecycle::closed) return;
     retiring_ = true;
+    if (dash_menu_) EndMenu();
     const auto start = now();
     grid_.end_overview();
     grid_host_ = nullptr;
@@ -194,6 +196,7 @@ void OverviewController::sync_dash() {
 void OverviewController::open_applications(OverviewHost& host, std::wstring_view query) {
     const auto snapshot = state_.snapshot();
     if (grid_host_ || snapshot->safe || !host.available() || !windows::readable_session()) return;
+    if (dash_menu_) EndMenu();
     grid_.leave_dash();
     grid_host_ = &host;
     if (interaction_ || pilot_) notify(OverviewIntent::applications);
