@@ -230,6 +230,27 @@ void ApplicationGrid::organization_changed(bool folders) {
     changed_(owner_);
 }
 
+bool ApplicationGrid::set_favorite(catalog::Generation generation, const catalog::Identity& identity, bool favorite) {
+    const auto& snapshot = library_.model.snapshot();
+    if (!library_.organization_readable || library_.organization_loading || library_.unavailable ||
+        library_.model.pending() || !snapshot || snapshot->generation != generation ||
+        std::ranges::find(snapshot->entries, identity, &catalog::Entry::identity) == snapshot->entries.end())
+        return false;
+    const auto& favorites = library_.organization.favorites();
+    if ((std::ranges::find(favorites, identity) != favorites.end()) == favorite) return false;
+    if (!library_.organization.toggle(identity)) return false;
+    organization_changed();
+    return true;
+}
+
+bool ApplicationGrid::remove_dash_favorite() {
+    if (!dash_ || GetForegroundWindow() != dash_->surface() || !windows::readable_session()) return false;
+    const auto target = dash_->removal(library_);
+    if (!target) return false;
+    dash_selection_changed();
+    return set_favorite(target->generation, target->identity, false);
+}
+
 bool ApplicationGrid::move_favorite(catalog::Generation generation, const catalog::Identity& from,
                                     const catalog::Identity& to) {
     if (!dash_ || GetForegroundWindow() != dash_->surface() || !windows::readable_session()) return false;

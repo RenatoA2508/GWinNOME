@@ -25,6 +25,7 @@ public:
     void dash_selection_changed();
     bool dash_input(const MSG& msg);
     bool move_favorite(catalog::Generation, const catalog::Identity&, const catalog::Identity&);
+    bool remove_dash_favorite();
     void dash_icons(int pixels, std::vector<std::size_t> slots);
     bool watching_catalog() const { return anchor_ != nullptr; }
     static constexpr UINT_PTR deadline_timer = 7;
@@ -105,6 +106,7 @@ private:
     void organization_actions(bool selectable);
     bool organization_command(HWND, unsigned);
     void organization_changed(bool folders = false);
+    bool set_favorite(catalog::Generation, const catalog::Identity&, bool favorite);
     INT_PTR choice(HWND) const;
     bool create_search_groups();
     void layout_search_groups(int width, int height);

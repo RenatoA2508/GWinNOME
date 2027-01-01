@@ -736,11 +736,14 @@ void ApplicationGrid::launch_status() {
         else value = label(L"Fixture autorizado. Pulsa Abrir.", L"Fixture authorized. Press Open.");
     }
     if (dash_) {
-        std::wstring feedback(value);
         using Storage = windows::OrganizationStore::Status;
-        if (!organization_saving_ && (organization_status_ == Storage::failed || organization_status_ == Storage::blocked))
-            feedback += label(L"  ·  Orden sin guardar", L"  ·  Order not saved");
-        dash_->feedback(feedback.c_str());
+        if (organization_saving_)
+            value = label(L"Guardando organización…", L"Saving organization…");
+        else if (organization_status_ == Storage::failed || organization_status_ == Storage::blocked)
+            value = label(L"Cambios de organización sin guardar", L"Organization changes not saved");
+        else if (dash_slots_.empty())
+            value = L"";
+        dash_->feedback(value);
         return;
     }
     wchar_t previous[128]{};
@@ -1098,7 +1101,12 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
             if (library_.model.selection()->kind == catalog::IdentityKind::launch_fixture) {
                 fixture_favorite_ = !fixture_favorite_;
                 search(true);
-            } else if (library_.organization.toggle(*library_.model.selection())) organization_changed();
+            } else {
+                const auto identity = *library_.model.selection();
+                const auto& favorites = library_.organization.favorites();
+                set_favorite(library_.model.snapshot()->generation, identity,
+                    std::ranges::find(favorites, identity) == favorites.end());
+            }
         }
         return 0;
     }

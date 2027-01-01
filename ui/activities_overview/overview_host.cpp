@@ -10,7 +10,7 @@ using namespace overview;
 constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233,
     evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237, search_id = 238;
-// FavoritesDash shares this HWND and owns control IDs 240–245.
+// FavoritesDash shares this HWND and owns control IDs 240–246.
 constexpr int workspace_status_id = 260, workspace_previous_id = 261, workspace_next_id = 262,
     first_workspace = 263, empty_view_id = 268, workspace_strip_height = 56;
 constexpr UINT show_search = WM_APP + 19;
@@ -704,6 +704,10 @@ bool OverviewHost::keyboard(MSG& message) {
             }
             break;
         case VK_RETURN:
+            if (dash_ && dash_->remove_button(message.hwnd)) {
+                if (!(message.lParam & (1LL << 30))) owner_.grid_.remove_dash_favorite();
+                return true;
+            }
             if (it != buttons_.end()) { owner_.select(*this, slot); return true; }
             if (message.hwnd == applications_) {
                 if (!(message.lParam & (1LL << 30))) owner_.open_applications(*this);
@@ -914,6 +918,8 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         const auto id = LOWORD(w);
         const auto button = reinterpret_cast<HWND>(l);
         if (dash_ && dash_->page(button)) { owner_.grid_.dash_selection_changed(); owner_.sync_dash(); }
+        else if (dash_ && dash_->remove_button(button) && IsWindowVisible(button))
+            owner_.grid_.remove_dash_favorite();
         else if (id == exit_id && button == exit_) owner_.close();
         else if (id == applications_id && button == applications_) owner_.open_applications(*this);
         else if (id == evaluate_id && button == evaluate_) owner_.notify(OverviewIntent::evaluate);
@@ -942,8 +948,12 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
         } else if (!dash_->updating()) {
             if (event->code == LVN_ITEMCHANGED) {
                 const auto& item = *reinterpret_cast<const NMLISTVIEW*>(l);
-                if ((item.uChanged & LVIF_STATE) && ((item.uOldState ^ item.uNewState) & (LVIS_SELECTED | LVIS_FOCUSED)))
+                if ((item.uChanged & LVIF_STATE) && ((item.uOldState ^ item.uNewState) & (LVIS_SELECTED | LVIS_FOCUSED))) {
+                    dash_->select_removal(owner_.library_);
                     owner_.grid_.dash_selection_changed();
+                }
+            } else if (event->code == NM_SETFOCUS || event->code == NM_CLICK) {
+                dash_->select_removal(owner_.library_);
             } else if (event->code == NM_KILLFOCUS) {
                 owner_.grid_.dash_selection_changed();
             } else if (event->code == LVN_BEGINDRAG && available() && GetForegroundWindow() == host_ &&

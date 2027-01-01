@@ -25,7 +25,8 @@ bool FavoritesDash::create(HWND parent, HWND applications) {
     previous_ = control(L"BUTTON", WS_TABSTOP, 242);
     next_ = control(L"BUTTON", WS_TABSTOP, 243);
     insertion_ = control(L"STATIC", SS_OWNERDRAW, 245);
-    if (!status_ || !feedback_ || !list_ || !previous_ || !next_ || !insertion_) return false;
+    remove_ = control(L"BUTTON", WS_TABSTOP, 246);
+    if (!status_ || !feedback_ || !list_ || !previous_ || !next_ || !insertion_ || !remove_) return false;
     ListView_SetExtendedListViewStyle(list_, LVS_EX_DOUBLEBUFFER | LVS_EX_HIDELABELS | LVS_EX_INFOTIP);
     return true;
 }
@@ -33,12 +34,13 @@ bool FavoritesDash::create(HWND parent, HWND applications) {
 void FavoritesDash::detach() {
     cancel_drag();
     clear_images();
-    parent_ = list_ = status_ = feedback_ = previous_ = next_ = applications_ = insertion_ = nullptr;
+    parent_ = list_ = status_ = feedback_ = previous_ = next_ = applications_ = insertion_ = remove_ = nullptr;
+    removal_.reset();
     pixels_ = 0;
 }
 
 void FavoritesDash::font(HFONT font) {
-    for (const auto control : {status_, feedback_, list_, previous_, next_})
+    for (const auto control : {status_, feedback_, list_, previous_, next_, remove_})
         SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font), FALSE);
 }
 
@@ -78,7 +80,17 @@ void FavoritesDash::arrange(std::size_t count, bool paged) {
     }
     MoveWindow(applications_, x, middle - px(15), apps, px(30), TRUE);
     MoveWindow(status_, px(6), top_ + px(3), std::max(1, width_ - px(12)), px(21), TRUE);
-    MoveWindow(feedback_, px(6), top_ + px(80), std::max(1, width_ - px(12)), px(25), TRUE);
+    layout_action();
+}
+
+void FavoritesDash::layout_action() {
+    const auto px = [this](int value) { return MulDiv(value, dpi_, 96); };
+    const bool show = removal_.has_value();
+    const int feedback_left = px(show ? 192 : 6);
+    MoveWindow(remove_, px(6), top_ + px(77), px(180), px(30), TRUE);
+    MoveWindow(feedback_, feedback_left, top_ + px(80), std::max(1, width_ - feedback_left - px(6)), px(25), TRUE);
+    if (!show && GetFocus() == remove_) SetFocus(visible_.empty() ? applications_ : list_);
+    ShowWindow(remove_, show ? SW_SHOWNA : SW_HIDE);
 }
 
 std::vector<std::size_t> FavoritesDash::update(const ApplicationLibrary& library, bool es) {
@@ -112,6 +124,7 @@ std::vector<std::size_t> FavoritesDash::update(const ApplicationLibrary& library
     SetWindowTextW(list_, es ? L"Aplicaciones favoritas" : L"Favorite applications");
     SetWindowTextW(previous_, es ? L"Anteriores" : L"Previous");
     SetWindowTextW(next_, es ? L"Siguientes" : L"Next");
+    SetWindowTextW(remove_, es ? L"Quitar de favoritas" : L"Remove from favorites");
     HIGHCONTRASTW contrast{sizeof(contrast)};
     const bool themed = SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
         !(contrast.dwFlags & HCF_HIGHCONTRASTON);
@@ -123,7 +136,6 @@ std::vector<std::size_t> FavoritesDash::update(const ApplicationLibrary& library
     if ((GetFocus() == previous_ || GetFocus() == next_) && pages < 2)
         SetFocus(count ? list_ : GetDlgItem(parent_, 237));
     ShowWindow(list_, count ? SW_SHOWNA : SW_HIDE);
-    ShowWindow(feedback_, count ? SW_SHOWNA : SW_HIDE);
     ShowWindow(previous_, pages > 1 ? SW_SHOWNA : SW_HIDE);
     ShowWindow(next_, pages > 1 ? SW_SHOWNA : SW_HIDE);
     if ((GetFocus() == previous_ && !page_) || (GetFocus() == next_ && page_ + 1 >= pages)) SetFocus(list_);
@@ -167,7 +179,9 @@ std::vector<std::size_t> FavoritesDash::update(const ApplicationLibrary& library
     InvalidateRect(list_, nullptr, TRUE);
     generation_ = generation;
     visible_ = std::move(rows);
+    if (!removal(library)) removal_.reset();
     arrange(count, pages > 1);
+    ShowWindow(feedback_, count || !feedback_text_.empty() ? SW_SHOWNA : SW_HIDE);
     updating_ = false;
     return slots;
 }
@@ -189,6 +203,7 @@ void FavoritesDash::feedback(const wchar_t* value) {
     if (!feedback_ || feedback_text_ == value) return;
     feedback_text_ = value;
     SetWindowTextW(feedback_, value);
+    ShowWindow(feedback_, !visible_.empty() || *value ? SW_SHOWNA : SW_HIDE);
     NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, feedback_, OBJID_CLIENT, CHILDID_SELF);
 }
 
@@ -213,6 +228,20 @@ std::optional<catalog::Identity> FavoritesDash::selected(const ApplicationLibrar
     const int selected = ListView_GetNextItem(list_, -1, LVNI_SELECTED);
     if (selected != ListView_GetNextItem(list_, -1, LVNI_FOCUSED)) return {};
     return identity_at(library, selected);
+}
+
+void FavoritesDash::select_removal(const ApplicationLibrary& library) {
+    const auto identity = selected(library);
+    auto target = identity ? std::optional{Removal{generation_, *identity}} : std::nullopt;
+    if (target == removal_) return;
+    removal_ = std::move(target);
+    layout_action();
+}
+
+std::optional<FavoritesDash::Removal> FavoritesDash::removal(const ApplicationLibrary& library) const {
+    if (!removal_ || drag_ || removal_->generation != generation_ || selected(library) != removal_->identity)
+        return {};
+    return removal_;
 }
 
 std::optional<FavoritesDash::Move> FavoritesDash::move(const ApplicationLibrary& library, int from, int to) const {
@@ -307,7 +336,7 @@ LRESULT FavoritesDash::draw_icons(const NMLVCUSTOMDRAW& draw) const {
 }
 
 void FavoritesDash::tab_order() const {
-    for (const auto control : {list_, previous_, next_})
+    for (const auto control : {list_, remove_, previous_, next_})
         SetWindowPos(control, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 }
 

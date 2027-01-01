@@ -149,12 +149,14 @@ void ApplicationGrid::organization_menu(POINT point) {
     const auto add = [&](UINT_PTR command, const wchar_t* es, const wchar_t* en) {
         AppendMenuW(menu, MF_STRING, command, spanish_ ? es : en);
     };
+    bool adding_favorite = false;
     if (folder) {
         add(1, L"Abrir carpeta", L"Open folder");
         add(2, L"Organizar carpeta", L"Organize folder");
     } else {
         const auto& favorites = library_.organization.favorites();
-        if (std::ranges::find(favorites, *id) == favorites.end()) add(3, L"Marcar favorita", L"Add favorite");
+        adding_favorite = std::ranges::find(favorites, *id) == favorites.end();
+        if (adding_favorite) add(3, L"Marcar favorita", L"Add favorite");
         else add(3, L"Quitar de favoritos", L"Remove favorite");
         if (library_.organization.membership(*id)) add(4, L"Mover fuera de carpetas", L"Move outside folders");
         if (!library_.organization.folders().empty()) {
@@ -176,9 +178,9 @@ void ApplicationGrid::organization_menu(POINT point) {
         show_folder(folder);
         if (command == 2 && !organization_open_) SendMessageW(organize_, BM_CLICK, 0, 0);
     } else if (id) {
-        const auto changed = command == 3 ? library_.organization.toggle(*id) :
-            library_.organization.move_to(*id, command == 4 ? 0 : static_cast<catalog::FolderId>(command - 100));
-        if (changed) organization_changed();
+        if (command == 3) set_favorite(generation, *id, adding_favorite);
+        else if (library_.organization.move_to(*id, command == 4 ? 0 : static_cast<catalog::FolderId>(command - 100)))
+            organization_changed();
     }
 }
 } // namespace gwin::ui

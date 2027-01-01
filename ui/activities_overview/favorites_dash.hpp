@@ -26,6 +26,14 @@ public:
     void feedback(const wchar_t*);
     void info_tip(NMLVGETINFOTIPW&) const;
     std::optional<catalog::Identity> selected(const ApplicationLibrary&) const;
+    struct Removal {
+        catalog::Generation generation;
+        catalog::Identity identity;
+        bool operator==(const Removal&) const = default;
+    };
+    void select_removal(const ApplicationLibrary&);
+    std::optional<Removal> removal(const ApplicationLibrary&) const;
+    bool remove_button(HWND child) const { return child && child == remove_; }
     struct Move { catalog::Generation generation; catalog::Identity from, to; };
     std::optional<Move> key_move(const ApplicationLibrary&, int direction) const;
     bool begin_drag(int from);
@@ -42,9 +50,10 @@ public:
 private:
     void clear_images();
     void arrange(std::size_t count, bool paged);
+    void layout_action();
     std::optional<catalog::Identity> identity_at(const ApplicationLibrary&, int item) const;
     std::optional<Move> move(const ApplicationLibrary&, int from, int to) const;
-    HWND parent_{}, list_{}, status_{}, feedback_{}, previous_{}, next_{}, applications_{}, insertion_{};
+    HWND parent_{}, list_{}, status_{}, feedback_{}, previous_{}, next_{}, applications_{}, insertion_{}, remove_{};
     HIMAGELIST images_{};
     catalog::Generation generation_{};
     std::vector<std::size_t> visible_;
@@ -53,6 +62,7 @@ private:
     UINT dpi_{96};
     bool spanish_{}, updating_{};
     std::wstring feedback_text_;
+    std::optional<Removal> removal_;
     struct Drag { int from; int boundary{-1}; };
     std::optional<Drag> drag_;
     Tick drag_finished_{};
