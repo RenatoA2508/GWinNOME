@@ -1,4 +1,5 @@
 #include "workspace_qualification.hpp"
+#include "workspace_com_acquisition.hpp"
 #include "activation_pilot.hpp"
 #include "core/workspace_qualification.hpp"
 #include "observation.hpp"
@@ -13,7 +14,7 @@
 namespace gwin::windows {
 namespace {
 using namespace qualification;
-enum class Result : DWORD { valid, not_qualified = 6, revoked, timeout, invalid, transport };
+enum class Result : DWORD { valid, not_qualified = 6, revoked, timeout, invalid, transport, acquisition_failed };
 constexpr std::wstring_view worker_option = L"--workspace-topology-worker";
 constexpr wchar_t watch_class[] = L"GWinNOME.WorkspaceQualification";
 constexpr DWORD query_limit_ms = 2000, reap_limit_ms = 500;
@@ -29,6 +30,7 @@ struct Reply {
     Stamp stamp;
     Result result{};
     qualification::Snapshot snapshot;
+    WorkspaceAcquisition acquisition;
 };
 static_assert(std::is_trivially_copyable_v<Reply> && sizeof(Reply) <= 2048);
 
@@ -100,6 +102,19 @@ bool candidate_environment() {
         qualified_controlled_launch_environment() && composition();
 }
 
+bool own_supervisor_pipe(HANDLE pipe) {
+    ULONG pid{};
+    if (!GetNamedPipeServerProcessId(pipe, &pid) || !pid || pid == GetCurrentProcessId()) return false;
+    const Handle supervisor(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid));
+    wchar_t own[MAX_PATH]{}, server[MAX_PATH]{};
+    const auto length = GetModuleFileNameW(nullptr, own, MAX_PATH);
+    DWORD size = MAX_PATH;
+    return supervisor && length && length < MAX_PATH &&
+        WaitForSingleObject(supervisor.get(), 0) == WAIT_TIMEOUT &&
+        QueryFullProcessImageNameW(supervisor.get(), 0, server, &size) &&
+        CompareStringOrdinal(own, static_cast<int>(length), server, static_cast<int>(size), TRUE) == CSTR_EQUAL;
+}
+
 LRESULT CALLBACK watch_events(HWND window, UINT message, WPARAM w, LPARAM l) {
     if (message == WM_NCCREATE)
         SetWindowLongPtrW(window, GWLP_USERDATA,
@@ -115,7 +130,7 @@ LRESULT CALLBACK watch_events(HWND window, UINT message, WPARAM w, LPARAM l) {
 }
 
 int worker(std::span<wchar_t* const> args) {
-    if (args.size() != 4) return static_cast<int>(Result::transport);
+    if (args.size() != 4 && args.size() != 6) return static_cast<int>(Result::transport);
     BOOL in_job{};
     const auto raw = number(args[1]);
     if (!raw || raw > UINTPTR_MAX || !IsProcessInJob(GetCurrentProcess(), nullptr, &in_job) || !in_job)
@@ -125,9 +140,27 @@ int worker(std::span<wchar_t* const> args) {
     const auto request = number(args[2]);
     if (!request || GetFileType(channel.get()) != FILE_TYPE_PIPE) return static_cast<int>(Result::transport);
     const std::wstring_view mode(args[3]);
+    if ((mode == L"acquire") != (args.size() == 6)) return static_cast<int>(Result::transport);
+    if (mode == L"acquire") {
+        if (!own_supervisor_pipe(channel.get())) return static_cast<int>(Result::transport);
+        const auto shell = inspect_shell(request);
+        reply.stamp = shell.stamp;
+        reply.result = Result::revoked;
+        if (shell.process && number(args[4]) == shell.stamp.shell_pid &&
+            number(args[5]) == shell.stamp.shell_creation && workspace_acquisition_build(shell.build) &&
+            candidate_environment()) {
+            inspect_workspace_acquisition_files(reply.acquisition);
+            const auto current = inspect_shell(request);
+            if (current.stamp == shell.stamp && current.build == shell.build && candidate_environment() &&
+                own_supervisor_pipe(channel.get()) && reply.acquisition.registration && reply.acquisition.pinned_files) {
+                acquire_workspace_candidate(reply.acquisition);
+                reply.result = reply.acquisition.acquired() ? Result::valid : Result::acquisition_failed;
+            }
+        }
+    } else
 #ifdef GWIN_ACTIVATION_TEST
-    if (mode == L"timeout") Sleep(query_limit_ms + reap_limit_ms + 100);
     if (mode == L"valid" || mode == L"contradictory" || mode == L"stale" || mode == L"timeout") {
+        if (mode == L"timeout") Sleep(query_limit_ms + reap_limit_ms + 100);
         reply.stamp = {request, 1, 1, 1};
         reply.result = Result::valid;
         reply.snapshot.stamp = reply.stamp;
@@ -152,7 +185,7 @@ int worker(std::span<wchar_t* const> args) {
         0 : static_cast<int>(Result::transport);
 }
 
-Handle start_worker(HANDLE job, HANDLE writer, std::uint64_t request, std::wstring_view mode) {
+Handle start_worker(HANDLE job, HANDLE writer, std::uint64_t request, std::wstring_view mode, Stamp shell) {
     wchar_t path[MAX_PATH]{};
     const auto length = GetModuleFileNameW(nullptr, path, MAX_PATH);
     if (!length || length >= MAX_PATH) return {};
@@ -169,6 +202,8 @@ Handle start_worker(HANDLE job, HANDLE writer, std::uint64_t request, std::wstri
     PROCESS_INFORMATION child{};
     auto command = std::wstring(L"\"") + path + L"\" " + std::wstring(worker_option) + L" " +
         std::to_wstring(reinterpret_cast<UINT_PTR>(writer)) + L" " + std::to_wstring(request) + L" " + std::wstring(mode);
+    if (mode == L"acquire")
+        command += L" " + std::to_wstring(shell.shell_pid) + L" " + std::to_wstring(shell.shell_creation);
     const auto created = UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST,
         &job, sizeof(job), nullptr, nullptr) &&
         UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, &writer, sizeof(writer), nullptr, nullptr) &&
@@ -188,7 +223,8 @@ void report(std::string value) {
 }
 
 Result supervise(std::wstring_view mode) {
-    const bool native = mode == L"native";
+    const bool acquisition = mode == L"acquire";
+    const bool native = mode == L"native" || acquisition;
     const auto started = GetTickCount64();
     const auto request = started + 1;
     const auto shell = native ? inspect_shell(request) : Shell{};
@@ -199,9 +235,11 @@ Result supervise(std::wstring_view mode) {
         for (const auto version : shell.build.shell_versions)
             environment << (version >> 48) << '.' << ((version >> 32) & 0xffff) << '.'
                         << ((version >> 16) & 0xffff) << '.' << (version & 0xffff) << ' ';
-        environment << "bound_g16=" << candidate_environment() << " dwm=" << composition() << '\n';
+        const auto bound = candidate_environment();
+        environment << "bound_g16=" << bound << " dwm=" << composition() << '\n';
         report(environment.str());
         if (!shell.process || !standard_user() || !readable_session() || !composition()) return Result::revoked;
+        if (acquisition && (!bound || !workspace_acquisition_build(shell.build))) return Result::revoked;
     }
     bool revoked{};
     const auto instance = GetModuleHandleW(nullptr);
@@ -225,7 +263,7 @@ Result supervise(std::wstring_view mode) {
     Handle reader(read), writer(write);
     if (!SetHandleInformation(read, HANDLE_FLAG_INHERIT, 0)) return Result::transport;
     const auto started_worker = GetTickCount64();
-    const auto process = start_worker(job.get(), writer.get(), request, mode);
+    const auto process = start_worker(job.get(), writer.get(), request, mode, shell.stamp);
     writer.reset();
     if (!process) return Result::transport;
     HANDLE handles[]{process.get(), shell.process.get()};
@@ -253,7 +291,17 @@ Result supervise(std::wstring_view mode) {
             const auto current = native ? inspect_shell(request) : Shell{};
             if (native && (current.stamp != expected || current.build != shell.build)) outcome = Result::revoked;
             else if (reply.stamp != expected) outcome = Result::invalid;
-            else if (native && (reply.result == Result::not_qualified || reply.result == Result::revoked))
+            else if (acquisition) {
+                if (GetTickCount64() >= deadline) outcome = Result::timeout;
+                else if (!candidate_environment()) outcome = Result::revoked;
+                else if (reply.result == Result::revoked || reply.result == Result::acquisition_failed ||
+                         (reply.result == Result::valid && reply.acquisition.acquired())) {
+                    outcome = reply.result;
+                    std::ostringstream observed;
+                    report_workspace_acquisition(reply.acquisition, observed);
+                    report(observed.str());
+                } else outcome = Result::invalid;
+            } else if (native && (reply.result == Result::not_qualified || reply.result == Result::revoked))
                 outcome = reply.result;
             else if (!native && reply.result == Result::valid)
                 outcome = valid_snapshot(reply.snapshot, expected, GetTickCount64() < deadline) ?
@@ -284,6 +332,12 @@ std::optional<int> workspace_qualification_command(std::span<wchar_t* const> arg
     if (args.empty()) return std::nullopt;
     const std::wstring_view option(args.front());
     if (option == worker_option) return worker(args);
+    if (option == L"--experimental-workspace-com-acquisition") {
+        if (args.size() != 1) return static_cast<int>(Result::transport);
+        const auto result = supervise(L"acquire");
+        report("acquisition_status=" + std::to_string(static_cast<int>(result)) + "\n");
+        return static_cast<int>(result);
+    }
     if (option == L"--experimental-workspace-topology") {
         if (args.size() != 1) return static_cast<int>(Result::transport);
         const auto result = supervise(L"native");
@@ -291,6 +345,8 @@ std::optional<int> workspace_qualification_command(std::span<wchar_t* const> arg
         return static_cast<int>(result);
     }
 #ifdef GWIN_ACTIVATION_TEST
+    if (option == L"--workspace-com-acquisition-check")
+        return args.size() == 1 && check_workspace_acquisition_policy() ? 0 : 1;
     if (option == L"--workspace-topology-check") {
         if (args.size() != 2) return 1;
         const std::wstring_view mode(args[1]);

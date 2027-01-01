@@ -17,3 +17,9 @@ El ensayo usa A01–A12, diagnósticos saneados, recuperación independiente y c
 Renato sustituye expresamente la apertura del menú mediante clic izquierdo de D296 por **clic derecho**. El clic izquierdo selecciona, el doble clic izquierdo conserva el lanzamiento acreditado y el arrastre izquierdo reordena. Shift+F10 y la tecla Menú conservan el acceso al menú. D293–D297 siguen vigentes en el resto de su alcance. D295 condiciona cualquier lector privado de C01–C03. Se reutiliza la evidencia del supervisor, su recuperación y el rechazo por código 6. 08.2-A permanece en REVIEW y ADR 0031 en Proposed.
 
 Base de esta continuación: `64cc995868719d8e854cbe834a4a2aa32bdea90f`, comprobada en el árbol limpio, en `origin/main` y en GitHub. [Resultados](PHASE_08_02_A_RESULTS.md) · [Expediente ABI](PHASE_08_02_A_CONTRACTS.md)
+
+## Continuación · D299
+
+Renato confirma el funcionamiento correcto del Dash y autoriza su [cierre definitivo](PHASE_08_02_A_DASH_CLOSURE.md). D299 autoriza exclusivamente adquirir el servicio COM candidato, comprobar su interfaz y la procedencia del servidor efectivo y liberar las referencias en el rol de 08.2-A, con usuario estándar en G16 x64 26300.10251 y los componentes del expediente exacto. Se admiten los mecanismos COM documentados para esa cadena y sus diagnósticos. Los métodos privados C01–C03 conservan la puerta D295 con dos revisiones independientes, incluso si la adquisición resulta satisfactoria.
+
+D22, D44, D293–D298 y las demás restricciones mantienen su alcance. La adquisición no autoriza cambios en Windows, otros servicios candidatos, lectura invasiva de Explorer ni integración privada ordinaria. Se conserva 08.2-A en REVIEW y ADR 0031 en Proposed. Base limpia comprobada en Git, `origin/main` y GitHub: `b69c56f3cb5766c81a81e8c64efe41bb5ebae216`.
