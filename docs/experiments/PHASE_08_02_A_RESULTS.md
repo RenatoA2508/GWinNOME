@@ -61,3 +61,7 @@ Las comprobaciones de gesto distinguen mensajes Win32 a controles propios de un 
 ```powershell
 & .\out\phase082a-right\app\Release\gwinnome.exe --es --overview
 ```
+
+### Continuación D295 · calificación
+
+La G16 aportó módulos activos, metadatos COM y PDB públicos coincidentes. Se cotejaron de forma estática los opnums y las salidas candidatas de C01–C03 para la variante local. El expediente distingue el IID del gestor con sufijo `2` del IID de la tabla base. La obtención efectiva del servidor COM y ambas revisiones siguen pendientes. La tabla de contratos permanece vacía. C01–C03, la comparación C05–C06 y la latencia privada quedan NOT MEASURED. Se conservaron los ensayos históricos del supervisor sin nuevas ejecuciones. [Expediente estático y huellas](PHASE_08_02_A_ABI_G16.md)

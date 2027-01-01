@@ -2,6 +2,8 @@
 
 **REVIEW.** La lectura privada queda sin calificar para 26300.10251. El registro de contratos del ejecutable carece de filas aprobadas. La revisión de fuentes siguiente es investigación de implementación. D295 exige dos corroboraciones independientes con evidencia trazable del mismo build, arquitectura, servidor Shell y ruta de llamada. [Mandato](PHASE_08_02_A_OWNER_MANDATE.md) · [ADR 0010](../adr/0010-private-apis.md)
 
+La continuación de D298 añadió evidencia directa de módulos cargados, registro ProxyStubClsid32, PDB exactos y correspondencia estática de C01–C03. La G16 distingue el IID `53F5…` bajo la tabla con sufijo `2` del IID `4970…` bajo la tabla base. El nombre de la interfaz de referencia no identifica por sí solo la variante local. Quedan pendientes el servidor COM efectivamente obtenido y las dos corroboraciones independientes. [Expediente de G16, RVA y reproducción](PHASE_08_02_A_ABI_G16.md)
+
 | Parte | Contrato de referencia constatado | Condición pendiente en G16 |
 |---|---|---|
 | Adquisición | En VirtualDesktopAccessor `aac8fc6`, `get_provider` obtiene el servidor local ImmersiveShell `C2F03A33-21F5-47FA-B4BB-156362A2F239`. `get_manager_internal` usa `IServiceProvider::QueryService`, servicio `C5E0CDCA-7B6E-41B2-9FC4-D93975CC467B`, IID `53F5CA0B-158F-4124-900C-057158060B27`. Comprueba HRESULT y salida no nula. | Verificar clase, contexto, contrato exacto del proxy y servidor que recibe la llamada. La aceptación del IID por sí sola no acredita slots. |

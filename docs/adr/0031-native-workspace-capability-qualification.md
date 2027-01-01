@@ -2,6 +2,8 @@
 
 **Estado Proposed.** D293–D297 autorizan 08.2-A y el rol temporal. D295 exige ABI exacta y dos revisiones independientes para habilitar una lectura privada. El registro de contratos permanece vacío. [Mandato](../experiments/PHASE_08_02_A_OWNER_MANDATE.md) · [Revisión de contratos](../experiments/PHASE_08_02_A_CONTRACTS.md)
 
+El cotejo estático de la G16 26300.10251 correlaciona símbolos de la implementación y el proxy con los IID y slots candidatos de C01–C03. La adquisición efectiva, el apartamento y las dos revisiones calificadas independientes siguen pendientes. [Expediente de G16](../experiments/PHASE_08_02_A_ABI_G16.md)
+
 ## Propuesta
 
 Ampliar por capacidades acotadas la arquitectura de ADR 0030. Windows es la autoridad sobre escritorios, orden, activo y pertenencia. Core conserva el escritor único y el proveedor público como ruta base. Activities proyecta topología nativa acreditada cuando haya un snapshot vigente y usa los grupos de 08.1 cuando la capacidad nativa pierde vigencia. La interfaz separa disponibilidad técnica, acreditación y permiso operativo.
