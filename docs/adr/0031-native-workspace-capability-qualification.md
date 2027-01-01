@@ -1,0 +1,17 @@
+# ADR 0031 · Native Workspace Capability Qualification
+
+**Estado Proposed.** D289 autoriza análisis y planificación. D291–D292 reservan la ejecución de nuevos contratos y toda nueva autoridad operativa. [Decisiones del propietario](../experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo)
+
+## Propuesta
+
+Ampliar por capacidades acotadas la arquitectura de ADR 0030. Windows es la autoridad sobre escritorios, orden, activo y pertenencia. Core conserva el escritor único y el proveedor público como ruta base. Activities proyecta topología nativa acreditada cuando haya un snapshot vigente y usa los grupos de 08.1 cuando la capacidad nativa pierde vigencia. La interfaz separa disponibilidad técnica, acreditación y permiso operativo.
+
+Un adaptador opcional se vincularía a una revisión exacta de ABI, build, arquitectura y Shell. Consume y emite valores correlacionados por sesión, proveedor, topología y pertenencia. El primer candidato es lectura de enumeración, identidad, orden y actual. Cualquier señal futura provoca invalidación y relectura. Los objetos COM y callbacks permanecen dentro de su frontera de vida.
+
+## Alternativas y consecuencias
+
+La ruta pública sola conserva una base útil y carece de topología completa. Introducir contratos privados directamente en el STA acreditado ampliaría el riesgo de bloqueo de salida y fallo de ABI. Un rol temporal aislado facilita recuperación del cliente en un piloto, con coste adicional de proceso e IPC y riesgo residual para Explorer. La selección de la frontera de producción depende de evidencia y aprobación. La emulación basada en minimizar ventanas queda descartada por D272.
+
+## Evidencia requerida
+
+Revisión calificada de cada contrato según ADR 0010, corroboración con Task View, caducidad tras cambios de contexto, rechazo de revisiones desconocidas y recuperación independiente. La primera propuesta se limita a lecturas en G16 y requiere aprobación específica antes del ensayo. Las operaciones de cambio, creación, eliminación, movimiento y política dinámica requieren sus propias decisiones. [Matriz, riesgos y primer ensayo](../experiments/PHASE_08_02_PLAN.md)

@@ -36,6 +36,7 @@ Use the [owner decision index](../DECISIONS.md) for the mandate behind each appr
 | 0028 | [Companion Top Bar and Dash](0028-companion-top-bar-and-dash.md) | Accepted · accredited 07.1 and 07.1-B scope under D259 |
 | 0029 | [Integrated AppBar and Native Tray](0029-integrated-appbar-and-native-tray.md) | Accepted · accredited 07.2 scope under D268 |
 | 0030 | [Integrated Workspace Overview](0030-integrated-workspace-overview.md) | Accepted under D288 within the accredited observational scope |
+| 0031 | [Native Workspace Capability Qualification](0031-native-workspace-capability-qualification.md) | Proposed under D289 |
 
 [Phase 02 formal closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental graphics priorities and maintains the status and scope in this index.
 

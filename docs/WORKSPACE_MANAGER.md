@@ -1,5 +1,9 @@
 # Workspace policy and backend choice
 
+## Native capability qualification · 08.2 proposal
+
+D289–D292 authorize planning and the Dash organization improvement. The proposed first Windows qualification is read-only enumeration, identity, native order and the current desktop on the exact G16 build, subject to a separate approval. [Capability matrix and recovery](experiments/PHASE_08_02_PLAN.md) · [ADR 0031 Proposed](adr/0031-native-workspace-capability-qualification.md)
+
 ## Integrated overview · 08.1 accepted with limitations
 
 D271–D285 ratify the evolved C architecture for the observational increment. Core publishes generation-checked groups from the two public membership queries. Activities uses one global visual selection across the existing hosts, with static cards for eligible other-desktop observations. The local presentation order is independent of Windows. Empty desktops and native topology are outside the observation. [Closure](experiments/PHASE_08_01_CLOSURE.md) · [Design](experiments/PHASE_08_01_DESIGN.md) · [ADR 0030 Accepted](adr/0030-integrated-workspace-overview.md)
