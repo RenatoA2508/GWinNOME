@@ -2,6 +2,7 @@
 
 ## 08.2-A · Dash context menu and isolated qualification
 
+- Renato confirmed the physical Dash walkthrough and approved closing D298. The Windows Release and Debug checks passed 4/4 each, and the WSL2 checks passed 6/6. [Dash closure](docs/experiments/PHASE_08_02_A_DASH_CLOSURE.md)
 - D298 opens the native Dash menu with right-click. Left-click selects immediately, and the Dash validates the icon under the pointer before offering removal.
 
 - Replaced the Dash removal button with an icon-anchored native context menu. The menu keeps favorite edits in the shared organization and preserves the existing launch and reorder routes.

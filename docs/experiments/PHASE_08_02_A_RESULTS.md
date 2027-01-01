@@ -47,6 +47,8 @@ La siguiente puerta requiere el recorrido del menú, las corroboraciones indepen
 
 ## Continuación D298 · menú por clic derecho
 
+**Cierre aprobado.** Renato confirmó el funcionamiento correcto en el recorrido físico. Se conserva el alcance general de esa confirmación y el detalle de los oráculos automatizados. [Cierre formal](PHASE_08_02_A_DASH_CLOSURE.md)
+
 Windows 11 Pro x64 26300.10251 en G16, MSVC 19.44.35230.0, SDK 10.0.26100.0 y CTest 3.31.6-msvc6. Los dos ejecutables se compilaron con el diff de D298 sobre `64cc995`, revisión que identifica el build. Las huellas de fuente fijan los bytes entregados. [SHA-256 de fuentes](evidence/08.2-a-d298/dash-source.sha256) · [SHA-256 de ejecutables y registros](evidence/08.2-a-d298/dash-build.sha256)
 
 | Ejecución | Resultado |
