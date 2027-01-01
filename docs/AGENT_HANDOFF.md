@@ -15,7 +15,7 @@ GWinNOME es un shell complementario nativo para aplicaciones reales de Windows 1
 | 01B, 01C, 01D | ACCEPTED WITH LIMITATIONS para cada experimento. [Eventos](experiments/PHASE_01B_CLOSURE.md) · [Entrada](experiments/PHASE_01C_CLOSURE.md) · [Explorer](experiments/PHASE_01D_CLOSURE.md). |
 | 02, 03, 04 | ACCEPTED WITH LIMITATIONS en sus alcances respectivos. [Composición](experiments/PHASE_02_CLOSURE.md) · [Workspace Explorer](experiments/PHASE_03_CLOSURE.md) · [Core observacional](experiments/PHASE_04_CLOSURE.md). |
 | 05, 06, 07 | ACCEPTED WITH LIMITATIONS. Los cierres consolidados enlazan los incrementos, resultados y revisiones. [05 Activities](experiments/PHASE_05_CLOSURE.md) · [06 Aplicaciones](experiments/PHASE_06_CLOSURE.md) · [07 Top Bar, Dash y AppBar](experiments/PHASE_07_CLOSURE.md). |
-| 08.1 | REVIEW. Selección visual de grupos observados y tarjetas estáticas de otros escritorios. [Validación WM01–WM10](experiments/PHASE_08_01_VALIDATION.md). |
+| 08.1 | REVIEW. Selección visual de grupos observados y tarjetas estáticas de otros escritorios. Los casos nativos de pantallas y ciclo de miniaturas reprodujeron en la base el fallo de primer plano en Release y Debug. [Validación WM01–WM10](experiments/PHASE_08_01_VALIDATION.md) · [Repetición controlada](experiments/PHASE_08_01_RESULTS.md#repetición-controlada-de-multimonitor-y-miniaturas). |
 
 ## Qué verificar en cada sesión
 
