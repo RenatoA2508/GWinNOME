@@ -12,6 +12,7 @@ Para comenzar o reanudar trabajo, seguir [AGENTS.md](../AGENTS.md) y el [handoff
 | Seguridad, riesgos y distribución | [Seguridad y recuperación](SECURITY.md) · [Riesgos](RISKS.md) · [Licencias](LICENSING.md). |
 | 08.1 y 08.1-R aceptados con limitaciones | [Cierre](experiments/PHASE_08_01_CLOSURE.md) · [Aprobaciones D271–D292](experiments/PHASE_08_01_OWNER_APPROVAL.md) · [Reinicio y mandato correctivo](experiments/PHASE_08_01_OWNER_MANDATE.md) · [Diseño](experiments/PHASE_08_01_DESIGN.md) · [Handoff](experiments/GWinNOME-FASE-08-01-HANDOFF.md). |
 | 08.2 | [Matriz C01–C15 y propuesta de primer ensayo](experiments/PHASE_08_02_PLAN.md) · [ADR 0031 Proposed](adr/0031-native-workspace-capability-qualification.md) · [Retirada de favoritas del Dash](experiments/PHASE_08_02_DASH_RESULTS.md). |
+| 08.2-A · REVIEW | [Handoff y mandato](experiments/PHASE_08_02_A_HANDOFF.md) · [Contratos](experiments/PHASE_08_02_A_CONTRACTS.md) · [Menú del Dash y resultados](experiments/PHASE_08_02_A_RESULTS.md). |
 
 ## Expedientes históricos
 

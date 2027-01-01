@@ -1,5 +1,10 @@
 # Changelog
 
+## 08.2-A · Dash context menu and isolated qualification
+
+- Replaced the Dash removal button with an icon-anchored native context menu. The menu keeps favorite edits in the shared organization and preserves the existing launch and reorder routes.
+- Added a one-shot workspace qualification role with a bounded supervisor and fail-closed contract registry. Private topology reads remain pending the required build-specific reviews. [08.2-A handoff](docs/experiments/PHASE_08_02_A_HANDOFF.md)
+
 ## 08.2 · Dash favorites and native capability planning
 
 - Select a Dash favorite and choose **Remove from favorites** to remove it from the shared organization. The Dash updates immediately and reports storage failures. Grid and search retain the application. [Validation and walkthrough](docs/experiments/PHASE_08_02_DASH_RESULTS.md)

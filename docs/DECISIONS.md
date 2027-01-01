@@ -10,7 +10,7 @@ El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. 
 
 | Tema | Fuente aplicable |
 |---|---|
-| Trabajo autorizado hoy | 08.1 y 08.1-R cerrados bajo D287–D288. D289–D292 autorizan planificación de 08.2 y la retirada de favoritas del Dash. [Cierre](experiments/PHASE_08_01_CLOSURE.md) · [Aprobación](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) |
+| Trabajo autorizado hoy | 08.2-A autorizado bajo D293–D297, con revisión de ABI pendiente para ejecutar C01–C03. [Cierre 08.1](experiments/PHASE_08_01_CLOSURE.md) · [Mandato 08.2-A](experiments/PHASE_08_02_A_OWNER_MANDATE.md) |
 | Método y entrega | [D79](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026), [D103](experiments/PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026), [D137](experiments/PHASE_04_OWNER_APPROVAL.md), [D163–D164](experiments/PHASE_05_OWNER_APPROVAL.md). |
 | Repositorio, publicación y commits | [D12](experiments/PHASE_01B_OWNER_APPROVAL.md), [D128](experiments/PHASE_04_OWNER_APPROVAL.md), [D163–D164](experiments/PHASE_05_OWNER_APPROVAL.md). Trabajar localmente en `main`, con autorización independiente para cada publicación o cambio de visibilidad. |
 | Identidad, energía y autoridad externa | [D22](experiments/PHASE_01B_OWNER_APPROVAL.md), [D44](experiments/PHASE_01C_OWNER_APPROVAL.md), [D153–D158](experiments/PHASE_05_OWNER_APPROVAL.md), [D165–D167](experiments/PHASE_05_04_AUTHORITY.md#decisiones-del-propietario), [D168](experiments/PHASE_05_05_A_CLOSURE.md#d168--excepción-de-entrada-al-piloto) y [mandato 05.5-B](experiments/PHASE_05_05_B_OWNER_MANDATE.md). |

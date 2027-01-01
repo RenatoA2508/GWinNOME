@@ -1,5 +1,7 @@
 # 08.2 · Native Workspace Capability Qualification
 
+**08.2-A · REVIEW.** D293–D297 autorizan el rol aislado y la calificación de C01–C03 condicionada por D295. La comprobación de admisión se implementó con registro de ABI vacío. Dos revisiones calificadas independientes y la evidencia exacta de Shell siguen pendientes para ejecutar el lector. C05–C06 quedan reservadas al contraste con Task View mediante acciones manuales de Renato. [Mandato](PHASE_08_02_A_OWNER_MANDATE.md) · [Handoff](PHASE_08_02_A_HANDOFF.md)
+
 D289 autoriza este análisis. D290 autoriza la mejora local del Dash. D291–D292 mantienen las barreras y reservan los nuevos contratos y operaciones a otra aprobación expresa. El resultado de esta investigación es una propuesta. [Decisiones de Renato](PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo)
 
 ## Matriz C01–C15
@@ -48,7 +50,7 @@ Cada fila futura del registro propone build, revisión acumulativa, arquitectura
 - Tratar cambios de Explorer, sesión, energía, monitor o acceso como barreras hasta verificar el contexto. Topología y colocación multimonitor son independientes. Mantener D22/D44, contenido protegido, UAC, usuario estándar y Explorer/DWM. Una recuperación ante lectura fallida retira la proyección, preserva interfaz local y Task View y permite cerrar el PID identificado. La recuperación independiente existente de AppBar se usa solo si hay una reserva activa o incierta.
 - El STA y la cuarentena actuales acreditan aislamiento lógico para lecturas públicas. Un COM sin retorno puede retener el proceso al salir, y un error de ABI puede derribar el cliente o afectar Explorer. Una frontera de proceso separa el cliente y permite finalizarlo, con el coste de un IPC, otro ciclo de vida y superficie de arranque. Explorer sigue expuesto a los efectos de su contrato. Para el primer ensayo privado se propone un rol temporal del mismo ejecutable en proceso separado y entorno desechable, con espera externa acotada y salida verificable. El rol y el entorno requieren autorización explícita. No se propone un servicio residente. Antes de integrar un adaptador, decidir la frontera con evidencia de recuperación y su coste.
 
-## Primera autorización propuesta
+## Propuesta histórica del primer ensayo
 
 Renato puede autorizar un único ensayo x64 de solo lectura para **C01, C02 y C03** en 26300.10251, con C05/C06 observados mediante dos snapshots y acciones manuales en Task View. Antes de ejecutar, dos revisores calificados deben corroborar el contrato exacto para adquisición del servicio, colección, identidad y actual. Limitar la prueba a esas lecturas. C04 permanece desconocida y C13 queda para un incremento separado.
 

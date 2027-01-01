@@ -1,5 +1,7 @@
 # 08.2 · Retirada de favoritas desde el Dash
 
+**Expediente histórico de 08.2.** D296 sustituyó el botón por un menú contextual nativo. Los resultados de este expediente conservan los oráculos y resultados de la implementación anterior. [Corrección y validación de 08.2-A](PHASE_08_02_A_RESULTS.md)
+
 D290 autoriza esta mejora local y su validación. La acción **Quitar de favoritas** / **Remove from favorites** es un botón hijo del host de Activities. El clic en el icono selecciona y habilita la acción contextual. La retirada requiere activar el botón. Selección y lanzamiento conservan rutas distintas. [Aprobación](PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) · [Recorrido físico](PHASE_08_02_DASH_MANUAL.md)
 
 La acción enlaza el seleccionado con su identidad, generación de catálogo, foco de sesión y disponibilidad de la organización. Grid, su menú y Dash usan la misma operación de favoritos y guardado de ADR 0026. La lista se actualiza al cambiar el modelo en memoria y conserva el orden relativo. Un fallo de escritura se anuncia como cambios de organización sin guardar, incluso si el Dash quedó vacío. El estado en disco conserva la revisión previa o concurrente y el estado local sigue coherente hasta el reinicio. El catálogo y la búsqueda conservan la identidad de la app. Durante una recarga Grid conserva las acciones sobre la publicación que sigue visible. El Dash exige una proyección publicada apta y retira el control cuando caduca su selección.

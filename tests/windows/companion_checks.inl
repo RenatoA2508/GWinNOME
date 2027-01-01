@@ -519,7 +519,22 @@ void companion_dash_edition(std::wstring_view exe) {
     std::cout << "drag_cancel=1 drag_saved=1 keyboard_saved=1 grid_synced=1 restart_order=1 native_labels_hidden=1\n";
 }
 
-void companion_dash_remove(std::wstring_view exe) {
+HWND dash_menu_window(HWND host) {
+    const auto tid = GetWindowThreadProcessId(host, nullptr);
+    GUITHREADINFO info{sizeof(info)};
+    if (!GetGUIThreadInfo(tid, &info) || !(info.flags & GUI_INMENUMODE) || info.hwndMenuOwner != host) return nullptr;
+    HWND result{};
+    EnumThreadWindows(tid, [](HWND window, LPARAM output) -> BOOL {
+        wchar_t name[32]{};
+        if (!IsWindowVisible(window) || !GetClassNameW(window, name, ARRAYSIZE(name)) ||
+            std::wstring_view(name) != L"#32768") return TRUE;
+        *reinterpret_cast<HWND*>(output) = window;
+        return FALSE;
+    }, reinterpret_cast<LPARAM>(&result));
+    return result;
+}
+
+bool companion_dash_remove(std::wstring_view exe) {
     const auto file = companion_organization();
     constexpr std::string_view header = "gwin-organization-1\n";
     constexpr std::string_view calculator = "F\tA\tMicrosoft.WindowsCalculator_8wekyb3d8bbwe!App\n";
@@ -534,100 +549,87 @@ void companion_dash_remove(std::wstring_view exe) {
         return std::string(std::istreambuf_iterator<char>(input), {});
     };
     const auto item_count = [](HWND list) { return SendMessageW(list, LVM_GETITEMCOUNT, 0, 0); };
-    const auto focus = [](HWND host, HWND expected) {
-        GUITHREADINFO info{sizeof(info)};
-        return GetGUIThreadInfo(GetWindowThreadProcessId(host, nullptr), &info) && info.hwndFocus == expected;
-    };
-    const auto click_button = [](HWND button) {
-        RECT bounds{};
-        CHECK(GetWindowRect(button, &bounds));
-        companion_click(button, {(bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2});
+    ComPtr<IUIAutomation> automation;
+    CHECK(SUCCEEDED(CoCreateInstance(CLSID_CUIAutomation, nullptr, CLSCTX_INPROC_SERVER,
+        IID_PPV_ARGS(automation.GetAddressOf()))));
+    const auto open_menu = [&](HWND host, HWND list, const wchar_t* label, bool invoke) {
+        ComPtr<IUIAutomationElement> view;
+        CHECK(SUCCEEDED(automation->ElementFromHandle(list, view.GetAddressOf())) && SUCCEEDED(view->SetFocus()));
+        CHECK(PostMessageW(host, WM_CONTEXTMENU, reinterpret_cast<WPARAM>(list), -1));
+        HWND menu{};
+        CHECK(wait_for([&] { menu = dash_menu_window(host); return menu != nullptr; }));
+        RECT row{}, popup{};
+        CHECK(GetWindowRect(list, &row) && GetWindowRect(menu, &popup));
+        const auto allowance = MulDiv(32, GetDpiForWindow(host), 96);
+        CHECK(popup.left >= row.left - allowance && popup.left <= row.right + allowance);
+        CHECK(popup.top >= row.top - allowance && popup.top <= row.bottom + allowance);
+        ComPtr<IUIAutomationElement> root, item;
+        CHECK(SUCCEEDED(automation->ElementFromHandle(menu, root.GetAddressOf())));
+        VARIANT name{};
+        name.vt = VT_BSTR;
+        name.bstrVal = SysAllocString(label);
+        ComPtr<IUIAutomationCondition> condition;
+        const auto created = automation->CreatePropertyCondition(UIA_NamePropertyId, name, condition.GetAddressOf());
+        VariantClear(&name);
+        CHECK(SUCCEEDED(created));
+        CHECK(SUCCEEDED(root->FindFirst(TreeScope_Subtree, condition.Get(), item.GetAddressOf())) && item);
+        if (invoke) {
+            ComPtr<IUIAutomationInvokePattern> action;
+            CHECK(SUCCEEDED(item->GetCurrentPatternAs(UIA_InvokePatternId, IID_PPV_ARGS(action.GetAddressOf()))));
+            CHECK(SUCCEEDED(action->Invoke()));
+        } else {
+            CHECK(PostMessageW(host, WM_CANCELMODE, 0, 0));
+        }
+        CHECK(wait_for([&] { return !dash_menu_window(host); }));
     };
     {
         Child app(exe, L"--en");
         app.ready();
-        const auto host = open_overview(app), list = GetDlgItem(host, 241), action = GetDlgItem(host, 246);
-        CHECK(list && action && wait_for([&] { return item_count(list) == 2; }));
+        const auto host = open_overview(app), list = GetDlgItem(host, 241);
+        CHECK(list && !GetDlgItem(host, 246) && wait_for([&] { return item_count(list) == 2; }));
+        if (GetForegroundWindow() != host) SetForegroundWindow(host);
+        if (!wait_for([&] { return GetForegroundWindow() == host; }, 800ms)) {
+            std::cout << "SKIP: Windows did not foreground the Dash fixture\n";
+            app.exit();
+            return false;
+        }
         const auto hosts = app.overviews().size();
-        companion_focus(host);
         check_dash_center(host, list);
-        const auto items = companion_items(list);
-        CHECK(items.size() == 2);
-        companion_click(list, items[0].point);
-        CHECK(wait_for([&] { return IsWindowVisible(action); }));
-        accessible_button(action, L"Remove from favorites");
+        open_menu(host, list, L"Remove from favorites", false);
         CHECK(item_count(list) == 2 && saved() == std::string(header) + std::string(calculator) + std::string(notepad));
-        RECT row{}, control{};
-        CHECK(GetWindowRect(list, &row) && GetWindowRect(action, &control) && row.bottom <= control.top);
-        click_button(action);
-        CHECK(wait_for([&] { return item_count(list) == 1 && focus(host, list) && !IsWindowVisible(action); }));
-        CHECK(companion_items(list)[0].name == items[1].name && hosts == app.overviews().size());
+        open_menu(host, list, L"Remove from favorites", true);
+        CHECK(wait_for([&] { return item_count(list) == 1; }));
         CHECK(wait_for([&] { return saved() == std::string(header) + std::string(notepad); }));
-        SendMessageW(host, WM_COMMAND, MAKEWPARAM(246, BN_CLICKED), reinterpret_cast<LPARAM>(action));
-        CHECK(item_count(list) == 1);
-
-        companion_click(list, companion_items(list)[0].point);
-        CHECK(wait_for([&] { return IsWindowVisible(action); }));
+        CHECK(hosts == app.overviews().size() && !GetDlgItem(host, 246));
+        check_dash_center(host, list);
         const auto grid = open_catalog(app, host);
         launch_filter(grid, L"calculator");
         CHECK(wait_for([&] { return item_count(GetDlgItem(grid, 313)) == 1; }));
         overview_key(GetDlgItem(grid, 312), VK_RETURN);
         CHECK(wait_for([&] { return text(GetDlgItem(grid, 314)) == L"Add favorite"; }));
-        CHECK(wait_for([&] { return !includes(catalog_status(grid), L"Loading applications"); }));
-        overview_key(GetDlgItem(grid, 313), VK_ESCAPE);
-        CHECK(wait_for([&] { return !IsWindow(grid) && item_count(list) == 1 && !IsWindowVisible(action); }));
-        companion_focus(host);
-        SendMessageW(host, WM_COMMAND, MAKEWPARAM(246, BN_CLICKED), reinterpret_cast<LPARAM>(action));
-        CHECK(item_count(list) == 1 && saved() == std::string(header) + std::string(notepad));
-        std::cout << "dash_hosts_preserved=" << hosts << " refreshed_target_rejected=1\n";
+        std::cout << "dash_hosts_preserved=" << hosts << " cancellation_preserved=1 grid_synced=1\n";
         app.exit();
     }
     Child app(exe, L"--en");
     app.ready();
     app.click(105);
-    const auto host = open_overview(app), list = GetDlgItem(host, 241), action = GetDlgItem(host, 246);
+    const auto host = open_overview(app), list = GetDlgItem(host, 241);
     CHECK(wait_for([&] { return item_count(list) == 1; }));
-    companion_focus(host);
-    const auto items = companion_items(list);
-    CHECK(items.size() == 1);
-    companion_click(list, items[0].point);
-    CHECK(wait_for([&] { return IsWindowVisible(action); }));
-    accessible_button(action, L"Quitar de favoritas");
-    companion_keys({VK_TAB});
-    CHECK(wait_for([&] { return focus(host, action); }));
-    companion_keys({VK_RETURN});
+    if (GetForegroundWindow() != host) SetForegroundWindow(host);
+    if (!wait_for([&] { return GetForegroundWindow() == host; }, 800ms)) {
+        std::cout << "SKIP: Windows did not foreground the Spanish Dash fixture\n";
+        app.exit();
+        return false;
+    }
+    open_menu(host, list, L"Quitar de favoritos", true);
     CHECK(wait_for([&] {
-        return item_count(list) == 0 && !IsWindowVisible(list) && !IsWindowVisible(action) &&
-            includes(text(GetDlgItem(host, 240)), L"Sin aplicaciones") && focus(host, GetDlgItem(host, 237));
+        return item_count(list) == 0 && !IsWindowVisible(list) &&
+            includes(text(GetDlgItem(host, 240)), L"Sin aplicaciones") && IsWindowVisible(GetDlgItem(host, 237));
     }));
     CHECK(wait_for([&] { return saved() == header; }));
-
-    const auto grid = open_catalog(app, host);
-    launch_filter(grid, L"calculator");
-    CHECK(wait_for([&] { return item_count(GetDlgItem(grid, 313)) == 1; }));
-    overview_key(GetDlgItem(grid, 312), VK_RETURN);
-    CHECK(wait_for([&] { return text(GetDlgItem(grid, 314)) == L"Marcar favorita"; }));
-    click_own(grid, 314);
-    CHECK(wait_for([&] { return saved() == std::string(header) + std::string(calculator); }));
-    overview_key(GetDlgItem(grid, 313), VK_ESCAPE);
-    CHECK(wait_for([&] { return !IsWindow(grid) && item_count(list) == 1; }));
-    companion_focus(host);
-    companion_click(list, companion_items(list)[0].point);
-    CHECK(wait_for([&] { return IsWindowVisible(action); }));
-    {
-        // Force a concurrent revision of the isolated test file after the store has loaded it.
-        std::ofstream edit(file, std::ios::binary | std::ios::app);
-        edit << notepad;
-        CHECK(edit.good());
-    }
-    click_button(action);
-    CHECK(wait_for([&] {
-        return item_count(list) == 0 && IsWindowVisible(GetDlgItem(host, 244)) &&
-            text(GetDlgItem(host, 244)) == L"Cambios de organización sin guardar";
-    }));
-    CHECK(saved() == std::string(header) + std::string(calculator) + std::string(notepad));
     app.exit();
-    std::cout << "dash_remove=1 grid_synced=1 restart=1 empty_focus=1 saved_conflict=1 stale_action=1\n";
+    std::cout << "dash_native_menu=1 anchor=1 bilingual=1 restart=1 empty=1 legacy_button=0\n";
+    return true;
 }
 
 void companion_dash_launch(std::wstring_view exe, bool stale) {

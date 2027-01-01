@@ -1,10 +1,12 @@
 # Integrated architecture and design proposals
 
-The integrated portions below describe the accredited implementation through Phase 07. The broader design and historical experiments retain their scoped decisions. [Agent handoff](AGENT_HANDOFF.md#arquitectura-y-mapa-del-código) · [ADR index](adr/README.md).
+The accredited implementation includes the observational scope of 08.1 and 08.1-R. The broader design and historical experiments retain their scoped decisions. [Agent handoff](AGENT_HANDOFF.md#arquitectura-y-mapa-del-código) · [ADR index](adr/README.md).
 
-08.1 in REVIEW adds an observed-workspace filter to the existing global Activities model. The Core seals groups and membership with the current request scope. Each native host shows the same logical order and selection. Other-desktop cards use a separate static projection with no thumbnail relationship. [08.1 design](experiments/PHASE_08_01_DESIGN.md) · [ADR 0030 Proposed](adr/0030-integrated-workspace-overview.md)
+08.1 adds an observed-workspace filter to the existing global Activities model. The Core seals groups and membership with the current request scope. Each native host shows the same logical order and selection. Other-desktop cards use a separate static projection with no thumbnail relationship. [08.1 design](experiments/PHASE_08_01_DESIGN.md) · [ADR 0030 Accepted within the accredited scope](adr/0030-integrated-workspace-overview.md)
 
 08.1-R reconciles focus at the existing Activities coordinator after native activation settles. The current visit includes every Activities host and its Application Grid. Confirmed focus outside a visit that had foreground retires it as a unit. Core gives possible cards priority within the same bounded membership request. [Corrective design](experiments/PHASE_08_01_DESIGN.md#correcciones-081-r)
+
+08.2-A dispatches the opt-in qualification command before the normal application is constructed. Its temporary same-image worker uses a job and a bounded value reply. The normal Core and Activities continue to use the public observation provider. The experimental ABI registry remains empty pending exact-build evidence and two independent reviews. [Design and recovery](experiments/PHASE_08_02_A_DESIGN.md)
 
 07.2 adds an on-demand HWND owner for Shell negotiation and a separate verification invocation for work-area restoration. The integrated Inspector retains the UI and Core writer. Only owner-local Top Bar and icon operations cross the Shell boundary. [ADR 0029 Accepted within the accredited scope](adr/0029-integrated-appbar-and-native-tray.md) · [Recovery](experiments/PHASE_07_02_RECOVERY.md).
 

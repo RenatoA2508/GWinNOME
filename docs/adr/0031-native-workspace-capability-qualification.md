@@ -1,6 +1,6 @@
 # ADR 0031 · Native Workspace Capability Qualification
 
-**Estado Proposed.** D289 autoriza análisis y planificación. D291–D292 reservan la ejecución de nuevos contratos y toda nueva autoridad operativa. [Decisiones del propietario](../experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo)
+**Estado Proposed.** D293–D297 autorizan 08.2-A y el rol temporal. D295 exige ABI exacta y dos revisiones independientes para habilitar una lectura privada. El registro de contratos permanece vacío. [Mandato](../experiments/PHASE_08_02_A_OWNER_MANDATE.md) · [Revisión de contratos](../experiments/PHASE_08_02_A_CONTRACTS.md)
 
 ## Propuesta
 
@@ -14,4 +14,4 @@ La ruta pública sola conserva una base útil y carece de topología completa. I
 
 ## Evidencia requerida
 
-Revisión calificada de cada contrato según ADR 0010, corroboración con Task View, caducidad tras cambios de contexto, rechazo de revisiones desconocidas y recuperación independiente. La primera propuesta se limita a lecturas en G16 y requiere aprobación específica antes del ensayo. Las operaciones de cambio, creación, eliminación, movimiento y política dinámica requieren sus propias decisiones. [Matriz, riesgos y primer ensayo](../experiments/PHASE_08_02_PLAN.md)
+Revisión calificada de cada contrato según ADR 0010, corroboración con Task View, caducidad tras cambios de contexto, rechazo de revisiones desconocidas y recuperación independiente. 08.2-A entrega la supervisión temporal con salida acotada y pruebas de valores sintéticos. Quedan pendientes la admisión del primer lector, el contraste físico y la aceptación del ADR. Las operaciones de cambio, creación, eliminación, movimiento y política dinámica requieren sus propias decisiones. [Diseño experimental](../experiments/PHASE_08_02_A_DESIGN.md) · [Matriz, riesgos y primer ensayo](../experiments/PHASE_08_02_PLAN.md)

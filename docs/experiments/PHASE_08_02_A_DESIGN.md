@@ -1,0 +1,17 @@
+# 08.2-A · Diseño
+
+## Menú del Dash
+
+El ListView conserva selección visual y dibujo transparente. `NM_CLICK` sobre el área de icono registra identidad y generación de la fila. Un temporizador de una operación espera `GetDoubleClickTime`. Otra pulsación, doble clic, inicio de arrastre, pérdida de foco, cambio de publicación, salida del Dash o cambio geométrico invalidan el pendiente. Intro y doble clic siguen en la ruta acreditada de lanzamiento. Menú y Shift+F10 ofrecen el menú al icono con foco.
+
+`TrackPopupMenuEx` recibe el rectángulo de exclusión del icono y usa el HWND de Activities como propietario. Durante su retorno modal se difiere el dictamen de foco de Activities. Después se vuelve a comprobar el foco, época de apertura, identidad, generación y organización antes de llamar a la misma retirada compartida por Grid. Escape y clic fuera usan cancelación nativa. La retirada del host termina el menú en curso. El menú existente de Grid conserva su código y reglas. Desaparecen el botón anterior y el espacio que ocupaba en la franja de estado. [Contrato del menú Win32](https://learn.microsoft.com/windows/win32/menurc/using-menus)
+
+## Rol temporal
+
+`--experimental-workspace-topology` entra antes del arranque normal. Una invocación inicia un supervisor de vida acotada que obtiene la identidad viva de Explorer y versiones de archivo de Explorer, shell32 y twinui.pcshell. Conserva la prueba de arquitectura, build y revisión acumulativa, sesión y estado de DWM. La elegibilidad documental del equipo se contrasta con el vínculo local de G16 cuando está disponible. Las versiones de archivo delimitan la comprobación de entorno y la identificación del servidor efectivo queda en el expediente de contrato.
+
+El supervisor reutiliza `SessionWatch`, el manejo RAII de handles y el patrón de asignación atómica a Job Object usado para fixtures. Una ventana privada invisible recibe avisos públicos de sesión y energía. La expiración de dos segundos, cambio de contexto, Explorer terminado o fallo de transporte invalidan la respuesta. Si el hijo sigue activo, se termina su Job Object y se verifica salida durante hasta 500 ms. Si el supervisor termina, el cierre del Job Object retira al hijo. No hay orden de recuperación dirigida a Explorer. El proceso y el canal de salida están acotados a una solicitud.
+
+El rol hijo del mismo ejecutable recibe un único handle heredado explícitamente de una tubería anónima. La respuesta es un registro de tamaño fijo con solicitud, creación del proceso Shell, PID, sesión y, para fixtures, colección acotada. Se exige tamaño exacto, salida del hijo, correlación y contexto vigente. La política portable rechaza IDs nulos o repetidos, colección vacía o fuera de límite, actual ausente y resultados caducados. La ruta ordinaria de Core no consume esa respuesta. Los fixtures existen solo en el ejecutable de comprobación y separan respuestas coherentes, contradictorias, obsoletas y un hijo que excede el plazo.
+
+El registro compilado de ABI tiene cero entradas y el hijo carece de lector COM privado. Incorporar el primer lector exige los dos informes y una fila que coincida en build, arquitectura, Shell y revisión de contrato. Ni el argumento experimental ni la identidad de equipo autorizan por sí solos una llamada. Cada invocación se cierra con estado y tiempos saneados. Los IDs y nombres de escritorio nunca se imprimen. [Revisión](PHASE_08_02_A_CONTRACTS.md) · [Límites del mandato](PHASE_08_02_A_OWNER_MANDATE.md)
