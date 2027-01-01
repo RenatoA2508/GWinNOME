@@ -1,4 +1,5 @@
 #include "interaction_diagnostics.hpp"
+#include "platform/windows/workspace_qualification.hpp"
 #include "platform/windows/activation_pilot.hpp"
 #include "platform/windows/observation.hpp"
 #include "platform/windows/shell_companion.hpp"
@@ -872,6 +873,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     int count{};
     const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) return 1;
+    if (count > 1) {
+        if (const auto qualification = windows::workspace_qualification_command(
+                {args + 1, static_cast<std::size_t>(count - 1)})) {
+            LocalFree(args);
+            return *qualification;
+        }
+    }
     if (count >= 2 && std::wstring_view(args[1]) == L"--recover") {
         bool es = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH;
         bool terminate{}, valid = true;
