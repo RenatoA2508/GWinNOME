@@ -10,8 +10,9 @@ using namespace overview;
 constexpr wchar_t window_class[] = L"GWinNOME.ActivitiesOverview";
 constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232, status_id = 233,
     evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237, search_id = 238;
-constexpr int workspace_status_id = 240, workspace_previous_id = 241, workspace_next_id = 242,
-    first_workspace = 243, workspace_strip_height = 56;
+// FavoritesDash shares this HWND and owns control IDs 240–245.
+constexpr int workspace_status_id = 260, workspace_previous_id = 261, workspace_next_id = 262,
+    first_workspace = 263, workspace_strip_height = 56;
 constexpr UINT show_search = WM_APP + 19;
 constexpr UINT dash_capture = WM_APP + 20;
 constexpr UINT_PTR preview_timer = 1;

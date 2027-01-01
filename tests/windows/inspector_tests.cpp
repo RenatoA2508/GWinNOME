@@ -466,6 +466,8 @@ HWND open_overview(const Child& app) {
     return host;
 }
 
+constexpr int workspace_status_id = 260, first_workspace = 263, workspace_count = 5;
+
 bool overview_workspaces(std::wstring_view exe) {
     const auto shell = GetShellWindow();
     CHECK(shell);
@@ -489,7 +491,7 @@ bool overview_workspaces(std::wstring_view exe) {
     app.ready();
     auto host = open_overview(app);
     const auto active = [](HWND surface, std::wstring_view name) -> HWND {
-        for (int id = 243; id < 248; ++id) {
+        for (int id = first_workspace; id < first_workspace + workspace_count; ++id) {
             const auto button = GetDlgItem(surface, id);
             if (IsWindowVisible(button) && includes(text(button), name)) return button;
         }
@@ -500,16 +502,16 @@ bool overview_workspaces(std::wstring_view exe) {
         return button && SendMessageTimeoutW(button, BM_GETCHECK, 0, 0, SMTO_ABORTIFHUNG | SMTO_BLOCK, 750, &value)
             && value == BST_CHECKED;
     };
-    const auto local = GetDlgItem(host, 243);
+    const auto local = GetDlgItem(host, first_workspace);
     CHECK(checked(local));
     accessible_button(local, L"Local windows");
     HWND current{};
     const bool active_visible = wait_for([&] {
         current = active(host, L"Current");
-        return current && includes(text(GetDlgItem(host, 240)), L"View only");
+        return current && includes(text(GetDlgItem(host, workspace_status_id)), L"View only");
     });
     if (!active_visible) {
-        const auto strip = text(GetDlgItem(host, 240));
+        const auto strip = text(GetDlgItem(host, workspace_status_id));
         std::wcerr << L"Workspace strip: " << strip << L'\n';
         if (includes(strip, L"Provider unavailable") || includes(strip, L"Provider quarantined") ||
             (includes(strip, L"Current group unconfirmed") && includes(strip, L"Partial reading"))) {
@@ -535,10 +537,14 @@ bool overview_workspaces(std::wstring_view exe) {
     CHECK(std::ranges::any_of(app.overviews(), [&](HWND surface) { return overview_card(surface, L"Test window"); }));
     app.click(101);
     CHECK(wait_for([&] {
-        return checked(active(host, L"Actual")) && includes(text(GetDlgItem(host, 240)), L"Solo vista");
+        return checked(active(host, L"Actual")) && includes(text(GetDlgItem(host, workspace_status_id)), L"Solo vista");
     }));
     accessible_button(active(host, L"Actual"), L"Actual");
-    click_own(host, 243);
+    click_own(host, first_workspace);
+    CHECK(wait_for([&] { return checked(local); }));
+    overview_key(active(host, L"Actual"), VK_RETURN);
+    CHECK(wait_for([&] { return checked(active(host, L"Actual")); }));
+    overview_key(active(host, L"Actual"), VK_HOME);
     CHECK(wait_for([&] { return checked(local); }));
     app.click(103);
     CHECK(app.contains(L"Revisión del inventario"));
@@ -551,7 +557,7 @@ bool overview_workspaces(std::wstring_view exe) {
     overview_key(local, VK_ESCAPE);
     CHECK(wait_for([&] { return !app.overview(); }));
     host = open_overview(app);
-    CHECK(checked(GetDlgItem(host, 243)));
+    CHECK(checked(GetDlgItem(host, first_workspace)));
     click_own(host, 232);
     CHECK(wait_for([&] { return !app.overview(); }) && GetShellWindow() == shell);
     app.exit();
@@ -570,7 +576,7 @@ void overview_integration(std::wstring_view exe) {
     app.ready();
     accessible_button(GetDlgItem(app.window(), 109), L"Activities");
     auto host = open_overview(app);
-    CHECK(wait_for([&] { return includes(text(GetDlgItem(host, 240)), L"Provider unavailable"); }));
+    CHECK(wait_for([&] { return includes(text(GetDlgItem(host, workspace_status_id)), L"Provider unavailable"); }));
     HWND dependent{}, parent{};
     CHECK(wait_for([&] {
         dependent = overview_card(host, L"owner disabled");
@@ -695,7 +701,7 @@ void overview_recovery(std::wstring_view exe) {
     CHECK(slow.contains(L"Workspace STA  Quarantined"));
     CHECK(slow.contains(L"Activities renderer  Win32"));
     host = open_overview(slow);
-    CHECK(includes(text(GetDlgItem(host, 240)), L"Provider quarantined"));
+    CHECK(includes(text(GetDlgItem(host, workspace_status_id)), L"Provider quarantined"));
     CHECK(overview_card(host, L"Test window"));
     click_own(host, 232);
     CHECK(wait_for([&] { return !slow.overview(); }));
