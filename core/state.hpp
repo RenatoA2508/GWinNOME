@@ -127,8 +127,6 @@ struct Snapshot {
     Counters counters;
     std::vector<WindowView> windows;
     std::vector<MonitorView> displays;
-    std::vector<workspace::Group> groups;       // grupos observados, orden horizontal de presentación
-    std::optional<workspace::WorkspaceId> active_group; // grupo activo confirmado, cuando la observación lo permite
     Tick updated{};
     std::chrono::microseconds reconcile_time{}, provider_time{};
     unsigned native_error{}, subscription_error{};

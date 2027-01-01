@@ -35,7 +35,6 @@ Use the [owner decision index](../DECISIONS.md) for the mandate behind each appr
 | 0027 | [Local search and grid interaction](0027-local-search-and-grid-interaction.md) | Accepted · accredited 06.4 scope under D242 |
 | 0028 | [Companion Top Bar and Dash](0028-companion-top-bar-and-dash.md) | Accepted · accredited 07.1 and 07.1-B scope under D259 |
 | 0029 | [Integrated AppBar and Native Tray](0029-integrated-appbar-and-native-tray.md) | Accepted · accredited 07.2 scope under D268 |
-| 0030 | [Workspaces integrados en Activities Overview](0030-workspaces-integrated-overview.md) | Proposed · alcance de Fase 08.1 bajo D271–D285, pendiente de aceptación del propietario tras auditoría |
 
 [Phase 02 formal closure](../experiments/PHASE_02_CLOSURE.md#orientaciones-experimentales-y-estado-de-adr) records the experimental graphics priorities and maintains the status and scope in this index.
 

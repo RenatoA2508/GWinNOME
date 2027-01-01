@@ -656,13 +656,6 @@ struct App {
         if (overview.visible())
             header += (es ? L"Caché de iconos de aplicaciones (bytes)  " : L"Application icon cache (bytes)  ") +
                 std::to_wstring(overview.applications().icon_cache_bytes()) + L"\r\n";
-        if (overview.visible()) {
-            const auto active = overview.active_group();
-            header += (es ? L"Grupos observados  " : L"Observed groups  ") +
-                std::to_wstring(overview.hosts().empty() ? 0 : overview.hosts().front()->group_count()) +
-                (es ? L" · Activo  " : L" · Active  ") +
-                (active ? std::to_wstring(*active) : std::wstring(L"-")) + L"\r\n";
-        }
         header += (es ? L"Inicio hasta interfaz (µs)  " : L"Start to UI (µs)  ") +
             std::to_wstring(view_start.count()) + L"\r\n";
         header += (es ? L"Inicio hasta inventario (µs)  " : L"Start to inventory (µs)  ") +

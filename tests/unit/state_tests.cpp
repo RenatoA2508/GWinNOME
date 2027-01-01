@@ -272,49 +272,6 @@ void churn() {
     CHECK(!e.state.workspace_result({recent.stamp, {}, 0, {}, true}, e.tick));
 }
 
-void groups() {
-    workspace::ObservedGroups groups;
-    auto row = [](unsigned id, bool cur) {
-        workspace::WorkspaceRow r;
-        if (id) {
-            workspace::NativeDesktopId guid{};
-            guid[0] = static_cast<std::uint8_t>(id);
-            r.reading.guid = guid;
-        }
-        r.reading.current = cur;
-        return r;
-    };
-    // Primera observación: grupo 1 con escritorio actual confirmado, grupo 2 en otro escritorio.
-    groups.update({row(1, true), row(2, false)}, true);
-    const auto p1 = groups.presentation();
-    CHECK(p1.size() == 2);
-    CHECK(p1[0].id == 1 && p1[0].active && p1[0].active_confirmed && p1[0].windows == 1);
-    CHECK(p1[1].id == 2 && !p1[1].active && p1[1].windows == 1);
-    CHECK(groups.active() == 1 && groups.active_confirmed());
-    // El orden de presentación es estable y el GUID conserva su identificador lógico.
-    groups.update({row(1, false), row(2, true)}, true);
-    const auto p2 = groups.presentation();
-    CHECK(p2.size() == 2);
-    CHECK(p2[0].id == 1 && !p2[0].active && p2[1].id == 2 && p2[1].active && p2[1].active_confirmed);
-    CHECK(groups.active() == 2 && groups.active_confirmed());
-    // Sin observación correlacionada no hay grupo activo confirmado.
-    groups.update({row(1, true)}, false);
-    const auto p3 = groups.presentation();
-    CHECK(p3.size() == 1 && p3[0].id == 1 && p3[0].windows == 1);
-    CHECK(!p3[0].active && !groups.active_confirmed());
-    // Un GUID ya observado conserva su identidad lógica aunque desaparezca y regrese.
-    groups.update({row(2, false)}, true);
-    const auto p4 = groups.presentation();
-    CHECK(p4.size() == 1 && p4[0].id == 2 && p4[0].windows == 1);
-    // Pertenencia actual confirmada aunque falte el GUID.
-    workspace::Reading no_guid;
-    no_guid.current = true;
-    CHECK(no_guid.membership() == workspace::Membership::current);
-    workspace::Reading no_current{};
-    no_current.guid.emplace();
-    CHECK(no_current.membership() == workspace::Membership::unknown);
-}
-
 void authority() {
     for (auto intent : {Intent::refresh, Intent::safe_mode, Intent::change_language,
                         Intent::close, Intent::export_diagnostics})
