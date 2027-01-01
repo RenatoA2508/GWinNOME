@@ -1,6 +1,6 @@
 # Índice maestro de decisiones
 
-El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D299 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
+El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D301 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
 
 - **Vigente** identifica una regla, autorización o alcance acreditado aplicable en sus condiciones. **Experimental** restringe el alcance a su laboratorio o piloto. **Histórica** conserva una aprobación, mandato ejecutado o conclusión de fase. Ninguno de esos estados reabre un mandato cerrado.
 - **Abierta** identifica un seguimiento o validación pendiente. **Aprobada con condiciones** requiere cumplir la puerta documentada antes de operar.
@@ -10,7 +10,7 @@ El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. 
 
 | Tema | Fuente aplicable |
 |---|---|
-| Trabajo autorizado hoy | D299 autoriza adquirir el servicio COM candidato dentro del rol aislado. D295 sigue condicionando C01–C03. [Mandato 08.2-A](experiments/PHASE_08_02_A_OWNER_MANDATE.md#continuación--d299) |
+| Trabajo autorizado hoy | D300 autoriza correlación temporal del servidor COM. D301 condiciona el piloto aislado C01–C03 a la calificación alternativa y a la sesión desechable exacta. [Mandato 08.2-A](experiments/PHASE_08_02_A_OWNER_MANDATE.md#continuación--d300-y-d301) |
 | Método y entrega | [D79](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026), [D103](experiments/PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026), [D137](experiments/PHASE_04_OWNER_APPROVAL.md), [D163–D164](experiments/PHASE_05_OWNER_APPROVAL.md). |
 | Repositorio, publicación y commits | [D12](experiments/PHASE_01B_OWNER_APPROVAL.md), [D128](experiments/PHASE_04_OWNER_APPROVAL.md), [D163–D164](experiments/PHASE_05_OWNER_APPROVAL.md). Trabajar localmente en `main`, con autorización independiente para cada publicación o cambio de visibilidad. |
 | Identidad, energía y autoridad externa | [D22](experiments/PHASE_01B_OWNER_APPROVAL.md), [D44](experiments/PHASE_01C_OWNER_APPROVAL.md), [D153–D158](experiments/PHASE_05_OWNER_APPROVAL.md), [D165–D167](experiments/PHASE_05_04_AUTHORITY.md#decisiones-del-propietario), [D168](experiments/PHASE_05_05_A_CLOSURE.md#d168--excepción-de-entrada-al-piloto) y [mandato 05.5-B](experiments/PHASE_05_05_B_OWNER_MANDATE.md). |
@@ -567,8 +567,10 @@ Acredita organización y persistencia de 06.3. El cierre preserva UX, almacenami
 |---|---|---|---|
 | [D293](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Autorizar C01–C03 de solo lectura y contraste manual de C05–C06 en G16 26300.10251. | Aprobada con condiciones | D289, D295 |
 | [D294](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Autorizar el rol temporal explícito y aislado del mismo ejecutable. | Vigente | ADR 0010, ADR 0019 |
-| [D295](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Exigir ABI exacta y dos revisiones calificadas independientes antes de ejecutar un contrato privado. | Vigente | D292, ADR 0010 |
+| [D295](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Exigir ABI exacta y dos revisiones calificadas independientes antes de ejecutar un contrato privado. | Vigente fuera de la sustitución acotada de D301 | D292, ADR 0010, D301 |
 | [D296](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Corregir la retirada de favoritas mediante menú contextual nativo de clic izquierdo. | Sustituida en el gesto | D290, D298, ADR 0028 |
 | [D297](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Conservar D22, D44 y las puertas restantes, con 08.2-A en REVIEW y ADR 0031 Proposed. | Vigente | D291–D292 |
 | [D298](experiments/PHASE_08_02_A_OWNER_MANDATE.md#continuación--d298) | Sustituir el gesto de apertura por clic derecho, con selección por clic izquierdo y acceso por teclado. | Vigente · mejora cerrada | D293–D297, [cierre](experiments/PHASE_08_02_A_DASH_CLOSURE.md) |
 | [D299](experiments/PHASE_08_02_A_OWNER_MANDATE.md#continuación--d299) | Autorizar adquisición, identificación y liberación controladas del servicio COM candidato en el rol aislado de G16. | Experimental · adquisición PASS · atribución del servidor REVIEW | ADR 0010, D293–D295, D22, D44 · [resultados](experiments/PHASE_08_02_A_D299.md) |
+| [D300](experiments/PHASE_08_02_A_OWNER_MANDATE.md#continuación--d300-y-d301) | Diagnosticar temporalmente COM/RPC para correlacionar la adquisición con el servidor efectivo bajo usuario estándar. | Aprobada | D299, D22, D44 |
+| [D301](experiments/PHASE_08_02_A_OWNER_MANDATE.md#continuación--d300-y-d301) | Sustituir los dos dictámenes externos de D295 por evidencia reproducible, auditoría independiente del implementador y ensayo de solo lectura para C01–C03 en entorno desechable exacto. | Aprobada · piloto condicionado | ADR 0010, ADR 0031 Proposed, D293–D295, D299–D300 |
