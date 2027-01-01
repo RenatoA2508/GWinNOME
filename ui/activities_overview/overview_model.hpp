@@ -8,6 +8,7 @@ enum class Desktop { unknown, current, other, restricted, inconsistent, stale };
 enum class Visual { placeholder, minimized, uncertain, protected_window };
 enum class Lifecycle { closed, opening, visible, revoking, closing };
 enum class GroupKind { local, current_without_id, observed };
+enum class Foreground { unknown, session, outside };
 
 struct GroupKey {
     GroupKind kind{};
@@ -43,6 +44,7 @@ public:
     bool update(const Snapshot&);
     bool select(Token, Id generation);
     bool select_group(GroupKey, const Snapshot&);
+    bool dismiss_for_foreground(Foreground);
     void revoke();
     void close();
     void finish();
@@ -72,7 +74,7 @@ private:
     Provider workspace_provider_{};
     Freshness workspace_freshness_{};
     std::optional<Token> selection_;
-    bool show_protected_{}, fixtures_only_{};
+    bool show_protected_{}, fixtures_only_{}, had_foreground_{};
 };
 
 } // namespace gwin::overview

@@ -28,6 +28,7 @@ public:
     bool open(HWND inspector, const Snapshot&, bool spanish, HWND origin = nullptr);
     void update(const Snapshot&, bool spanish);
     void revoke();
+    void foreground_changed();
     bool keyboard(MSG&);
     bool visible() const { return model_.lifecycle() == overview::Lifecycle::visible; }
     Id opening() const { return visible() ? model_.generation() : 0; }
@@ -45,6 +46,8 @@ private:
     void close();
     void destroy();
     void surface_lost();
+    void check_foreground(Id generation);
+    bool owns_foreground(HWND) const;
     void open_applications(OverviewHost&, std::wstring_view query = {});
     void sync_dash();
     void back_from_applications();
@@ -73,6 +76,8 @@ private:
         static_cast<OverviewController*>(controller)->back_from_applications();
     }, [](void* controller) {
         static_cast<OverviewController*>(controller)->sync_dash();
+    }, [](void* controller) {
+        static_cast<OverviewController*>(controller)->foreground_changed();
     }};
     OverviewHost* preview_host_{};
     Id previous_destination_{};
@@ -80,6 +85,7 @@ private:
     previews::Stamp stamp_;
     previews::Lease lease_;
     OverviewMetrics metrics_;
+    bool foreground_check_pending_{};
 };
 
 } // namespace gwin::ui

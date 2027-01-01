@@ -15,6 +15,11 @@ Eligibility eligibility(const Facts& f) {
     if (f.owner.value_or(0)) return Eligibility::owned;
     return f.visible && f.cloaked && f.owner ? Eligibility::candidate : Eligibility::uncertain;
 }
+
+bool shell_cloaked_placeholder(const Facts& f) {
+    return f.shell_cloaked && f.cloaked == true && f.visible == true &&
+        !f.own && !f.auxiliary && f.owner == NativeKey{};
+}
 }
 
 State::State(size_t capacity) : queue_(capacity) { publish({}); }
@@ -319,11 +324,20 @@ std::optional<WorkspaceJob> State::workspace_job(Tick now, std::span<const Token
         if (row != registry_.end() && eligible(row->second) && !requested_targets_.contains(token.instance))
             append(row->first, row->second);
     }
-    for (const auto& [key, row] : registry_) {
-        if (!eligible(row) || requested_targets_.contains(row.token.instance)) continue;
-        if (job.targets.size() == workspace_limit) { job.partial = true; break; }
-        append(key, row);
-    }
+    const auto append_scope = [&](bool prefer_cards) {
+        for (const auto& [key, row] : registry_) {
+            if (!eligible(row) || requested_targets_.contains(row.token.instance)) continue;
+            if (prefer_cards && !shell_cloaked_placeholder(row.facts) &&
+                eligibility(row.facts) != Eligibility::candidate &&
+                eligibility(row.facts) != Eligibility::owned) continue;
+            if (job.targets.size() == workspace_limit) { job.partial = true; return; }
+            append(key, row);
+        }
+    };
+    // Keep pilot priority and the existing bound. Give the observed cards
+    // a chance before incidental windows consume the remaining budget.
+    append_scope(true);
+    if (!job.partial) append_scope(false);
     request_ = job.stamp;
     scope_partial_ = job.partial;
     deadline_ = job.deadline;
@@ -449,8 +463,7 @@ void State::publish(Tick now) {
                 if (focus_ && row.present) view.focused = focus_ == key;
                 view.owner_known = f.owner.has_value();
                 view.has_owner = f.owner.value_or(0) != 0;
-                view.shell_cloaked_placeholder = f.shell_cloaked && f.cloaked == true && f.visible == true &&
-                    !f.own && !f.auxiliary && f.owner == NativeKey{};
+                view.shell_cloaked_placeholder = shell_cloaked_placeholder(f);
                 if (const auto it = registry_.find(f.owner.value_or(0));
                     row.present && it != registry_.end() && it->second.present &&
                     it->second.facts.access == Access::known && it->second.token.instance)

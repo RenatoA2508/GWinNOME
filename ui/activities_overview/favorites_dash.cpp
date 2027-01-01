@@ -19,14 +19,14 @@ bool FavoritesDash::create(HWND parent, HWND applications) {
             reinterpret_cast<HMENU>(id), GetModuleHandleW(nullptr), nullptr);
     };
     status_ = control(L"STATIC", WS_VISIBLE | SS_CENTER | SS_NOPREFIX, 240);
-    feedback_ = control(L"STATIC", SS_CENTER | SS_NOPREFIX, 244);
+    feedback_ = control(L"STATIC", SS_CENTER | SS_NOPREFIX | SS_ENDELLIPSIS, 244);
     list_ = control(WC_LISTVIEWW, WS_TABSTOP | LVS_ICON | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
         LVS_SHAREIMAGELISTS | LVS_NOSCROLL, 241);
     previous_ = control(L"BUTTON", WS_TABSTOP, 242);
     next_ = control(L"BUTTON", WS_TABSTOP, 243);
     insertion_ = control(L"STATIC", SS_OWNERDRAW, 245);
     if (!status_ || !feedback_ || !list_ || !previous_ || !next_ || !insertion_) return false;
-    ListView_SetExtendedListViewStyle(list_, LVS_EX_DOUBLEBUFFER | LVS_EX_HIDELABELS | LVS_EX_INFOTIP | LVS_EX_BORDERSELECT);
+    ListView_SetExtendedListViewStyle(list_, LVS_EX_DOUBLEBUFFER | LVS_EX_HIDELABELS | LVS_EX_INFOTIP);
     return true;
 }
 
@@ -77,7 +77,7 @@ void FavoritesDash::arrange(std::size_t count, bool paged) {
         x += pager + gap;
     }
     MoveWindow(applications_, x, middle - px(15), apps, px(30), TRUE);
-    MoveWindow(status_, px(6), top_ + px(4), std::max(1, width_ - px(12)), px(22), TRUE);
+    MoveWindow(status_, px(6), top_ + px(3), std::max(1, width_ - px(12)), px(21), TRUE);
     MoveWindow(feedback_, px(6), top_ + px(80), std::max(1, width_ - px(12)), px(25), TRUE);
 }
 
@@ -115,7 +115,9 @@ std::vector<std::size_t> FavoritesDash::update(const ApplicationLibrary& library
     HIGHCONTRASTW contrast{sizeof(contrast)};
     const bool themed = SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
         !(contrast.dwFlags & HCF_HIGHCONTRASTON);
-    ListView_SetBkColor(list_, themed ? RGB(48, 61, 72) : GetSysColor(COLOR_WINDOW));
+    // Use the surrounding Overview surface behind transparent icon pixels.
+    ListView_SetBkColor(list_, themed ? RGB(33, 43, 51) : GetSysColor(COLOR_WINDOW));
+    ListView_SetTextBkColor(list_, CLR_NONE);
 
     if (GetFocus() == list_ && !count) SetFocus(GetDlgItem(parent_, 237));
     if ((GetFocus() == previous_ || GetFocus() == next_) && pages < 2)
@@ -278,6 +280,30 @@ bool FavoritesDash::draw_insertion(const DRAWITEMSTRUCT& item) const {
     if (item.hwndItem != insertion_) return false;
     FillRect(item.hDC, &item.rcItem, GetSysColorBrush(COLOR_HIGHLIGHT));
     return true;
+}
+
+LRESULT FavoritesDash::draw_icons(const NMLVCUSTOMDRAW& draw) const {
+    const auto& item = draw.nmcd;
+    if (item.dwDrawStage == CDDS_PREPAINT) return CDRF_NOTIFYITEMDRAW;
+    if (item.dwDrawStage != CDDS_ITEMPREPAINT || !images_ || item.dwItemSpec >= visible_.size())
+        return CDRF_DODEFAULT;
+    const auto index = static_cast<int>(item.dwItemSpec);
+    RECT bounds{};
+    LVITEMW row{};
+    row.mask = LVIF_IMAGE;
+    row.iItem = index;
+    if (!ListView_GetItemRect(list_, index, &bounds, LVIR_ICON) || !ListView_GetItem(list_, &row))
+        return CDRF_DODEFAULT;
+    const auto x = bounds.left + (bounds.right - bounds.left - pixels_) / 2;
+    const auto y = bounds.top + (bounds.bottom - bounds.top - pixels_) / 2;
+    // Paint the shared image list without the native selected-image blend.
+    if (!ImageList_DrawEx(images_, row.iImage, item.hdc, x, y, 0, 0, CLR_NONE, CLR_NONE, ILD_TRANSPARENT))
+        return CDRF_DODEFAULT;
+    const auto state = ListView_GetItemState(list_, index, LVIS_SELECTED | LVIS_FOCUSED);
+    RECT frame{x - 1, y - 1, x + pixels_ + 1, y + pixels_ + 1};
+    if (state & LVIS_SELECTED) FrameRect(item.hdc, &frame, GetSysColorBrush(COLOR_HIGHLIGHT));
+    if ((state & LVIS_FOCUSED) && GetFocus() == list_) DrawFocusRect(item.hdc, &frame);
+    return CDRF_SKIPDEFAULT;
 }
 
 void FavoritesDash::tab_order() const {

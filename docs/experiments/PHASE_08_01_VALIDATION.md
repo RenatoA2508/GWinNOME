@@ -18,3 +18,15 @@ Protocolo dirigido bajo D283, D79, D103 y D137. El [registro de ejecución](PHAS
 La comparación de métricas usa el banco histórico de Overview con proveedor indisponible inducido y perfiles normal y Win32. El coste de proyección con muchos escritorios reales, dispositivos físicos de accesibilidad y uso prolongado requiere evidencia propia. Referenciar el registro de ejecución antes de asignar un PASS.
 
 **Repetición controlada de WM04, WM06 y WM09.** Los casos `overview.windows.displays` y `overview.windows.preview-lifecycle` se detuvieron en la espera del primer plano en Release y Debug, tanto en REVIEW como en la base. La ejecución se detuvo antes de alcanzar los oráculos de asignación multimonitor y ciclo de miniaturas. La evidencia previa y los dictámenes se conservan. [Comparación y tiempos](PHASE_08_01_RESULTS.md#repetición-controlada-de-multimonitor-y-miniaturas)
+
+## Subcasos 08.1-R
+
+| Caso | Relación | Oráculo y banco |
+|---|---|---|
+| R01 | WM06, WM07, WM09 | `overview.windows.focus` comprueba el traspaso entre hosts, entrada y vuelta de Grid, retiro global ante foco externo, reapertura y Escape. El oráculo usa primer plano real y registra SKIP si Windows no lo entrega al fixture. |
+| R02 | WM01, WM02, WM04, WM05, WM08 | `core.providers` incluye una candidata observada por Shell en un inventario que supera el límite. `core.workspace-groups`, `overview.workspaces` y `overview.windows.workspaces` comprueban generaciones, protección, filtro y F5. La presentación de una ventana real de otro escritorio se contrasta en G16. |
+| R03 | WM03, WM06, WM10 | `overview.windows.workspaces` lee los nombres ES/EN por UIA, verifica el estado marcado y la navegación en los hosts. La legibilidad de frases completas a DPI físico queda para el recorrido. |
+| R04 | WM09, WM10 | Las regresiones de Dash y Grid verifican favoritas, composición integrada, manejo de recursos y acciones previas. Los fondos, halos y contraste se corroboran visualmente durante el recorrido. |
+| R05 | WM06, WM09 | `overview.layout` y `companion.windows.dash` comprueban geometría. El caso nativo coteja las franjas de estado, iconos y respuesta del Dash, y que las tarjetas queden por encima. El recorrido cubre ambos monitores. |
+
+[Resultados de 08.1-R](PHASE_08_01_RESULTS.md#correcciones-081-r)

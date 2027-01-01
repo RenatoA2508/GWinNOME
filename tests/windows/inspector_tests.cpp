@@ -504,17 +504,17 @@ bool overview_workspaces(std::wstring_view exe) {
     };
     const auto local = GetDlgItem(host, first_workspace);
     CHECK(checked(local));
-    accessible_button(local, L"Local windows");
+    accessible_button(local, L"Overview");
     HWND current{};
     const bool active_visible = wait_for([&] {
         current = active(host, L"Current");
-        return current && includes(text(GetDlgItem(host, workspace_status_id)), L"View only");
+        return current && includes(text(GetDlgItem(host, workspace_status_id)), L"Changes view only");
     });
     if (!active_visible) {
         const auto strip = text(GetDlgItem(host, workspace_status_id));
         std::wcerr << L"Workspace strip: " << strip << L'\n';
         if (includes(strip, L"Provider unavailable") || includes(strip, L"Provider quarantined") ||
-            (includes(strip, L"Current group unconfirmed") && includes(strip, L"Partial reading"))) {
+            (includes(strip, L"Current desktop unconfirmed") && includes(strip, L"Partial desktop identification"))) {
             click_own(host, 232);
             CHECK(wait_for([&] { return !app.overview(); }));
             app.exit();
@@ -549,14 +549,15 @@ bool overview_workspaces(std::wstring_view exe) {
     std::cout << "fixture_current_in_product_publication=" << fixture_correlated << '\n';
     app.click(105);
     CHECK(wait_for([&] {
-        return checked(active(host, L"Actual")) && includes(text(GetDlgItem(host, workspace_status_id)), L"Solo vista");
+        return checked(active(host, L"Escritorio actual")) &&
+            includes(text(GetDlgItem(host, workspace_status_id)), L"Solo cambia la vista");
     }));
-    accessible_button(active(host, L"Actual"), L"Actual");
+    accessible_button(active(host, L"Escritorio actual"), L"Escritorio actual");
     click_own(host, first_workspace);
     CHECK(wait_for([&] { return checked(local); }));
-    overview_key(active(host, L"Actual"), VK_RETURN);
-    CHECK(wait_for([&] { return checked(active(host, L"Actual")); }));
-    overview_key(active(host, L"Actual"), VK_HOME);
+    overview_key(active(host, L"Escritorio actual"), VK_RETURN);
+    CHECK(wait_for([&] { return checked(active(host, L"Escritorio actual")); }));
+    overview_key(active(host, L"Escritorio actual"), VK_HOME);
     CHECK(wait_for([&] { return checked(local); }));
     app.click(103);
     CHECK(app.contains(L"Revisión del inventario"));
@@ -662,6 +663,60 @@ void overview_integration(std::wstring_view exe) {
 #include "launch_checks.inl"
 #include "search_checks.inl"
 #include "companion_checks.inl"
+
+bool overview_focus(std::wstring_view exe) {
+    auto outside = fixture(nullptr, true);
+    Child app(exe, L"--en --simulate-workspace-unavailable");
+    app.ready();
+    auto entry = open_overview(app);
+    auto surfaces = app.overviews();
+    if (surfaces.size() < 2) {
+        std::cout << "SKIP: coordinated focus requires two Windows hosts\n";
+        return false;
+    }
+    const auto other = std::ranges::find_if(surfaces, [entry](HWND hwnd) { return hwnd != entry; });
+    CHECK(other != surfaces.end());
+    overview_key(*other, VK_ESCAPE);
+    CHECK(wait_for([&] { return app.overviews().empty(); }));
+    entry = open_overview(app);
+    surfaces = app.overviews();
+    CHECK(surfaces.size() >= 2);
+    std::cout << "coordinated_escape_and_reopen=1\n";
+    SetForegroundWindow(entry); // Existing Windows policy still decides for this test child.
+    if (!wait_for([&] { return GetForegroundWindow() == entry; }, 1500ms)) {
+        std::cout << "SKIP: Windows did not grant focus to the test child\n";
+        return false;
+    }
+    const auto keeps_hosts = [&] {
+        const auto current = app.overviews();
+        return current.size() == surfaces.size() &&
+            std::ranges::all_of(surfaces, [&](HWND hwnd) {
+                return IsWindowVisible(hwnd) && std::ranges::find(current, hwnd) != current.end();
+            });
+    };
+    overview_key(GetDlgItem(entry, 232), VK_TAB);
+    CHECK(wait_for([&] {
+        const auto foreground = GetForegroundWindow();
+        return foreground != entry && std::ranges::find(surfaces, foreground) != surfaces.end();
+    }));
+    CHECK(keeps_hosts());
+    const auto secondary = GetForegroundWindow();
+    const auto grid = open_catalog(app, secondary);
+    CHECK(keeps_hosts());
+    overview_key(GetDlgItem(grid, 312), VK_ESCAPE);
+    CHECK(wait_for([&] { return !IsWindow(grid) && keeps_hosts(); }));
+    SetForegroundWindow(outside.get());
+    if (!wait_for([&] { return GetForegroundWindow() == outside.get(); }, 1500ms)) {
+        std::cout << "SKIP: Windows did not grant focus to the external test fixture\n";
+        return false;
+    }
+    CHECK(wait_for([&] { return app.overviews().empty(); }));
+    const auto reopened = open_overview(app);
+    overview_key(reopened, VK_ESCAPE);
+    CHECK(wait_for([&] { return app.overviews().empty(); }));
+    app.exit();
+    return true;
+}
 
 void overview_recovery(std::wstring_view exe) {
     auto source = fixture(nullptr, true);
@@ -1643,6 +1698,7 @@ int wmain(int argc, wchar_t** argv) {
         else if (test == L"recovery") recovery(exe);
         else if (test == L"overview-integration") overview_integration(exe);
         else if (test == L"overview-workspaces") { if (!overview_workspaces(exe)) return 77; }
+        else if (test == L"overview-focus") { if (!overview_focus(exe)) return 77; }
         else if (test == L"overview-recovery") overview_recovery(exe);
         else if (test == L"catalog-source") catalog_source();
         else if (test == L"catalog-ui") catalog_ui(exe);

@@ -227,9 +227,16 @@ bool Model::select_group(GroupKey key, const Snapshot& s) {
     return true;
 }
 
+bool Model::dismiss_for_foreground(Foreground foreground) {
+    if (lifecycle_ != Lifecycle::visible) return false;
+    if (foreground == Foreground::session) had_foreground_ = true;
+    return had_foreground_ && foreground == Foreground::outside;
+}
+
 void Model::retire(Lifecycle next) {
     if (lifecycle_ != Lifecycle::opening && lifecycle_ != Lifecycle::visible) return;
     lifecycle_ = next;
+    had_foreground_ = false;
     selection_.reset();
     groups_.clear();
     selected_group_ = preferred_group_ = {};

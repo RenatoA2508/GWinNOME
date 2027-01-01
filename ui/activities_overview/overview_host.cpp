@@ -12,7 +12,7 @@ constexpr int first_card = 200, previous_id = 230, next_id = 231, exit_id = 232,
     evaluate_id = 234, assessment_id = 235, activate_id = 236, applications_id = 237, search_id = 238;
 // FavoritesDash shares this HWND and owns control IDs 240–245.
 constexpr int workspace_status_id = 260, workspace_previous_id = 261, workspace_next_id = 262,
-    first_workspace = 263, workspace_strip_height = 56;
+    first_workspace = 263, empty_view_id = 268, workspace_strip_height = 56;
 constexpr UINT show_search = WM_APP + 19;
 constexpr UINT dash_capture = WM_APP + 20;
 constexpr UINT_PTR preview_timer = 1;
@@ -148,7 +148,8 @@ bool OverviewHost::controls() {
     workspace_status_ = make_control(L"STATIC", WS_VISIBLE | SS_NOPREFIX | SS_ENDELLIPSIS, workspace_status_id);
     workspace_previous_ = make_control(L"BUTTON", WS_TABSTOP | BS_MULTILINE, workspace_previous_id);
     workspace_next_ = make_control(L"BUTTON", WS_TABSTOP | BS_MULTILINE, workspace_next_id);
-    if (!workspace_status_ || !workspace_previous_ || !workspace_next_) return false;
+    empty_view_ = make_control(L"STATIC", SS_CENTER | SS_NOPREFIX, empty_view_id);
+    if (!workspace_status_ || !workspace_previous_ || !workspace_next_ || !empty_view_) return false;
     for (size_t i = 0; i < workspaces_.size(); ++i) {
         workspaces_[i].window = make_control(L"BUTTON",
             WS_TABSTOP | BS_RADIOBUTTON | BS_PUSHLIKE | BS_MULTILINE, first_workspace + static_cast<int>(i));
@@ -188,7 +189,7 @@ void OverviewHost::font() {
     if (!font_) return;
     for (const auto control : {status_, previous_, next_, evaluate_, assessment_, activate_, applications_, exit_, search_label_, search_})
         if (control) SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font_), FALSE);
-    for (const auto control : {workspace_status_, workspace_previous_, workspace_next_})
+    for (const auto control : {workspace_status_, workspace_previous_, workspace_next_, empty_view_})
         SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font_), FALSE);
     for (const auto& button : workspaces_) SendMessageW(button.window, WM_SETFONT, reinterpret_cast<WPARAM>(font_), FALSE);
     if (dash_) dash_->font(font_);
@@ -205,6 +206,8 @@ void OverviewHost::labels() {
     SetWindowTextW(search_label_, spanish_ ? L"Buscar" : L"Search");
     SetWindowTextW(workspace_previous_, spanish_ ? L"Grupo anterior" : L"Previous group");
     SetWindowTextW(workspace_next_, spanish_ ? L"Grupo siguiente" : L"Next group");
+    SetWindowTextW(empty_view_, spanish_ ? L"No se observaron tarjetas elegibles para esta vista en este monitor." :
+        L"No eligible cards were observed for this view on this monitor.");
     if (dash_ && visible()) owner_.sync_dash();
 }
 
@@ -219,7 +222,7 @@ void OverviewHost::layout_workspaces(RECT client) {
     const int navigation = groups.size() > 1 ? px(72) : 0;
     const int gap = px(6);
     const int strip = std::max(1, width - (navigation ? 2 * (navigation + gap) : 0));
-    const auto capacity = static_cast<size_t>(std::max(1, (strip + gap) / px(108)));
+    const auto capacity = static_cast<size_t>(std::max(1, (strip + gap) / (px(150) + gap)));
     const auto count = std::min({capacity, workspaces_.size(), groups.size()});
     const auto first = std::min(selected_index - selected_index % count, groups.size() - count);
     const auto gap_count = static_cast<int>(count - 1);
@@ -259,13 +262,12 @@ void OverviewHost::layout_workspaces(RECT client) {
         restore_focus |= prior_focus == button.window && button.key != group.key;
         button.key = group.key;
         std::wstring caption;
-        if (group.key.kind == GroupKind::local) caption = spanish_ ? L"Ventanas locales" : L"Local windows";
+        if (group.key.kind == GroupKind::local) caption = spanish_ ? L"Vista general" : L"Overview";
         else if (group.key.kind == GroupKind::current_without_id)
-            caption = spanish_ ? L"Actual · Sin ID" : L"Current · No ID";
-        else {
-            caption = (spanish_ ? L"Grupo " : L"Group ") + std::to_wstring(group.key.id);
-            if (group.active) caption += spanish_ ? L" · Actual" : L" · Current";
-        }
+            caption = spanish_ ? L"Escritorio actual\nSin identificador" : L"Current desktop\nID unavailable";
+        else if (group.active) caption = spanish_ ? L"Escritorio actual" : L"Current desktop";
+        else caption = (spanish_ ? L"Otro escritorio\nobservado #" : L"Other observed\ndesktop #") +
+            std::to_wstring(group.key.id);
         if (caption != button.label) {
             button.label = std::move(caption);
             SetWindowTextW(button.window, button.label.c_str());
@@ -283,13 +285,11 @@ void OverviewHost::layout_workspaces(RECT client) {
         }
         if (!was_visible) ShowWindow(button.window, SW_SHOWNA);
     }
-    std::wstring status = spanish_ ? L"Solo vista" : L"View only";
+    std::wstring status = spanish_ ? L"Solo cambia la vista" : L"Changes view only";
+    if (owner_.model_.workspace_freshness() == Freshness::degraded)
+        status += spanish_ ? L" · Identificación parcial de escritorios" : L" · Partial desktop identification";
     const auto active = std::ranges::find(groups, true, &Group::active);
-    if (active != groups.end()) {
-        if (active->key.kind == GroupKind::current_without_id)
-            status += spanish_ ? L" · Actual sin ID" : L" · Current without ID";
-        else status += (spanish_ ? L" · Grupo actual " : L" · Current group ") + std::to_wstring(active->key.id);
-    } else status += spanish_ ? L" · Grupo actual sin confirmar" : L" · Current group unconfirmed";
+    if (active == groups.end()) status += spanish_ ? L" · Actual sin confirmar" : L" · Current desktop unconfirmed";
     switch (owner_.model_.workspace_provider()) {
     case Provider::pending: status += spanish_ ? L" · Consultando…" : L" · Reading…"; break;
     case Provider::unavailable: status += spanish_ ? L" · Proveedor no disponible" : L" · Provider unavailable"; break;
@@ -298,7 +298,7 @@ void OverviewHost::layout_workspaces(RECT client) {
     default:
         switch (owner_.model_.workspace_freshness()) {
         case Freshness::current: status += spanish_ ? L" · Topología sin enumerar" : L" · Topology unenumerated"; break;
-        case Freshness::degraded: status += spanish_ ? L" · Lectura parcial" : L" · Partial reading"; break;
+        case Freshness::degraded: break;
         case Freshness::stale: case Freshness::withheld:
             status += spanish_ ? L" · Lectura obsoleta" : L" · Reading stale"; break;
         default: status += spanish_ ? L" · Pertenencia desconocida" : L" · Membership unknown"; break;
@@ -320,8 +320,10 @@ bool OverviewHost::layout(size_t number) {
     const auto start = std::chrono::steady_clock::now();
     const auto cards = owner_.model_.cards(display_.identity);
     const int reserved = (activate_ ? 114 : 80) + (dash_ ? FavoritesDash::height : 0);
-    page_ = overview::layout(cards, {0, 32 + workspace_strip_height, dip(client.right),
-                                    dip(client.bottom) - reserved - workspace_strip_height}, number);
+    const int cards_bottom = std::max(0, static_cast<int>(client.bottom) - pixel(reserved));
+    const int cards_top = 32 + workspace_strip_height;
+    page_ = overview::layout(cards, {0, static_cast<double>(cards_top), dip(client.right),
+                                    dip(cards_bottom) - cards_top}, number);
     layout_workspaces(client);
     if (owner_.model_.lifecycle() == Lifecycle::opening) metrics_.layout = elapsed(start);
     metrics_.visible = page_.slots.size();
@@ -392,10 +394,12 @@ bool OverviewHost::layout(size_t number) {
         MoveWindow(status_, pixel(12), pixel(10), std::max(1L, search_left - pixel(80)), pixel(22), TRUE);
         MoveWindow(search_label_, std::max(0L, search_left - pixel(59)), pixel(10), pixel(54), pixel(22), TRUE);
         MoveWindow(search_, search_left, pixel(5), search_width, pixel(26), TRUE);
-        const auto dash_top = std::max(0L, client.bottom - pixel(reserved));
+        const int empty_top = pixel(cards_top + 12);
+        MoveWindow(empty_view_, pixel(12), empty_top,
+                   std::max(1L, client.right - pixel(24)), std::clamp(cards_bottom - empty_top, 0, pixel(42)), TRUE);
         if (dash_) {
             owner_.grid_.dash_selection_changed();
-            dash_->layout(client.right, dash_top, dpi_);
+            dash_->layout(client.right, cards_bottom, dpi_);
             if (visible()) owner_.sync_dash();
         } else MoveWindow(applications_, std::max(0L, client.right - pixel(134)), pixel(5), pixel(122), pixel(30), TRUE);
         MoveWindow(previous_, pixel(12), bottom, pixel(132), pixel(30), TRUE);
@@ -434,8 +438,8 @@ bool OverviewHost::layout(size_t number) {
     }
 
     std::wstring status;
-    if (cards.empty()) status = spanish_ ? L"Sin tarjetas elegibles observadas en este monitor" :
-        L"No eligible cards observed on this monitor";
+    if (cards.empty()) status = spanish_ ? L"Sin ventanas elegibles en este monitor" :
+        L"No eligible windows on this monitor";
     else if (page_.slots.empty()) status = spanish_ ? L"Amplía la ventana para ver las tarjetas" :
         L"Resize the window to see the cards";
     else status = std::to_wstring(cards.size()) + (spanish_ ? L" ventanas · Página " : L" windows · Page ") +
@@ -448,6 +452,8 @@ bool OverviewHost::layout(size_t number) {
         status_text_ = std::move(status);
         SetWindowTextW(status_, status_text_.c_str());
     }
+    if (cards.empty() != ((GetWindowLongPtrW(empty_view_, GWL_STYLE) & WS_VISIBLE) != 0))
+        ShowWindow(empty_view_, cards.empty() ? SW_SHOWNA : SW_HIDE);
     if (restore_focus && focused_card) {
         const auto it = std::ranges::find(buttons_, *focused_card, &Button::token);
         if (it != buttons_.end() && it->window && it->enabled) SetFocus(it->window);
@@ -759,6 +765,7 @@ LRESULT CALLBACK OverviewHost::procedure(HWND hwnd, UINT message, WPARAM w, LPAR
         self->evaluate_ = self->assessment_ = self->activate_ = nullptr;
         self->applications_ = self->search_label_ = self->search_ = nullptr;
         self->workspace_status_ = self->workspace_previous_ = self->workspace_next_ = nullptr;
+        self->empty_view_ = nullptr;
         self->workspaces_ = {};
         self->workspace_status_text_.clear();
         self->buttons_ = {};
@@ -795,7 +802,9 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
             clear_previews();
         }
         else if (preview_layout_) PostMessageW(host_, preview_refresh, 0, 0);
+        owner_.foreground_changed();
         return 0;
+    case foreground_check: owner_.check_foreground(w); return 0;
     case preview_refresh: sync_previews(); return 0;
     case WM_TIMER:
         if (w == preview_timer && checking_) sync_previews(false);
@@ -927,6 +936,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     case WM_NOTIFY: {
         const auto* event = reinterpret_cast<const NMHDR*>(l);
         if (!dash_ || !event || !dash_->keyboard_target(event->hwndFrom)) break;
+        if (event->code == NM_CUSTOMDRAW) return dash_->draw_icons(*reinterpret_cast<const NMLVCUSTOMDRAW*>(l));
         if (event->code == LVN_GETINFOTIPW) {
             dash_->info_tip(*reinterpret_cast<NMLVGETINFOTIPW*>(l));
         } else if (!dash_->updating()) {
@@ -961,6 +971,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     case WM_SYSCOLORCHANGE: case WM_THEMECHANGED:
         if (preview_layout_ && !dark_background()) clear_previews();
         if (!host_) return 0;
+        if (dash_ && visible()) owner_.sync_dash();
         RedrawWindow(host_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
         break;
     case WM_CLOSE: owner_.close(); return 0;

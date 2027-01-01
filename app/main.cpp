@@ -126,6 +126,7 @@ struct App {
             if (reason != Reason::ready) app.revoke_interaction(Origin::native_event, reason, static_cast<unsigned>(kind));
         }
         if (!app.previews.admitted(app.state, key, kind)) app.overview.revoke();
+        if (kind == Kind::foreground) app.overview.foreground_changed();
         if (app.state.pending()) app.wake();
     }
 

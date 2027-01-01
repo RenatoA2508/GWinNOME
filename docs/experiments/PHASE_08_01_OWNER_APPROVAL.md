@@ -21,3 +21,21 @@ Mandato expreso de Renato del 31 de diciembre de 2026 para revertir la implement
 | D285 | Limitar el primer mandato de implementación exclusivamente a 08.1, desarrollando sobre main, sin push ni inicio de 08.2 o Fase 09. |
 
 [Mandato 08.1](PHASE_08_01_OWNER_MANDATE.md) · [D270](PHASE_07_OWNER_APPROVAL.md)
+
+## D286 · Autorización expresa de 08.1-R
+
+Texto literal de la sección 1 del mandato de Renato.
+
+> Renato ha aprobado expresamente las correcciones propuestas por ChatGPT después del análisis de cuatro vídeos del recorrido físico realizado en G16 y dos capturas de pantalla.
+>
+> Se autoriza exclusivamente la implementación del incremento correctivo 08.1-R, dentro de la Fase 08.1.
+>
+> Conservar íntegramente la arquitectura y los componentes acreditados de la implementación actual.
+>
+> No revertir la implementación existente.
+>
+> No iniciar 08.2, 08.3, 08.4 ni Fase 09.
+>
+> La aprobación de este mandato no constituye aceptación ni cierre de 08.1.
+
+La sección 16 añade literalmente «La implementación de 08.1-R está expresamente autorizada.» y «Procede directamente con el análisis dirigido, implementación, compilación, pruebas, documentación y commits locales.» Las condiciones R01–R05 y los límites de entrega se registran en el [mandato](PHASE_08_01_OWNER_MANDATE.md#incremento-correctivo-081-r).

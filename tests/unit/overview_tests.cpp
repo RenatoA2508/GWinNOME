@@ -381,6 +381,11 @@ void lifecycle() {
     const auto token = s.windows.front().token;
     CHECK(!m.select(token, generation) && !m.show(generation - 1));
     CHECK(m.show(generation) && m.select(token, generation));
+    CHECK(!m.dismiss_for_foreground(Foreground::outside));
+    CHECK(!m.dismiss_for_foreground(Foreground::session));
+    CHECK(!m.dismiss_for_foreground(Foreground::unknown));
+    CHECK(!m.dismiss_for_foreground(Foreground::session) && m.selection() == token);
+    CHECK(m.dismiss_for_foreground(Foreground::outside));
     auto earlier = s;
     ++s.revision;
     ++s.identity_generation;
@@ -409,6 +414,7 @@ void lifecycle() {
     s.freshness = Freshness::current;
     s.awaiting_resync = false;
     CHECK(m.open(s, 7) && m.show(m.generation()) && !m.select(renewed, generation));
+    CHECK(!m.dismiss_for_foreground(Foreground::outside));
     ++s.revision;
     ++s.epoch;
     s.session = Session::suspended;

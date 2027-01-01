@@ -32,6 +32,7 @@ public:
     bool dragging() const { return drag_.has_value(); }
     bool recent_drag() const;
     bool draw_insertion(const DRAWITEMSTRUCT&) const;
+    LRESULT draw_icons(const NMLVCUSTOMDRAW&) const;
     void drag_over(POINT screen);
     std::optional<Move> drop(const ApplicationLibrary&, POINT screen);
     void cancel_drag();

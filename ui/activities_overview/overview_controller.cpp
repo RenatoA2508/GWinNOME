@@ -86,7 +86,32 @@ bool OverviewController::open(HWND inspector, const Snapshot& snapshot, bool spa
     if (!visible()) return false;
     if (entry_->dash_) grid_.begin_overview(inspector, *entry_->dash_);
     for (const auto& host : hosts_) UpdateWindow(host->host_);
+    foreground_changed();
     return visible();
+}
+
+bool OverviewController::owns_foreground(HWND window) const {
+    return window && (window == grid_.window() || std::ranges::any_of(hosts_,
+        [window](const auto& host) { return window == host->host_; }));
+}
+
+void OverviewController::foreground_changed() {
+    if (!visible() || retiring_ || !entry_) return;
+    if (owns_foreground(GetForegroundWindow())) model_.dismiss_for_foreground(Foreground::session);
+    if (foreground_check_pending_) return;
+    foreground_check_pending_ = PostMessageW(entry_->host_, OverviewHost::foreground_check,
+                                             model_.generation(), 0) != FALSE;
+}
+
+void OverviewController::check_foreground(Id generation) {
+    if (generation != model_.generation()) return;
+    foreground_check_pending_ = false;
+    if (!visible() || retiring_) return;
+    const auto foreground = GetForegroundWindow();
+    const auto observed = owns_foreground(foreground) ? Foreground::session :
+        (foreground && IsWindowVisible(foreground) && !IsIconic(foreground)) ? Foreground::outside :
+        Foreground::unknown;
+    if (model_.dismiss_for_foreground(observed)) close();
 }
 
 void OverviewController::update(const Snapshot& snapshot, bool spanish) {
@@ -136,6 +161,7 @@ void OverviewController::destroy() {
     grid_host_ = nullptr;
     if (preview_host_) unbind_previews(*preview_host_);
     for (const auto& host : hosts_) host->destroy();
+    foreground_check_pending_ = false;
     model_.finish();
     metrics_.close = elapsed(start);
     retiring_ = false;

@@ -13,8 +13,8 @@ class FavoritesDash;
 class ApplicationGrid {
 public:
     using Back = void (*)(void*);
-    ApplicationGrid(ApplicationLibrary& library, void* owner, Back back, Back changed)
-        : library_(library), owner_(owner), back_(back), changed_(changed) {}
+    ApplicationGrid(ApplicationLibrary& library, void* owner, Back back, Back changed, Back foreground_changed)
+        : library_(library), owner_(owner), back_(back), changed_(changed), foreground_changed_(foreground_changed) {}
     ~ApplicationGrid() { close(); }
 
     bool open(HWND parent, bool spanish, std::wstring_view query = {});
@@ -116,7 +116,7 @@ private:
 
     ApplicationLibrary& library_;
     void* owner_;
-    Back back_, changed_;
+    Back back_, changed_, foreground_changed_;
     HWND anchor_{};
     FavoritesDash* dash_{};
     std::vector<std::size_t> dash_slots_;

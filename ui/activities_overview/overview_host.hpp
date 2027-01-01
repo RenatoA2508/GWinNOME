@@ -16,6 +16,7 @@ struct OverviewHostMetrics {
 
 class OverviewHost {
 public:
+    static constexpr UINT foreground_check = WM_APP + 21;
     OverviewHost(OverviewController& owner, MonitorView display, bool fallback, bool preview_layout,
                  bool spanish, Tick started, bool creation_fault)
         : owner_(owner), display_(display), fallback_(fallback), spanish_(spanish),
@@ -81,6 +82,7 @@ private:
     HWND host_{}, status_{}, previous_{}, next_{}, exit_{}, evaluate_{}, assessment_{}, activate_{}, applications_{};
     HWND search_label_{}, search_{};
     HWND workspace_status_{}, workspace_previous_{}, workspace_next_{};
+    HWND empty_view_{};
     std::array<WorkspaceButton, 5> workspaces_{};
     std::wstring workspace_status_text_;
     bool composing_{}, search_posted_{};

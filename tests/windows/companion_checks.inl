@@ -246,6 +246,16 @@ void companion_dash(std::wstring_view exe, std::wstring_view mode) {
         list = GetDlgItem(host, 241);
     }
     CHECK(wait_for([&] { return count() == 2; }, 5500ms));
+    RECT dash_status{}, favorites{}, feedback{};
+    CHECK(GetWindowRect(GetDlgItem(host, 240), &dash_status) && GetWindowRect(list, &favorites) &&
+          GetWindowRect(GetDlgItem(host, 244), &feedback));
+    CHECK(dash_status.bottom <= favorites.top && favorites.bottom <= feedback.top);
+    for (int id = 200; id < 220; ++id) {
+        if (const auto card = GetDlgItem(host, id); IsWindowVisible(card)) {
+            RECT bounds{};
+            CHECK(GetWindowRect(card, &bounds) && bounds.bottom <= dash_status.top);
+        }
+    }
     app.click(103);
     CHECK(wait_for([&] {
         return counter(app.body(), L"Application icon cache (bytes)  ") > static_cast<long long>(sizeof(windows::AppIcon) * 2);

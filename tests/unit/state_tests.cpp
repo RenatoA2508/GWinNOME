@@ -213,7 +213,18 @@ void providers() {
     Replay crowded;
     crowded.state.provider_enabled(true, 0, crowded.tick);
     auto windows = inventory();
-    for (NativeKey i = 30; i < workspace_limit + 40; ++i) windows.rows.emplace(i, window());
+    for (NativeKey i = 30; i < workspace_limit + 40; ++i) {
+        auto hidden = window();
+        hidden.visible = false;
+        windows.rows.emplace(i, hidden);
+    }
+    const NativeKey shell_key = workspace_limit + 41;
+    auto shell_cloaked = window();
+    shell_cloaked.cloaked = true;
+    shell_cloaked.shell_cloaked = true;
+    windows.rows.emplace(shell_key, shell_cloaked);
+    const NativeKey pilot_key = shell_key + 1;
+    windows.rows.emplace(pilot_key, window());
     crowded.apply(std::move(windows));
     const auto last = crowded.s()->windows.back().token;
     const std::array priority{Token{}, last, last};
@@ -221,6 +232,7 @@ void providers() {
     CHECK(bounded.partial && bounded.targets.size() == workspace_limit);
     CHECK(bounded.targets.front().token == last);
     CHECK(std::ranges::count(bounded.targets, last, &Target::token) == 1);
+    CHECK(std::ranges::find(bounded.targets, shell_key, &Target::key) != bounded.targets.end());
 }
 
 void workspace_groups() {

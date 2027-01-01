@@ -1,6 +1,6 @@
 # Índice maestro de decisiones
 
-El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D285 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
+El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D286 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
 
 - **Vigente** identifica una regla, autorización o alcance acreditado aplicable en sus condiciones. **Experimental** restringe el alcance a su laboratorio o piloto. **Histórica** conserva una aprobación, mandato ejecutado o conclusión de fase. Ninguno de esos estados reabre un mandato cerrado.
 - **Abierta** identifica un seguimiento o validación pendiente. **Aprobada con condiciones** requiere cumplir la puerta documentada antes de operar.
@@ -548,3 +548,4 @@ Acredita organización y persistencia de 06.3. El cierre preserva UX, almacenami
 | [D283](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Aplicar D79, D103 y D137 mediante pruebas dirigidas, regresiones pertinentes y un recorrido físico compacto en G16. | Vigente | D270 y mandato 08.1 |
 | [D284](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Crear ADR 0030 en estado Proposed durante 08.1, sujeto a evidencia y aceptación expresa. | Vigente | D270 y mandato 08.1 |
 | [D285](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Limitar el primer mandato de implementación exclusivamente a 08.1, desarrollando sobre main, sin push ni inicio de 08.2 o Fase 09. | Vigente | D270 y mandato 08.1 |
+| [D286](experiments/PHASE_08_01_OWNER_APPROVAL.md#d286--autorización-expresa-de-081-r) | Se autoriza exclusivamente la implementación del incremento correctivo 08.1-R, dentro de la Fase 08.1. | Vigente | D22, D44, D271–D285 y mandato 08.1-R |

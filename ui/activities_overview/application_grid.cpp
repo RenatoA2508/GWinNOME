@@ -1153,6 +1153,7 @@ LRESULT ApplicationGrid::message(UINT msg, WPARAM w, LPARAM l) {
         return 0;
     case WM_ACTIVATE:
         if (LOWORD(w) == WA_INACTIVE) { cancel_drag(); revoke_launch(); }
+        foreground_changed_(owner_);
         break;
     case WM_CANCELMODE:
         cancel_drag();
