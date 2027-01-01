@@ -86,3 +86,55 @@ foreach ($config in 'Release','Debug') {
 ```
 
 Para reproducir el binario con el identificador acreditado, usa la revisión de producción señalada arriba. El manifiesto de fuente coteja los bytes de los blobs Git de la entrega, sin depender del final de línea del checkout. Los originales y binarios se conservan localmente en `out/phase08-codex`. El manifiesto GCC es relativo a `~/gwinnome-08-gcc` en WSL2. Se cotejaron las entradas SHA-256 de los tres conjuntos. [Fuentes](evidence/08.1/source.sha256) · [Ejecutables y registros Windows/WSL2](evidence/08.1/build.sha256) · [Ejecutables GCC](evidence/08.1/gcc.sha256)
+
+## Correcciones 08.1-R
+
+### Evidencia comunicada por Renato
+
+Los cuatro vídeos del 31 de diciembre de 2026 corresponden a las 21:32:22, 21:32:33, 21:33:00 y 21:33:01. La autorización cita también dos capturas. En esta sesión se trabajó a partir de los hallazgos comunicados por Renato, sin acceso directo a los originales.
+
+- Activities apareció en ambas pantallas. El selector cambió el filtro. La pantalla externa alternó entre cuatro tarjetas y ninguna, y la del portátil mostró dos tarjetas en varios momentos. Hubo pertenencias desconocidas y estados de lectura parcial bajo Grupo 1.
+- Vista de tareas mostró un segundo escritorio con una terminal. La presencia de una tarjeta elegible de esa terminal en el segundo grupo quedó sin corroborar.
+- Alrededor del segundo 26 del vídeo de las 21:32:33, la vista externa quedó en segundo plano mientras la del portátil siguió visible. Grid abrió correctamente y sus iconos se veían bien. Se señalaron fondos cuadrados y bordes en el Dash, junto con la necesidad de revisar su separación de las tarjetas.
+
+### Diagnóstico y cambio
+
+| Caso | Defecto comprobado o límite | Cambio efectivo |
+|---|---|---|
+| R01 | El host inactivo retiraba su preview local y cancelaba el arrastre, sin una decisión de cierre para toda la sesión tras un foco externo confirmado. El vídeo no fija la causa de los fallos históricos de adquisición de primer plano. | Los avisos de los hosts, Grid y el evento de foco existente se consolidan mediante un mensaje de la generación de apertura. Con primer plano previamente observado dentro de la sesión, un destino externo visible confirmado cierra todos los hosts. El modelo conserva selección y sesión ante traspasos internos o un destino transitorio desconocido. |
+| R02 | La consulta acotada atendía los HWND en orden de inventario después de la prioridad explícita. Las ventanas incidentales podían ocupar el presupuesto antes que una candidata con ocultación por Shell. No se pudo correlacionar la terminal comunicada con una fila y publicación reales. | Se da preferencia a candidatos de tarjeta dentro de la misma consulta de 128 filas. Se revisaron las conversiones de ambas consultas públicas, el token, las generaciones, la cobertura, el cloak exacto, acceso y protección, el monitor y la actualización por eventos y F5. Los filtros para una tarjeta estática remota conservan sus condiciones, incluida la asignación observacional de monitor o su ausencia. |
+| R03 | Los rótulos Ventanas locales, Grupo y Lectura parcial exigían interpretar tres conceptos distintos. | Vista general, Escritorio actual, Otro escritorio observado con identificador local e Identificación parcial de escritorios. El estado marcado representa el filtro y el encabezado indica su efecto visual. |
+| R04 | Dash compartía la imagen con Grid pero usaba un fondo de lista distinto del host y el dibujo nativo del icono seleccionado. Sin los píxeles originales no se puede atribuir cada fondo o halo a una causa única. | Fondo uniforme con el host, dibujo transparente desde el HIMAGELIST existente y marcas de selección y foco fuera del icono. Se mantienen el fallback, los píxeles originales y las rutas de Grid y de favoritos. |
+| R05 | El borde de las tarjetas y el inicio del Dash se calculaban en unidades distintas. La etiqueta del Dash llegaba al mismo borde que su lista. El vídeo no confirma un solapamiento de rectángulos. | Se usa el mismo borde de cliente para tarjetas y Dash, se separa la etiqueta del control de iconos y se da más ancho a los rótulos del selector. Una vista sin tarjetas tiene un mensaje explícito en el área de tarjetas. |
+
+### Entorno y pruebas de la entrega
+
+Código probado en `00eca86025121e1a33294ca96a74e32ae47be6d2`, sobre `ceb98cd029f0bc21df36c8310a244e5f9b3fa775`. Compilaciones ordinarias Release y Debug en G16, Windows 11 Pro x64 `26300.10251`, MSVC 19.44.35230.0, SDK 10.0.26100.0, CMake/CTest 3.31.6-msvc6 y `GWIN_CONTROLLED_LAUNCH=OFF`. Las pasadas principales se ejecutaron el 31 de diciembre de 2026 y la repetición focalizada el 1 de enero de 2027, hora de Guayaquil. Ubuntu 24.04.4 LTS bajo WSL2, GCC 13.3 y CTest 3.28.6 cubrieron el subconjunto portable. Fedora nativo queda NOT MEASURED para la corrección.
+
+| Conjunto | Resultado |
+|---|---|
+| Incremental Windows Release, Core y modelo | 20 PASS. La integración posterior obtuvo 4 PASS y 1 SKIP de 5 casos. |
+| Windows Release sobre el código entregado | 47 PASS, 4 FAIL y 1 SKIP de 52. La repetición de `overview.windows.recovery` pasó y midió 23 ms para retirar Overview con STA pendiente. |
+| Windows Debug sobre el código entregado | 48 PASS, 3 FAIL y 1 SKIP de 52. Recuperación pasó y midió 16 ms para retirar Overview con STA pendiente. |
+| Búsqueda y editor | `catalog.windows.search-slow`, `catalog.windows.search-unavailable` y `catalog.windows.text` fallaron nuevamente en ambas configuraciones. La comparación dirigida con los binarios anteriores de 08.1 reprodujo los seis fallos en la comprobación `WindowFromPoint`, antes de comprobar la interacción esperada con el editor. El producto anterior identificaba `150346c` y su banco nativo provenía de `cf14d7c`. Grid UI, Dash, Dash indisponible y vida del Dash pasaron en las pasadas principales. |
+| GCC en WSL2 sobre el código entregado | 39 PASS. Incluye el límite de consultas y prioridad de candidatos en `core.providers` y la decisión de foco en `overview.lifecycle`. |
+
+Los resultados históricos de `overview.windows.displays` y `overview.windows.preview-lifecycle` siguen en REVIEW. El nuevo banco volvió a encontrar la barrera de adquisición de primer plano antes de la transferencia, por lo que se conservó la comparación anterior y se evitó repetir esos dos casos. No se ajustaron las esperas ni los oráculos históricos.
+
+| Corrección | Dictamen y límite |
+|---|---|
+| R01 | **REVIEW.** El ciclo de vida portable pasó. En ambos builds Windows se verificó Escape desde el segundo host y la reapertura. `overview.windows.focus` registró SKIP para la secuencia de foco real porque Windows no entregó el primer plano al hijo de prueba. El clic externo, el traspaso real y el retorno de Grid con foco real siguen pendientes en G16. |
+| R02 | **PASS WITH LIMITATIONS.** El replay comprueba que una candidata observada por Shell entra pese al límite. La prueba nativa observó el fixture actual en la publicación real y verificó su filtro y F5 en ambos builds. La tarjeta de la terminal de otro escritorio sigue sin acreditarse físicamente. |
+| R03 | **PASS** en el alcance nativo probado. Ambos builds conservaron selección visual, sincronización, nombres UIA en español e inglés, Inicio y retorno a Vista general. |
+| R04 | **REVIEW** visual. El banco de Dash pasó con iconos, favoritas, Grid y lanzamiento desactivado. La ausencia visual de fondos artificiales y halos, así como el alto contraste físico, siguen NOT MEASURED. |
+| R05 | **PASS WITH LIMITATIONS.** El banco nativo verificó el orden de las franjas del Dash y el límite de las tarjetas. Se conservan dimensiones mínimas y paginación. Falta corroboración visual en ambos monitores. |
+
+El banco de métricas pasó en ambas configuraciones con proveedor de escritorio indisponible inducido. En Release se registraron 47,95–87,15 ms de preparación y 1,63–2,76 ms de layout con 11 o 15 tarjetas visibles. El Dash con dos iconos registró cero incremento de CPU en su muestra de 650 ms en ambos builds. Tras cerrar Overview, el perfil normal reportó 16 hilos, 383 handles, USER 48 y GDI 41 en ambos builds. La muestra es corta y su carga de ventanas difiere de la comparativa anterior. La latencia física y el coste separado de GPU quedan NOT MEASURED.
+
+### Custodia y siguiente puerta
+
+El cambio abarca `app/main.cpp`, `core/state.cpp`, `overview_controller.*`, `overview_host.*`, `overview_model.*`, `application_grid.*`, `favorites_dash.*`, el registro CTest y los bancos de Core, Overview y Dash. Abarca también los expedientes de 08.1, ADR 0030, el índice de decisiones, las referencias de continuidad y sus manifiestos. La lista exacta se obtiene con `git diff --name-status ceb98cd HEAD`. Las fases aceptadas conservan su alcance y sus límites. El proveedor de escritorio, el proveedor de iconos, la persistencia, la autorización de lanzamiento y el backend AppBar quedan fuera del cambio.
+
+Los originales de Windows y el resumen portable están en `out/phase08-r`. El manifiesto Windows usa esa carpeta como raíz. El manifiesto GCC usa `~/gwinnome-08-r-gcc`. La fuente se coteja a partir de blobs Git. La entrega documental sale de `main` local, con la referencia oficial comprobada en `ceb98cd`. [Huellas de fuente](evidence/08.1-r/source.sha256) · [Ejecutables y registros](evidence/08.1-r/build.sha256) · [Ejecutables GCC](evidence/08.1-r/gcc.sha256)
+
+Desde la raíz del repositorio en G16, ejecutar `& .\out\phase08-r\app\Release\gwinnome.exe --es`. Se recomienda mantener 08.1 en REVIEW y ADR 0030 Proposed hasta comprobar el clic externo, la tarjeta remota y la apariencia del Dash en el recorrido compacto, contrastar las limitaciones en la auditoría independiente y obtener la aceptación expresa de Renato. Una ausencia persistente de la tarjeta requiere registrar qué parte de la observación pública se corroboró antes de deliberar su aceptación. [Recorrido final](PHASE_08_01_MANUAL.md)

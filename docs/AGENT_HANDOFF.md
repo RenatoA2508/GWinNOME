@@ -6,7 +6,7 @@ GWinNOME es un shell complementario nativo para aplicaciones reales de Windows 1
 
 **Última fase cerrada: 07, ACCEPTED WITH LIMITATIONS.** D258–D259 formalizan 07.1 y 07.1-B y el alcance aceptado de ADR 0028. D267–D269 cierran 07.2 y Fase 07 y aceptan ADR 0029 en el alcance acreditado. [Aprobación](experiments/PHASE_07_OWNER_APPROVAL.md) · [Cierre](experiments/PHASE_07_CLOSURE.md) · [Handoff de Fase 07](experiments/GWinNOME-FASE-07-HANDOFF.md).
 
-**08.1 está en REVIEW.** Renato ratificó D271–D285 y autorizó el reinicio con Codex sobre el árbol de `d912b6b`. La reversión queda en `aee97e7` y el incremento se entrega localmente en `main`. La siguiente puerta es la auditoría independiente de ChatGPT y la aceptación expresa de Renato. ADR 0030 está Proposed. Los incrementos 08.2–08.4 y Fase 09 mantienen puertas independientes. [Aprobación](experiments/PHASE_08_01_OWNER_APPROVAL.md) · [Mandato](experiments/PHASE_08_01_OWNER_MANDATE.md) · [Handoff y revisión probada](experiments/GWinNOME-FASE-08-01-HANDOFF.md)
+**08.1 está en REVIEW.** D271–D285 rigen la implementación observacional y D286 autoriza las correcciones de 08.1-R. La revisión de código de 08.1-R es `00eca86`. La siguiente puerta incluye el recorrido físico compacto, la auditoría independiente de ChatGPT y la aceptación expresa de Renato. ADR 0030 está Proposed. Los incrementos 08.2–08.4 y Fase 09 mantienen puertas independientes. [Aprobación](experiments/PHASE_08_01_OWNER_APPROVAL.md) · [Mandato](experiments/PHASE_08_01_OWNER_MANDATE.md) · [Handoff y revisión probada](experiments/GWinNOME-FASE-08-01-HANDOFF.md)
 
 | Fase | Estado y expediente |
 |---|---|

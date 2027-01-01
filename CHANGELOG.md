@@ -1,5 +1,11 @@
 # Changelog
 
+## 08.1-R · Workspace Overview corrections · REVIEW
+
+- Coordinate focus loss across the existing Activities hosts and Application Grid.
+- Prioritize eligible card observations in the existing bounded workspace query and clarify the bilingual display filters.
+- Draw Dash icons with transparent composition and separate favorites from the card layout.
+
 ## 08.1 · Integrated Workspace Overview · REVIEW
 
 - Reverted the discarded increment to the approved base tree and implemented the visual workspace selector on the existing Activities hosts.

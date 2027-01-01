@@ -7,3 +7,5 @@ La alternativa C evolucionada integra la proyección de pertenencia que Windows 
 08.1 usa las dos consultas públicas de pertenencia. La correlación, vigencia e identidad delimitan qué grupos se publican. Un único orden local de presentación y una única selección se proyectan en todos los hosts. La lectura parcial conserva su incertidumbre. Las tarjetas de otro escritorio usan metadatos observacionales y dibujo propio. Cambiar su grupo activa un filtro de vista.
 
 Se conservan los límites de identidad, protección, energía, captura, activación de fixtures, lanzamiento y AppBar. La cobertura de notificaciones, DPI físico y accesibilidad asistida requieren verificación dirigida. Los resultados de WM01–WM10 y el dictamen del propietario gobiernan cualquier cambio de estado. [Mandato](../experiments/PHASE_08_01_OWNER_MANDATE.md) · [Diseño](../experiments/PHASE_08_01_DESIGN.md)
+
+D286 autoriza las correcciones integradas de foco, prioridad observacional y presentación de 08.1-R dentro de esta arquitectura. La propuesta y la aceptación pendiente conservan su estado. [Resultados de 08.1-R](../experiments/PHASE_08_01_RESULTS.md#correcciones-081-r)

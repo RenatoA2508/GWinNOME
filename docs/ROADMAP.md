@@ -34,4 +34,4 @@ Each row requires the prerequisites as well as authorization for that phase. Rec
 
 ## Current gate
 
-[Phase 07 closed with limitations](experiments/PHASE_07_CLOSURE.md) under D269. D271–D285 authorize the 08.1 increment under the [restart mandate](experiments/PHASE_08_01_OWNER_MANDATE.md). Independent audit and Renato's express acceptance are the next gate. [Current handoff](AGENT_HANDOFF.md#estado-y-siguiente-tarea-autorizada)
+[Phase 07 closed with limitations](experiments/PHASE_07_CLOSURE.md) under D269. D271–D285 authorize 08.1, and D286 approves the corrective scope of 08.1-R within the same REVIEW gate. The next gate includes the compact G16 verification, independent audit and Renato's express acceptance. [Mandate](experiments/PHASE_08_01_OWNER_MANDATE.md) · [Current handoff](AGENT_HANDOFF.md#estado-y-siguiente-tarea-autorizada)

@@ -23,7 +23,7 @@ La comparación de métricas usa el banco histórico de Overview con proveedor i
 
 | Caso | Relación | Oráculo y banco |
 |---|---|---|
-| R01 | WM06, WM07, WM09 | `overview.windows.focus` comprueba el traspaso entre hosts, entrada y vuelta de Grid, retiro global ante foco externo, reapertura y Escape. El oráculo usa primer plano real y registra SKIP si Windows no lo entrega al fixture. |
+| R01 | WM06, WM07, WM09 | `overview.lifecycle` valida la decisión portátil. `overview.windows.focus` comprueba el traspaso entre hosts, entrada y vuelta de Grid, retiro global ante foco externo, reapertura y Escape. El oráculo usa primer plano real y registra SKIP si Windows no lo entrega al fixture. |
 | R02 | WM01, WM02, WM04, WM05, WM08 | `core.providers` incluye una candidata observada por Shell en un inventario que supera el límite. `core.workspace-groups`, `overview.workspaces` y `overview.windows.workspaces` comprueban generaciones, protección, filtro y F5. La presentación de una ventana real de otro escritorio se contrasta en G16. |
 | R03 | WM03, WM06, WM10 | `overview.windows.workspaces` lee los nombres ES/EN por UIA, verifica el estado marcado y la navegación en los hosts. La legibilidad de frases completas a DPI físico queda para el recorrido. |
 | R04 | WM09, WM10 | Las regresiones de Dash y Grid verifican favoritas, composición integrada, manejo de recursos y acciones previas. Los fondos, halos y contraste se corroboran visualmente durante el recorrido. |

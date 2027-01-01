@@ -10,11 +10,15 @@ La implementación local integra el Workspace Manager observacional en Activitie
 | Reversión local con árbol equivalente | `aee97e7925b43b5d75d48283c68f7de7492fe1cc` |
 | Fuente de producción y revisión de compilación de `gwinnome.exe` | `150346c6fb831c3d04e4c491514b3afe3ceec4a7` |
 | Fuente del ensayo nativo dirigido | `cf14d7c5daf3ff19dba6e1d4d510a06c4cccc360` |
+| Base oficial comprobada de 08.1-R | `ceb98cd029f0bc21df36c8310a244e5f9b3fa775` |
+| Revisión de código de 08.1-R | `00eca86025121e1a33294ca96a74e32ae47be6d2` |
 | Autoridad y condiciones | [Aprobación literal D271–D285](PHASE_08_01_OWNER_APPROVAL.md) · [Mandato de reinicio](PHASE_08_01_OWNER_MANDATE.md) |
 | Ejecución y pendientes | [Matriz WM01–WM10](PHASE_08_01_VALIDATION.md) · [Resultados y custodia](PHASE_08_01_RESULTS.md) · [Recorrido físico](PHASE_08_01_MANUAL.md) |
 
 Para la auditoría independiente de ChatGPT, revisar primero la equivalencia de árboles y el diff desde `aee97e7`, la trazabilidad literal de D271–D285 y los límites del proveedor. Revisar después los oráculos, huellas, intentos negativos y alcance de la evidencia. La navegación física mediante Task View, la corroboración visual de tarjetas de otros escritorios y la accesibilidad asistida permanecen a cargo del recorrido compacto de Renato.
 
 La repetición controlada se limitó a `overview.windows.displays` y `overview.windows.preview-lifecycle`. Los dos quedaron en REVIEW tras reproducirse el fallo de primer plano en ambas revisiones y configuraciones. La causa exacta sigue abierta. D22 y D44 conservan su alcance. [Resultados y tiempos](PHASE_08_01_RESULTS.md#repetición-controlada-de-multimonitor-y-miniaturas) · [Huellas](evidence/08.1/controlled-retest.sha256)
+
+08.1-R corrige la retirada coordinada tras foco externo, la prioridad de observación, los rótulos, la composición del Dash y la separación de las tarjetas. Queda por corroborar en G16 el traspaso real entre hosts y hacia una ventana externa, la otra pertenencia observada y la apariencia física de los iconos. [Informe 08.1-R](PHASE_08_01_RESULTS.md#correcciones-081-r) · [Recorrido final](PHASE_08_01_MANUAL.md)
 
 La siguiente puerta es el dictamen de auditoría y la aceptación expresa de Renato. Las fases 08.2–08.4 y 09 quedan fuera de este mandato. Los commits locales están pendientes de publicación en `main`.
