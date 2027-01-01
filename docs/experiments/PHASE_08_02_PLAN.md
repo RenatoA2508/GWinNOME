@@ -1,6 +1,6 @@
 # 08.2 · Native Workspace Capability Qualification
 
-**08.2-A · REVIEW.** D293–D297 autorizan el rol aislado y la calificación de C01–C03 condicionada por D295. La comprobación de admisión se implementó con registro de ABI vacío. Dos revisiones calificadas independientes y la evidencia exacta de Shell siguen pendientes para ejecutar el lector. C05–C06 quedan reservadas al contraste con Task View mediante acciones manuales de Renato. [Mandato](PHASE_08_02_A_OWNER_MANDATE.md) · [Handoff](PHASE_08_02_A_HANDOFF.md)
+**08.2-A · REVIEW.** D293–D299 autorizan el rol aislado, la adquisición COM y la calificación de C01–C03 condicionada por D295. La adquisición en G16 pasó en Release y Debug. El registro de ABI sigue vacío a la espera de atribuir el servidor efectivo y recibir dos revisiones calificadas independientes. C05–C06 quedan reservadas al contraste con Task View mediante acciones manuales de Renato. [Mandato](PHASE_08_02_A_OWNER_MANDATE.md) · [Adquisición](PHASE_08_02_A_D299.md) · [Handoff](PHASE_08_02_A_HANDOFF.md)
 
 D289 autoriza este análisis. D290 autoriza la mejora local del Dash. D291–D292 mantienen las barreras y reservan los nuevos contratos y operaciones a otra aprobación expresa. El resultado de esta investigación es una propuesta. [Decisiones de Renato](PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo)
 

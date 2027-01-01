@@ -43,7 +43,7 @@ foreach ($config in 'Release','Debug') {
 
 La [guía G16](PHASE_08_02_A_MANUAL.md) incluye el comando del rol y la recuperación independiente. Las fuentes se cotejan contra blobs Git. Los ejecutables y registros originales están bajo `out/phase082a`. Los manifiestos usan rutas relativas al repositorio. [SHA-256 de fuentes](evidence/08.2-a/source.sha256) · [SHA-256 de ejecutables y registros](evidence/08.2-a/build.sha256)
 
-La siguiente puerta requiere el recorrido del menú, las corroboraciones independientes del contrato exacto y la aceptación del incremento. Tras acreditar D295, la primera comparación nativa se mantiene en C01–C03 y cambios voluntarios de Task View en G16. [Handoff](PHASE_08_02_A_HANDOFF.md)
+Tras acreditar D295, la primera comparación nativa se mantiene en C01–C03 y cambios voluntarios de Task View en G16. El estado de las puertas posteriores al primer ensayo consta en el handoff. [Handoff](PHASE_08_02_A_HANDOFF.md)
 
 ## Continuación D298 · menú por clic derecho
 
@@ -66,4 +66,8 @@ Las comprobaciones de gesto distinguen mensajes Win32 a controles propios de un 
 
 ### Continuación D295 · calificación
 
-La G16 aportó módulos activos, metadatos COM y PDB públicos coincidentes. Se cotejaron de forma estática los opnums y las salidas candidatas de C01–C03 para la variante local. El expediente distingue el IID del gestor con sufijo `2` del IID de la tabla base. La obtención efectiva del servidor COM y ambas revisiones siguen pendientes. La tabla de contratos permanece vacía. C01–C03, la comparación C05–C06 y la latencia privada quedan NOT MEASURED. Se conservaron los ensayos históricos del supervisor sin nuevas ejecuciones. [Expediente estático y huellas](PHASE_08_02_A_ABI_G16.md)
+La G16 aportó módulos activos, metadatos COM y PDB públicos coincidentes. Se cotejaron de forma estática los opnums y las salidas candidatas de C01–C03 para la variante local. El expediente distingue el IID del gestor con sufijo `2` del IID de la tabla base. Se conservaron los ensayos históricos del supervisor. [Expediente estático y huellas](PHASE_08_02_A_ABI_G16.md)
+
+### Continuación D299 · adquisición
+
+Windows Release y Debug compilaron el ejecutable y el banco. El caso dirigido dio **1/1 PASS** en ambas configuraciones. Cada ensayo real adquirió la interfaz candidata en el hijo MTA, comprobó identidad canónica y liberó las referencias antes de salir con código 0. Se observaron Explorer y DWM activos y un servidor en otro proceso local. La atribución a una imagen e instancia exactas queda **REVIEW** y ambas revisiones independientes siguen pendientes. C01–C03, C05–C06 y el contraste con Task View quedan **NOT MEASURED**. [Resultados, comando y SHA-256 de D299](PHASE_08_02_A_D299.md)

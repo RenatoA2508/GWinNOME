@@ -2,6 +2,7 @@
 
 ## 08.2-A · Dash context menu and isolated qualification
 
+- Added the D299 COM acquisition experiment for the exact G16 build. Its report separates interface identity, client proxy and server attribution. [D299](docs/experiments/PHASE_08_02_A_D299.md)
 - Renato confirmed the physical Dash walkthrough and approved closing D298. The Windows Release and Debug checks passed 4/4 each, and the WSL2 checks passed 6/6. [Dash closure](docs/experiments/PHASE_08_02_A_DASH_CLOSURE.md)
 - D298 opens the native Dash menu with right-click. Left-click selects immediately, and the Dash validates the icon under the pointer before offering removal.
 

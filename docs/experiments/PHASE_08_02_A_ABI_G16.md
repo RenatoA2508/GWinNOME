@@ -1,6 +1,8 @@
 # 08.2-A · Expediente estático de ABI en G16
 
-**D295 en REVIEW.** La evidencia estática de las lecturas candidatas se amplió en la G16. Quedan pendientes la adquisición efectiva del objeto y las dos revisiones independientes. El registro de contratos sigue vacío. C01–C03 están sin calificar y A01–A09 quedan NOT MEASURED para la ruta privada. [Mandato](PHASE_08_02_A_OWNER_MANDATE.md) · [Revisión de referencia](PHASE_08_02_A_CONTRACTS.md)
+**D295 en REVIEW.** La evidencia estática de las lecturas candidatas se amplió en la G16. D299 confirmó adquisición e identidad del objeto y localidad RPC de otro proceso en la misma máquina. Quedan pendientes la atribución concreta del servidor y dos revisiones independientes. El registro de contratos sigue vacío. C01–C03 están sin calificar y A01–A09 quedan NOT MEASURED para la ruta privada. [Mandato](PHASE_08_02_A_OWNER_MANDATE.md) · [Revisión de referencia](PHASE_08_02_A_CONTRACTS.md)
+
+El análisis de esta página corresponde al cotejo estático anterior. D299 observó MTA en el cliente, confirmó identidad mediante IUnknown y liberación de referencias, y cotejó el proxy cargado con el registro efectivo. El apartamento de la instancia servidora y la relación de esa instancia con los PDB y NDR exactos siguen pendientes de corroboración. [D299](PHASE_08_02_A_D299.md)
 
 ## Evidencia directa de G16
 

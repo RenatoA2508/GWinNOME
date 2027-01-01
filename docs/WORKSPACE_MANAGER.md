@@ -4,6 +4,8 @@
 
 08.2-A adds a one-shot isolated qualification role whose ABI register is empty. The authorized target is G16 26300.10251 x64 and the private read remains gated on two independent reviews of the exact contract. Task View comparisons require snapshots from that approved reader and manual owner actions. [08.2-A handoff](experiments/PHASE_08_02_A_HANDOFF.md) · [Contract review](experiments/PHASE_08_02_A_CONTRACTS.md)
 
+D299 admits the candidate COM acquisition and release in the isolated worker. The experiment records canonical interface identity and client binding metadata, with server attribution as a separate check. D295 remains the gate for topology reads. [D299 protocol and evidence](experiments/PHASE_08_02_A_D299.md)
+
 D289–D292 authorize planning and the Dash organization improvement. The proposed first Windows qualification is read-only enumeration, identity, native order and the current desktop on the exact G16 build, subject to a separate approval. [Capability matrix and recovery](experiments/PHASE_08_02_PLAN.md) · [ADR 0031 Proposed](adr/0031-native-workspace-capability-qualification.md)
 
 ## Integrated overview · 08.1 accepted with limitations

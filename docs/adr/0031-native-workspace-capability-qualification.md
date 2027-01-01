@@ -2,7 +2,9 @@
 
 **Estado Proposed.** D293–D297 autorizan 08.2-A y el rol temporal. D295 exige ABI exacta y dos revisiones independientes para habilitar una lectura privada. El registro de contratos permanece vacío. [Mandato](../experiments/PHASE_08_02_A_OWNER_MANDATE.md) · [Revisión de contratos](../experiments/PHASE_08_02_A_CONTRACTS.md)
 
-El cotejo estático de la G16 26300.10251 correlaciona símbolos de la implementación y el proxy con los IID y slots candidatos de C01–C03. La adquisición efectiva, el apartamento y las dos revisiones calificadas independientes siguen pendientes. [Expediente de G16](../experiments/PHASE_08_02_A_ABI_G16.md)
+El cotejo estático de la G16 26300.10251 correlaciona símbolos de la implementación y el proxy con los IID y slots candidatos de C01–C03. D299 confirmó adquisición, identidad y liberación en el cliente MTA y localidad de otro proceso de la misma máquina. Quedan pendientes la atribución del servidor y su contexto efectivo y ambas revisiones calificadas independientes. [Expediente de G16](../experiments/PHASE_08_02_A_ABI_G16.md)
+
+D299 autoriza el experimento de adquisición y liberación del servicio candidato, separado de la calificación de los métodos de lectura. Identidad canónica, localidad RPC y atribución del proceso servidor tienen oráculos distintos. [Protocolo y estado](../experiments/PHASE_08_02_A_D299.md)
 
 ## Propuesta
 

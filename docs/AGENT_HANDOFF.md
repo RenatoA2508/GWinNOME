@@ -6,7 +6,7 @@ GWinNOME es un shell complementario nativo para aplicaciones reales de Windows 1
 
 **Última fase cerrada: 07, ACCEPTED WITH LIMITATIONS.** D258–D259 formalizan 07.1 y 07.1-B y el alcance aceptado de ADR 0028. D267–D269 cierran 07.2 y Fase 07 y aceptan ADR 0029 en el alcance acreditado. [Aprobación](experiments/PHASE_07_OWNER_APPROVAL.md) · [Cierre](experiments/PHASE_07_CLOSURE.md) · [Handoff de Fase 07](experiments/GWinNOME-FASE-07-HANDOFF.md).
 
-**08.1 y 08.1-R cerrados como ACCEPTED WITH LIMITATIONS.** La revisión de código probada es `00eca86`. D288 acepta ADR 0030 dentro del alcance observacional integrado. 08.2-A permanece en REVIEW. D298 hace que el menú contextual del Dash se abra con clic derecho. La ruta experimental separada rechaza la lectura privada hasta completar D295. [Cierre 08.1](experiments/PHASE_08_01_CLOSURE.md) · [Handoff actual](experiments/PHASE_08_02_A_HANDOFF.md)
+**08.1 y 08.1-R cerrados como ACCEPTED WITH LIMITATIONS.** La revisión de código probada es `00eca86`. D288 acepta ADR 0030 dentro del alcance observacional integrado. Renato cerró el Dash de D298 tras confirmación física. 08.2-A permanece en REVIEW. D299 habilita la adquisición COM aislada y D295 conserva la puerta de lectura. [Cierre 08.1](experiments/PHASE_08_01_CLOSURE.md) · [Handoff actual](experiments/PHASE_08_02_A_HANDOFF.md)
 
 | Fase | Estado y expediente |
 |---|---|
@@ -16,7 +16,7 @@ GWinNOME es un shell complementario nativo para aplicaciones reales de Windows 1
 | 02, 03, 04 | ACCEPTED WITH LIMITATIONS en sus alcances respectivos. [Composición](experiments/PHASE_02_CLOSURE.md) · [Workspace Explorer](experiments/PHASE_03_CLOSURE.md) · [Core observacional](experiments/PHASE_04_CLOSURE.md). |
 | 05, 06, 07 | ACCEPTED WITH LIMITATIONS. Los cierres consolidados enlazan los incrementos, resultados y revisiones. [05 Activities](experiments/PHASE_05_CLOSURE.md) · [06 Aplicaciones](experiments/PHASE_06_CLOSURE.md) · [07 Top Bar, Dash y AppBar](experiments/PHASE_07_CLOSURE.md). |
 | 08.1 y 08.1-R | ACCEPTED WITH LIMITATIONS. Selección visual de grupos observados y tarjetas estáticas de otros escritorios. Los casos nativos de pantallas y ciclo de miniaturas reprodujeron en la base el fallo de primer plano en Release y Debug. [Validación WM01–WM10](experiments/PHASE_08_01_VALIDATION.md) · [Repetición controlada](experiments/PHASE_08_01_RESULTS.md#repetición-controlada-de-multimonitor-y-miniaturas). |
-| 08.2-A | REVIEW. Menú derecho probado en `b3550cc` y supervisor en `40b29d5`. El cotejo estático de G16 documenta IID y slots de lectura. Quedan dos revisiones independientes y la adquisición efectiva de COM antes de habilitar C01–C03. [Handoff](experiments/PHASE_08_02_A_HANDOFF.md) · [ABI G16](experiments/PHASE_08_02_A_ABI_G16.md) · [ADR 0031 Proposed](adr/0031-native-workspace-capability-qualification.md). |
+| 08.2-A | REVIEW. Dash cerrado con el código `b3550cc`. D299 pasó adquisición y liberación en Release y Debug en la G16 exacta con el código `2b0279e`. Quedan pendientes la atribución del proceso servidor y ambos dictámenes independientes exigidos por D295 para C01–C03. [Handoff](experiments/PHASE_08_02_A_HANDOFF.md) · [D299](experiments/PHASE_08_02_A_D299.md) · [ADR 0031 Proposed](adr/0031-native-workspace-capability-qualification.md). |
 
 ## Qué verificar en cada sesión
 

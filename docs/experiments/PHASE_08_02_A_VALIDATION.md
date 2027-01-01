@@ -28,3 +28,7 @@ Los casos de catálogo indisponible, organización bloqueada y Dash vacío conse
 ### Continuación D298
 
 El banco de menú prueba selección izquierda, ausencia de apertura diferida, clic contextual con coordenadas sobre otro icono, rechazo de un punto sin icono, cancelación, retirada del destinatario y acceso por teclado. Los estímulos se dirigen a HWND propios. El lanzamiento permanece bloqueado en el build ordinario. El arrastre físico y el lanzamiento acreditado se comprueban en el recorrido de G16, reutilizando las regresiones de la edición y el lanzamiento de 08.2. Esta continuación conserva la evidencia del supervisor, su timeout y la negativa de admisión. [Recorrido](PHASE_08_02_A_MANUAL.md) · [Resultados](PHASE_08_02_A_RESULTS.md)
+
+### Continuación D299
+
+El banco nuevo comprueba build y versiones exactas, HRESULT adversos, resultado satisfactorio con salida nula y bloqueo de la adquisición sin admisión. En G16 el ensayo verifica registro y huellas de archivos, inicialización y apartamento, activación, SID e IID, identidad canónica, metadatos locales del proxy, liberación y continuidad observada de Explorer y DWM. La atribución efectiva del servidor requiere una prueba adicional que relacione la solicitud con su instancia. La continuidad de Task View requiere observación humana. Se reutiliza el timeout del supervisor y la prueba anterior de proveedor público. A01–A09 siguen bajo D295. [Protocolo D299](PHASE_08_02_A_D299.md)
