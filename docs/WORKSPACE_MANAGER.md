@@ -1,8 +1,8 @@
 # Workspace policy and backend choice
 
-## Integrated overview · 08.1 in REVIEW
+## Integrated overview · 08.1 accepted with limitations
 
-D271–D285 ratify the evolved C architecture for the observational increment. Core publishes generation-checked groups from the two public membership queries. Activities uses one global visual selection across the existing hosts, with static cards for eligible other-desktop observations. The local presentation order is independent of Windows. Empty desktops and native topology are outside the observation. [Mandate](experiments/PHASE_08_01_OWNER_MANDATE.md) · [Design](experiments/PHASE_08_01_DESIGN.md) · [ADR 0030 Proposed](adr/0030-integrated-workspace-overview.md)
+D271–D285 ratify the evolved C architecture for the observational increment. Core publishes generation-checked groups from the two public membership queries. Activities uses one global visual selection across the existing hosts, with static cards for eligible other-desktop observations. The local presentation order is independent of Windows. Empty desktops and native topology are outside the observation. [Closure](experiments/PHASE_08_01_CLOSURE.md) · [Design](experiments/PHASE_08_01_DESIGN.md) · [ADR 0030 Accepted](adr/0030-integrated-workspace-overview.md)
 
 05.1 consumes membership from correlated Core snapshots when ready/current or partial/degraded. Stale, withheld or unavailable readings become explicit uncertainty. Selection is local and remains independent of the workspace provider. [Overview design](experiments/PHASE_05_DESIGN.md).
 

@@ -39,3 +39,16 @@ Texto literal de la sección 1 del mandato de Renato.
 > La aprobación de este mandato no constituye aceptación ni cierre de 08.1.
 
 La sección 16 añade literalmente «La implementación de 08.1-R está expresamente autorizada.» y «Procede directamente con el análisis dirigido, implementación, compilación, pruebas, documentación y commits locales.» Las condiciones R01–R05 y los límites de entrega se registran en el [mandato](PHASE_08_01_OWNER_MANDATE.md#incremento-correctivo-081-r).
+
+## Cierre definitivo
+
+Renato aprobó expresamente el 1 de enero de 2027 la auditoría independiente de ChatGPT, su recorrido físico posterior a 08.1-R en G16 y el siguiente alcance. [Expediente consolidado](PHASE_08_01_CLOSURE.md)
+
+| ID | Decisión aprobada |
+|---|---|
+| D287 | Cerrar definitivamente 08.1 y 08.1-R como ACCEPTED WITH LIMITATIONS, usando las campañas existentes. |
+| D288 | Aceptar ADR 0030 exclusivamente para la arquitectura observacional integrada acreditada. |
+| D289 | Iniciar el análisis y la planificación de 08.2, Native Workspace Capability Qualification. |
+| D290 | Implementar y validar Quitar de favoritas desde el Dash durante 08.2 mediante la organización compartida y la persistencia existente. |
+| D291 | Mantener D22, D44 y las demás autoridades y restricciones operativas vigentes dentro de sus alcances previos. |
+| D292 | Requerir autorización expresa posterior para nuevas mutaciones externas, ejecución de contratos privados y avances a 08.3, 08.4 o Fase 09. |

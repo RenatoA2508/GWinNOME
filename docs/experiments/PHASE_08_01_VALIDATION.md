@@ -30,3 +30,20 @@ La comparación de métricas usa el banco histórico de Overview con proveedor i
 | R05 | WM06, WM09 | `overview.layout` y `companion.windows.dash` comprueban geometría. El caso nativo coteja las franjas de estado, iconos y respuesta del Dash, y que las tarjetas queden por encima. El recorrido cubre ambos monitores. |
 
 [Resultados de 08.1-R](PHASE_08_01_RESULTS.md#correcciones-081-r)
+
+## Dictamen consolidado
+
+Las columnas y subcasos anteriores conservan el protocolo y los resultados de entrega. El recorrido físico satisfactorio comunicado por Renato se registra como evidencia general. [Cierre y dictámenes R01–R05](PHASE_08_01_CLOSURE.md)
+
+| Caso | Dictamen | Alcance acreditado y límite |
+|---|---|---|
+| WM01 | PASS WITH LIMITATIONS | Grupo actual real en el banco de 08.1-R. La pertenencia global conserva cobertura parcial. |
+| WM02 | PASS | Correlación, vigencia y tratamiento de identidad faltante en el alcance observacional probado. |
+| WM03 | PASS | Controles Windows, teclado, estado marcado y filtro compartido en el alcance ensayado. |
+| WM04 | PASS WITH LIMITATIONS | Política portable de tarjetas y observación. La terminal remota carece de corroboración específica y miniaturas conserva REVIEW. |
+| WM05 | PASS WITH LIMITATIONS | Invalidación y F5. La cobertura de cambios de Task View, altas, bajas y escritorios vacíos queda pendiente. |
+| WM06 | PASS WITH LIMITATIONS | Modelo y selector coordinados, con recorrido físico general. Pantallas conserva REVIEW y la secuencia de foco real conserva SKIP. |
+| WM07 | PASS WITH LIMITATIONS | Recuperación Debug y repetición Release favorables. Se conserva el FAIL inicial y el bloqueo indefinido queda NOT MEASURED. |
+| WM08 | PASS | Autoridad observacional y barreras conservadas según inspección y pruebas de autoridad. |
+| WM09 | PASS WITH LIMITATIONS | Regresiones dirigidas de los consumidores principales. Se conservan los FAIL de búsqueda y editor y los REVIEW de pantalla y miniaturas. |
+| WM10 | PASS WITH LIMITATIONS | Métricas y nombres UIA ES/EN en las condiciones probadas. DPI físico, Narrador, GPU atribuible y mediciones prolongadas siguen pendientes. |

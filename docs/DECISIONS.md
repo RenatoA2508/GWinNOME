@@ -1,6 +1,6 @@
 # Índice maestro de decisiones
 
-El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D286 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
+El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D292 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
 
 - **Vigente** identifica una regla, autorización o alcance acreditado aplicable en sus condiciones. **Experimental** restringe el alcance a su laboratorio o piloto. **Histórica** conserva una aprobación, mandato ejecutado o conclusión de fase. Ninguno de esos estados reabre un mandato cerrado.
 - **Abierta** identifica un seguimiento o validación pendiente. **Aprobada con condiciones** requiere cumplir la puerta documentada antes de operar.
@@ -10,7 +10,7 @@ El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. 
 
 | Tema | Fuente aplicable |
 |---|---|
-| Trabajo autorizado hoy | Fase 07 cerrada con limitaciones. D271–D285 rigen 08.1 y D286 autoriza las correcciones R01–R05 dentro de la misma fase en REVIEW. [Mandato y alcance](experiments/PHASE_08_01_OWNER_MANDATE.md) |
+| Trabajo autorizado hoy | 08.1 y 08.1-R cerrados bajo D287–D288. D289–D292 autorizan planificación de 08.2 y la retirada de favoritas del Dash. [Cierre](experiments/PHASE_08_01_CLOSURE.md) · [Aprobación](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) |
 | Método y entrega | [D79](experiments/PHASE_02_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026), [D103](experiments/PHASE_03_OWNER_APPROVAL.md#cierre-formal-del-28-de-diciembre-de-2026), [D137](experiments/PHASE_04_OWNER_APPROVAL.md), [D163–D164](experiments/PHASE_05_OWNER_APPROVAL.md). |
 | Repositorio, publicación y commits | [D12](experiments/PHASE_01B_OWNER_APPROVAL.md), [D128](experiments/PHASE_04_OWNER_APPROVAL.md), [D163–D164](experiments/PHASE_05_OWNER_APPROVAL.md). Trabajar localmente en `main`, con autorización independiente para cada publicación o cambio de visibilidad. |
 | Identidad, energía y autoridad externa | [D22](experiments/PHASE_01B_OWNER_APPROVAL.md), [D44](experiments/PHASE_01C_OWNER_APPROVAL.md), [D153–D158](experiments/PHASE_05_OWNER_APPROVAL.md), [D165–D167](experiments/PHASE_05_04_AUTHORITY.md#decisiones-del-propietario), [D168](experiments/PHASE_05_05_A_CLOSURE.md#d168--excepción-de-entrada-al-piloto) y [mandato 05.5-B](experiments/PHASE_05_05_B_OWNER_MANDATE.md). |
@@ -549,3 +549,14 @@ Acredita organización y persistencia de 06.3. El cierre preserva UX, almacenami
 | [D284](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Crear ADR 0030 en estado Proposed durante 08.1, sujeto a evidencia y aceptación expresa. | Vigente | D270 y mandato 08.1 |
 | [D285](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Limitar el primer mandato de implementación exclusivamente a 08.1, desarrollando sobre main, sin push ni inicio de 08.2 o Fase 09. | Vigente | D270 y mandato 08.1 |
 | [D286](experiments/PHASE_08_01_OWNER_APPROVAL.md#d286--autorización-expresa-de-081-r) | Se autoriza exclusivamente la implementación del incremento correctivo 08.1-R, dentro de la Fase 08.1. | Vigente | D22, D44, D271–D285 y mandato 08.1-R |
+
+### 08.1 · Cierre definitivo y autorización delimitada de 08.2
+
+| ID y expediente de aprobación | Decisión | Estado de consulta | Relaciones |
+|---|---|---|---|
+| [D287](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Cerrar 08.1 y 08.1-R como ACCEPTED WITH LIMITATIONS y conservar las campañas existentes. | Histórica | D271–D286 |
+| [D288](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Aceptar ADR 0030 exclusivamente para la arquitectura observacional integrada acreditada. | Vigente | D284, D287 |
+| [D289](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Iniciar análisis y planificación de 08.2. | Vigente | D280, D292 |
+| [D290](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Implementar Quitar de favoritas desde el Dash y efectuar validación dirigida. | Vigente | ADR 0026, D248, D254–D255 |
+| [D291](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Conservar D22, D44 y las demás restricciones en sus alcances vigentes. | Vigente | D22, D44, D279 |
+| [D292](experiments/PHASE_08_01_OWNER_APPROVAL.md#cierre-definitivo) | Exigir autorización expresa posterior para nuevas mutaciones externas, contratos privados y avances de fase. | Vigente | ADR 0010, D281–D282 |

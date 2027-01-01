@@ -1,6 +1,6 @@
-# GWinNOME · Fase 08.1 · REVIEW
+# GWinNOME · 08.1 y 08.1-R · ACCEPTED WITH LIMITATIONS
 
-La implementación local integra el Workspace Manager observacional en Activities Overview de `gwinnome.exe`. El selector sincroniza el filtro en los hosts, distingue la selección local del grupo actual y representa las ventanas elegibles de otros escritorios mediante tarjetas estáticas. Windows conserva Task View y las operaciones reales. [Diseño técnico](PHASE_08_01_DESIGN.md) · [ADR 0030 Proposed](../adr/0030-integrated-workspace-overview.md)
+La implementación local integra el Workspace Manager observacional en Activities Overview de `gwinnome.exe`. El selector sincroniza el filtro en los hosts, distingue la selección local del grupo actual y representa las ventanas elegibles de otros escritorios mediante tarjetas estáticas. Windows conserva Task View y las operaciones reales. [Diseño técnico](PHASE_08_01_DESIGN.md) · [ADR 0030 Accepted](../adr/0030-integrated-workspace-overview.md)
 
 | Hito | Revisión o expediente |
 |---|---|
@@ -19,6 +19,6 @@ Para la auditoría independiente de ChatGPT, revisar primero la equivalencia de 
 
 La repetición controlada se limitó a `overview.windows.displays` y `overview.windows.preview-lifecycle`. Los dos quedaron en REVIEW tras reproducirse el fallo de primer plano en ambas revisiones y configuraciones. La causa exacta sigue abierta. D22 y D44 conservan su alcance. [Resultados y tiempos](PHASE_08_01_RESULTS.md#repetición-controlada-de-multimonitor-y-miniaturas) · [Huellas](evidence/08.1/controlled-retest.sha256)
 
-08.1-R corrige la retirada coordinada tras foco externo, la prioridad de observación, los rótulos, la composición del Dash y la separación de las tarjetas. Queda por corroborar en G16 el traspaso real entre hosts y hacia una ventana externa, la otra pertenencia observada y la apariencia física de los iconos. [Informe 08.1-R](PHASE_08_01_RESULTS.md#correcciones-081-r) · [Recorrido final](PHASE_08_01_MANUAL.md)
+08.1-R corrige la retirada coordinada tras foco externo, la prioridad de observación, los rótulos, la composición del Dash y la separación de las tarjetas. Renato confirmó el recorrido físico general en G16. La evidencia por transición, pertenencia remota y condición óptica conserva los límites del cierre. [Informe 08.1-R](PHASE_08_01_RESULTS.md#correcciones-081-r) · [Recorrido final](PHASE_08_01_MANUAL.md)
 
-La siguiente puerta es el dictamen de auditoría y la aceptación expresa de Renato. Las fases 08.2–08.4 y 09 quedan fuera de este mandato. Los commits locales están pendientes de publicación en `main`.
+El [cierre consolidado](PHASE_08_01_CLOSURE.md) formaliza la auditoría, el recorrido y la aceptación de Renato. D289–D292 delimitan la continuación de 08.2. La ejecución de nuevos contratos y las fases posteriores requieren autorización propia.

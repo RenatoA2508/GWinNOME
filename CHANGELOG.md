@@ -1,16 +1,20 @@
 # Changelog
 
-## 08.1-R · Workspace Overview corrections · REVIEW
+## 08.1 and 08.1-R · Accepted with limitations
+
+- Renato approved the independent audit, G16 walkthrough and consolidated closure. ADR 0030 is accepted for the accredited observational architecture. [Closure](docs/experiments/PHASE_08_01_CLOSURE.md)
+
+## 08.1-R · Workspace Overview corrections · REVIEW at delivery
 
 - Coordinate focus loss across the existing Activities hosts and Application Grid.
 - Prioritize eligible card observations in the existing bounded workspace query and clarify the bilingual display filters.
 - Draw Dash icons with transparent composition and separate favorites from the card layout.
 
-## 08.1 · Integrated Workspace Overview · REVIEW
+## 08.1 · Integrated Workspace Overview · REVIEW at delivery
 
 - Reverted the discarded increment to the approved base tree and implemented the visual workspace selector on the existing Activities hosts.
 - Added generation-checked grouping and static cards for corroborated other-desktop membership. Preserved the public query boundary and Windows Task View.
-- Added portable and Windows checks for grouping, degraded observations, accessible controls and local filter navigation. ADR 0030 is Proposed.
+- Added portable and Windows checks for grouping, degraded observations, accessible controls and local filter navigation. ADR 0030 was Proposed at delivery.
 
 ## Universal agent continuity
 

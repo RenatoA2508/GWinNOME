@@ -1,6 +1,6 @@
 # Fase 08.1 · Resultados y evidencia
 
-**REVIEW.** La implementación está lista para auditoría independiente. El recorrido físico y la aceptación expresa de Renato siguen pendientes. [Mandato](PHASE_08_01_OWNER_MANDATE.md) · [Matriz y oráculos](PHASE_08_01_VALIDATION.md) · [Guía G16](PHASE_08_01_MANUAL.md)
+**ACCEPTED WITH LIMITATIONS.** El cierre registra la auditoría independiente y el recorrido físico general aprobados por Renato. Las tablas de ejecución y dictámenes siguientes conservan el estado histórico de entrega. [Cierre consolidado](PHASE_08_01_CLOSURE.md) [Mandato](PHASE_08_01_OWNER_MANDATE.md) · [Matriz y oráculos](PHASE_08_01_VALIDATION.md) · [Guía G16](PHASE_08_01_MANUAL.md)
 
 ## Revisiones y entorno
 
@@ -131,7 +131,7 @@ Los resultados históricos de `overview.windows.displays` y `overview.windows.pr
 
 El banco de métricas pasó en ambas configuraciones con proveedor de escritorio indisponible inducido. En Release se registraron 47,95–87,15 ms de preparación y 1,63–2,76 ms de layout con 11 o 15 tarjetas visibles. El Dash con dos iconos registró cero incremento de CPU en su muestra de 650 ms en ambos builds. Tras cerrar Overview, el perfil normal reportó 16 hilos, 383 handles, USER 48 y GDI 41 en ambos builds. La muestra es corta y su carga de ventanas difiere de la comparativa anterior. La latencia física y el coste separado de GPU quedan NOT MEASURED.
 
-### Custodia y siguiente puerta
+### Custodia y puerta histórica de entrega
 
 El cambio abarca `app/main.cpp`, `core/state.cpp`, `overview_controller.*`, `overview_host.*`, `overview_model.*`, `application_grid.*`, `favorites_dash.*`, el registro CTest y los bancos de Core, Overview y Dash. Abarca también los expedientes de 08.1, ADR 0030, el índice de decisiones, las referencias de continuidad y sus manifiestos. La lista exacta se obtiene con `git diff --name-status ceb98cd HEAD`. Las fases aceptadas conservan su alcance y sus límites. El proveedor de escritorio, el proveedor de iconos, la persistencia, la autorización de lanzamiento y el backend AppBar quedan fuera del cambio.
 
