@@ -546,9 +546,9 @@ Acredita organización y persistencia de 06.3. El cierre preserva UX, almacenami
 | [D281](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Condicionar la creación, eliminación, cambio y movimiento de ventanas a autorizaciones operativas independientes y verificadas. | Vigente | D270 y mandato 08.1 |
 | [D282](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Mantener la política dinámica real condicionada a capacidad de enumeración, ocupación, creación, eliminación y recuperación. | Vigente | D270 y mandato 08.1 |
 | [D283](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Aplicar D79, D103 y D137 mediante pruebas dirigidas, regresiones pertinentes y un recorrido físico compacto en G16. | Vigente | D270 y mandato 08.1 |
-| [D284](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Crear ADR 0030 en estado Proposed durante 08.1, sujeto a evidencia y aceptación expresa. | Vigente | D270 y mandato 08.1 |
-| [D285](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Limitar el primer mandato de implementación exclusivamente a 08.1, desarrollando sobre main, sin push ni inicio de 08.2 o Fase 09. | Vigente | D270 y mandato 08.1 |
-| [D286](experiments/PHASE_08_01_OWNER_APPROVAL.md#d286--autorización-expresa-de-081-r) | Se autoriza exclusivamente la implementación del incremento correctivo 08.1-R, dentro de la Fase 08.1. | Vigente | D22, D44, D271–D285 y mandato 08.1-R |
+| [D284](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Crear ADR 0030 en estado Proposed durante 08.1, sujeto a evidencia y aceptación expresa. | Histórica | D270, D288 y mandato 08.1 |
+| [D285](experiments/PHASE_08_01_OWNER_APPROVAL.md) | Limitar el primer mandato de implementación exclusivamente a 08.1, desarrollando sobre main, sin push ni inicio de 08.2 o Fase 09. | Histórica | D270, D287, D289 y mandato 08.1 |
+| [D286](experiments/PHASE_08_01_OWNER_APPROVAL.md#d286--autorización-expresa-de-081-r) | Se autoriza exclusivamente la implementación del incremento correctivo 08.1-R, dentro de la Fase 08.1. | Histórica | D22, D44, D271–D285, D287 y mandato 08.1-R |
 
 ### 08.1 · Cierre definitivo y autorización delimitada de 08.2
 

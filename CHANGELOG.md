@@ -1,5 +1,10 @@
 # Changelog
 
+## 08.2 · Dash favorites and native capability planning
+
+- Select a Dash favorite and choose **Remove from favorites** to remove it from the shared organization. The Dash updates immediately and reports storage failures. Grid and search retain the application. [Validation and walkthrough](docs/experiments/PHASE_08_02_DASH_RESULTS.md)
+- Added the C01–C15 native capability plan and proposed ADR 0031. The first Windows qualification awaits a separate approval. [Plan](docs/experiments/PHASE_08_02_PLAN.md)
+
 ## 08.1 and 08.1-R · Accepted with limitations
 
 - Renato approved the independent audit, G16 walkthrough and consolidated closure. ADR 0030 is accepted for the accredited observational architecture. [Closure](docs/experiments/PHASE_08_01_CLOSURE.md)
