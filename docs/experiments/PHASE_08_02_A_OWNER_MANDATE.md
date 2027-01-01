@@ -11,3 +11,9 @@ El 1 de enero de 2027 Renato autorizó expresamente 08.2-A. HEAD, `origin/main` 
 | D297 | Conservar D22, D44 y las autoridades previas. Las mutaciones externas, integración privada ordinaria, notificaciones privadas, 08.2-B y fases posteriores requieren autorizaciones propias. Mantener 08.2-A en REVIEW y ADR 0031 Proposed hasta completar la evidencia y obtener aceptación expresa. |
 
 El ensayo usa A01–A12, diagnósticos saneados, recuperación independiente y comparación física voluntaria con Task View. Enumerar un escritorio sin ventanas observadas solo acredita su presencia en la enumeración, con ocupación desconocida. C04 queda pendiente. Los commits se registran localmente en `main`.
+
+## Continuación · D298
+
+Renato sustituye expresamente la apertura del menú mediante clic izquierdo de D296 por **clic derecho**. El clic izquierdo selecciona, el doble clic izquierdo conserva el lanzamiento acreditado y el arrastre izquierdo reordena. Shift+F10 y la tecla Menú conservan el acceso al menú. D293–D297 siguen vigentes en el resto de su alcance. D295 condiciona cualquier lector privado de C01–C03. Se reutiliza la evidencia del supervisor, su recuperación y el rechazo por código 6. 08.2-A permanece en REVIEW y ADR 0031 en Proposed.
+
+Base de esta continuación: `64cc995868719d8e854cbe834a4a2aa32bdea90f`, comprobada en el árbol limpio, en `origin/main` y en GitHub. [Resultados](PHASE_08_02_A_RESULTS.md) · [Expediente ABI](PHASE_08_02_A_CONTRACTS.md)

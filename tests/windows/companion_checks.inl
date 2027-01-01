@@ -552,10 +552,15 @@ bool companion_dash_remove(std::wstring_view exe) {
     ComPtr<IUIAutomation> automation;
     CHECK(SUCCEEDED(CoCreateInstance(CLSID_CUIAutomation, nullptr, CLSCTX_INPROC_SERVER,
         IID_PPV_ARGS(automation.GetAddressOf()))));
-    const auto open_menu = [&](HWND host, HWND list, const wchar_t* label, bool invoke) {
+    const auto focus_list = [&](HWND host, HWND list) {
+        if (GetForegroundWindow() != host) SetForegroundWindow(host);
         ComPtr<IUIAutomationElement> view;
-        CHECK(SUCCEEDED(automation->ElementFromHandle(list, view.GetAddressOf())) && SUCCEEDED(view->SetFocus()));
-        CHECK(PostMessageW(host, WM_CONTEXTMENU, reinterpret_cast<WPARAM>(list), -1));
+        if (SUCCEEDED(automation->ElementFromHandle(list, view.GetAddressOf()))) view->SetFocus();
+        return wait_for([&] { return GetForegroundWindow() == host; }, 800ms);
+    };
+    const auto open_menu = [&](HWND host, HWND list, const wchar_t* label, bool invoke, std::optional<POINT> icon = {}) {
+        const auto position = icon ? MAKELPARAM(icon->x, icon->y) : static_cast<LPARAM>(-1);
+        CHECK(PostMessageW(host, WM_CONTEXTMENU, reinterpret_cast<WPARAM>(list), position));
         HWND menu{};
         CHECK(wait_for([&] { menu = dash_menu_window(host); return menu != nullptr; }));
         RECT row{}, popup{};
@@ -563,6 +568,7 @@ bool companion_dash_remove(std::wstring_view exe) {
         const auto allowance = MulDiv(32, GetDpiForWindow(host), 96);
         CHECK(popup.left >= row.left - allowance && popup.left <= row.right + allowance);
         CHECK(popup.top >= row.top - allowance && popup.top <= row.bottom + allowance);
+        if (icon) CHECK(std::abs(popup.left - icon->x) <= allowance);
         ComPtr<IUIAutomationElement> root, item;
         CHECK(SUCCEEDED(automation->ElementFromHandle(menu, root.GetAddressOf())));
         VARIANT name{};
@@ -587,17 +593,40 @@ bool companion_dash_remove(std::wstring_view exe) {
         app.ready();
         const auto host = open_overview(app), list = GetDlgItem(host, 241);
         CHECK(list && !GetDlgItem(host, 246) && wait_for([&] { return item_count(list) == 2; }));
-        if (GetForegroundWindow() != host) SetForegroundWindow(host);
-        if (!wait_for([&] { return GetForegroundWindow() == host; }, 800ms)) {
+        if (!focus_list(host, list)) {
             std::cout << "SKIP: Windows did not foreground the Dash fixture\n";
             app.exit();
             return false;
         }
         const auto hosts = app.overviews().size();
         check_dash_center(host, list);
-        open_menu(host, list, L"Remove from favorites", false);
+        const auto icons = companion_items(list);
+        CHECK(icons.size() == 2);
+        const auto selected = [&] { return SendMessageW(list, LVM_GETNEXTITEM, static_cast<WPARAM>(-1), LVNI_SELECTED); };
+        POINT second = icons[1].point;
+        CHECK(ScreenToClient(list, &second));
+        const auto position = MAKELPARAM(second.x, second.y);
+        CHECK(PostMessageW(list, WM_LBUTTONDOWN, MK_LBUTTON, position));
+        CHECK(PostMessageW(list, WM_LBUTTONUP, 0, position));
+        CHECK(wait_for([&] { return selected() == 1; }));
+        Sleep(GetDoubleClickTime() + 40);
+        CHECK(!dash_menu_window(host) && item_count(list) == 2);
+        CHECK(PostMessageW(list, WM_LBUTTONDBLCLK, MK_LBUTTON, position));
+        CHECK(PostMessageW(list, WM_LBUTTONUP, 0, position));
+        overview_key(list, VK_RETURN);
+        CHECK(wait_for([&] { return includes(text(GetDlgItem(host, 244)), L"Experimental launch disabled"); }));
+        CHECK(!dash_menu_window(host));
+        RECT row{};
+        CHECK(GetWindowRect(list, &row));
+        const auto blank = MAKELPARAM(row.left - 2, row.top);
+        DWORD_PTR ignored{};
+        CHECK(SendMessageTimeoutW(host, WM_CONTEXTMENU, reinterpret_cast<WPARAM>(list), blank,
+                                  SMTO_ABORTIFHUNG | SMTO_BLOCK, 750, &ignored));
+        CHECK(selected() == 1 && !dash_menu_window(host));
+        open_menu(host, list, L"Remove from favorites", false, icons[0].point);
+        CHECK(selected() == 0);
         CHECK(item_count(list) == 2 && saved() == std::string(header) + std::string(calculator) + std::string(notepad));
-        open_menu(host, list, L"Remove from favorites", true);
+        open_menu(host, list, L"Remove from favorites", true, icons[0].point);
         CHECK(wait_for([&] { return item_count(list) == 1; }));
         CHECK(wait_for([&] { return saved() == std::string(header) + std::string(notepad); }));
         CHECK(hosts == app.overviews().size() && !GetDlgItem(host, 246));
@@ -607,7 +636,8 @@ bool companion_dash_remove(std::wstring_view exe) {
         CHECK(wait_for([&] { return item_count(GetDlgItem(grid, 313)) == 1; }));
         overview_key(GetDlgItem(grid, 312), VK_RETURN);
         CHECK(wait_for([&] { return text(GetDlgItem(grid, 314)) == L"Add favorite"; }));
-        std::cout << "dash_hosts_preserved=" << hosts << " cancellation_preserved=1 grid_synced=1\n";
+        std::cout << "dash_hosts_preserved=" << hosts << " left_selection=1 right_hit=1 blank_ignored=1 "
+                     "cancellation_preserved=1 grid_synced=1\n";
         app.exit();
     }
     Child app(exe, L"--en");
@@ -615,8 +645,7 @@ bool companion_dash_remove(std::wstring_view exe) {
     app.click(105);
     const auto host = open_overview(app), list = GetDlgItem(host, 241);
     CHECK(wait_for([&] { return item_count(list) == 1; }));
-    if (GetForegroundWindow() != host) SetForegroundWindow(host);
-    if (!wait_for([&] { return GetForegroundWindow() == host; }, 800ms)) {
+    if (!focus_list(host, list)) {
         std::cout << "SKIP: Windows did not foreground the Spanish Dash fixture\n";
         app.exit();
         return false;

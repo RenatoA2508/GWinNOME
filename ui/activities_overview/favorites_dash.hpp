@@ -32,11 +32,8 @@ public:
         bool operator==(const Removal&) const = default;
     };
     std::optional<Removal> removal(const ApplicationLibrary&) const;
+    std::optional<Removal> context_removal(const ApplicationLibrary&, POINT screen);
     bool removal_anchor(RECT&) const;
-    void defer_context(const ApplicationLibrary&, const NMITEMACTIVATE&);
-    bool cancel_context();
-    std::optional<Removal> take_context();
-    static constexpr UINT_PTR context_timer = 2;
     struct Move { catalog::Generation generation; catalog::Identity from, to; };
     std::optional<Move> key_move(const ApplicationLibrary&, int direction) const;
     bool begin_drag(int from);
@@ -64,8 +61,6 @@ private:
     UINT dpi_{96};
     bool spanish_{}, updating_{};
     std::wstring feedback_text_;
-    std::optional<Removal> pending_context_;
-    ULONGLONG context_due_{};
     struct Drag { int from; int boundary{-1}; };
     std::optional<Drag> drag_;
     Tick drag_finished_{};

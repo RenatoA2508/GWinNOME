@@ -96,7 +96,6 @@ private:
     overview::Page page_;
     std::array<Button, overview::page_limit> buttons_{};
     std::optional<FavoritesDash> dash_;
-    bool dash_double_{};
     workspace::Cards renderer_;
     Tick started_{};
     OverviewHostMetrics metrics_;

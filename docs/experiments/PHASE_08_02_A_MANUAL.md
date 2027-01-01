@@ -3,11 +3,11 @@
 ## Dash · alrededor de un minuto
 
 ```powershell
-& .\out\phase082a\app\Release\gwinnome.exe --es --overview
+& .\out\phase082a-right\app\Release\gwinnome.exe --es --overview
 ```
 
-1. Selecciona una favorita mediante clic izquierdo. Tras el intervalo de doble clic debe aparecer **Quitar de favoritos** junto al icono. Pulsa Escape, vuelve a abrirlo y pulsa fuera dentro de Activities. Comprueba que la favorita permanece, que las superficies de ambos monitores siguen abiertas y que el Dash conserva su centrado y sus iconos transparentes.
-2. Abre de nuevo el menú y activa **Quitar de favoritos**. La favorita deja de aparecer en el Dash. Búscala en **Aplicaciones**, comprueba que sigue disponible y vuelve a marcarla. Si la posición cambió, restáurala arrastrando el icono o con Ctrl+flecha.
+1. Selecciona una favorita con clic izquierdo. Debe quedar seleccionada con el Dash visible. Haz clic derecho en **otra** favorita. El menú **Quitar de favoritos** debe anclarse a esa segunda favorita. Pulsa Escape, vuelve a abrirlo con clic derecho y pulsa fuera dentro de Activities. Comprueba que ambas favoritas y los dos hosts siguen visibles.
+2. Haz clic derecho sobre esa segunda favorita y activa **Quitar de favoritos**. Comprueba que desaparece únicamente esa app. Búscala en **Aplicaciones** y vuelve a marcarla. Si cambió de posición, restáurala con arrastre izquierdo o Ctrl+flecha. Revisa el centrado y la transparencia de los iconos.
 3. Con foco en el icono, comprueba el menú con Shift+F10 o la tecla Menú. Para el rótulo inglés, usa `--en` y verifica **Remove from favorites**. Si ya tienes activo el lanzamiento acreditado de 06.2/D254 para una favorita, comprueba que su doble clic sigue la ruta de lanzamiento y que el menú no se abre. En el build ordinario se conserva el bloqueo de lanzamiento.
 
 ## Topología · comprobación disponible y ensayo condicionado

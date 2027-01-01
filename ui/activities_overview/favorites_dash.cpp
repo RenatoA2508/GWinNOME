@@ -31,7 +31,6 @@ bool FavoritesDash::create(HWND parent, HWND applications) {
 }
 
 void FavoritesDash::detach() {
-    cancel_context();
     cancel_drag();
     clear_images();
     parent_ = list_ = status_ = feedback_ = previous_ = next_ = applications_ = insertion_ = nullptr;
@@ -44,10 +43,7 @@ void FavoritesDash::font(HFONT font) {
 }
 
 void FavoritesDash::layout(int width, int top, UINT dpi) {
-    if (width != width_ || top != top_ || dpi != dpi_) {
-        cancel_drag();
-        cancel_context();
-    }
+    if (width != width_ || top != top_ || dpi != dpi_) cancel_drag();
     width_ = width;
     top_ = top;
     dpi_ = dpi;
@@ -95,7 +91,6 @@ std::vector<std::size_t> FavoritesDash::update(const ApplicationLibrary& library
     const auto count = std::min(page_size_, favorites.rows.size() - offset);
     std::vector<std::size_t> rows(favorites.rows.begin() + offset, favorites.rows.begin() + offset + count);
     const bool changed = rows != visible_ || generation != generation_;
-    if (changed || es != spanish_) cancel_context();
     spanish_ = es;
     updating_ = true;
     const int prior = ListView_GetNextItem(list_, -1, LVNI_SELECTED);
@@ -227,6 +222,19 @@ std::optional<FavoritesDash::Removal> FavoritesDash::removal(const ApplicationLi
     return identity ? std::optional{Removal{generation_, *identity}} : std::nullopt;
 }
 
+std::optional<FavoritesDash::Removal> FavoritesDash::context_removal(const ApplicationLibrary& library, POINT screen) {
+    if (drag_ || !IsWindowVisible(list_) || !ScreenToClient(list_, &screen)) return {};
+    LVHITTESTINFO hit{screen};
+    const auto item = ListView_HitTest(list_, &hit);
+    if (item < 0 || !(hit.flags & LVHT_ONITEMICON)) return {};
+    const auto identity = identity_at(library, item);
+    if (!identity) return {};
+    const Removal target{generation_, *identity};
+    SetFocus(list_);
+    ListView_SetItemState(list_, item, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+    return removal(library) == target ? std::optional{target} : std::nullopt;
+}
+
 bool FavoritesDash::removal_anchor(RECT& bounds) const {
     const auto item = ListView_GetNextItem(list_, -1, LVNI_SELECTED);
     if (item < 0 || !ListView_GetItemRect(list_, item, &bounds, LVIR_ICON)) return false;
@@ -234,32 +242,6 @@ bool FavoritesDash::removal_anchor(RECT& bounds) const {
     if (!ClientToScreen(list_, &left) || !ClientToScreen(list_, &right)) return false;
     bounds = {left.x, left.y, right.x, right.y};
     return true;
-}
-
-void FavoritesDash::defer_context(const ApplicationLibrary& library, const NMITEMACTIVATE& click) {
-    if (!focused() || click.iItem < 0) return;
-    LVHITTESTINFO hit{click.ptAction};
-    if (ListView_HitTest(list_, &hit) != ListView_GetNextItem(list_, -1, LVNI_SELECTED) ||
-        !(hit.flags & LVHT_ONITEMICON)) return;
-    auto target = removal(library);
-    const auto delay = GetDoubleClickTime();
-    if (!target || !SetTimer(parent_, context_timer, delay, nullptr)) return;
-    context_due_ = GetTickCount64() + delay;
-    pending_context_ = std::move(target);
-}
-
-bool FavoritesDash::cancel_context() {
-    if (!pending_context_) return false;
-    pending_context_.reset();
-    KillTimer(parent_, context_timer);
-    return true;
-}
-
-std::optional<FavoritesDash::Removal> FavoritesDash::take_context() {
-    if (!pending_context_ || GetTickCount64() < context_due_) return {};
-    auto target = std::move(pending_context_);
-    cancel_context();
-    return target;
 }
 
 std::optional<FavoritesDash::Move> FavoritesDash::move(const ApplicationLibrary& library, int from, int to) const {
@@ -277,7 +259,6 @@ std::optional<FavoritesDash::Move> FavoritesDash::key_move(const ApplicationLibr
 
 bool FavoritesDash::begin_drag(int from) {
     if (drag_ || !generation_ || from < 0 || static_cast<std::size_t>(from) >= visible_.size()) return false;
-    cancel_context();
     drag_ = Drag{from};
     return true;
 }

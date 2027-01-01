@@ -1,10 +1,10 @@
 # 08.2-A · Resultados · REVIEW
 
-**Dash.** Se sustituyó el botón por el menú nativo de favoritos, anclado al icono y disponible mediante clic izquierdo, Menú o Shift+F10. Se conserva la ruta compartida de retirada y persistencia. La comparación física del menú queda pendiente. [Diseño](PHASE_08_02_A_DESIGN.md) · [Recorrido de G16](PHASE_08_02_A_MANUAL.md)
+**Dash.** D298 fija el clic derecho para abrir el menú nativo. Menú y Shift+F10 siguen disponibles. El clic izquierdo selecciona sin activar el menú. Se conserva la ruta compartida de retirada y persistencia. Los resultados de la primera implementación conservan el gesto original de D296 como antecedente. [Diseño](PHASE_08_02_A_DESIGN.md) · [Recorrido de G16](PHASE_08_02_A_MANUAL.md)
 
 **Topología.** El supervisor y el rechazo ante ABI sin calificar están verificados. C01–C03 siguen sin calificar. La comparación C05–C06 frente a Task View queda pendiente de snapshots acreditados y acciones manuales del propietario. C04 conserva ocupación desconocida. ADR 0031 sigue Proposed. [Revisión de contratos](PHASE_08_02_A_CONTRACTS.md) · [Mandato](PHASE_08_02_A_OWNER_MANDATE.md)
 
-## Entorno y resultados
+## Entorno y resultados de la primera entrega
 
 G16, Windows 11 Pro x64 `26300.10251`, vínculo local comprobado, sesión estándar, Explorer verificado por proceso e imagen y DWM activo. Los tres archivos `explorer.exe`, `shell32.dll` y `twinui.pcshell.dll` informaron `10.0.26100.10248` en Release y Debug. La lectura de versiones de archivo y la identidad del proceso de Explorer acotan la observación. La correspondencia exacta del servidor COM, sus módulos activos y sus firmas sigue sin acreditarse. MSVC 19.44.35230.0, MSBuild 17.14.60, SDK 10.0.26100.0 y CMake/CTest 3.31.6-msvc6. Fecha local 1 de enero de 2027.
 
@@ -44,3 +44,20 @@ foreach ($config in 'Release','Debug') {
 La [guía G16](PHASE_08_02_A_MANUAL.md) incluye el comando del rol y la recuperación independiente. Las fuentes se cotejan contra blobs Git. Los ejecutables y registros originales están bajo `out/phase082a`. Los manifiestos usan rutas relativas al repositorio. [SHA-256 de fuentes](evidence/08.2-a/source.sha256) · [SHA-256 de ejecutables y registros](evidence/08.2-a/build.sha256)
 
 La siguiente puerta requiere el recorrido del menú, las corroboraciones independientes del contrato exacto y la aceptación del incremento. Tras acreditar D295, la primera comparación nativa se mantiene en C01–C03 y cambios voluntarios de Task View en G16. [Handoff](PHASE_08_02_A_HANDOFF.md)
+
+## Continuación D298 · menú por clic derecho
+
+Windows 11 Pro x64 26300.10251 en G16, MSVC 19.44.35230.0, SDK 10.0.26100.0 y CTest 3.31.6-msvc6. Los dos ejecutables se compilaron con el diff de D298 sobre `64cc995`, revisión que identifica el build. Las huellas de fuente fijan los bytes entregados. [SHA-256 de fuentes](evidence/08.2-a-d298/dash-source.sha256) · [SHA-256 de ejecutables y registros](evidence/08.2-a-d298/dash-build.sha256)
+
+| Ejecución | Resultado |
+|---|---|
+| Windows Release y Debug | **4 PASS** por configuración. Menú, catálogo indisponible, organización bloqueada y Dash vacío. |
+| Caso dirigido de menú | **PASS** en ambos. Se seleccionó una favorita por mensaje de clic izquierdo sin abrir menú, se rechazó una coordenada fuera de icono y el menú actuó sobre la otra favorita indicada por coordenadas. Se verificaron anclaje, cancelación, retirada del destinatario, persistencia tras reiniciar, sincronización con Grid, nombres ES/EN, ausencia del botón anterior y continuidad de los dos hosts. El acceso de teclado se ejercitó mediante el mensaje contextual de Windows y UI Automation. |
+| Doble clic, Intro y arrastre | **PASS WITH LIMITATIONS**. Los mensajes en el fixture ordinario preservaron el bloqueo de lanzamiento y no abrieron el menú. El subconjunto portable conservó el modelo de organización y reordenamiento. El doble clic acreditado y el arrastre físico quedan para el recorrido de G16. |
+| GCC en WSL2 | **6 PASS**, incluyendo favoritos, organización, generaciones, layout, ciclo de vida y navegación de Activities. |
+
+Las comprobaciones de gesto distinguen mensajes Win32 a controles propios de un recorrido físico con el puntero. Escape, clic fuera y el contraste visual de transparencia se conservan en el [recorrido compacto](PHASE_08_02_A_MANUAL.md). La parte nativa reutiliza los resultados anteriores del supervisor y la recuperación.
+
+```powershell
+& .\out\phase082a-right\app\Release\gwinnome.exe --es --overview
+```

@@ -1,6 +1,6 @@
 # Índice maestro de decisiones
 
-El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D297 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
+El expediente enlazado en cada ID conserva el texto y la aprobación de Renato. Las tablas conservan los identificadores D01–D298 y la decisión de cada fila. Para leer alcance y restricciones conjuntamente, usar el texto de la fila, el encabezado del expediente y su cierre vinculado. La columna de relaciones señala dependencias y decisiones posteriores relevantes. Los estados describen el uso actual en este índice. Los dictámenes formales y los estados de ADR siguen en sus fuentes.
 
 - **Vigente** identifica una regla, autorización o alcance acreditado aplicable en sus condiciones. **Experimental** restringe el alcance a su laboratorio o piloto. **Histórica** conserva una aprobación, mandato ejecutado o conclusión de fase. Ninguno de esos estados reabre un mandato cerrado.
 - **Abierta** identifica un seguimiento o validación pendiente. **Aprobada con condiciones** requiere cumplir la puerta documentada antes de operar.
@@ -568,5 +568,6 @@ Acredita organización y persistencia de 06.3. El cierre preserva UX, almacenami
 | [D293](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Autorizar C01–C03 de solo lectura y contraste manual de C05–C06 en G16 26300.10251. | Aprobada con condiciones | D289, D295 |
 | [D294](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Autorizar el rol temporal explícito y aislado del mismo ejecutable. | Vigente | ADR 0010, ADR 0019 |
 | [D295](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Exigir ABI exacta y dos revisiones calificadas independientes antes de ejecutar un contrato privado. | Vigente | D292, ADR 0010 |
-| [D296](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Corregir la retirada de favoritas mediante menú contextual nativo de clic izquierdo. | Vigente | D290, ADR 0028 |
+| [D296](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Corregir la retirada de favoritas mediante menú contextual nativo de clic izquierdo. | Sustituida en el gesto | D290, D298, ADR 0028 |
 | [D297](experiments/PHASE_08_02_A_OWNER_MANDATE.md) | Conservar D22, D44 y las puertas restantes, con 08.2-A en REVIEW y ADR 0031 Proposed. | Vigente | D291–D292 |
+| [D298](experiments/PHASE_08_02_A_OWNER_MANDATE.md#continuación--d298) | Sustituir el gesto de apertura por clic derecho, con selección por clic izquierdo y acceso por teclado. | Vigente | D293–D297 |

@@ -645,7 +645,7 @@ void OverviewHost::dash_context(FavoritesDash::Removal target) {
     owner.grid_.dash_selection_changed();
     owner.dash_menu_ = window;
     TPMPARAMS placement{sizeof(placement), anchor};
-    const auto command = TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_WORKAREA,
+    const auto command = TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_WORKAREA | TPM_RIGHTBUTTON,
                                           anchor.left, anchor.bottom, window, &placement);
     DestroyMenu(menu);
     owner.dash_menu_ = nullptr;
@@ -658,23 +658,17 @@ bool OverviewHost::keyboard(MSG& message) {
     if (!visible() || (message.hwnd != host_ && !IsChild(host_, message.hwnd))) return false;
     if (dash_ && !owner_.grid_host_) {
         const auto key_down = message.message == WM_KEYDOWN || message.message == WM_SYSKEYDOWN;
-        if (key_down && message.wParam == VK_ESCAPE && dash_->cancel_context()) return true;
-        if (key_down || message.message == WM_LBUTTONDOWN || message.message == WM_LBUTTONDBLCLK)
-            dash_->cancel_context();
         if (dash_->dragging() && message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE) {
             dash_->cancel_drag();
             return true;
         }
         if (dash_->keyboard_target(message.hwnd)) {
-            if (message.message == WM_LBUTTONDOWN) dash_double_ = false;
             if (message.message == WM_LBUTTONDBLCLK && dash_->recent_drag()) {
-                dash_double_ = false;
                 auto down = message;
                 down.message = WM_LBUTTONDOWN;
                 DispatchMessageW(&down);
                 return true;
             }
-            if (message.message == WM_LBUTTONDBLCLK) dash_double_ = true;
             if (key_down && (message.wParam == VK_APPS ||
                 (message.wParam == VK_F10 && GetKeyState(VK_SHIFT) < 0))) {
                 if (!(message.lParam & (1LL << 30)))
@@ -840,7 +834,6 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     case WM_ACTIVATE:
         if (LOWORD(w) == WA_INACTIVE) {
             if (dash_) {
-                dash_->cancel_context();
                 dash_->cancel_drag();
                 owner_.grid_.dash_selection_changed();
             }
@@ -853,13 +846,14 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
     case preview_refresh: sync_previews(); return 0;
     case WM_TIMER:
         if (w == preview_timer && checking_) sync_previews(false);
-        if (w == FavoritesDash::context_timer && dash_)
-            if (const auto target = dash_->take_context()) dash_context(*target);
         return 0;
     case WM_CONTEXTMENU:
-        if (dash_ && dash_->keyboard_target(reinterpret_cast<HWND>(w)) && l == -1) {
-            dash_->cancel_context();
-            if (const auto target = dash_->removal(owner_.library_)) dash_context(*target);
+        if (dash_ && dash_->keyboard_target(reinterpret_cast<HWND>(w))) {
+            if (!available() || owner_.grid_host_ || owner_.dash_menu_ || GetForegroundWindow() != host_ ||
+                !windows::readable_session()) return 0;
+            const auto target = l == -1 ? dash_->removal(owner_.library_) :
+                dash_->context_removal(owner_.library_, {GET_X_LPARAM(l), GET_Y_LPARAM(l)});
+            if (target) dash_context(*target);
             return 0;
         }
         break;
@@ -877,10 +871,7 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
             else dash_->cancel_drag();
         }
         return 0;
-    case WM_CANCELMODE:
-        if (dash_) dash_->cancel_context();
-        [[fallthrough]];
-    case WM_CAPTURECHANGED:
+    case WM_CAPTURECHANGED: case WM_CANCELMODE:
         if (dash_) dash_->cancel_drag();
         break;
     case WM_MOUSEMOVE:
@@ -1000,13 +991,9 @@ LRESULT OverviewHost::message(UINT msg, WPARAM w, LPARAM l) {
             if (event->code == LVN_ITEMCHANGED) {
                 const auto& item = *reinterpret_cast<const NMLISTVIEW*>(l);
                 if ((item.uChanged & LVIF_STATE) && ((item.uOldState ^ item.uNewState) & (LVIS_SELECTED | LVIS_FOCUSED))) {
-                    dash_->cancel_context();
                     owner_.grid_.dash_selection_changed();
                 }
-            } else if (event->code == NM_CLICK && !dash_double_) {
-                dash_->defer_context(owner_.library_, *reinterpret_cast<const NMITEMACTIVATE*>(l));
             } else if (event->code == NM_KILLFOCUS) {
-                dash_->cancel_context();
                 owner_.grid_.dash_selection_changed();
             } else if (event->code == LVN_BEGINDRAG && available() && GetForegroundWindow() == host_ &&
                        dash_->begin_drag(reinterpret_cast<const NMLISTVIEW*>(l)->iItem)) {

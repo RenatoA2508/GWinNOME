@@ -2,6 +2,8 @@
 
 ## 08.2-A · Dash context menu and isolated qualification
 
+- D298 opens the native Dash menu with right-click. Left-click selects immediately, and the Dash validates the icon under the pointer before offering removal.
+
 - Replaced the Dash removal button with an icon-anchored native context menu. The menu keeps favorite edits in the shared organization and preserves the existing launch and reorder routes.
 - Added a one-shot workspace qualification role with a bounded supervisor and fail-closed contract registry. Private topology reads remain pending the required build-specific reviews. [08.2-A handoff](docs/experiments/PHASE_08_02_A_HANDOFF.md)
 

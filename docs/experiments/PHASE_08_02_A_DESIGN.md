@@ -2,7 +2,7 @@
 
 ## Menú del Dash
 
-El ListView conserva selección visual y dibujo transparente. `NM_CLICK` sobre el área de icono registra identidad y generación de la fila. Un temporizador de una operación espera `GetDoubleClickTime`. Otra pulsación, doble clic, inicio de arrastre, pérdida de foco, cambio de publicación, salida del Dash o cambio geométrico invalidan el pendiente. Intro y doble clic siguen en la ruta acreditada de lanzamiento. Menú y Shift+F10 ofrecen el menú al icono con foco.
+D298 sustituye el gesto original de D296. El ListView conserva selección visual y dibujo transparente. `WM_CONTEXTMENU` con coordenadas sigue la ruta nativa de Grid. El Dash convierte la posición de pantalla, exige un hit sobre el icono, comprueba la identidad y generación de esa fila y le aplica selección y foco. Un clic sobre espacio libre se descarta. Intro y doble clic siguen en la ruta acreditada de lanzamiento. El clic izquierdo selecciona sin programar una apertura. Menú y Shift+F10 ofrecen el menú al icono con foco.
 
 `TrackPopupMenuEx` recibe el rectángulo de exclusión del icono y usa el HWND de Activities como propietario. Durante su retorno modal se difiere el dictamen de foco de Activities. Después se vuelve a comprobar el foco, época de apertura, identidad, generación y organización antes de llamar a la misma retirada compartida por Grid. Escape y clic fuera usan cancelación nativa. La retirada del host termina el menú en curso. El menú existente de Grid conserva su código y reglas. Desaparecen el botón anterior y el espacio que ocupaba en la franja de estado. [Contrato del menú Win32](https://learn.microsoft.com/windows/win32/menurc/using-menus)
 
