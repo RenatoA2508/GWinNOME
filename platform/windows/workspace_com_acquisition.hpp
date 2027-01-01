@@ -4,6 +4,7 @@
 
 #include <windows.h>
 #include <iosfwd>
+#include <string>
 
 namespace gwin::windows {
 
@@ -25,9 +26,14 @@ bool workspace_acquisition_build(const qualification::Build&);
 void inspect_workspace_acquisition_files(WorkspaceAcquisition&);
 void acquire_workspace_candidate(WorkspaceAcquisition&);
 void report_workspace_acquisition(const WorkspaceAcquisition&, std::ostream&);
+bool workspace_topology_contract(const qualification::Build&);
+bool workspace_topology_proxies();
+bool read_workspace_topology(WorkspaceAcquisition&, qualification::Snapshot&);
+std::string report_workspace_topology(const qualification::Snapshot&);
 
 #ifdef GWIN_ACTIVATION_TEST
 bool check_workspace_acquisition_policy();
+bool check_workspace_topology_policy();
 #endif
 
 } // namespace gwin::windows

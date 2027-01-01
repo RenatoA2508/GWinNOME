@@ -3,8 +3,10 @@
 
 #include <bcrypt.h>
 #include <objidl.h>
+#include <objectarray.h>
 #include <servprov.h>
 #include <wrl/client.h>
+#include <cstring>
 #include <ostream>
 
 namespace gwin::windows {
@@ -102,45 +104,124 @@ void inspect_binding(IUnknown* candidate, WorkspaceAcquisition& result) {
         result.locality = static_cast<DWORD>(locality);
 }
 
-void probe(WorkspaceAcquisition& result) {
+ComPtr<IUnknown> probe(WorkspaceAcquisition& result) {
     APTTYPE type{APTTYPE_CURRENT};
     APTTYPEQUALIFIER qualifier{};
     result.apartment_read = CoGetApartmentType(&type, &qualifier);
-    if (result.apartment_read != S_OK) return;
+    if (result.apartment_read != S_OK) return {};
     result.apartment = static_cast<DWORD>(type);
     result.apartment_qualifier = static_cast<DWORD>(qualifier);
-    if (type != APTTYPE_MTA) return;
+    if (type != APTTYPE_MTA) return {};
     ComPtr<IServiceProvider> provider;
     const auto activation = CoCreateInstance(immersive_shell, nullptr, activation_context, IID_PPV_ARGS(provider.GetAddressOf()));
     result.activation = interface_result(activation, provider.Get());
-    if (FAILED(result.activation)) return;
+    if (FAILED(result.activation)) return {};
     result.provider_blanket = CoQueryProxyBlanket(provider.Get(), nullptr, nullptr, nullptr,
                                                   &result.provider_authn_level, nullptr, nullptr, nullptr);
 
-    // Treat the acquired pointers only as IUnknown. No declaration of the private vtable is present.
+    // D299 and the shared acquisition path use only IUnknown on the candidate.
     void* raw{};
     const auto service = provider->QueryService(desktop_service, desktop_interface, &raw);
     result.service = interface_result(service, raw);
     ComPtr<IUnknown> candidate;
     if (SUCCEEDED(service)) candidate.Attach(static_cast<IUnknown*>(raw));
-    if (FAILED(result.service)) return;
+    if (FAILED(result.service)) return {};
     ComPtr<IUnknown> canonical;
     const auto identity = candidate.As(&canonical);
     result.identity = interface_result(identity, canonical.Get());
-    if (FAILED(result.identity)) return;
+    if (FAILED(result.identity)) return {};
     raw = nullptr;
     const auto again = canonical->QueryInterface(desktop_interface, &raw);
     result.interface_again = interface_result(again, raw);
     ComPtr<IUnknown> roundtrip;
     if (SUCCEEDED(again)) roundtrip.Attach(static_cast<IUnknown*>(raw));
-    if (FAILED(result.interface_again)) return;
+    if (FAILED(result.interface_again)) return {};
     ComPtr<IUnknown> canonical_again;
     const auto roundtrip_identity = roundtrip.As(&canonical_again);
     result.identity_again = interface_result(roundtrip_identity, canonical_again.Get());
-    if (FAILED(result.identity_again)) return;
+    if (FAILED(result.identity_again)) return {};
     result.canonical_identity = canonical.Get() == canonical_again.Get();
     if (result.canonical_identity) inspect_binding(candidate.Get(), result);
+    return candidate;
 }
+
+#if defined(GWIN_D301_TOPOLOGY_PILOT) || defined(GWIN_ACTIVATION_TEST)
+bool consistent(const qualification::Snapshot& first, const qualification::Snapshot& second, qualification::Stamp stamp) {
+    return qualification::valid_snapshot(first, stamp, true) && qualification::valid_snapshot(second, stamp, true) &&
+        first.count == second.count && first.current == second.current &&
+        std::equal(first.order.begin(), first.order.begin() + first.count, second.order.begin());
+}
+#endif
+
+#ifdef GWIN_D301_TOPOLOGY_PILOT
+// Exact G16 ABI, independently reproduced for D301. Private placeholders are
+// inaccessible and represent intervening slots only.
+struct DesktopInterface : IUnknown {
+private:
+    virtual void STDMETHODCALLTYPE slot3() = 0;
+public:
+    virtual HRESULT STDMETHODCALLTYPE GetID(GUID*) = 0;
+};
+struct DesktopManagerInterface : IUnknown {
+private:
+    virtual void STDMETHODCALLTYPE slot3() = 0;
+    virtual void STDMETHODCALLTYPE slot4() = 0;
+    virtual void STDMETHODCALLTYPE slot5() = 0;
+public:
+    virtual HRESULT STDMETHODCALLTYPE GetCurrentDesktop(DesktopInterface**) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDesktops(IObjectArray**) = 0;
+};
+constexpr GUID virtual_desktop{0x3f07f4be, 0xb107, 0x441a, {0xaf, 0x0f, 0x39, 0xd8, 0x25, 0x29, 0x07, 0x2c}};
+
+bool desktop_id(DesktopInterface* desktop, qualification::Desktop& result) {
+    GUID id{};
+    if (desktop->GetID(&id) != S_OK) return false;
+    static_assert(sizeof(result) == sizeof(id));
+    std::memcpy(result.data(), &id, sizeof(id));
+    return result != qualification::Desktop{};
+}
+
+bool take_snapshot(DesktopManagerInterface* manager, qualification::Snapshot& snapshot) {
+    DesktopInterface* raw_current{};
+    const auto active = manager->GetCurrentDesktop(&raw_current);
+    ComPtr<DesktopInterface> current;
+    if (SUCCEEDED(active)) current.Attach(raw_current);
+    if (interface_result(active, current.Get()) != S_OK || !desktop_id(current.Get(), snapshot.current))
+        return false;
+    IObjectArray* raw_collection{};
+    const auto desktops = manager->GetDesktops(&raw_collection);
+    ComPtr<IObjectArray> collection;
+    if (SUCCEEDED(desktops)) collection.Attach(raw_collection);
+    if (interface_result(desktops, collection.Get()) != S_OK) return false;
+    UINT count{};
+    if (collection->GetCount(&count) != S_OK || !count || count > snapshot.order.size()) return false;
+    snapshot.count = count;
+    for (UINT index = 0; index < count; ++index) {
+        void* raw{};
+        const auto item = collection->GetAt(index, virtual_desktop, &raw);
+        ComPtr<DesktopInterface> desktop;
+        if (SUCCEEDED(item)) desktop.Attach(static_cast<DesktopInterface*>(raw));
+        if (interface_result(item, desktop.Get()) != S_OK || !desktop_id(desktop.Get(), snapshot.order[index]))
+            return false;
+    }
+    return true;
+}
+
+bool topology_query(IUnknown* candidate, const WorkspaceAcquisition& result, qualification::Snapshot& snapshot) {
+    if (!candidate || !result.canonical_identity || !result.client_proxy || result.service_blanket != S_OK ||
+        result.provider_blanket != S_OK || result.provider_authn_level != RPC_C_AUTHN_LEVEL_PKT_PRIVACY ||
+        result.service_authn_level != RPC_C_AUTHN_LEVEL_PKT_PRIVACY || result.locality_read != S_OK ||
+        result.locality != SERVER_LOCALITY_MACHINE_LOCAL || !readable_session()) return false;
+    // QueryService acquired this exact IID. Its pointer retains the validated
+    // interface vtable when stored as IUnknown, without an extra COM call.
+    auto* manager = static_cast<DesktopManagerInterface*>(candidate);
+    qualification::Snapshot confirm{};
+    confirm.stamp = snapshot.stamp;
+    return take_snapshot(manager, snapshot) && qualification::valid_snapshot(snapshot, snapshot.stamp, true) &&
+        readable_session() && take_snapshot(manager, confirm) &&
+        consistent(snapshot, confirm, snapshot.stamp);
+}
+#endif
 } // namespace
 
 bool WorkspaceAcquisition::acquired() const {
@@ -192,6 +273,79 @@ void acquire_workspace_candidate(WorkspaceAcquisition& result) {
     result.released = true;
 }
 
+bool workspace_topology_contract(const qualification::Build& build) {
+#ifdef GWIN_D301_TOPOLOGY_PILOT
+    // The D301 registry consists of this single build and the three audited slots above.
+    return workspace_acquisition_build(build);
+#else
+    (void)build;
+    return false;
+#endif
+}
+
+bool workspace_topology_proxies() {
+#ifdef GWIN_D301_TOPOLOGY_PILOT
+    wchar_t system[MAX_PATH]{};
+    const auto length = GetSystemDirectoryW(system, MAX_PATH);
+    if (!length || length >= MAX_PATH) return false;
+    const auto proxy = std::wstring(system) + L"\\OneCoreCommonProxyStub.dll";
+    constexpr auto inproc = L"CLSID\\{A6FF50C0-56C0-71CA-5732-BED303A59628}\\InprocServer32";
+    return registry_string(L"Interface\\{3F07F4BE-B107-441A-AF0F-39D82529072C}\\ProxyStubClsid32", nullptr,
+                           L"{C90250F3-4D7D-4991-9B69-A5C5BC1C2AE6}") &&
+        registry_string(L"Interface\\{92CA9DCD-5622-4BBA-A805-5E9F541BD8C9}\\ProxyStubClsid32", nullptr,
+                        L"{A6FF50C0-56C0-71CA-5732-BED303A59628}") &&
+        registry_string(inproc, nullptr, proxy.c_str()) && registry_string(inproc, L"ThreadingModel", L"Both") &&
+        pinned_file(proxy, "ffd8477bb865f172fbcd01cd2c320600e470763a29c65f9f0623a635e2da1361");
+#else
+    return false;
+#endif
+}
+
+bool read_workspace_topology(WorkspaceAcquisition& result, qualification::Snapshot& snapshot) {
+#ifdef GWIN_D301_TOPOLOGY_PILOT
+    if (!result.registration || !result.pinned_files) return false;
+    result.apartment_init = CoInitializeEx(nullptr, COINIT_MULTITHREADED | COINIT_DISABLE_OLE1DDE);
+    if (FAILED(result.apartment_init)) return false;
+    bool consistent_read{};
+    {
+        struct Apartment { ~Apartment() { CoUninitialize(); } };
+        const Apartment apartment;
+        const auto candidate = probe(result);
+        consistent_read = topology_query(candidate.Get(), result, snapshot);
+    }
+    result.released = true;
+    return consistent_read && result.acquired();
+#else
+    (void)result;
+    (void)snapshot;
+    return false;
+#endif
+}
+
+std::string report_workspace_topology(const qualification::Snapshot& snapshot) {
+    if (!qualification::valid_snapshot(snapshot, snapshot.stamp, true)) return {};
+    BCRYPT_ALG_HANDLE algorithm{};
+    if (BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0) return {};
+    const std::unique_ptr<void, decltype([](void* a) { BCryptCloseAlgorithmProvider(a, 0); })> provider(algorithm);
+    std::string result = "valid=1 desktop_count=" + std::to_string(snapshot.count) + '\n';
+    constexpr std::string_view hex = "0123456789abcdef";
+    for (std::uint32_t i = 0; i < snapshot.count; ++i) {
+        const auto& desktop = snapshot.order[i];
+        // The Explorer instance scopes pseudonyms to the session under test.
+        std::array<std::uint64_t, 4> input{0x47333031544f504f, snapshot.stamp.shell_creation, desktop[0], desktop[1]};
+        std::array<UCHAR, 32> digest{};
+        if (BCryptHash(algorithm, nullptr, 0, reinterpret_cast<PUCHAR>(input.data()), sizeof(input),
+                       digest.data(), static_cast<ULONG>(digest.size())) < 0) return {};
+        result += "position=" + std::to_string(i + 1) + " desktop=";
+        for (const auto byte : digest) {
+            result += hex[byte >> 4];
+            result += hex[byte & 15];
+        }
+        result += desktop == snapshot.current ? " active=1\n" : " active=0\n";
+    }
+    return result;
+}
+
 void report_workspace_acquisition(const WorkspaceAcquisition& r, std::ostream& out) {
     out << "registration=" << r.registration << " pinned_files=" << r.pinned_files << " clsctx=0x" << std::hex
         << activation_context << " init=0x" << static_cast<DWORD>(r.apartment_init)
@@ -229,6 +383,37 @@ bool check_workspace_acquisition_policy() {
         interface_result(E_NOINTERFACE, nullptr) == E_NOINTERFACE &&
         interface_result(S_FALSE, &marker) == E_UNEXPECTED && !no_acquisition.acquired() &&
         no_acquisition.apartment_init == E_PENDING;
+}
+
+bool check_workspace_topology_policy() {
+    const qualification::Stamp stamp{1, 1, 1, 1};
+    qualification::Snapshot first{};
+    first.stamp = stamp;
+    first.count = 2;
+    first.order[0] = {1, 0};
+    first.order[1] = {2, 0};
+    first.current = first.order[1];
+    const auto report = report_workspace_topology(first);
+    if (!consistent(first, first, stamp) || report.find("valid=1 desktop_count=2\n") != 0 ||
+        report.find(" active=1\n") == std::string::npos || report.find(" active=0\n") == std::string::npos)
+        return false;
+    auto changed = first;
+    std::swap(changed.order[0], changed.order[1]);
+    if (consistent(first, changed, stamp)) return false;
+    changed = first;
+    changed.current = changed.order[0];
+    if (consistent(first, changed, stamp)) return false;
+    changed = first;
+    changed.order[1] = changed.order[0];
+    if (consistent(first, changed, stamp) || !report_workspace_topology(changed).empty()) return false;
+    changed = first;
+    changed.count = 0;
+    if (consistent(first, changed, stamp) || !report_workspace_topology(changed).empty()) return false;
+    auto incompatible = g16;
+    ++incompatible.update;
+    WorkspaceAcquisition unadmitted;
+    return !workspace_topology_contract(incompatible) && !read_workspace_topology(unadmitted, first) &&
+        unadmitted.apartment_init == E_PENDING;
 }
 #endif
 } // namespace gwin::windows

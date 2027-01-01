@@ -18,7 +18,6 @@ enum class Result : DWORD { valid, not_qualified = 6, revoked, timeout, invalid,
 constexpr std::wstring_view worker_option = L"--workspace-topology-worker";
 constexpr wchar_t watch_class[] = L"GWinNOME.WorkspaceQualification";
 constexpr DWORD query_limit_ms = 2000, reap_limit_ms = 500;
-constexpr std::array<Contract, 0> approved_contracts{}; // Neither qualified review is available yet.
 
 struct Shell {
     Handle process;
@@ -102,6 +101,31 @@ bool candidate_environment() {
         qualified_controlled_launch_environment() && composition();
 }
 
+bool lab_console(HANDLE shell) {
+    struct UserSid {
+        alignas(TOKEN_USER) std::array<std::byte, sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE> bytes{};
+        PSID read(HANDLE process) {
+            HANDLE raw{};
+            DWORD used{};
+            if (!OpenProcessToken(process, TOKEN_QUERY, &raw)) return nullptr;
+            const Handle token(raw);
+            if (!GetTokenInformation(raw, TokenUser, bytes.data(), static_cast<DWORD>(bytes.size()), &used))
+                return nullptr;
+            return reinterpret_cast<const TOKEN_USER*>(bytes.data())->User.Sid;
+        }
+    } own, desktop;
+    const auto user_sid = own.read(GetCurrentProcess());
+    const auto shell_sid = desktop.read(shell);
+    if (!user_sid || !shell_sid || !EqualSid(user_sid, shell_sid)) return false;
+    wchar_t user[64]{}, domain[MAX_COMPUTERNAME_LENGTH + 1]{}, computer[MAX_COMPUTERNAME_LENGTH + 1]{};
+    DWORD user_size = ARRAYSIZE(user), domain_size = ARRAYSIZE(domain), computer_size = ARRAYSIZE(computer);
+    SID_NAME_USE type{};
+    return LookupAccountSidW(nullptr, user_sid, user, &user_size, domain, &domain_size, &type) &&
+        GetComputerNameW(computer, &computer_size) && type == SidTypeUser &&
+        CompareStringOrdinal(user, -1, L"GWinLab", -1, TRUE) == CSTR_EQUAL &&
+        CompareStringOrdinal(domain, -1, computer, -1, TRUE) == CSTR_EQUAL;
+}
+
 bool own_supervisor_pipe(HANDLE pipe) {
     ULONG pid{};
     if (!GetNamedPipeServerProcessId(pipe, &pid) || !pid || pid == GetCurrentProcessId()) return false;
@@ -140,21 +164,33 @@ int worker(std::span<wchar_t* const> args) {
     const auto request = number(args[2]);
     if (!request || GetFileType(channel.get()) != FILE_TYPE_PIPE) return static_cast<int>(Result::transport);
     const std::wstring_view mode(args[3]);
-    if ((mode == L"acquire") != (args.size() == 6)) return static_cast<int>(Result::transport);
-    if (mode == L"acquire") {
+    const bool acquisition = mode == L"acquire";
+    const bool topology = mode == L"native";
+    if ((acquisition || topology) != (args.size() == 6)) return static_cast<int>(Result::transport);
+    if (acquisition || topology) {
         if (!own_supervisor_pipe(channel.get())) return static_cast<int>(Result::transport);
         const auto shell = inspect_shell(request);
         reply.stamp = shell.stamp;
         reply.result = Result::revoked;
-        if (shell.process && number(args[4]) == shell.stamp.shell_pid &&
-            number(args[5]) == shell.stamp.shell_creation && workspace_acquisition_build(shell.build) &&
-            candidate_environment()) {
+        const bool qualified = topology ? workspace_topology_contract(shell.build) : workspace_acquisition_build(shell.build);
+        if (topology && !qualified) reply.result = Result::not_qualified;
+        if (qualified && shell.process && number(args[4]) == shell.stamp.shell_pid &&
+            number(args[5]) == shell.stamp.shell_creation && candidate_environment() &&
+            (!topology || (lab_console(shell.process.get()) && workspace_topology_proxies()))) {
             inspect_workspace_acquisition_files(reply.acquisition);
             const auto current = inspect_shell(request);
             if (current.stamp == shell.stamp && current.build == shell.build && candidate_environment() &&
-                own_supervisor_pipe(channel.get()) && reply.acquisition.registration && reply.acquisition.pinned_files) {
-                acquire_workspace_candidate(reply.acquisition);
-                reply.result = reply.acquisition.acquired() ? Result::valid : Result::acquisition_failed;
+                own_supervisor_pipe(channel.get()) && reply.acquisition.registration && reply.acquisition.pinned_files &&
+                (!topology || lab_console(current.process.get()))) {
+                if (topology) {
+                    reply.snapshot.stamp = reply.stamp;
+                    const auto read = read_workspace_topology(reply.acquisition, reply.snapshot);
+                    reply.result = read ? Result::valid :
+                        reply.acquisition.acquired() ? Result::invalid : Result::acquisition_failed;
+                } else {
+                    acquire_workspace_candidate(reply.acquisition);
+                    reply.result = reply.acquisition.acquired() ? Result::valid : Result::acquisition_failed;
+                }
             }
         }
     } else
@@ -172,14 +208,7 @@ int worker(std::span<wchar_t* const> args) {
         if (mode == L"stale") ++reply.snapshot.stamp.request;
     } else
 #endif
-    {
-        if (mode != L"native") return static_cast<int>(Result::transport);
-        const auto shell = inspect_shell(request);
-        reply.stamp = shell.stamp;
-        // A typed and reviewed native reader must be added with the first approved contract.
-        reply.result = verified_contract(shell.build, approved_contracts) && candidate_environment() ?
-            Result::revoked : Result::not_qualified;
-    }
+    return static_cast<int>(Result::transport);
     DWORD written{};
     return WriteFile(channel.get(), &reply, sizeof(reply), &written, nullptr) && written == sizeof(reply) ?
         0 : static_cast<int>(Result::transport);
@@ -202,7 +231,7 @@ Handle start_worker(HANDLE job, HANDLE writer, std::uint64_t request, std::wstri
     PROCESS_INFORMATION child{};
     auto command = std::wstring(L"\"") + path + L"\" " + std::wstring(worker_option) + L" " +
         std::to_wstring(reinterpret_cast<UINT_PTR>(writer)) + L" " + std::to_wstring(request) + L" " + std::wstring(mode);
-    if (mode == L"acquire")
+    if (mode == L"acquire" || mode == L"native")
         command += L" " + std::to_wstring(shell.shell_pid) + L" " + std::to_wstring(shell.shell_creation);
     const auto created = UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST,
         &job, sizeof(job), nullptr, nullptr) &&
@@ -224,7 +253,8 @@ void report(std::string value) {
 
 Result supervise(std::wstring_view mode) {
     const bool acquisition = mode == L"acquire";
-    const bool native = mode == L"native" || acquisition;
+    const bool topology = mode == L"native";
+    const bool native = topology || acquisition;
     const auto started = GetTickCount64();
     const auto request = started + 1;
     const auto shell = native ? inspect_shell(request) : Shell{};
@@ -236,10 +266,15 @@ Result supervise(std::wstring_view mode) {
             environment << (version >> 48) << '.' << ((version >> 32) & 0xffff) << '.'
                         << ((version >> 16) & 0xffff) << '.' << (version & 0xffff) << ' ';
         const auto bound = candidate_environment();
-        environment << "bound_g16=" << bound << " dwm=" << composition() << '\n';
+        const auto lab = topology && shell.process && lab_console(shell.process.get());
+        environment << "bound_g16=" << bound << " dwm=" << composition();
+        if (topology) environment << " lab=" << lab;
+        environment << '\n';
         report(environment.str());
         if (!shell.process || !standard_user() || !readable_session() || !composition()) return Result::revoked;
         if (acquisition && (!bound || !workspace_acquisition_build(shell.build))) return Result::revoked;
+        if (topology && !workspace_topology_contract(shell.build)) return Result::not_qualified;
+        if (topology && (!bound || !lab)) return Result::revoked;
     }
     bool revoked{};
     const auto instance = GetModuleHandleW(nullptr);
@@ -301,9 +336,25 @@ Result supervise(std::wstring_view mode) {
                     report_workspace_acquisition(reply.acquisition, observed);
                     report(observed.str());
                 } else outcome = Result::invalid;
-            } else if (native && (reply.result == Result::not_qualified || reply.result == Result::revoked))
-                outcome = reply.result;
-            else if (!native && reply.result == Result::valid)
+            } else if (topology) {
+                if (GetTickCount64() >= deadline) outcome = Result::timeout;
+                else if (reply.result == Result::valid && reply.acquisition.acquired() &&
+                    valid_snapshot(reply.snapshot, expected, GetTickCount64() < deadline)) {
+                    auto snapshot = report_workspace_topology(reply.snapshot);
+                    const auto context = inspect_shell(request);
+                    if (context.stamp != expected || context.build != shell.build ||
+                        !candidate_environment() || !lab_console(context.process.get())) outcome = Result::revoked;
+                    else if (GetTickCount64() >= deadline) outcome = Result::timeout;
+                    else if (snapshot.empty()) outcome = Result::invalid;
+                    else {
+                        outcome = Result::valid;
+                        report(std::move(snapshot));
+                    }
+                } else if (reply.result == Result::not_qualified || reply.result == Result::revoked ||
+                           reply.result == Result::invalid || reply.result == Result::acquisition_failed)
+                    outcome = reply.result;
+                else outcome = Result::invalid;
+            } else if (reply.result == Result::valid)
                 outcome = valid_snapshot(reply.snapshot, expected, GetTickCount64() < deadline) ?
                     Result::valid : Result::invalid;
             break;
@@ -341,12 +392,15 @@ std::optional<int> workspace_qualification_command(std::span<wchar_t* const> arg
     if (option == L"--experimental-workspace-topology") {
         if (args.size() != 1) return static_cast<int>(Result::transport);
         const auto result = supervise(L"native");
+        if (result != Result::valid) report("valid=0\n");
         report("topology_status=" + std::to_string(static_cast<int>(result)) + "\n");
         return static_cast<int>(result);
     }
 #ifdef GWIN_ACTIVATION_TEST
     if (option == L"--workspace-com-acquisition-check")
         return args.size() == 1 && check_workspace_acquisition_policy() ? 0 : 1;
+    if (option == L"--workspace-topology-policy-check")
+        return args.size() == 1 && check_workspace_topology_policy() ? 0 : 1;
     if (option == L"--workspace-topology-check") {
         if (args.size() != 2) return 1;
         const std::wstring_view mode(args[1]);
